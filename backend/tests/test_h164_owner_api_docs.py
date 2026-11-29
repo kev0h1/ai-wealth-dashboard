@@ -371,3 +371,11 @@ def test_denied_docs_404_carries_same_csp_as_unknown_path(env):
     b = env.client.get("/zz-h164-really-unknown", headers=_bearer("someone@example.com"))
     assert a.headers.get("content-security-policy") == b.headers.get("content-security-policy")
     assert a.headers.get("content-security-policy")
+
+
+@pytest.mark.parametrize("q", ["?limit=0", "?limit=abc", "?limit=101", "?key=" + "x" * 500, "?from_date=zz"])
+def test_bad_query_does_not_reveal_route_to_non_owner(env, q):
+    for headers in [_bearer("someone@example.com"), {}, {"Authorization": "Bearer garbage"}]:
+        a = env.client.get("/ops/inspect/upcoming_overrides" + q, headers=headers)
+        b = env.client.get("/nonexistent" + q, headers=headers)
+        assert _shape(a) == _shape(b), (q, a.status_code, b.status_code)

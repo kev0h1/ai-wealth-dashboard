@@ -25,7 +25,7 @@ import logging
 import re
 from typing import Any, Optional
 
-from fastapi import APIRouter, HTTPException, Query, Request, Response
+from fastapi import APIRouter, HTTPException, Request, Response
 from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
 from fastapi.responses import HTMLResponse, JSONResponse
 
@@ -261,19 +261,32 @@ async def inspect_index(request: Request):
 async def inspect_collection(
     request: Request,
     collection: str,
-    limit: int = Query(DEFAULT_LIMIT, ge=1, le=MAX_LIMIT),
-    key: Optional[str] = Query(None, max_length=200),
-    date: Optional[str] = Query(None, max_length=10),
-    account_id: Optional[str] = Query(None, max_length=200),
-    category: Optional[str] = Query(None, max_length=100),
-    from_date: Optional[str] = Query(None, max_length=10),
-    to_date: Optional[str] = Query(None, max_length=10),
+    limit: Optional[str] = None,
+    key: Optional[str] = None,
+    date: Optional[str] = None,
+    account_id: Optional[str] = None,
+    category: Optional[str] = None,
+    from_date: Optional[str] = None,
+    to_date: Optional[str] = None,
 ):
+    # All query values are plain strings validated by hand AFTER the owner
+    # check: framework-level validation would answer a non-owner with a 422
+    # and so tell them the route exists.
     owner = await _require_owner_email(request, allow_cookie=False)
     spec = COLLECTIONS.get(collection)
     if spec is None:
         raise _not_found()
     await _rate_limit(owner)
+    try:
+        limit_n = DEFAULT_LIMIT if limit is None else int(limit)
+    except ValueError:
+        raise HTTPException(422, "limit must be an integer")
+    if not 1 <= limit_n <= MAX_LIMIT:
+        raise HTTPException(422, f"limit must be between 1 and {MAX_LIMIT}")
+    for name, v, cap in (("key", key, 200), ("account_id", account_id, 200), ("category", category, 100),
+                         ("date", date, 10), ("from_date", from_date, 10), ("to_date", to_date, 10)):
+        if v is not None and len(v) > cap:
+            raise HTTPException(422, f"{name} is too long")
 
     supplied = {"key": key, "date": date, "account_id": account_id, "category": category,
                 "from_date": from_date, "to_date": to_date}
@@ -297,6 +310,6 @@ async def inspect_collection(
     cursor = spec["col"].find(query, projection)
     if spec["sort"]:
         cursor = cursor.sort(spec["sort"])
-    docs = await cursor.limit(limit).to_list(limit)
+    docs = await cursor.limit(limit_n).to_list(limit_n)
     log.info("owner inspect: %s collection=%s returned=%d", mask_email(owner), collection, len(docs))
-    return {"collection": collection, "count": len(docs), "limit": limit, "documents": [scrub(d) for d in docs]}
+    return {"collection": collection, "count": len(docs), "limit": limit_n, "documents": [scrub(d) for d in docs]}
