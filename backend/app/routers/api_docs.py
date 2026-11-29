@@ -30,8 +30,14 @@ from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from app.core import bot_credentials, ratelimit
+from datetime import datetime, timezone
+
+from itsdangerous import URLSafeTimedSerializer
+
+from app.core.allowlist import is_access_revoked
 from app.core.auth import DOCS_SESSION_PATH, user_from_session_token
-from app.core.config import mask_email, resolve_owner_email
+from app.core.session_revocation import is_revoked
+from app.core.config import SESSION_SECRET, mask_email, resolve_owner_email, serializer
 from app.db.collections import (
     card_terms_col, preferences_col, recurring_judge_col, transactions_col,
     upcoming_overrides_col, upcoming_rules_col,
@@ -42,6 +48,9 @@ log = logging.getLogger("app.api_docs")
 
 COOKIE_NAME = "sorted_docs"
 COOKIE_MAX_AGE = 3600
+# A docs-only token: signed with its own salt, so it is not a session bearer
+# (the session serializer rejects it) and a session token is not a docs token.
+_docs_serializer = URLSafeTimedSerializer(SESSION_SECRET, salt="h164-docs-cookie")
 MAX_LIMIT = 100
 DEFAULT_LIMIT = 25
 INSPECT_RATE = (30, 60)
@@ -50,23 +59,39 @@ def _not_found() -> HTTPException:
     return HTTPException(404, "Not Found")
 
 
+async def _verify_docs_cookie(token: str) -> str:
+    """Server-side check of a docs token: signature, 1h max age, and the
+    revocation state of the session it was minted from."""
+    data = _docs_serializer.loads(token, max_age=COOKIE_MAX_AGE)
+    email = data["email"]
+    issued = datetime.fromtimestamp(float(data["sid"]), tz=timezone.utc)
+    if await is_revoked(email, issued) or await is_access_revoked(email):
+        raise ValueError("revoked")
+    return email
+
+
 async def _require_owner_email(request: Request, *, allow_cookie: bool) -> str:
     """Return the owner's canonical email or raise a plain 404."""
     token: Optional[str] = None
     auth = request.headers.get("Authorization", "")
+    from_cookie = False
     if auth.startswith("Bearer "):
         token = auth[7:]
     elif allow_cookie:
         token = request.cookies.get(COOKIE_NAME)
+        from_cookie = True
     if not token or token.startswith(bot_credentials.TOKEN_PREFIX):
         log.info("owner docs denied: %s %s (no usable token)", request.method, request.url.path)
         raise _not_found()
     try:
-        user = await user_from_session_token(request, token)
+        if from_cookie:
+            email = await _verify_docs_cookie(token)
+        else:
+            email = (await user_from_session_token(request, token)).get("email") or ""
     except Exception:
         log.info("owner docs denied: %s %s (token rejected)", request.method, request.url.path)
         raise _not_found()
-    owner = resolve_owner_email(user.get("email") or "")
+    owner = resolve_owner_email(email)
     if not owner:
         log.info("owner docs denied: %s %s (not the owner)", request.method, request.url.path)
         raise _not_found()
@@ -102,8 +127,9 @@ async def openapi_schema(request: Request):
 @router.post(DOCS_SESSION_PATH, include_in_schema=False)
 async def docs_session(request: Request, response: Response):
     """Owner-only: set the short-lived cookie the docs pages read."""
-    await _require_owner_email(request, allow_cookie=False)
-    token = request.headers["Authorization"][7:]
+    owner = await _require_owner_email(request, allow_cookie=False)
+    _, issued_at = serializer.loads(request.headers["Authorization"][7:], return_timestamp=True)
+    token = _docs_serializer.dumps({"email": owner, "sid": issued_at.timestamp()})
     out = JSONResponse({"ok": True, "docs": "/docs", "redoc": "/redoc", "expires_in": COOKIE_MAX_AGE})
     out.set_cookie(
         COOKIE_NAME, token, max_age=COOKIE_MAX_AGE, httponly=True, secure=True,

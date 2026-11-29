@@ -122,9 +122,9 @@ def test_cookie_flow_serves_docs_only(env):
     r = env.client.post("/ops/docs-session", headers=env.owner)
     assert r.status_code == 200
     assert "httponly" in r.headers["set-cookie"].lower() and "samesite=strict" in r.headers["set-cookie"].lower()
-    cookie = r.cookies.get(api_docs.COOKIE_NAME) or env.client.cookies.get(api_docs.COOKIE_NAME)
+    cookie = env.client.cookies.get(api_docs.COOKIE_NAME)
     env.client.cookies.clear()
-    env.client.cookies.set(api_docs.COOKIE_NAME, serializer.dumps({"name": "T", "email": PRIMARY_EMAIL}))
+    env.client.cookies.set(api_docs.COOKIE_NAME, cookie)
     assert env.client.get("/docs").status_code == 200
     assert env.client.get("/openapi.json").status_code == 200
     # the cookie never authorises inspection
@@ -255,3 +255,75 @@ def test_scrub_masks_ids_numbers_and_embedded_emails():
     assert out["payer_account_id"] == "...1234"
     assert out["note"] == "TO [number] [number] ref bo***@x.com"
     assert out["date"] == "2026-11-01" and out["id"] == "...z"
+
+
+# ---- method parity with an unknown path ------------------------------------
+
+OWNER_PATHS = DOC_PATHS + ["/ops/inspect", "/ops/inspect/upcoming_overrides", "/ops/docs-session"]
+
+
+def _same_as_unknown(env, method, path, headers):
+    a = env.client.request(method, path, headers=headers)
+    b = env.client.request(method, "/zz-h164-really-unknown", headers=headers)
+    assert (a.status_code, a.content) == (b.status_code, b.content), (method, path, a.status_code, b.status_code)
+
+
+@pytest.mark.parametrize("path", OWNER_PATHS)
+@pytest.mark.parametrize("method", ["HEAD", "OPTIONS", "PUT", "DELETE", "PATCH"])
+def test_other_methods_look_like_unknown_path(env, method, path):
+    for headers in [{}, env.owner, _bearer("someone@example.com")]:
+        _same_as_unknown(env, method, path, headers)
+
+
+def test_wrong_method_on_the_two_shapes(env):
+    for headers in [{}, env.owner, _bearer("someone@example.com")]:
+        _same_as_unknown(env, "GET", "/ops/docs-session", headers)
+        _same_as_unknown(env, "POST", "/docs", headers)
+        _same_as_unknown(env, "POST", "/ops/inspect", headers)
+
+
+# ---- docs token ------------------------------------------------------------
+
+def _mint(env):
+    env.client.cookies.clear()
+    assert env.client.post("/ops/docs-session", headers=env.owner).status_code == 200
+    tok = env.client.cookies.get(api_docs.COOKIE_NAME)
+    env.client.cookies.clear()
+    return tok
+
+
+def test_docs_token_is_not_a_session_bearer(env):
+    tok = _mint(env)
+    for path in ["/ops/inspect", "/ops/inspect/upcoming_overrides", "/docs", "/ops/people", "/accounts"]:
+        r = env.client.get(path, headers={"Authorization": "Bearer " + tok})
+        assert r.status_code in (401, 404), (path, r.status_code)
+    assert env.client.get("/ops/people", headers={"Authorization": "Bearer " + tok}).status_code == 401
+
+
+def test_session_token_is_not_a_docs_token(env):
+    sess = env.owner["Authorization"][7:]
+    env.client.cookies.set(api_docs.COOKIE_NAME, sess)
+    assert env.client.get("/docs").status_code == 404
+    env.client.cookies.clear()
+
+
+def test_expired_docs_token_refused(env, monkeypatch):
+    tok = _mint(env)
+    env.client.cookies.set(api_docs.COOKIE_NAME, tok)
+    assert env.client.get("/docs").status_code == 200
+    monkeypatch.setattr(api_docs, "COOKIE_MAX_AGE", -1)
+    assert env.client.get("/docs").status_code == 404
+    env.client.cookies.clear()
+
+
+def test_docs_token_refused_after_session_revoked(env, monkeypatch):
+    tok = _mint(env)
+    env.client.cookies.set(api_docs.COOKIE_NAME, tok)
+    assert env.client.get("/docs").status_code == 200
+
+    async def revoked(email, issued):
+        return True
+    monkeypatch.setattr(api_docs, "is_revoked", revoked)
+    assert env.client.get("/docs").status_code == 404
+    monkeypatch.undo()
+    env.client.cookies.clear()

@@ -42,6 +42,7 @@ _OPEN_PATHS = {"/health"}
 OWNER_ONLY_PATHS = {"/docs", "/redoc", "/openapi.json", "/ops/docs-session", "/ops/inspect"}
 OWNER_ONLY_PREFIXES = ("/ops/inspect/",)
 DOCS_SESSION_PATH = "/ops/docs-session"
+_UNKNOWN_PATH = "/__h164_unknown__"
 
 # F2 discovery documents (RFC 8414 / RFC 9728), which must be readable by an
 # MCP client before it has ANY credential, but ONLY when the connector is
@@ -170,7 +171,26 @@ async def user_from_session_token(request: Request, token: str) -> dict:
     return result
 
 
+def _owner_only_method_ok(path: str, method: str) -> bool | None:
+    """None when `path` is not an H164 owner-only path; else whether `method`
+    is one it serves (GET on docs and inspection, POST on docs-session)."""
+    if path == DOCS_SESSION_PATH:
+        return method == "POST"
+    if path in OWNER_ONLY_PATHS or path.startswith(OWNER_ONLY_PREFIXES):
+        return method == "GET"
+    return None
+
+
 async def auth_middleware(request: Request, call_next):
+    if _owner_only_method_ok(request.url.path, request.method) is False:
+        # H164: any other method (HEAD, OPTIONS, PUT, DELETE, GET on the
+        # docs-session mint...) must be indistinguishable from a request to
+        # a path that does not exist, for owner and anonymous alike, so the
+        # routes cannot be told apart by their 405s. Route it as an unknown
+        # path and let everything below answer exactly as it would there.
+        request.scope["path"] = _UNKNOWN_PATH
+        request.scope["raw_path"] = _UNKNOWN_PATH.encode()
+        request.__dict__.pop("_url", None)  # Starlette caches request.url
     if request.method == "OPTIONS":
         return await call_next(request)
     path = request.url.path
@@ -201,10 +221,6 @@ async def auth_middleware(request: Request, call_next):
         # POST that mints the docs cookie aside) is a plain 404.
         if limited := await ratelimit.check_catch_all_ip_limit(request):
             return limited
-        if request.method not in ("GET", "HEAD") and not (
-            request.method == "POST" and path == DOCS_SESSION_PATH
-        ):
-            return JSONResponse(status_code=404, content={"detail": "Not Found"})
         return await call_next(request)
     if path in _OPEN_PATHS or (
         MCP_CONNECTOR_ENABLED
