@@ -101,3 +101,8 @@ def test_other_series_overrides_are_ignored():
 def test_clear_dates_include_legacy_neighbours_only():
     dates = resolve_clear_dates("2026-11-28")
     assert "2026-11-28" in dates and "2026-11-30" in dates and "2026-12-28" not in dates
+
+
+def test_two_deliberate_edits_close_together_are_both_kept():
+    out = _run(EOM, [_ov(date="2026-12-31", new_date="2026-11-29"), _ov(date="2026-11-30", new_amount=1.0)])
+    assert [o["raw"] for o in out][:2] == ["2026-11-30", "2026-12-31"]

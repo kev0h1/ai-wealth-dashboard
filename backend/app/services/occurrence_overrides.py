@@ -140,7 +140,9 @@ def resolve_series_occurrences(
     kept: list[dict] = []
     for c in sorted(cands, key=lambda c: (c["final"], c["raw"])):
         if kept and (c["final"] - kept[-1]["final"]).days < gap:
-            if c["edited"] and not kept[-1]["edited"]:
+            if c["edited"] and kept[-1]["edited"]:
+                kept.append(c)  # two deliberate edits are both the user's: never drop one silently
+            elif c["edited"]:
                 kept[-1] = c
             continue
         kept.append(c)
@@ -149,7 +151,6 @@ def resolve_series_occurrences(
         {"raw": c["raw"].isoformat(), "final": c["final"].isoformat(), "amount": c["amount"], "edited": c["edited"]}
         for c in kept if not c["skipped"]
     ]
-
 
 
 def resolve_clear_dates(occurrence_id: str) -> list[str]:

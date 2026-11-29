@@ -6442,7 +6442,8 @@ async def _exec_propose_skip_occurrence(uid: str, key_or_name, date_str) -> dict
     else:
         summary = f"Skip the {resolved.get('label') or key} payment on {date_label}"
     consequence = "This occurrence stops counting in your upcoming bills and predictions. You can undo it from Upcoming."
-    params = {"key": key, "date": date_str}
+    # G502: store the stable occurrence id when the row is found, never a display date.
+    params = {"key": key, "date": (occ or {}).get("occurrence_id") or date_str}
     return await _create_proposal(uid, "skip_occurrence", params, summary, consequence)
 
 
