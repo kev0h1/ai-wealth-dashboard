@@ -95,6 +95,7 @@
         "kind": "commitment",
         "name": "RENT SHARE",
         "observed_pending": false,
+        "occurrence_id": "2026-11-04",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -123,6 +124,7 @@
         "kind": "commitment",
         "name": "BROADBAND",
         "observed_pending": false,
+        "occurrence_id": "2026-11-08",
         "original_date": "2026-11-08",
         "pending": false,
         "rule_label": null
@@ -151,6 +153,7 @@
         "kind": "commitment",
         "name": "GYM",
         "observed_pending": false,
+        "occurrence_id": "2026-11-10",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -179,6 +182,7 @@
         "kind": "commitment",
         "name": "HOME INSURANCE",
         "observed_pending": false,
+        "occurrence_id": "2026-11-20",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -207,6 +211,7 @@
         "kind": "commitment",
         "name": "RENT SHARE",
         "observed_pending": false,
+        "occurrence_id": "2026-12-04",
         "original_date": null,
         "pending": false,
         "rule_label": null

@@ -120,6 +120,7 @@
         "kind": "movement",
         "name": "TEST OWNER HSBC STO",
         "observed_pending": false,
+        "occurrence_id": "2026-11-05",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -148,6 +149,7 @@
         "kind": "commitment",
         "name": "COUNCIL TAX",
         "observed_pending": false,
+        "occurrence_id": "2026-11-06",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -176,6 +178,7 @@
         "kind": "commitment",
         "name": "MORTGAGE HSBC",
         "observed_pending": false,
+        "occurrence_id": "2026-11-09",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -204,6 +207,7 @@
         "kind": "movement",
         "name": "TEST OWNER HSBC STO",
         "observed_pending": false,
+        "occurrence_id": "2026-12-05",
         "original_date": "2026-12-05",
         "pending": false,
         "rule_label": null
@@ -232,6 +236,7 @@
         "kind": "commitment",
         "name": "COUNCIL TAX",
         "observed_pending": false,
+        "occurrence_id": "2026-12-06",
         "original_date": "2026-12-06",
         "pending": false,
         "rule_label": null
@@ -260,6 +265,7 @@
         "kind": "commitment",
         "name": "MORTGAGE HSBC",
         "observed_pending": false,
+        "occurrence_id": "2026-12-09",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -289,6 +295,7 @@
         "income_history": null,
         "monthly_anchor": null,
         "name": "acme|payroll::acc-bc",
+        "occurrence_id": "2026-11-27",
         "occurrences": 4,
         "rule_label": null,
         "source": null,

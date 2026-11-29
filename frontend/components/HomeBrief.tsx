@@ -835,7 +835,7 @@ export function UnfundedMoveCard({ item, hideNetWorth: hideNetWorthProp, maskAmo
     // due date, so no new dismiss path exists for this card.
     if (previewMode) return;
     try {
-      await api.skipUpcomingOccurrence(move.key, move.expected_date ?? "");
+      await api.skipUpcomingOccurrence(move.key, move.occurrence_id ?? move.expected_date ?? "");
     } catch {
       // Revert: restore the move (and the card, if skipping it collapsed
       // the last one) — same fail-safe-visible approach as PlanningPage's
@@ -1294,7 +1294,7 @@ export function MoveCard({ item, hideNetWorth: hideNetWorthProp, maskAmounts, hi
       return;
     }
     try {
-      await api.skipUpcomingOccurrence(bill.key, bill.expected_date);
+      await api.skipUpcomingOccurrence(bill.key, bill.occurrence_id ?? bill.expected_date);
       invalidateVerdictCache();
       await onRefresh?.();
       setSkippingKey(null);

@@ -199,6 +199,7 @@
         "kind": "commitment",
         "name": "ACME CARD PAYMENT",
         "observed_pending": false,
+        "occurrence_id": "2026-11-09",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -227,6 +228,7 @@
         "kind": "commitment",
         "name": "ACME CARD PAYMENT",
         "observed_pending": false,
+        "occurrence_id": "2026-12-09",
         "original_date": null,
         "pending": false,
         "rule_label": null

@@ -123,6 +123,7 @@
         "kind": "commitment",
         "name": "COUNCIL TAX",
         "observed_pending": false,
+        "occurrence_id": "2026-10-20",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -151,6 +152,7 @@
         "kind": "movement",
         "name": "American Express 20001",
         "observed_pending": false,
+        "occurrence_id": "2026-10-24",
         "original_date": "2026-10-24",
         "pending": false,
         "rule_label": null
@@ -179,6 +181,7 @@
         "income_history": null,
         "monthly_anchor": null,
         "name": "acme|payroll::acc-bc",
+        "occurrence_id": "2026-10-30",
         "occurrences": 3,
         "rule_label": null,
         "source": null,

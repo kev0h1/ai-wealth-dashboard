@@ -288,6 +288,7 @@
         "kind": "commitment",
         "name": "PREMIER INSURANCE",
         "observed_pending": false,
+        "occurrence_id": "2026-11-05",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -316,6 +317,7 @@
         "kind": "commitment",
         "name": "PREMIER INSURANCE",
         "observed_pending": false,
+        "occurrence_id": "2026-12-05",
         "original_date": "2026-12-05",
         "pending": false,
         "rule_label": null

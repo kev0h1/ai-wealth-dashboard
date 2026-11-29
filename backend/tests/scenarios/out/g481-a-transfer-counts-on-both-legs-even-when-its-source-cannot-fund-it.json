@@ -120,6 +120,7 @@
         "kind": "movement",
         "name": "HARBOUR TO MEADOW STO",
         "observed_pending": false,
+        "occurrence_id": "2026-11-23",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -148,6 +149,7 @@
         "kind": "commitment",
         "name": "HOME INSURANCE",
         "observed_pending": false,
+        "occurrence_id": "2026-11-24",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -176,6 +178,7 @@
         "kind": "movement",
         "name": "HARBOUR TO MEADOW STO",
         "observed_pending": false,
+        "occurrence_id": "2026-12-23",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -204,6 +207,7 @@
         "kind": "commitment",
         "name": "HOME INSURANCE",
         "observed_pending": false,
+        "occurrence_id": "2026-12-24",
         "original_date": null,
         "pending": false,
         "rule_label": null

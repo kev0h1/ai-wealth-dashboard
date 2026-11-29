@@ -95,6 +95,7 @@
         "kind": "commitment",
         "name": "BRITISH GAS",
         "observed_pending": false,
+        "occurrence_id": "2026-11-02",
         "original_date": null,
         "pending": true,
         "rule_label": null
@@ -123,6 +124,7 @@
         "kind": "commitment",
         "name": "SOLIHULL COUNCIL",
         "observed_pending": false,
+        "occurrence_id": "2026-11-03",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -151,6 +153,7 @@
         "kind": "commitment",
         "name": "DAVID LLOYD",
         "observed_pending": false,
+        "occurrence_id": "2026-11-05",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -179,6 +182,7 @@
         "kind": "commitment",
         "name": "SEVERN TRENT",
         "observed_pending": false,
+        "occurrence_id": "2026-11-06",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -207,6 +211,7 @@
         "kind": "commitment",
         "name": "EE",
         "observed_pending": false,
+        "occurrence_id": "2026-11-09",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -235,6 +240,7 @@
         "kind": "commitment",
         "name": "SKY",
         "observed_pending": false,
+        "occurrence_id": "2026-11-11",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -263,6 +269,7 @@
         "kind": "commitment",
         "name": "TV LICENCE",
         "observed_pending": false,
+        "occurrence_id": "2026-11-15",
         "original_date": "2026-11-15",
         "pending": false,
         "rule_label": null
@@ -291,6 +298,7 @@
         "kind": "commitment",
         "name": "CAR FINANCE",
         "observed_pending": false,
+        "occurrence_id": "2026-11-18",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -319,6 +327,7 @@
         "kind": "commitment",
         "name": "BRITISH GAS",
         "observed_pending": false,
+        "occurrence_id": "2026-12-02",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -347,6 +356,7 @@
         "kind": "commitment",
         "name": "SOLIHULL COUNCIL",
         "observed_pending": false,
+        "occurrence_id": "2026-12-03",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -375,6 +385,7 @@
         "kind": "commitment",
         "name": "DAVID LLOYD",
         "observed_pending": false,
+        "occurrence_id": "2026-12-05",
         "original_date": "2026-12-05",
         "pending": false,
         "rule_label": null
@@ -403,6 +414,7 @@
         "kind": "commitment",
         "name": "SEVERN TRENT",
         "observed_pending": false,
+        "occurrence_id": "2026-12-06",
         "original_date": "2026-12-06",
         "pending": false,
         "rule_label": null
@@ -430,6 +442,7 @@
         "income_history": null,
         "monthly_anchor": null,
         "name": "side|income::acc-nw",
+        "occurrence_id": "2026-11-06",
         "occurrences": 2,
         "rule_label": null,
         "source": null,
@@ -456,6 +469,7 @@
         "income_history": null,
         "monthly_anchor": null,
         "name": "side|income::acc-nw",
+        "occurrence_id": "2026-12-06",
         "occurrences": 2,
         "rule_label": null,
         "source": null,

@@ -235,6 +235,7 @@
         "kind": "commitment",
         "name": "NATWEST RENT",
         "observed_pending": false,
+        "occurrence_id": "2026-11-07",
         "original_date": "2026-11-07",
         "pending": false,
         "rule_label": null
@@ -263,6 +264,7 @@
         "kind": "commitment",
         "name": "NATWEST RENT",
         "observed_pending": false,
+        "occurrence_id": "2026-12-07",
         "original_date": null,
         "pending": false,
         "rule_label": null

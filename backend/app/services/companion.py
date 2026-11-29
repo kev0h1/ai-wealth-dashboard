@@ -3547,7 +3547,7 @@ async def compute_today_items(
         (
             _movement_acct,
             str(_movement_bill.get("name") or ""),
-            _movement_bill.get("original_date") or _movement_bill.get("expected_date"),
+            _movement_bill.get("occurrence_id") or _movement_bill.get("original_date") or _movement_bill.get("expected_date"),
         )
         for _movement_acct, _movement_bills in bounced_bills.items()
         for _movement_bill in _movement_bills
@@ -3564,13 +3564,15 @@ async def compute_today_items(
             "expected_date": _expected_date,
         }
         _original_date = b.get("original_date") or _expected_date
+        _occ_id = b.get("occurrence_id") or _original_date  # G502: the stable id skip sends
         if (
             account_id,
             str(b.get("name") or ""),
-            _original_date,
+            _occ_id,
         ) in _pending_bounced_movement_occurrences:
             _row.update({
                 "key": b.get("name", ""),
+                "occurrence_id": _occ_id,
                 "expected_date": _original_date,
                 "days_past_due": int(b.get("days_past_due") or 0),
                 "can_skip": True,
@@ -5003,6 +5005,7 @@ async def compute_today_items(
                     "label": _humanise_bill_name(_b.get("display_name") or _b.get("name", "")),
                     "amount": int(round(float(_b.get("amount") or 0))),
                     "expected_date": _um_due,
+                    "occurrence_id": _b.get("occurrence_id") or _um_due,  # G502: the stable id skip sends
                     "days_past_due": int(_b.get("days_past_due") or 0),
                     "source_account_id": _a,
                     "source_name": _um_src_name,

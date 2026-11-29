@@ -1,0 +1,131 @@
+{
+  "account_eligibility": {
+    "acc-bc": {
+      "after_payments": 1100.0,
+      "after_payments_and_money_in": 1100.0,
+      "after_payments_and_plans": 1100.0,
+      "estimated": false,
+      "headroom": 1090.0,
+      "is_current_account": true,
+      "low_point": 1100.0,
+      "low_point_and_plans": 1100.0,
+      "plans_reserved": 0.0,
+      "short": false,
+      "spend_from_headroom": 1100.0,
+      "uncertain": false
+    }
+  },
+  "account_plans": [],
+  "accounts": [
+    {
+      "balance": 1500.0,
+      "currency": "GBP",
+      "id": "acc-bc",
+      "include_in_safe_to_spend": true,
+      "name": "Example Current",
+      "provider": "barclays",
+      "status": "connected",
+      "subtype": "TRANSACTION",
+      "type": "BANK"
+    }
+  ],
+  "at_risk_count": 0,
+  "cashflow": {
+    "internal_inflows": [],
+    "next_payday": "2026-12-25",
+    "observed_pending_bills": [],
+    "period": {
+      "day_number": 4,
+      "end": "2026-12-24",
+      "label": "27 Nov to 24 Dec",
+      "length_days": 28,
+      "payday": "2026-12-25",
+      "payday_observed": null,
+      "start": "2026-11-27",
+      "type": "last_friday"
+    },
+    "spendable_balance": 1500.0,
+    "upcoming_bills": [
+      {
+        "account_balance": 1500.0,
+        "account_bank": "Barclays",
+        "account_id": "acc-bc",
+        "account_name": "Example Current",
+        "amount": 400.0,
+        "amount_basis": null,
+        "card_dest_account_bank": null,
+        "card_dest_account_id": null,
+        "card_dest_account_name": null,
+        "category": "Bills",
+        "days_away": 1,
+        "days_past_due": 0,
+        "dest_account_bank": null,
+        "dest_account_id": null,
+        "dest_account_name": null,
+        "dest_account_spendable": null,
+        "edited": true,
+        "expected_date": "2026-12-01",
+        "is_card_repayment": false,
+        "is_credit_card": false,
+        "kind": "commitment",
+        "name": "MAIN G TO REGULAR SAVER",
+        "observed_pending": false,
+        "occurrence_id": "2026-11-30",
+        "original_date": null,
+        "pending": false,
+        "rule_label": null
+      },
+      {
+        "account_balance": 1500.0,
+        "account_bank": "Barclays",
+        "account_id": "acc-bc",
+        "account_name": "Example Current",
+        "amount": 400.0,
+        "amount_basis": null,
+        "card_dest_account_bank": null,
+        "card_dest_account_id": null,
+        "card_dest_account_name": null,
+        "category": "Bills",
+        "days_away": 35,
+        "days_past_due": 0,
+        "dest_account_bank": null,
+        "dest_account_id": null,
+        "dest_account_name": null,
+        "dest_account_spendable": null,
+        "edited": true,
+        "expected_date": "2027-01-04",
+        "is_card_repayment": false,
+        "is_credit_card": false,
+        "kind": "commitment",
+        "name": "MAIN G TO REGULAR SAVER",
+        "observed_pending": false,
+        "occurrence_id": "2026-12-30",
+        "original_date": "2027-01-01",
+        "pending": false,
+        "rule_label": null
+      }
+    ],
+    "upcoming_income": []
+  },
+  "days_to_payday": 25,
+  "items": [],
+  "name": "G502 a month-end series edited to the 1st with this and future shows once, on the 1st",
+  "period": {
+    "end": "2026-12-24",
+    "start": "2026-11-27"
+  },
+  "safe_to_spend": {
+    "allocations_reserved": 0.0,
+    "calculation_status": "complete",
+    "commitments_reserved": 0,
+    "left_to_spend_lines": {
+      "accounts_total": 1100.0,
+      "buffer": 0.0,
+      "plans_total": 0
+    },
+    "lowest_projected_balance": 1100.0,
+    "safe_to_spend": 1100.0,
+    "safe_to_spend_cash": 1100.0
+  },
+  "today": "2026-11-30"
+}

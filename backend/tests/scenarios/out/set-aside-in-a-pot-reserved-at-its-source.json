@@ -142,6 +142,7 @@
         "kind": "movement",
         "name": "PERSONAL LOAN",
         "observed_pending": false,
+        "occurrence_id": "2026-10-15",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -170,6 +171,7 @@
         "kind": "commitment",
         "name": "COUNCIL TAX",
         "observed_pending": false,
+        "occurrence_id": "2026-10-20",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -199,6 +201,7 @@
         "income_history": null,
         "monthly_anchor": null,
         "name": "acme|payroll::acc-bc",
+        "occurrence_id": "2026-10-30",
         "occurrences": 4,
         "rule_label": null,
         "source": null,

@@ -169,6 +169,7 @@
         "kind": "movement",
         "name": "SAVER STANDING ORDER",
         "observed_pending": false,
+        "occurrence_id": "2026-11-24",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -197,6 +198,7 @@
         "kind": "commitment",
         "name": "PHONE CONTRACT",
         "observed_pending": false,
+        "occurrence_id": "2026-11-25",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -225,6 +227,7 @@
         "kind": "commitment",
         "name": "GAS SUPPLIER",
         "observed_pending": false,
+        "occurrence_id": "2026-11-26",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -253,6 +256,7 @@
         "kind": "movement",
         "name": "SAVER STANDING ORDER",
         "observed_pending": false,
+        "occurrence_id": "2026-12-24",
         "original_date": null,
         "pending": false,
         "rule_label": null
