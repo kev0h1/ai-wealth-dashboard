@@ -327,3 +327,10 @@ def test_docs_token_refused_after_session_revoked(env, monkeypatch):
     assert env.client.get("/docs").status_code == 404
     monkeypatch.undo()
     env.client.cookies.clear()
+
+
+def test_denied_docs_404_carries_same_csp_as_unknown_path(env):
+    a = env.client.get("/docs", headers=_bearer("someone@example.com"))
+    b = env.client.get("/zz-h164-really-unknown", headers=_bearer("someone@example.com"))
+    assert a.headers.get("content-security-policy") == b.headers.get("content-security-policy")
+    assert a.headers.get("content-security-policy")
