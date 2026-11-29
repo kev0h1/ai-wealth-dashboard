@@ -33,7 +33,18 @@ MCP_WWW_AUTHENTICATE = f'Bearer resource_metadata="{API_PUBLIC_URL}/.well-known/
 # Paths open to anyone, no bearer token required at all (distinct from the
 # /auth/, /webhooks/, /logo/ prefixes above, which are open but still
 # rate-limited).
-_OPEN_PATHS = {"/health", "/docs", "/openapi.json", "/redoc"}
+_OPEN_PATHS = {"/health"}
+
+# H164: Swagger, ReDoc and the schema, plus the read-only inspection routes,
+# are owner-only. They are ordinary protected paths: callers without a valid
+# session get the same 401 an unknown path gets, a valid non-owner session
+# gets the route's own 404 (same as an unknown path), and only wrong METHODS
+# are rewritten to an unknown path (see auth_middleware).
+OWNER_ONLY_PATHS = {"/docs", "/redoc", "/openapi.json", "/ops/docs-session", "/ops/inspect"}
+OWNER_ONLY_PREFIXES = ("/ops/inspect/",)
+DOCS_SESSION_PATH = "/ops/docs-session"
+DOCS_COOKIE_PATHS = {"/docs", "/redoc", "/openapi.json"}
+_UNKNOWN_PATH = "/__h164_unknown__"
 
 # F2 discovery documents (RFC 8414 / RFC 9728), which must be readable by an
 # MCP client before it has ANY credential, but ONLY when the connector is
@@ -97,6 +108,14 @@ async def current_user(request: Request) -> dict:
             detail = "Invalid or revoked credential" if cred is None else "Credential not authorised for this route"
             raise HTTPException(status, detail)
         return {"name": "Bot", "email": None, "bot_name": cred["bot_name"], "scopes": cred["scopes"]}
+    return await user_from_session_token(request, token)
+
+
+async def user_from_session_token(request: Request, token: str) -> dict:
+    """The session-token half of `current_user` (signature, demo block,
+    revocation, allow-list, activity stamp), split out so H164's owner-only
+    docs gate can validate a token that arrived in a cookie with exactly the
+    same checks as a bearer header. Raises the same 401/503 HTTPExceptions."""
     try:
         data, issued_at = serializer.loads(token, max_age=SESSION_MAX_AGE, return_timestamp=True)
         result = data if isinstance(data, dict) else {"email": "unknown", "name": ""}
@@ -154,7 +173,30 @@ async def current_user(request: Request) -> dict:
     return result
 
 
+def _owner_only_method_ok(path: str, method: str) -> bool | None:
+    """None when `path` is not an H164 owner-only path; else whether `method`
+    is one it serves (GET on docs and inspection, POST on docs-session)."""
+    if path == DOCS_SESSION_PATH:
+        return method == "POST"
+    if path in OWNER_ONLY_PATHS or path.startswith(OWNER_ONLY_PREFIXES):
+        # A trailing slash would make Starlette redirect (307) to the real
+        # route, which an unknown path never does: treat it as unknown.
+        return method == "GET" and not path.endswith("/")
+    if path.rstrip("/") in OWNER_ONLY_PATHS and path.endswith("/"):
+        return False
+    return None
+
+
 async def auth_middleware(request: Request, call_next):
+    if _owner_only_method_ok(request.url.path, request.method) is False:
+        # H164: any other method (HEAD, OPTIONS, PUT, DELETE, GET on the
+        # docs-session mint...) must be indistinguishable from a request to
+        # a path that does not exist, for owner and anonymous alike, so the
+        # routes cannot be told apart by their 405s. Route it as an unknown
+        # path and let everything below answer exactly as it would there.
+        request.scope["path"] = _UNKNOWN_PATH
+        request.scope["raw_path"] = _UNKNOWN_PATH.encode()
+        request.__dict__.pop("_url", None)  # Starlette caches request.url
     if request.method == "OPTIONS":
         return await call_next(request)
     path = request.url.path
@@ -176,6 +218,20 @@ async def auth_middleware(request: Request, call_next):
         if limited := await ratelimit.check_catch_all_ip_limit(request):
             return limited
         return await call_next(request)
+    if (
+        path in DOCS_COOKIE_PATHS
+        and not request.headers.get("Authorization", "").startswith("Bearer ")
+        and request.cookies.get("sorted_docs")
+    ):
+        # H164: a browser opening /docs sends no bearer header, only the
+        # docs-only cookie minted by POST /ops/docs-session. A VALID cookie
+        # reaches the route (which re-verifies it); anything else falls
+        # through below and is answered exactly as an unknown path is.
+        from app.routers.api_docs import docs_cookie_valid
+        if await docs_cookie_valid(request.cookies.get("sorted_docs")):
+            if limited := await ratelimit.check_catch_all_ip_limit(request):
+                return limited
+            return await call_next(request)
     if path in _OPEN_PATHS or (
         MCP_CONNECTOR_ENABLED
         and (path in _MCP_OPEN_PATHS or path.startswith(_MCP_OPEN_PREFIXES))

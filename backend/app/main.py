@@ -55,7 +55,7 @@ from app.routers import (
     goals, logos, finexer, income, behaviour, companion, cards, cycle, planned,
     checkpoints, card_terms, debt_plan as debt_plan_router, grow, can_i,
     commitments, spend_verdict, tax, allocations, money_shape,
-    penny_chip, penny_conversations, ops, ops_people, ops_people_subscription, admin_usage, admin_allowlist, billing as billing_router,
+    penny_chip, penny_conversations, ops, ops_people, ops_people_subscription, api_docs, admin_usage, admin_allowlist, billing as billing_router,
     mcp as mcp_router, oauth as oauth_router, broadcast as broadcast_router,
     diagnostics, uat_trial_reset, play_billing as play_billing_router, filed_transfers,
 )
@@ -130,6 +130,7 @@ def _routers(
         admin_usage.router,
         admin_allowlist.router,
         ops_people.router,
+        api_docs.router,
         ops_people_subscription.router,
         billing_router.router,
         play_billing_router.router,
@@ -186,15 +187,12 @@ def build_app(
             "mcp_only implies the connector, treating it as enabled for this instance."
         )
         mcp_connector_enabled = True
-    # Public API introspection (Swagger UI, ReDoc, raw OpenAPI schema) is off
-    # by default in every deployed environment (UAT and prod), since it
-    # leaks route/schema details to unauthenticated callers. Set
-    # ENABLE_API_DOCS=1 locally to browse them during development; never set
-    # it on the VPS or Railway.
-    if os.getenv("ENABLE_API_DOCS"):
-        built = FastAPI(title="Wealth Dashboard API")
-    else:
-        built = FastAPI(title="Wealth Dashboard API", docs_url=None, redoc_url=None, openapi_url=None)
+    # H164: API introspection (Swagger UI, ReDoc, the schema) is never
+    # registered by FastAPI itself. app.routers.api_docs serves /docs, /redoc
+    # and /openapi.json to the verified owner session only (404 for everyone
+    # else), in every environment. ENABLE_API_DOCS no longer opens them to
+    # anyone; it only still gates the dev-only TrueLayer test-callback route.
+    built = FastAPI(title="Wealth Dashboard API", docs_url=None, redoc_url=None, openapi_url=None)
 
     # F8: MCP_ORIGIN is added alongside API_PUBLIC_URL so the connector's
     # dedicated hostname is covered too. Browsers never call /mcp directly

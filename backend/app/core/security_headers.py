@@ -12,8 +12,8 @@ browser and is never meant to be embedded, so its Content-Security-Policy
 can be the strictest possible shape — `default-src 'none'` — unlike
 frontend/next.config.ts's CSP, which has to allow for an actual page
 (scripts, inline styles, images, same-origin fetches). The one exception
-is `/docs`/`/redoc`/`/openapi.json` (Swagger UI, ENABLE_API_DOCS-gated,
-must stay unset in production per docs/ops/ENV.md): those render actual
+is `/docs`/`/redoc`/`/openapi.json` (Swagger UI, served to the owner
+session only, H164): those render actual
 HTML with their own inline scripts/styles, so CSP is skipped there
 specifically rather than shipping a policy that would break Swagger UI
 the one time someone turns the flag on locally. Every other header still
@@ -40,6 +40,6 @@ async def security_headers_middleware(request: Request, call_next):
     response.headers["Permissions-Policy"] = _PERMISSIONS_POLICY
     # A route that sets its own Content-Security-Policy (G199: the mobile
     # sign-in hand-off page, which needs hashed inline style/script) keeps it.
-    if request.url.path not in _CSP_EXEMPT_PATHS and "content-security-policy" not in response.headers:
+    if not (request.url.path in _CSP_EXEMPT_PATHS and response.status_code == 200) and "content-security-policy" not in response.headers:
         response.headers["Content-Security-Policy"] = _CSP
     return response

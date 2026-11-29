@@ -694,7 +694,7 @@ store badges instead of the real dashboard, for any visitor who isn't
 signed in as the owner (`PRIMARY_EMAIL`, see `backend/app/core/config.py`).
 The owner can still sign in and use the full product on the web.
 
-Set this on the **Vercel production project** only. Leave it unset on UAT
+Set this on the **Vercel production project** only (it is set to `off` there as of H164, owner-only web app A10; it is a build-time flag, so it takes effect at the next production release). Leave it unset on UAT
 (this VPS) so the whole team keeps testing the real app there, and never set
 it for a mobile build; `frontend/scripts/build-mobile.sh` already forces
 `NEXT_PUBLIC_WEB_PRODUCT=on` on its own `next build`, so a Capacitor export
