@@ -179,7 +179,11 @@ def _owner_only_method_ok(path: str, method: str) -> bool | None:
     if path == DOCS_SESSION_PATH:
         return method == "POST"
     if path in OWNER_ONLY_PATHS or path.startswith(OWNER_ONLY_PREFIXES):
-        return method == "GET"
+        # A trailing slash would make Starlette redirect (307) to the real
+        # route, which an unknown path never does: treat it as unknown.
+        return method == "GET" and not path.endswith("/")
+    if path.rstrip("/") in OWNER_ONLY_PATHS and path.endswith("/"):
+        return False
     return None
 
 

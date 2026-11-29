@@ -379,3 +379,12 @@ def test_bad_query_does_not_reveal_route_to_non_owner(env, q):
         a = env.client.get("/ops/inspect/upcoming_overrides" + q, headers=headers)
         b = env.client.get("/nonexistent" + q, headers=headers)
         assert _shape(a) == _shape(b), (q, a.status_code, b.status_code)
+
+
+@pytest.mark.parametrize("path", ["/docs/", "/redoc/", "/openapi.json/", "/ops/inspect/", "/ops/inspect/upcoming_overrides/",
+                                  "/ops/docs-session/", "/docs//", "/ops/inspect//"])
+def test_trailing_slash_variants_look_unknown(env, monkeypatch, path):
+    for label, headers in _callers(env, monkeypatch) + [("owner", env.owner)]:
+        a = env.client.get(path, headers=headers, follow_redirects=False)
+        b = env.client.get("/nonexistent/", headers=headers, follow_redirects=False)
+        assert _shape(a) == _shape(b), (label, path, a.status_code, b.status_code)
