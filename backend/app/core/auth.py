@@ -39,8 +39,8 @@ _OPEN_PATHS = {"/health"}
 # are served to the owner session only and 404 for everyone else. They bypass
 # the bearer check below so an anonymous caller gets the same 404 as any
 # unknown path; the routes do their own owner check.
-OWNER_ONLY_PATHS = {"/docs", "/redoc", "/openapi.json", "/ops/docs-session"}
-OWNER_ONLY_PREFIXES = ("/ops/inspect",)
+OWNER_ONLY_PATHS = {"/docs", "/redoc", "/openapi.json", "/ops/docs-session", "/ops/inspect"}
+OWNER_ONLY_PREFIXES = ("/ops/inspect/",)
 DOCS_SESSION_PATH = "/ops/docs-session"
 
 # F2 discovery documents (RFC 8414 / RFC 9728), which must be readable by an

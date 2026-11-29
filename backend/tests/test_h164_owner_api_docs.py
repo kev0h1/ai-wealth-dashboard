@@ -241,3 +241,17 @@ def test_scrub_unit():
     out = api_docs.scrub({"a": [{"Authorization": "x", "ok": 1}], "e": "a@b.co", "user_id": "u", "d": {"d": {"d": {"d": {"d": {"d": {"d": {"d": 1}}}}}}}})
     assert out["a"][0] == {"Authorization": "[redacted]", "ok": 1}
     assert out["e"] == "a***@b.co" and "user_id" not in out
+
+
+def test_prefix_lookalike_paths_still_need_normal_auth(env):
+    # /ops/inspectXYZ is not an owner-only path: the normal bearer check applies.
+    assert env.client.get("/ops/inspector").status_code == 401
+    assert env.client.get("/ops/inspect/").status_code == 404
+
+
+def test_scrub_masks_ids_numbers_and_embedded_emails():
+    out = api_docs.scrub({"payer_account_id": "u@example.com:abcd1234", "note": "TO 12-34-56 12345678 ref bob@x.com",
+                          "date": "2026-11-01", "id": "z"})
+    assert out["payer_account_id"] == "...1234"
+    assert out["note"] == "TO [number] [number] ref bo***@x.com"
+    assert out["date"] == "2026-11-01" and out["id"] == "...z"

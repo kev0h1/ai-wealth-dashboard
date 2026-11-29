@@ -59,16 +59,18 @@ async def _owner_email(request: Request, *, allow_cookie: bool) -> str:
     elif allow_cookie:
         token = request.cookies.get(COOKIE_NAME)
     if not token or token.startswith(bot_credentials.TOKEN_PREFIX):
+        log.info("owner docs denied: %s %s (no usable token)", request.method, request.url.path)
         raise _not_found()
     try:
         user = await user_from_session_token(request, token)
-    except HTTPException:
-        raise _not_found()
     except Exception:
+        log.info("owner docs denied: %s %s (token rejected)", request.method, request.url.path)
         raise _not_found()
     owner = resolve_owner_email(user.get("email") or "")
     if not owner:
+        log.info("owner docs denied: %s %s (not the owner)", request.method, request.url.path)
         raise _not_found()
+    log.info("owner docs access: %s %s", request.method, request.url.path)
     return owner
 
 
@@ -120,8 +122,9 @@ _SECRET_KEY_RE = re.compile(
     r"iban|account_?number|sort_?code|pan\b|cvv|pin\b",
     re.IGNORECASE,
 )
-_EMAIL_RE = re.compile(r"[^@\s]+@[^@\s]+\.[^@\s]+")
-_ID_KEYS = {"_id", "id", "account_id", "connection_id", "transaction_id", "provider_id"}
+_ID_KEYS = {"_id", "id"}  # plus any key ending in "_id", see scrub()
+_DIGITS_RE = re.compile(r"(?<!\d)\d{2}-\d{2}-\d{2}(?!\d)|\d{8,}")
+_EMBEDDED_EMAIL_RE = re.compile(r"[^@\s,;:]+@[^@\s,;:]+\.[^@\s,;:]+")
 _DROP_KEYS = {"user_id", "uid", "email"}
 _MAX_DEPTH = 6
 _MAX_LIST = 50
@@ -149,7 +152,7 @@ def scrub(value: Any, depth: int = 0) -> Any:
                 continue
             if _SECRET_KEY_RE.search(ks):
                 out[ks] = "[redacted]"
-            elif ks in _ID_KEYS:
+            elif ks in _ID_KEYS or ks.lower().endswith("_id"):
                 out[ks] = _mask_id(v) if v is not None else None
             else:
                 out[ks] = scrub(v, depth + 1)
@@ -157,9 +160,9 @@ def scrub(value: Any, depth: int = 0) -> Any:
     if isinstance(value, (list, tuple, set)):
         return [scrub(v, depth + 1) for v in list(value)[:_MAX_LIST]]
     if isinstance(value, str):
-        if _EMAIL_RE.fullmatch(value.strip()):
-            return mask_email(value.strip())
-        return value[:_MAX_STR]
+        text = _EMBEDDED_EMAIL_RE.sub(lambda m: mask_email(m.group(0)), value[:_MAX_STR])
+        # Sort codes and long digit runs (account/card numbers) inside free text.
+        return _DIGITS_RE.sub("[number]", text)
     if isinstance(value, (int, float, bool)) or value is None:
         return value
     if hasattr(value, "isoformat"):
