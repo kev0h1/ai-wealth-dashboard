@@ -36,12 +36,14 @@ MCP_WWW_AUTHENTICATE = f'Bearer resource_metadata="{API_PUBLIC_URL}/.well-known/
 _OPEN_PATHS = {"/health"}
 
 # H164: Swagger, ReDoc and the schema, plus the read-only inspection routes,
-# are served to the owner session only and 404 for everyone else. They bypass
-# the bearer check below so an anonymous caller gets the same 404 as any
-# unknown path; the routes do their own owner check.
+# are owner-only. They are ordinary protected paths: callers without a valid
+# session get the same 401 an unknown path gets, a valid non-owner session
+# gets the route's own 404 (same as an unknown path), and only wrong METHODS
+# are rewritten to an unknown path (see auth_middleware).
 OWNER_ONLY_PATHS = {"/docs", "/redoc", "/openapi.json", "/ops/docs-session", "/ops/inspect"}
 OWNER_ONLY_PREFIXES = ("/ops/inspect/",)
 DOCS_SESSION_PATH = "/ops/docs-session"
+DOCS_COOKIE_PATHS = {"/docs", "/redoc", "/openapi.json"}
 _UNKNOWN_PATH = "/__h164_unknown__"
 
 # F2 discovery documents (RFC 8414 / RFC 9728), which must be readable by an
@@ -212,16 +214,20 @@ async def auth_middleware(request: Request, call_next):
         if limited := await ratelimit.check_catch_all_ip_limit(request):
             return limited
         return await call_next(request)
-    if path in OWNER_ONLY_PATHS or path.startswith(OWNER_ONLY_PREFIXES):
-        # H164: owner-only docs and inspection answer 404 to everyone who is
-        # not the verified owner, so the middleware must not 401 an anonymous
-        # caller first (that would disclose the route exists). The routes
-        # themselves (app.routers.api_docs) do the owner check; here only
-        # the IP catch-all limit applies, and anything but GET (the one
-        # POST that mints the docs cookie aside) is a plain 404.
-        if limited := await ratelimit.check_catch_all_ip_limit(request):
-            return limited
-        return await call_next(request)
+    if (
+        path in DOCS_COOKIE_PATHS
+        and not request.headers.get("Authorization", "").startswith("Bearer ")
+        and request.cookies.get("sorted_docs")
+    ):
+        # H164: a browser opening /docs sends no bearer header, only the
+        # docs-only cookie minted by POST /ops/docs-session. A VALID cookie
+        # reaches the route (which re-verifies it); anything else falls
+        # through below and is answered exactly as an unknown path is.
+        from app.routers.api_docs import docs_cookie_valid
+        if await docs_cookie_valid(request.cookies.get("sorted_docs")):
+            if limited := await ratelimit.check_catch_all_ip_limit(request):
+                return limited
+            return await call_next(request)
     if path in _OPEN_PATHS or (
         MCP_CONNECTOR_ENABLED
         and (path in _MCP_OPEN_PATHS or path.startswith(_MCP_OPEN_PREFIXES))

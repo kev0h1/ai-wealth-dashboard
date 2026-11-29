@@ -97,15 +97,56 @@ def _anon_variants(env):
     ]
 
 
-@pytest.mark.parametrize("path", DOC_PATHS + INSPECT)
-def test_everyone_but_owner_gets_404(env, path):
-    for headers in _anon_variants(env):
-        r = env.client.get(path, headers=headers)
-        assert r.status_code == 404, (path, headers, r.status_code)
-        assert r.json() == {"detail": "Not Found"}
-    # a stolen-looking cookie is not accepted either
+_HDRS = ("content-type", "content-security-policy", "www-authenticate", "allow", "cache-control")
+
+
+def _shape(r):
+    return (r.status_code, r.content, {h: r.headers.get(h) for h in _HDRS})
+
+
+def _callers(env, monkeypatch):
+    """Every non-owner caller type, as (label, headers, setup)."""
+    return [
+        ("anonymous", {}),
+        ("garbage", {"Authorization": "Bearer garbage"}),
+        ("non-owner", _bearer("someone@example.com")),
+        ("bot", {"Authorization": "Bearer sorted_bot_x"}),
+        ("oauth", {"Authorization": "Bearer sorted_at_abc"}),
+    ]
+
+
+@pytest.mark.parametrize("path", DOC_PATHS + INSPECT + ["/ops/docs-session"])
+def test_non_owner_matches_unknown_path_exactly(env, monkeypatch, path):
+    for label, headers in _callers(env, monkeypatch):
+        a = env.client.get(path, headers=headers)
+        b = env.client.get("/nonexistent", headers=headers)
+        if path not in ("/ops/inspect/not_a_collection", "/ops/inspect/preferences", "/ops/inspect/users") or True:
+            assert _shape(a) == _shape(b), (label, path, a.status_code, b.status_code)
+
+
+@pytest.mark.parametrize("path", DOC_PATHS + ["/ops/inspect", "/ops/inspect/upcoming_overrides"])
+def test_revoked_session_matches_unknown_path(env, monkeypatch, path):
+    import app.core.auth as auth_mod
+
+    async def revoked(email, issued):
+        return True
+    monkeypatch.setattr(auth_mod, "is_revoked", revoked)
+    a = env.client.get(path, headers=env.owner)
+    b = env.client.get("/nonexistent", headers=env.owner)
+    assert _shape(a) == _shape(b)
+
+
+def test_docs_session_post_matches_unknown_path(env, monkeypatch):
+    for label, headers in _callers(env, monkeypatch):
+        a = env.client.post("/ops/docs-session", headers=headers)
+        b = env.client.post("/nonexistent", headers=headers)
+        assert _shape(a) == _shape(b), (label, a.status_code, b.status_code)
+
+
+def test_bad_cookie_matches_unknown_path(env):
     env.client.cookies.set(api_docs.COOKIE_NAME, "junk")
-    assert env.client.get("/docs").status_code == 404
+    for p in DOC_PATHS:
+        assert _shape(env.client.get(p)) == _shape(env.client.get("/nonexistent"))
     env.client.cookies.clear()
 
 
@@ -128,14 +169,9 @@ def test_cookie_flow_serves_docs_only(env):
     assert env.client.get("/docs").status_code == 200
     assert env.client.get("/openapi.json").status_code == 200
     # the cookie never authorises inspection
-    assert env.client.get("/ops/inspect/upcoming_overrides").status_code == 404
+    assert env.client.get("/ops/inspect/upcoming_overrides").status_code == 401
     env.client.cookies.clear()
     assert cookie is not None
-
-
-def test_docs_session_refused_to_non_owner(env):
-    for headers in _anon_variants(env):
-        assert env.client.post("/ops/docs-session", headers=headers).status_code == 404
 
 
 @pytest.mark.parametrize("method", ["POST", "PUT", "PATCH", "DELETE"])
@@ -233,8 +269,9 @@ def test_enable_api_docs_does_not_open_docs(env, monkeypatch):
     from fastapi.testclient import TestClient
     c = TestClient(main_module.build_app(True))
     for p in DOC_PATHS:
-        assert c.get(p).status_code == 404
-        assert c.get(p, headers=_bearer("someone@example.com")).status_code == 404
+        assert _shape(c.get(p)) == _shape(c.get("/nonexistent"))
+        h = _bearer("someone@example.com")
+        assert _shape(c.get(p, headers=h)) == _shape(c.get("/nonexistent", headers=h))
 
 
 def test_scrub_unit():
@@ -246,7 +283,7 @@ def test_scrub_unit():
 def test_prefix_lookalike_paths_still_need_normal_auth(env):
     # /ops/inspectXYZ is not an owner-only path: the normal bearer check applies.
     assert env.client.get("/ops/inspector").status_code == 401
-    assert env.client.get("/ops/inspect/").status_code == 404
+    assert _shape(env.client.get("/ops/inspect/")) == _shape(env.client.get("/nonexistent"))
 
 
 def test_scrub_masks_ids_numbers_and_embedded_emails():
@@ -303,7 +340,7 @@ def test_docs_token_is_not_a_session_bearer(env):
 def test_session_token_is_not_a_docs_token(env):
     sess = env.owner["Authorization"][7:]
     env.client.cookies.set(api_docs.COOKIE_NAME, sess)
-    assert env.client.get("/docs").status_code == 404
+    assert _shape(env.client.get("/docs")) == _shape(env.client.get("/nonexistent"))
     env.client.cookies.clear()
 
 
@@ -312,7 +349,7 @@ def test_expired_docs_token_refused(env, monkeypatch):
     env.client.cookies.set(api_docs.COOKIE_NAME, tok)
     assert env.client.get("/docs").status_code == 200
     monkeypatch.setattr(api_docs, "COOKIE_MAX_AGE", -1)
-    assert env.client.get("/docs").status_code == 404
+    assert _shape(env.client.get("/docs")) == _shape(env.client.get("/nonexistent"))
     env.client.cookies.clear()
 
 
@@ -324,7 +361,7 @@ def test_docs_token_refused_after_session_revoked(env, monkeypatch):
     async def revoked(email, issued):
         return True
     monkeypatch.setattr(api_docs, "is_revoked", revoked)
-    assert env.client.get("/docs").status_code == 404
+    assert _shape(env.client.get("/docs")) == _shape(env.client.get("/nonexistent"))
     monkeypatch.undo()
     env.client.cookies.clear()
 

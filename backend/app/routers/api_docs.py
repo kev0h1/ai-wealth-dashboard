@@ -70,6 +70,13 @@ async def _verify_docs_cookie(token: str) -> str:
     return email
 
 
+async def docs_cookie_valid(token: str) -> bool:
+    try:
+        return bool(resolve_owner_email(await _verify_docs_cookie(token)))
+    except Exception:
+        return False
+
+
 async def _require_owner_email(request: Request, *, allow_cookie: bool) -> str:
     """Return the owner's canonical email or raise a plain 404."""
     token: Optional[str] = None
