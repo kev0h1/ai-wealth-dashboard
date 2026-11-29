@@ -3972,8 +3972,7 @@ async def clear_override(body: dict, user: dict = Depends(current_user)):
     if not date_str:
         raise HTTPException(400, "date required")
     # G502: also clears overrides saved before stable ids, whose date was a display date near this one.
-    saved = await upcoming_overrides_col.find({"uid": uid, "key": key}).to_list(None)
-    dates = resolve_clear_dates(date_str, [str(o.get("date") or "") for o in saved])
+    dates = resolve_clear_dates(date_str)
     await upcoming_overrides_col.delete_many({"uid": uid, "key": key, "date": {"$in": dates}})
     await _refresh_after_override(uid)
     return {"ok": True}

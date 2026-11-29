@@ -624,6 +624,7 @@ def test_movement_and_real_bill_share_one_canonical_move_card():
             "label": "Kevin Maingi Hsbc",
             "amount": 82,
             "key": "KEVIN MAINGI HSBC FT",
+            "occurrence_id": "2026-08-18",
             "expected_date": "2026-08-18",
             "days_past_due": 9,
             "can_skip": True,

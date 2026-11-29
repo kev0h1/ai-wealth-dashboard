@@ -99,4 +99,5 @@ def test_other_series_overrides_are_ignored():
 
 
 def test_clear_dates_include_legacy_neighbours_only():
-    assert resolve_clear_dates("2026-11-28", ["2026-11-28", "2026-11-30", "2026-12-28"]) == ["2026-11-28", "2026-11-30"]
+    dates = resolve_clear_dates("2026-11-28")
+    assert "2026-11-28" in dates and "2026-11-30" in dates and "2026-12-28" not in dates

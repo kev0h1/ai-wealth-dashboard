@@ -169,6 +169,7 @@
         "kind": "movement",
         "name": "SAVER STANDING ORDER",
         "observed_pending": false,
+        "occurrence_id": "2026-11-26",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -197,6 +198,7 @@
         "kind": "movement",
         "name": "SAVER STANDING ORDER",
         "observed_pending": false,
+        "occurrence_id": "2026-12-26",
         "original_date": "2026-12-26",
         "pending": false,
         "rule_label": null

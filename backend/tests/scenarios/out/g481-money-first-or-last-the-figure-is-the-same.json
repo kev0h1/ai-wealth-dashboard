@@ -70,6 +70,7 @@
         "kind": "commitment",
         "name": "HOMEBRIDGE HOUSING",
         "observed_pending": false,
+        "occurrence_id": "2026-11-23",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -98,6 +99,7 @@
         "kind": "commitment",
         "name": "HOMEBRIDGE HOUSING",
         "observed_pending": false,
+        "occurrence_id": "2026-12-23",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -126,6 +128,7 @@
         "income_history": null,
         "monthly_anchor": null,
         "name": "transfer|other-bank::acc-hb",
+        "occurrence_id": "2026-11-22",
         "occurrences": 2,
         "rule_label": null,
         "source": null,
@@ -152,6 +155,7 @@
         "income_history": null,
         "monthly_anchor": null,
         "name": "transfer|other-bank::acc-hb",
+        "occurrence_id": "2026-12-22",
         "occurrences": 2,
         "rule_label": null,
         "source": null,

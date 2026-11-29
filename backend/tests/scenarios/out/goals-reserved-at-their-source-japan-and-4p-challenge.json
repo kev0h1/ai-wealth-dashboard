@@ -192,6 +192,7 @@
         "kind": "commitment",
         "name": "MORTGAGE",
         "observed_pending": false,
+        "occurrence_id": "2026-11-02",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -220,6 +221,7 @@
         "kind": "commitment",
         "name": "GYM",
         "observed_pending": false,
+        "occurrence_id": "2026-11-10",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -248,6 +250,7 @@
         "kind": "commitment",
         "name": "MORTGAGE",
         "observed_pending": false,
+        "occurrence_id": "2026-12-02",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -277,6 +280,7 @@
         "income_history": null,
         "monthly_anchor": null,
         "name": "acme|payroll::acc-prem",
+        "occurrence_id": "2026-10-30",
         "occurrences": 4,
         "rule_label": null,
         "source": null,
@@ -305,6 +309,7 @@
         "income_history": null,
         "monthly_anchor": null,
         "name": "acme|payroll::acc-prem",
+        "occurrence_id": "2026-11-30",
         "occurrences": 4,
         "rule_label": null,
         "source": null,

@@ -95,6 +95,7 @@
         "kind": "commitment",
         "name": "RENT SHARE",
         "observed_pending": false,
+        "occurrence_id": "2026-11-21",
         "original_date": "2026-11-21",
         "pending": false,
         "rule_label": null
@@ -123,6 +124,7 @@
         "kind": "commitment",
         "name": "RENT SHARE",
         "observed_pending": false,
+        "occurrence_id": "2026-12-21",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -151,6 +153,7 @@
         "income_history": null,
         "monthly_anchor": null,
         "name": "side|income::acc-md",
+        "occurrence_id": "2026-11-24",
         "occurrences": 2,
         "rule_label": null,
         "source": null,
@@ -177,6 +180,7 @@
         "income_history": null,
         "monthly_anchor": null,
         "name": "side|income::acc-md",
+        "occurrence_id": "2026-12-24",
         "occurrences": 2,
         "rule_label": null,
         "source": null,

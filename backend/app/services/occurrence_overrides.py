@@ -152,15 +152,11 @@ def resolve_series_occurrences(
 
 
 
-def resolve_clear_dates(occurrence_id: str, saved_dates: list[str]) -> list[str]:
-    """Saved override dates that clear-override should delete for one occurrence: its exact id,
-    plus legacy dates within the compatibility tolerance (saved before stable ids existed)."""
+def resolve_clear_dates(occurrence_id: str) -> list[str]:
+    """Saved override dates that clear-override deletes for one occurrence: its exact id, plus
+    the dates within the compatibility tolerance (saved before stable ids existed, under a
+    working-day display date). No read is needed, the caller deletes with `$in`."""
     target = _parse(occurrence_id)
-    out = {occurrence_id}
     if target is None:
-        return sorted(out)
-    for sd in saved_dates:
-        d = _parse(sd)
-        if d is not None and abs((d - target).days) <= LEGACY_TOLERANCE_DAYS:
-            out.add(sd)
-    return sorted(out)
+        return [occurrence_id]
+    return [(target + timedelta(days=n)).isoformat() for n in range(-LEGACY_TOLERANCE_DAYS, LEGACY_TOLERANCE_DAYS + 1)]

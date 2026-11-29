@@ -31,7 +31,7 @@ class _Col:
 
     @staticmethod
     def _m(doc, q):
-        return all(doc.get(k) == v for k, v in q.items())
+        return all((doc.get(k) in v["$in"]) if isinstance(v, dict) and "$in" in v else doc.get(k) == v for k, v in q.items())
 
     async def find_one(self, q=None, projection=None):
         return next((d for d in self.docs if self._m(d, q or {})), None)

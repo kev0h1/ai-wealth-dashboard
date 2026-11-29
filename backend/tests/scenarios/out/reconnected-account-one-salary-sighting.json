@@ -118,6 +118,7 @@
         "kind": "commitment",
         "name": "MORTGAGE HSBC",
         "observed_pending": false,
+        "occurrence_id": "2026-10-16",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -144,6 +145,7 @@
         "income_history": null,
         "monthly_anchor": null,
         "name": "acme|payroll::acc-bc",
+        "occurrence_id": "2026-10-15",
         "occurrences": 1,
         "rule_label": null,
         "source": null,
