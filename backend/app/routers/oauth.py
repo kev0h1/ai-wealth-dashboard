@@ -253,7 +253,7 @@ async def register_client(body: dict):
     # identity: the stored name is the verified allowlist name anyway.
     grant_types = ["authorization_code", "refresh_token"]
     registration_key = _registration_key(verified.allowlist_id, redirect_uris)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(timezone.utc)  # naive-ok: tz-aware UTC persisted expiry timestamp
     new_id = secrets.token_urlsafe(16)
     set_on_insert = {
         "_id": new_id,
