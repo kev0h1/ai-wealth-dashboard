@@ -50,7 +50,7 @@ def _not_found() -> HTTPException:
     return HTTPException(404, "Not Found")
 
 
-async def _owner_email(request: Request, *, allow_cookie: bool) -> str:
+async def _require_owner_email(request: Request, *, allow_cookie: bool) -> str:
     """Return the owner's canonical email or raise a plain 404."""
     token: Optional[str] = None
     auth = request.headers.get("Authorization", "")
@@ -78,19 +78,19 @@ async def _owner_email(request: Request, *, allow_cookie: bool) -> str:
 
 @router.get("/docs", include_in_schema=False)
 async def swagger_ui(request: Request):
-    await _owner_email(request, allow_cookie=True)
+    await _require_owner_email(request, allow_cookie=True)
     return get_swagger_ui_html(openapi_url="/openapi.json", title="Wealth Dashboard API")
 
 
 @router.get("/redoc", include_in_schema=False)
 async def redoc_ui(request: Request):
-    await _owner_email(request, allow_cookie=True)
+    await _require_owner_email(request, allow_cookie=True)
     return get_redoc_html(openapi_url="/openapi.json", title="Wealth Dashboard API")
 
 
 @router.get("/openapi.json", include_in_schema=False)
 async def openapi_schema(request: Request):
-    await _owner_email(request, allow_cookie=True)
+    await _require_owner_email(request, allow_cookie=True)
     schema = dict(request.app.openapi())
     # Browser "Authorize" support for the inspection routes in Swagger.
     comps = schema.setdefault("components", {}).setdefault("securitySchemes", {})
@@ -102,7 +102,7 @@ async def openapi_schema(request: Request):
 @router.post(DOCS_SESSION_PATH, include_in_schema=False)
 async def docs_session(request: Request, response: Response):
     """Owner-only: set the short-lived cookie the docs pages read."""
-    await _owner_email(request, allow_cookie=False)
+    await _require_owner_email(request, allow_cookie=False)
     token = request.headers["Authorization"][7:]
     out = JSONResponse({"ok": True, "docs": "/docs", "redoc": "/redoc", "expires_in": COOKIE_MAX_AGE})
     out.set_cookie(
@@ -219,7 +219,7 @@ async def _rate_limit(owner: str) -> None:
 
 @router.get("/ops/inspect")
 async def inspect_index(request: Request):
-    owner = await _owner_email(request, allow_cookie=False)
+    owner = await _require_owner_email(request, allow_cookie=False)
     await _rate_limit(owner)
     return {"collections": sorted(COLLECTIONS), "max_limit": MAX_LIMIT}
 
@@ -236,7 +236,7 @@ async def inspect_collection(
     from_date: Optional[str] = Query(None, max_length=10),
     to_date: Optional[str] = Query(None, max_length=10),
 ):
-    owner = await _owner_email(request, allow_cookie=False)
+    owner = await _require_owner_email(request, allow_cookie=False)
     spec = COLLECTIONS.get(collection)
     if spec is None:
         raise _not_found()
