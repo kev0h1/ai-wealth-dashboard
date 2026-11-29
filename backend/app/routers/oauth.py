@@ -52,6 +52,7 @@ import secrets
 import urllib.parse
 from datetime import datetime, timedelta, timezone
 
+from pymongo.errors import DuplicateKeyError
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from fastapi.responses import JSONResponse, RedirectResponse
 
@@ -81,6 +82,30 @@ SCOPE_DESCRIPTIONS: dict[str, str] = {
 ACCESS_TOKEN_TTL = 3600            # 1 hour
 REFRESH_TOKEN_TTL = 30 * 24 * 3600  # 30 days
 CODE_TTL = 300                      # 5 minutes
+# F31 (F26-L1): a registration that never reaches a consent code or a token
+# is removed this long after it was created (or last re-registered), by the
+# TTL index on `unused_expires_at` in app/main.py. Thirty days: far longer
+# than any real connect flow (code TTL is 5 minutes), long enough that an
+# assistant which caches its client_id and is connected weeks later still
+# works, and short enough that unauthenticated registrations cannot
+# accumulate. Identical registrations are also de-duplicated, so storage is
+# one document per assistant/redirect set regardless.
+UNUSED_CLIENT_TTL = timedelta(days=30)
+
+
+def _registration_key(allowlist_id: str, redirect_uris: list) -> str:
+    """Identity of a registration: the allowlisted assistant plus the exact
+    set of redirect URIs (order and duplicates ignored)."""
+    material = allowlist_id + "\n" + "\n".join(sorted(set(redirect_uris)))
+    return hashlib.sha256(material.encode()).hexdigest()
+
+
+async def _mark_client_in_use(client_id: str) -> None:
+    """Drop the unused-registration expiry: once a consent code or token
+    exists for a client, the TTL index must never reap it."""
+    await oauth_clients_col.update_one(
+        {"_id": client_id}, {"$unset": {"unused_expires_at": ""}},
+    )
 
 
 def _hash(value: str) -> str:
@@ -217,11 +242,22 @@ async def register_client(body: dict):
         )
     client_name = verified.name
 
-    client_id = secrets.token_urlsafe(16)
+    # F31 (F26-L1): an identical registration reuses the existing client.
+    # Identical means the same allowlisted assistant (allowlist_id) AND the
+    # same set of redirect_uris (exact strings, order and duplicates
+    # ignored). Clients are public (token_endpoint_auth_method "none", PKCE
+    # is the whole defence): there is no client secret to leak, and the
+    # response holds only the public client_id, the verified name and the
+    # caller's own redirect URIs, so handing one caller another caller's
+    # client_id grants nothing. Name and software_id are not part of the
+    # identity: the stored name is the verified allowlist name anyway.
     grant_types = ["authorization_code", "refresh_token"]
-    doc = {
-        "_id": client_id,
-        "client_id": client_id,
+    registration_key = _registration_key(verified.allowlist_id, redirect_uris)
+    now = datetime.now(timezone.utc)  # naive-ok: tz-aware UTC persisted expiry timestamp
+    new_id = secrets.token_urlsafe(16)
+    set_on_insert = {
+        "_id": new_id,
+        "client_id": new_id,
         "client_name": client_name,
         "reported_client_name": reported_name,
         "allowlist_id": verified.allowlist_id,
@@ -229,9 +265,27 @@ async def register_client(body: dict):
         "token_endpoint_auth_method": "none",
         "grant_types": grant_types,
         "software_id": software_id,
-        "created_at": datetime.now(timezone.utc),
+        "created_at": now,
     }
-    await oauth_clients_col.insert_one(doc)
+    doc = await oauth_clients_col.find_one({"registration_key": registration_key})
+    if doc is None:
+        # `registration_key` has a unique partial index, so two concurrent
+        # identical registrations cannot both insert: the loser re-reads.
+        set_on_insert["registration_key"] = registration_key
+        set_on_insert["unused_expires_at"] = now + UNUSED_CLIENT_TTL
+        try:
+            await oauth_clients_col.insert_one(set_on_insert)
+            doc = set_on_insert
+        except DuplicateKeyError:
+            doc = await oauth_clients_col.find_one({"registration_key": registration_key})
+    client_id = doc["client_id"]
+    # A reused registration that has still never obtained a token has its
+    # expiry pushed out (see UNUSED_CLIENT_TTL); one already in use has no
+    # expiry field and is left alone.
+    await oauth_clients_col.update_one(
+        {"_id": client_id, "unused_expires_at": {"$exists": True}},
+        {"$set": {"unused_expires_at": now + UNUSED_CLIENT_TTL}},
+    )
     return {
         "client_id": client_id,
         "client_name": client_name,
@@ -365,6 +419,7 @@ async def decide_oauth_request(body: dict, user: dict = Depends(current_user)):
 
     code = secrets.token_urlsafe(32)
     now = datetime.now(timezone.utc)
+    await _mark_client_in_use(data["client_id"])
     await oauth_codes_col.insert_one({
         "_id": _hash(code),
         "client_id": data["client_id"],
@@ -387,6 +442,7 @@ async def _issue_token_pair(
     origin_code_hash: str | None, rotated_from: str | None = None,
 ) -> dict:
     now = datetime.now(timezone.utc)
+    await _mark_client_in_use(client_id)
     pair_id = secrets.token_hex(16)
     access_token = "sorted_at_" + secrets.token_urlsafe(32)
     refresh_token = "sorted_rt_" + secrets.token_urlsafe(32)

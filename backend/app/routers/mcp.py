@@ -47,6 +47,7 @@ from app.core.auth import MCP_WWW_AUTHENTICATE, current_user
 from app.core.config import (
     MCP_BURST_PER_MINUTE,
     MCP_CHEAP_METHOD_PER_MINUTE,
+    MCP_CLIENT_BURST_PER_MINUTE,
     MCP_DAILY_SOFT_CAP,
 )
 from app.core.ratelimit import check_keyed_limit
@@ -189,9 +190,16 @@ _daily_local_hits: dict[str, int] = defaultdict(int)
 
 
 def _mcp_principal_key(principal: dict) -> str:
-    """Rate-limit bucket key for a principal: the OAuth client_id when
-    present, else the session/OAuth uid."""
-    return principal.get("client_id") or principal.get("uid") or "unknown"
+    """Rate-limit bucket key for a principal. F31 (F26-I2): an OAuth
+    principal is keyed by client_id AND uid together, so users who share one
+    assistant (one client_id) each get their own allowance; a session
+    principal is keyed by uid alone. client_ids are urlsafe base64, which
+    never contains ":", so the two shapes cannot collide."""
+    uid = principal.get("uid")
+    client_id = principal.get("client_id")
+    if client_id and uid:
+        return f"{client_id}:{uid}"
+    return client_id or uid or "unknown"
 
 
 async def _check_mcp_daily_cap(key: str, limit: int) -> int | None:
@@ -287,6 +295,15 @@ async def check_mcp_principal_limit(principal: dict, msg: dict) -> JSONResponse 
     retry_after = await check_keyed_limit(f"mcp:burst:{key}", MCP_BURST_PER_MINUTE, 60)
     if retry_after is not None:
         return _mcp_rate_limited_response(msg_id, "burst", retry_after, MCP_BURST_PER_MINUTE)
+
+    # F31: overall ceiling per client across all of its users.
+    client_id = principal.get("client_id")
+    if client_id:
+        retry_after = await check_keyed_limit(
+            f"mcp:clientburst:{client_id}", MCP_CLIENT_BURST_PER_MINUTE, 60,
+        )
+        if retry_after is not None:
+            return _mcp_rate_limited_response(msg_id, "burst", retry_after, MCP_CLIENT_BURST_PER_MINUTE)
 
     daily_retry_after = await _check_mcp_daily_cap(key, MCP_DAILY_SOFT_CAP)
     if daily_retry_after is not None:
