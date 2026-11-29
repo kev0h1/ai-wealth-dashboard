@@ -196,6 +196,8 @@ export type UpcomingBill = {
   rule_label?: string | null;
   pending?: boolean;
   original_date?: string | null;
+  /** G502: the raw predicted date, stable across edits. Edit, dismiss and clear send this, never a moved or display date. */
+  occurrence_id?: string | null;
   planned?: boolean;
   planned_id?: string;
   days_past_due?: number;
@@ -1728,6 +1730,8 @@ export type PlanDestBill = {
   key?: string;
   /** ISO date for this individual payment, rather than the plan's earliest date. */
   expected_date?: string | null;
+  /** G502: stable occurrence id that skip sends. */
+  occurrence_id?: string | null;
   days_past_due?: number;
   /** Only overdue own-transfer occurrences expose the per-month skip action. */
   can_skip?: boolean;
@@ -1921,6 +1925,8 @@ export type UnfundedMoveEntry = {
   label: string;
   amount: number;
   expected_date: string | null;
+  /** G502: stable occurrence id that skip sends (falls back to expected_date for older responses). */
+  occurrence_id?: string | null;
   days_past_due: number;
   source_account_id: string;
   source_name: string;

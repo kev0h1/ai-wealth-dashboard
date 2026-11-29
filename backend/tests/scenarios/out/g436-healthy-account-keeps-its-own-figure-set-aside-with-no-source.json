@@ -192,6 +192,7 @@
         "kind": "commitment",
         "name": "COUNCIL TAX",
         "observed_pending": false,
+        "occurrence_id": "2026-11-12",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -220,6 +221,7 @@
         "kind": "discretionary",
         "name": "GYM MEMBERSHIP",
         "observed_pending": false,
+        "occurrence_id": "2026-11-13",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -248,6 +250,7 @@
         "kind": "commitment",
         "name": "BROADBAND",
         "observed_pending": false,
+        "occurrence_id": "2026-11-16",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -276,6 +279,7 @@
         "kind": "commitment",
         "name": "HOME INSURANCE",
         "observed_pending": false,
+        "occurrence_id": "2026-11-18",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -304,6 +308,7 @@
         "kind": "commitment",
         "name": "COUNCIL TAX",
         "observed_pending": false,
+        "occurrence_id": "2026-12-12",
         "original_date": "2026-12-12",
         "pending": false,
         "rule_label": null
@@ -332,6 +337,7 @@
         "kind": "discretionary",
         "name": "GYM MEMBERSHIP",
         "observed_pending": false,
+        "occurrence_id": "2026-12-13",
         "original_date": "2026-12-13",
         "pending": false,
         "rule_label": null

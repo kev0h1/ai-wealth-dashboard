@@ -1,0 +1,81 @@
+{
+  "name": "G502 dismissing the re-anchored row by its stable id removes it and nothing else",
+  "today": "2026-11-30",
+  "pay_period_config": {
+    "type": "last_friday"
+  },
+  "confirmed_income_streams": [],
+  "accounts": [
+    {
+      "_id": "acc-bc",
+      "name": "Example Current",
+      "provider": "barclays",
+      "type": "BANK",
+      "subtype": "TRANSACTION",
+      "balance": 1500.0,
+      "currency": "GBP",
+      "status": "connected",
+      "include_in_safe_to_spend": true
+    }
+  ],
+  "manual_accounts": [],
+  "cashflow_cache": {
+    "recurring_spend": [
+      {
+        "key": "MAIN G TO REGULAR SAVER",
+        "avg_amount": 400.0,
+        "avg_interval": 30,
+        "next_date": "2026-11-30",
+        "account_id": "acc-bc",
+        "account_name": "Example Current",
+        "account_bank": "barclays",
+        "account_balance": 1500.0,
+        "is_credit_card": false,
+        "category": "Bills"
+      }
+    ],
+    "recurring_income": [],
+    "bnpl_commitments": [],
+    "avg_daily_spend": 0
+  },
+  "transactions": [],
+  "commitments": [],
+  "allocations": [],
+  "card_terms": [],
+  "expected": {
+    "left_to_spend": 1500.0,
+    "accounts": {
+      "acc-bc": {
+        "spend_from": 1500.0,
+        "after_payments": 1500.0,
+        "low_point": 1500.0,
+        "verdict": "covered"
+      }
+    },
+    "cover_plan": {
+      "moves_total": 0,
+      "moves": []
+    },
+    "payday_plan": null,
+    "at_risk_count": 0,
+    "notes": "Same series and edit as g502-this-and-future-reanchors-month-end-series-shows-once, then the user dismisses the row shown on 1 Dec. The dismissal carries the row's stable id, its raw predicted date 30 Nov (not the moved date), so it removes that occurrence: no bill left in the window, 1,500 everywhere, at risk 0. The 31 Dec occurrence is outside the window and untouched."
+  },
+  "upcoming_overrides": [
+    {
+      "key": "MAIN G TO REGULAR SAVER",
+      "scope": "future",
+      "date": "2026-10-30",
+      "new_date": "2026-11-01",
+      "skip": false,
+      "new_amount": null
+    },
+    {
+      "key": "MAIN G TO REGULAR SAVER",
+      "scope": "one",
+      "date": "2026-11-30",
+      "skip": true,
+      "new_date": null,
+      "new_amount": null
+    }
+  ]
+}

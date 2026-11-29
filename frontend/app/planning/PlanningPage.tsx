@@ -573,7 +573,7 @@ export default function PlanningPage() {
   }
 
   function skipOccurrence(item: CashflowData["upcoming_bills"][0]) {
-    const dateKey = item.original_date ?? item.expected_date;
+    const dateKey = item.occurrence_id ?? item.original_date ?? item.expected_date; // G502
     // The detail sheet shows progress and a retryable failure. Remove the
     // occurrence only after confirmation, so a failed request cannot alter
     // forecast ordering or roll back a different simultaneous dismissal.
@@ -853,7 +853,7 @@ export default function PlanningPage() {
           const detailId = isPlanned ? `planned:${item.planned_id}` : `${item.type}:${item.name}:${item.original_date ?? item.expected_date}:${item.sourceIndex}:${isSettling ? "settling" : "expected"}`;
           paymentDetails.push({
             id: detailId, model, source: item.source,
-            editor: { name: item.name, amount: item.amount, expected_date: item.expected_date, original_date: item.original_date, type: item.type, edited: item.edited, rule_label: item.rule_label },
+            editor: { name: item.name, amount: item.amount, expected_date: item.expected_date, original_date: item.original_date, occurrence_id: item.occurrence_id, type: item.type, edited: item.edited, rule_label: item.rule_label },
             planned: isPlanned ? { id: item.planned_id!, name: item.name, amount: item.amount, date: item.expected_date, account_id: item.account_id ?? null } : undefined,
             cardId: item.type === "bill" && !isPlanned && item.is_card_repayment && item.card_dest_account_id && (item.amount_basis === "statement_estimate" || item.amount_basis === "user_entered" || item.amount_basis === "statement_unknown") ? item.card_dest_account_id : undefined,
             skip: canDismissUpcomingOccurrence(model) ? () => skipOccurrence(item) : undefined,

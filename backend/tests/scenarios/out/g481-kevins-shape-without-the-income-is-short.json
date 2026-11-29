@@ -70,6 +70,7 @@
         "kind": "commitment",
         "name": "HOMEBRIDGE HOUSING",
         "observed_pending": false,
+        "occurrence_id": "2026-11-23",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -98,6 +99,7 @@
         "kind": "commitment",
         "name": "HOMEBRIDGE HOUSING",
         "observed_pending": false,
+        "occurrence_id": "2026-12-23",
         "original_date": null,
         "pending": false,
         "rule_label": null

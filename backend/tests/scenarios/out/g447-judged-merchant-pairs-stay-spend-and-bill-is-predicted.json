@@ -95,6 +95,7 @@
         "kind": "commitment",
         "name": "EE LIMITED",
         "observed_pending": false,
+        "occurrence_id": "2026-11-06",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -123,6 +124,7 @@
         "kind": "discretionary",
         "name": "NOBILITY HEALTH",
         "observed_pending": false,
+        "occurrence_id": "2026-11-12",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -151,6 +153,7 @@
         "kind": "commitment",
         "name": "EE LIMITED",
         "observed_pending": false,
+        "occurrence_id": "2026-12-06",
         "original_date": "2026-12-06",
         "pending": false,
         "rule_label": null

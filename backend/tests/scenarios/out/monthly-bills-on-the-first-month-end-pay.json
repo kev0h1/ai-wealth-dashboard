@@ -95,6 +95,7 @@
         "kind": "discretionary",
         "name": "GYM MEMBERSHIP",
         "observed_pending": false,
+        "occurrence_id": "2026-10-12",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -123,6 +124,7 @@
         "kind": "commitment",
         "name": "BROADBAND",
         "observed_pending": false,
+        "occurrence_id": "2026-10-15",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -151,6 +153,7 @@
         "kind": "commitment",
         "name": "COUNCIL TAX",
         "observed_pending": false,
+        "occurrence_id": "2026-10-20",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -179,6 +182,7 @@
         "kind": "commitment",
         "name": "CAR INSURANCE",
         "observed_pending": false,
+        "occurrence_id": "2026-10-20",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -207,6 +211,7 @@
         "kind": "commitment",
         "name": "MORTGAGE HSBC",
         "observed_pending": false,
+        "occurrence_id": "2026-11-01",
         "original_date": "2026-11-01",
         "pending": false,
         "rule_label": null
@@ -235,6 +240,7 @@
         "kind": "commitment",
         "name": "CAR FINANCE",
         "observed_pending": false,
+        "occurrence_id": "2026-11-01",
         "original_date": "2026-11-01",
         "pending": false,
         "rule_label": null
@@ -263,6 +269,7 @@
         "kind": "discretionary",
         "name": "GYM MEMBERSHIP",
         "observed_pending": false,
+        "occurrence_id": "2026-11-12",
         "original_date": null,
         "pending": false,
         "rule_label": null
@@ -291,6 +298,7 @@
         "income_history": null,
         "monthly_anchor": null,
         "name": "acme|payroll::acc-bc",
+        "occurrence_id": "2026-10-29",
         "occurrences": 3,
         "rule_label": null,
         "source": null,

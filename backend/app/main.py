@@ -32,7 +32,7 @@ from app.db.collections import (
     checkpoints_col, category_intent_col, commitments_col,
     teaching_events_col, scoped_correction_operations_col, allocations_col, penny_proposals_col, penny_conversations_col,
     response_cache_col, mcp_calls_col, mcp_call_counters_col,
-    oauth_codes_col, oauth_tokens_col,
+    oauth_clients_col, oauth_codes_col, oauth_tokens_col,
     allowed_signups_col,
     bot_credential_uses_col, bot_credential_unknown_col, bot_credentials_col,
     billing_customers_col, billing_events_col, apple_account_tokens_col,
@@ -578,6 +578,16 @@ async def _create_indexes():
     # token still disappears naturally once it would have expired anyway).
     await _ensure_index(oauth_codes_col, "expires_at", expireAfterSeconds=0)
     await _ensure_index(oauth_tokens_col, "expires_at", expireAfterSeconds=0)
+    # F31 (F26-L1): registrations that never obtained a code or token expire
+    # via `unused_expires_at`, which is unset the moment one is issued (docs
+    # without the field, i.e. every client that has been used, never expire).
+    # `registration_key` is the identical-registration identity; unique so
+    # concurrent identical registrations collapse to one document.
+    await _ensure_index(oauth_clients_col, "unused_expires_at", expireAfterSeconds=0)
+    await _ensure_index(
+        oauth_clients_col, "registration_key", unique=True,
+        partialFilterExpression={"registration_key": {"$type": "string"}},
+    )
     # GET /oauth/connections' per-user, per-client rollup.
     await _ensure_index(oauth_tokens_col, [("uid", 1), ("client_id", 1)])
     # Revocation cascades ("the family") and the code-reuse cascade walk

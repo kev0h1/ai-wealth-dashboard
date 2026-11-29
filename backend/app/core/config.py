@@ -348,6 +348,11 @@ if MCP_ONLY and not MCP_CONNECTOR_ENABLED:
 MCP_BURST_PER_MINUTE = int(os.getenv("MCP_BURST_PER_MINUTE", "60"))
 MCP_DAILY_SOFT_CAP = int(os.getenv("MCP_DAILY_SOFT_CAP", "500"))
 MCP_CHEAP_METHOD_PER_MINUTE = int(os.getenv("MCP_CHEAP_METHOD_PER_MINUTE", "240"))
+# F31 (F26-I2): the per-minute and daily limits above are now keyed by OAuth
+# client AND user, so users of one assistant no longer share an allowance.
+# This is the overall per-client ceiling on tools/call across all its users,
+# so one assistant cannot multiply its load by simply having many users.
+MCP_CLIENT_BURST_PER_MINUTE = int(os.getenv("MCP_CLIENT_BURST_PER_MINUTE", "600"))
 
 # F14: /mcp connector audit log retention (app/main.py's TTL index on
 # mcp_calls_col.ts). The monthly allowance survives this expiry because it
