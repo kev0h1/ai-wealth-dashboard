@@ -12,8 +12,8 @@ browser and is never meant to be embedded, so its Content-Security-Policy
 can be the strictest possible shape — `default-src 'none'` — unlike
 frontend/next.config.ts's CSP, which has to allow for an actual page
 (scripts, inline styles, images, same-origin fetches). The one exception
-is `/docs`/`/redoc`/`/openapi.json` (Swagger UI, ENABLE_API_DOCS-gated,
-must stay unset in production per docs/ops/ENV.md): those render actual
+is `/docs`/`/redoc`/`/openapi.json` (Swagger UI, served to the owner
+session only, H164): those render actual
 HTML with their own inline scripts/styles, so CSP is skipped there
 specifically rather than shipping a policy that would break Swagger UI
 the one time someone turns the flag on locally. Every other header still

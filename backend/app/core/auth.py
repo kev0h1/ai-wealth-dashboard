@@ -33,7 +33,15 @@ MCP_WWW_AUTHENTICATE = f'Bearer resource_metadata="{API_PUBLIC_URL}/.well-known/
 # Paths open to anyone, no bearer token required at all (distinct from the
 # /auth/, /webhooks/, /logo/ prefixes above, which are open but still
 # rate-limited).
-_OPEN_PATHS = {"/health", "/docs", "/openapi.json", "/redoc"}
+_OPEN_PATHS = {"/health"}
+
+# H164: Swagger, ReDoc and the schema, plus the read-only inspection routes,
+# are served to the owner session only and 404 for everyone else. They bypass
+# the bearer check below so an anonymous caller gets the same 404 as any
+# unknown path; the routes do their own owner check.
+OWNER_ONLY_PATHS = {"/docs", "/redoc", "/openapi.json", "/ops/docs-session"}
+OWNER_ONLY_PREFIXES = ("/ops/inspect",)
+DOCS_SESSION_PATH = "/ops/docs-session"
 
 # F2 discovery documents (RFC 8414 / RFC 9728), which must be readable by an
 # MCP client before it has ANY credential, but ONLY when the connector is
@@ -97,6 +105,14 @@ async def current_user(request: Request) -> dict:
             detail = "Invalid or revoked credential" if cred is None else "Credential not authorised for this route"
             raise HTTPException(status, detail)
         return {"name": "Bot", "email": None, "bot_name": cred["bot_name"], "scopes": cred["scopes"]}
+    return await user_from_session_token(request, token)
+
+
+async def user_from_session_token(request: Request, token: str) -> dict:
+    """The session-token half of `current_user` (signature, demo block,
+    revocation, allow-list, activity stamp), split out so H164's owner-only
+    docs gate can validate a token that arrived in a cookie with exactly the
+    same checks as a bearer header. Raises the same 401/503 HTTPExceptions."""
     try:
         data, issued_at = serializer.loads(token, max_age=SESSION_MAX_AGE, return_timestamp=True)
         result = data if isinstance(data, dict) else {"email": "unknown", "name": ""}
@@ -175,6 +191,20 @@ async def auth_middleware(request: Request, call_next):
             return limited
         if limited := await ratelimit.check_catch_all_ip_limit(request):
             return limited
+        return await call_next(request)
+    if path in OWNER_ONLY_PATHS or path.startswith(OWNER_ONLY_PREFIXES):
+        # H164: owner-only docs and inspection answer 404 to everyone who is
+        # not the verified owner, so the middleware must not 401 an anonymous
+        # caller first (that would disclose the route exists). The routes
+        # themselves (app.routers.api_docs) do the owner check; here only
+        # the IP catch-all limit applies, and anything but GET (the one
+        # POST that mints the docs cookie aside) is a plain 404.
+        if limited := await ratelimit.check_catch_all_ip_limit(request):
+            return limited
+        if request.method not in ("GET", "HEAD") and not (
+            request.method == "POST" and path == DOCS_SESSION_PATH
+        ):
+            return JSONResponse(status_code=404, content={"detail": "Not Found"})
         return await call_next(request)
     if path in _OPEN_PATHS or (
         MCP_CONNECTOR_ENABLED
