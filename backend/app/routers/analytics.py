@@ -43,6 +43,7 @@ from app.services.pay_period import current_period_facts, get_pay_period_for_dat
 from app.services import response_cache
 from app.services import derived_caches as _derived_caches  # E20: bound at import, never first imported while a test patches db_collections (H143)
 from app.services.sync_freshness import first_sync_state, last_bank_sync
+from app.services.occurrence_overrides import resolve_series_occurrences, resolve_clear_dates
 from app.services.own_account_transfers import (  # G413: IssuerFallback*: saved decisions under the old merged issuer key still apply
     IssuerFallbackDict, IssuerFallbackSet, saved_key_applies, series_key, repayment_display_name,
     pair_timing_ok, ai_verdict_for,
@@ -3911,7 +3912,7 @@ async def edit_upcoming(body: dict, user: dict = Depends(current_user)):
     """Override a single upcoming occurrence's date and/or amount."""
     uid = user["email"]
     key = (body.get("key") or "").strip()
-    date_str = (body.get("date") or "").strip()
+    date_str = (body.get("occurrence_id") or body.get("date") or "").strip()  # G502: the raw predicted date
     scope = (body.get("scope") or "one").strip()
     new_date = (body.get("new_date") or "").strip() or None
     new_amount = body.get("new_amount")
@@ -3965,12 +3966,15 @@ async def clear_override(body: dict, user: dict = Depends(current_user)):
     """Remove all overrides for a given occurrence key+date."""
     uid = user["email"]
     key = (body.get("key") or "").strip()
-    date_str = (body.get("date") or "").strip()
+    date_str = (body.get("occurrence_id") or body.get("date") or "").strip()
     if not key:
         raise HTTPException(400, "key required")
     if not date_str:
         raise HTTPException(400, "date required")
-    await upcoming_overrides_col.delete_many({"uid": uid, "key": key, "date": date_str})
+    # G502: also clears overrides saved before stable ids, whose date was a display date near this one.
+    saved = await upcoming_overrides_col.find({"uid": uid, "key": key}).to_list(None)
+    dates = resolve_clear_dates(date_str, [str(o.get("date") or "") for o in saved])
+    await upcoming_overrides_col.delete_many({"uid": uid, "key": key, "date": {"$in": dates}})
     await _refresh_after_override(uid)
     return {"ok": True}
 
@@ -3983,7 +3987,7 @@ async def skip_occurrence(body: dict, user: dict = Depends(current_user)):
     """
     uid = user["email"]
     key = (body.get("key") or "").strip()
-    date_str = (body.get("date") or "").strip()
+    date_str = (body.get("occurrence_id") or body.get("date") or "").strip()  # G502: the raw predicted date
     if not key:
         raise HTTPException(400, "key required")
     if not date_str:
@@ -4518,54 +4522,14 @@ async def _build_cashflow_response(cached: dict, uid: str | None = None, prefs: 
                 d = d + timedelta(days=max(2, round(interval)))
         return out
 
-    def _apply_overrides_to_occurrence(key: str, occ_date_str: str, amount: float) -> tuple[str, float, bool, bool]:
-        """Returns (final_date_str, final_amount, edited_flag, skipped_flag)."""
-        edited = False
-        skipped = False
-        final_date = occ_date_str
-        final_amount = amount
-        for ov in overrides:
-            if not saved_key_applies(ov.get("key"), key):
-                continue
-            scope = ov.get("scope", "one")
-            ov_date = ov.get("date", "")
-            if scope == "one" and occ_date_str == ov_date:
-                if ov.get("skip"):
-                    skipped = True
-                    return final_date, final_amount, edited, skipped
-                if ov.get("new_date"):
-                    final_date = ov["new_date"]
-                if ov.get("new_amount") is not None:
-                    final_amount = float(ov["new_amount"])
-                edited = True
-            elif scope == "future" and occ_date_str >= ov_date:
-                if ov.get("new_amount") is not None:
-                    final_amount = float(ov["new_amount"])
-                    edited = True
-                if ov.get("new_date") and not edited:
-                    # For future scope, re-anchor the day-of-month/weekday
-                    # to match the override date's weekday/day
-                    try:
-                        new_ref = _date.fromisoformat(ov["new_date"])
-                        orig = _date.fromisoformat(occ_date_str)
-                        r_interval = float(overrides[0].get("avg_interval", 30) if overrides else 30)
-                        if 6 <= r_interval <= 18:
-                            # Weekly/biweekly: shift by weekday delta
-                            wd_delta = new_ref.weekday() - _date.fromisoformat(ov_date).weekday()
-                            shifted = orig + timedelta(days=wd_delta)
-                            final_date = shifted.isoformat()
-                        else:
-                            # Monthly: shift by day-of-month delta
-                            day_delta = new_ref.day - _date.fromisoformat(ov_date).day
-                            try:
-                                shifted = orig.replace(day=min(orig.day + day_delta, monthrange(orig.year, orig.month)[1]))
-                                final_date = shifted.isoformat()
-                            except ValueError:
-                                pass
-                        edited = True
-                    except Exception:
-                        pass
-        return final_date, final_amount, edited, skipped
+    def _resolved_occurrences(r: dict, occs: list[datetime]) -> list[dict]:
+        """G502: the series' occurrences after saved overrides, each carrying its raw predicted
+        date as `raw` (the stable occurrence id). See services/occurrence_overrides.py."""
+        raws = [o.date() for o in occs]
+        interval = float(r.get("avg_interval") or 30)
+        if rules.get(r["key"]) and len(raws) >= 2:
+            interval = float((raws[1] - raws[0]).days or interval)
+        return resolve_series_occurrences(raws, r["avg_amount"], interval, overrides, saved_key_applies, r["key"])
 
     raw_bills = []
     _bill_occ_dates: list = []  # (date_obj, amount) tuples for weekly projection
@@ -4637,11 +4601,9 @@ async def _build_cashflow_response(cached: dict, uid: str | None = None, prefs: 
             # misleading £0 entry.
             continue
         entries = []
-        for occ in _occurrences(r, include_past_due=True):
-            occ_date_str = occ.date().isoformat()
-            final_date, final_amount, edited, skipped = _apply_overrides_to_occurrence(r["key"], occ_date_str, r["avg_amount"])
-            if skipped:
-                continue  # per-occurrence user dismiss; can be undone via clear-override
+        for _ro in _resolved_occurrences(r, _occurrences(r, include_past_due=True)):
+            # G502: dismissed occurrences are already gone; `raw` is the stable occurrence id.
+            occ_date_str, final_date, final_amount, edited = _ro["raw"], _ro["final"], _ro["amount"], _ro["edited"]
             D = _date.fromisoformat(final_date)
             if D > window_end.date():
                 continue
@@ -4698,6 +4660,8 @@ async def _build_cashflow_response(cached: dict, uid: str | None = None, prefs: 
                 "observed_pending": observed_pending,
                 "days_past_due":   (today_d - D).days if pending else 0,
                 "original_date":   final_date if display_d.isoformat() != final_date else None,
+                # G502: the raw predicted date, stable across edits; edit, dismiss and clear send this.
+                "occurrence_id":   occ_date_str,
                 # Stamped so the frontend's POOLED "£X left" runway (the
                 # Planning list) can skip BOTH legs of a traced internal
                 # transfer between two of the user's own spendable accounts:
@@ -4995,24 +4959,21 @@ async def _build_cashflow_response(cached: dict, uid: str | None = None, prefs: 
     # the patterns in.
     _income_occs: list[tuple] = []
     for _pi, r in enumerate(income_patterns):
-        for occ in _occurrences(r):
-            occ_date_str = occ.date().isoformat()
-            final_date, final_amount, edited, skipped = _apply_overrides_to_occurrence(r["key"], occ_date_str, r["avg_amount"])
-            if skipped:
-                continue
+        for _ro in _resolved_occurrences(r, _occurrences(r)):
+            occ_date_str, final_date, final_amount, edited = _ro["raw"], _ro["final"], _ro["amount"], _ro["edited"]
             final_date_obj = _date.fromisoformat(final_date)
             days_away = (final_date_obj - today.date()).days
             if final_date_obj > window_end.date():
                 continue
             if final_date_obj < today.date():
                 continue
-            _income_occs.append((final_date_obj, _pi, r, final_date, final_amount, edited, days_away))
+            _income_occs.append((final_date_obj, _pi, r, final_date, final_amount, edited, days_away, occ_date_str))
     _lo_gate = today_d - timedelta(days=OBSERVATION_LOOKBACK_DAYS)
     _hi_gate = today_d + timedelta(days=OBSERVATION_LOOKBACK_DAYS)
     if uid and any(_lo_gate <= o[0] <= _hi_gate for o in _income_occs):
         await _load_income_observed()
     _income_occs.sort(key=lambda o: (o[0], o[1]))
-    for final_date_obj, _pi, r, final_date, final_amount, edited, days_away in _income_occs:
+    for final_date_obj, _pi, r, final_date, final_amount, edited, days_away, _occ_id in _income_occs:
         _inc_item_closed = bool(income_observed) and _match_income_landed(r.get("account_id"), final_amount, final_date_obj)
         (raw_observed_income if _inc_item_closed else raw_income).append({
             "name":          r["key"],
@@ -5026,6 +4987,7 @@ async def _build_cashflow_response(cached: dict, uid: str | None = None, prefs: 
             "days_away":     days_away,
             "category":      r.get("category"),
             "edited":        edited,
+            "occurrence_id": _occ_id,
             "rule_label":    rules.get(r["key"], {}).get("label"),
             "account_id":      r.get("account_id"),
             "account_name":    display_account_name(r.get("account_name")) if r.get("account_name") else r.get("account_name"),

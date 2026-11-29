@@ -8,7 +8,7 @@ import { invalidateVerdictCache } from "@/lib/verdictCache";
 import { dateLabel } from "@/lib/upcomingPlans";
 import { EditorActions, EditorError, editorField, editorSecondary, useEditorRequest, validDate } from "./upcoming/editorSupport";
 
-export type UpcomingEditItem = { name: string; amount: number; expected_date: string; original_date?: string | null; type: "bill" | "income"; edited?: boolean; rule_label?: string | null };
+export type UpcomingEditItem = { name: string; amount: number; expected_date: string; original_date?: string | null; occurrence_id?: string | null; type: "bill" | "income"; edited?: boolean; rule_label?: string | null };
 export type UpcomingEditServices = Pick<typeof api, "editUpcoming" | "clearUpcomingOverride" | "skipUpcomingOccurrence" | "previewUpcomingRule" | "applyUpcomingRule" | "clearUpcomingRule">;
 export interface UpcomingEditFormProps {
   item: UpcomingEditItem; onCancel(): void; onDismiss(): void;
@@ -33,7 +33,7 @@ export function UpcomingEditForm({ item, onCancel, onDone, onDismiss, onSaved, s
   const request = useEditorRequest();
   const previewGeneration = useRef(0);
   useEffect(() => () => { previewGeneration.current += 1; }, []);
-  const originalDate = item.original_date ?? item.expected_date;
+  const originalDate = item.occurrence_id ?? item.original_date ?? item.expected_date; // G502: stable id first
   async function mutate(operation: () => Promise<unknown>) { await request.run(operation, onDone ?? onCancel, undefined, async () => { invalidateVerdictCache(); await onSaved(); }); }
   function save(event: FormEvent) {
     event.preventDefault();

@@ -1,0 +1,73 @@
+{
+  "name": "G502 a month-end series edited to the 1st with this and future shows once, on the 1st",
+  "today": "2026-11-30",
+  "pay_period_config": {
+    "type": "last_friday"
+  },
+  "confirmed_income_streams": [],
+  "accounts": [
+    {
+      "_id": "acc-bc",
+      "name": "Example Current",
+      "provider": "barclays",
+      "type": "BANK",
+      "subtype": "TRANSACTION",
+      "balance": 1500.0,
+      "currency": "GBP",
+      "status": "connected",
+      "include_in_safe_to_spend": true
+    }
+  ],
+  "manual_accounts": [],
+  "cashflow_cache": {
+    "recurring_spend": [
+      {
+        "key": "MAIN G TO REGULAR SAVER",
+        "avg_amount": 400.0,
+        "avg_interval": 30,
+        "next_date": "2026-11-30",
+        "account_id": "acc-bc",
+        "account_name": "Example Current",
+        "account_bank": "barclays",
+        "account_balance": 1500.0,
+        "is_credit_card": false,
+        "category": "Bills"
+      }
+    ],
+    "recurring_income": [],
+    "bnpl_commitments": [],
+    "avg_daily_spend": 0
+  },
+  "transactions": [],
+  "commitments": [],
+  "allocations": [],
+  "card_terms": [],
+  "expected": {
+    "left_to_spend": 1100.0,
+    "accounts": {
+      "acc-bc": {
+        "spend_from": 1100.0,
+        "after_payments": 1100.0,
+        "low_point": 1100.0,
+        "verdict": "covered"
+      }
+    },
+    "cover_plan": {
+      "moves_total": 0,
+      "moves": []
+    },
+    "payday_plan": null,
+    "at_risk_count": 0,
+    "notes": "Kevin's shape with invented names: a monthly 400 payment learned on the last day of the month, edited last month from 30 Oct to the 1st with 'this and future'. Today Mon 30 Nov 2026, pay last Friday so the window is 30 Nov to 24 Dec. The 30 Nov occurrence re-anchors to 1 Dec and shows once (not on 30 Nov as well): 1,500 - 400 = 1,100 at the end and at the lowest point. Left to spend 1,100, nothing short, no cover move, at risk 0, no payday plan."
+  },
+  "upcoming_overrides": [
+    {
+      "key": "MAIN G TO REGULAR SAVER",
+      "scope": "future",
+      "date": "2026-10-30",
+      "new_date": "2026-11-01",
+      "skip": false,
+      "new_amount": null
+    }
+  ]
+}

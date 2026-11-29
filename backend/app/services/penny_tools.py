@@ -2381,6 +2381,7 @@ async def _exec_get_upcoming_bills(uid: str) -> dict:
                 "pending": b.get("pending", False),
                 "days_past_due": b.get("days_past_due", 0),
                 "original_date": b.get("original_date"),
+                "occurrence_id": b.get("occurrence_id"),
                 "edited": b.get("edited", False),
                 "rule_label": b.get("rule_label"),
                 # Destination of a MOVEMENT-kind occurrence (self-transfer or
@@ -5838,7 +5839,7 @@ async def _find_occurrence_detail(uid: str, key: str, date_str: str) -> dict | N
     except Exception:
         return None
     for b in resp.get("upcoming_bills") or []:
-        if b.get("name") == key and (b.get("expected_date") == date_str or b.get("original_date") == date_str):
+        if b.get("name") == key and (b.get("expected_date") == date_str or b.get("original_date") == date_str or b.get("occurrence_id") == date_str):
             return b
     return None
 

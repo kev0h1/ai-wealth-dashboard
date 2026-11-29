@@ -640,6 +640,7 @@ def apply_statement_bills(
             "edited": False, "rule_label": None, "pending": due <= today,
             "days_past_due": max(0, (today - due).days),
             "original_date": due.isoformat() if due != display_day else None,
+            "occurrence_id": due.isoformat(),  # G502: stable id, the statement's own due date
             "dest_account_id": None, "dest_account_spendable": None,
         })
     return kept, known
@@ -667,7 +668,7 @@ def apply_statement_overrides(bills: list[dict], overrides: list[dict], today: d
         if not name.startswith(STATEMENT_BILL_PREFIX) or not b.get("is_card_repayment"):
             out.append(b)
             continue
-        due_str = b.get("original_date") or b.get("expected_date")
+        due_str = b.get("occurrence_id") or b.get("original_date") or b.get("expected_date")
         edited_date: str | None = None
         edited_amount = None
         skipped = False

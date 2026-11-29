@@ -1,0 +1,102 @@
+"""G502: edited predicted payments keep one identity (raw predicted date as the stable id)."""
+from datetime import date
+
+from app.services.occurrence_overrides import resolve_clear_dates, resolve_series_occurrences
+from app.services.own_account_transfers import saved_key_applies
+
+KEY = "MAIN G TO REGULAR SAVER"
+EOM = [date(2026, 11, 30), date(2026, 12, 31), date(2027, 1, 31)]
+
+
+def _ov(**kw):
+    return {"key": KEY, "scope": "one", "skip": False, "new_date": None, "new_amount": None, **kw}
+
+
+def _run(raws, ovs, interval=30):
+    return resolve_series_occurrences(raws, 500.0, interval, ovs, saved_key_applies, KEY)
+
+
+def _finals(out):
+    return [o["final"] for o in out]
+
+
+def test_no_overrides_is_the_learned_cadence():
+    out = _run(EOM, [])
+    assert _finals(out) == ["2026-11-30", "2026-12-31", "2027-01-31"]
+    assert [o["raw"] for o in out] == _finals(out)
+    assert not any(o["edited"] for o in out)
+
+
+def test_this_and_future_reanchors_to_the_first_and_shows_once_per_month():
+    # Kevin's case: the end-of-month payment edited from 30 Oct to the 1st, "this and future".
+    out = _run(EOM, [_ov(scope="future", date="2026-10-30", new_date="2026-11-01")])
+    assert _finals(out) == ["2026-12-01", "2027-01-01", "2027-02-01"]
+    assert all(o["edited"] for o in out)
+
+
+def test_this_and_future_anchored_on_a_present_occurrence_moves_it_and_the_rest():
+    out = _run(EOM, [_ov(scope="future", date="2026-11-30", new_date="2026-12-01")])
+    assert _finals(out) == ["2026-12-01", "2027-01-01", "2027-02-01"]
+
+
+def test_this_and_future_weekly_keeps_the_day_shift():
+    raws = [date(2026, 12, 4), date(2026, 12, 11), date(2026, 12, 18)]
+    out = _run(raws, [_ov(scope="future", date="2026-12-11", new_date="2026-12-12")], interval=7)
+    assert _finals(out) == ["2026-12-04", "2026-12-12", "2026-12-19"]
+
+
+def test_just_this_payment_touches_only_that_occurrence():
+    out = _run(EOM, [_ov(date="2026-11-30", new_date="2026-12-02", new_amount=250.0)])
+    assert [(o["raw"], o["final"], o["amount"]) for o in out] == [
+        ("2026-11-30", "2026-12-02", 250.0), ("2026-12-31", "2026-12-31", 500.0), ("2027-01-31", "2027-01-31", 500.0)]
+
+
+def test_dismissing_one_row_hides_only_that_row():
+    out = _run(EOM, [_ov(date="2026-12-31", skip=True)])
+    assert [o["raw"] for o in out] == ["2026-11-30", "2027-01-31"]
+
+
+def test_dismissing_a_moved_row_by_its_id_hides_it_and_nothing_else():
+    ovs = [_ov(date="2026-11-30", new_date="2026-12-01"), _ov(date="2026-11-30", skip=True)]
+    out = _run(EOM, ovs)
+    assert [o["raw"] for o in out] == ["2026-12-31", "2027-01-31"]
+
+
+def test_moved_occurrence_never_shows_twice_with_its_neighbour():
+    # 30 Nov moved to 20 Dec still sits within half an interval of nothing, but 31 Dec edited to 28 Nov collides with 30 Nov.
+    out = _run(EOM, [_ov(date="2026-12-31", new_date="2026-11-29")])
+    assert [o["final"] for o in out] == ["2026-11-29", "2027-01-31"]
+    assert out[0]["raw"] == "2026-12-31" and out[0]["edited"]
+
+
+def test_dismissing_the_shown_edited_row_does_not_bring_back_the_collapsed_neighbour():
+    ovs = [_ov(date="2026-12-31", new_date="2026-11-29"), _ov(date="2026-12-31", skip=True)]
+    out = _run(EOM, ovs)
+    assert [o["raw"] for o in out] == ["2027-01-31"]
+
+
+def test_legacy_override_saved_under_a_display_date_still_applies():
+    # Saturday 28 Nov raw, shown (and dismissed) under Monday 30 Nov before stable ids existed.
+    raws = [date(2026, 11, 28), date(2026, 12, 28)]
+    out = _run(raws, [_ov(date="2026-11-30", skip=True)])
+    assert [o["raw"] for o in out] == ["2026-12-28"]
+
+
+def test_legacy_date_far_from_every_occurrence_is_ignored():
+    out = _run(EOM, [_ov(date="2026-11-12", skip=True)])
+    assert len(out) == 3
+
+
+def test_exact_id_wins_over_a_legacy_neighbour_claim():
+    raws = [date(2026, 12, 4), date(2026, 12, 11)]
+    out = _run(raws, [_ov(date="2026-12-04", skip=True), _ov(date="2026-12-05", new_amount=9.0)], interval=7)
+    assert [(o["raw"], o["amount"]) for o in out] == [("2026-12-11", 500.0)]
+
+
+def test_other_series_overrides_are_ignored():
+    other = {**_ov(date="2026-11-30", skip=True), "key": "SOMETHING ELSE"}
+    assert len(_run(EOM, [other])) == 3
+
+
+def test_clear_dates_include_legacy_neighbours_only():
+    assert resolve_clear_dates("2026-11-28", ["2026-11-28", "2026-11-30", "2026-12-28"]) == ["2026-11-28", "2026-11-30"]
