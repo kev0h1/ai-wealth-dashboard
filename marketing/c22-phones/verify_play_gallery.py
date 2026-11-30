@@ -4,12 +4,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
-from urllib.parse import urlparse
+from urllib.parse import urlparse, parse_qs
 
 from playwright.sync_api import sync_playwright
 
 from export_assets import ROOT, OUT, SHELL_GETS, catalog
 from layout_checks import check_layout
+
+PLAY_REVISION = 'pixel-frame-2026-11-30'
 
 MEASURE = r"""() => {
   const p=document.querySelector('[data-c22-product]');
@@ -97,7 +99,7 @@ def main() -> None:
                 assert metrics['storyOptions']==data['packStoryIds']
                 assert all(el['height']>=43.9 for el in metrics['controls'])
                 assert all(abs(row['top']-row['bottom'])<=1.01 for row in metrics['disclosures']+metrics['identityRows'])
-                assert len(metrics['images'])==8 and all('-android-play-' in el['src'] for el in metrics['images'])
+                assert len(metrics['images'])==8 and all('-android-play-' in el['src'] and parse_qs(urlparse(el['src']).query)=={'rev':[PLAY_REVISION]} for el in metrics['images'])
                 first=metrics['images'][0]
                 assert (first['naturalWidth'],first['naturalHeight'])==(1080,1920)
                 assert abs(first['width']/first['height']-9/16)<.01
@@ -131,7 +133,8 @@ def main() -> None:
             assert hashlib.sha256(download.path().read_bytes()).hexdigest()==hashlib.sha256((OUT/filename).read_bytes()).hexdigest()
             downloads.append({'file':filename,'keyboardInert':focused,'bytesMatch':True})
             manifest_link=page.get_by_role('link',name='Download upload order · JSON',exact=True)
-            assert manifest_link.get_attribute('href')=='/design-media/c22/phones/play-manifest.json'
+            assert manifest_link.get_attribute('href')==f'/design-media/c22/phones/play-manifest.json?rev={PLAY_REVISION}'
+            assert parse_qs(urlparse(page.get_by_role('link',name='Download eight PNGs · ZIP',exact=True).get_attribute('href')).query)=={'rev':[PLAY_REVISION]}
             for query,expected in [
                 (f'format=android-play&mode={theme}&story=split',('android-play','amount')),
                 (f'format=android-play&mode={theme}&state=goal',('android-play','goal')),
@@ -144,6 +147,7 @@ def main() -> None:
                 boundaries.append({'query':query,'result':actual})
             # Native select input moves between retained artwork and the new upload option.
             visit(f'format=android&mode={theme}&story=split')
+            assert all(not urlparse(src).query for src in page.locator('ol[class*="thumbGrid"] img').evaluate_all('(images)=>images.map(image=>image.getAttribute("src"))'))
             page.get_by_label('Device export',exact=True).select_option('android-play')
             page.wait_for_url('**format=android-play**')
             page.wait_for_selector('[data-c22-product="amount"]')
@@ -153,12 +157,12 @@ def main() -> None:
         play=json.loads((OUT/'play-manifest.json').read_text())
         http=[]
         for item in play['assets']+play['packs']:
-            url=args.base+'/design-media/c22/phones/'+item['file']
+            url=args.base+'/design-media/c22/phones/'+item['file']+'?rev='+PLAY_REVISION
             response=context.request.get(url)
             assert response.status==200
             assert hashlib.sha256(response.body()).hexdigest()==item['sha256']
             http.append(item['file'])
-        response=context.request.get(args.base+'/design-media/c22/phones/play-manifest.json')
+        response=context.request.get(args.base+'/design-media/c22/phones/play-manifest.json?rev='+PLAY_REVISION)
         assert response.status==200 and response.json()==play
         context.close();browser.close()
     assert not errors,errors

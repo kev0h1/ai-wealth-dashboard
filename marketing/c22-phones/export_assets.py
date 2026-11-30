@@ -164,7 +164,7 @@ def main() -> None:
                         assert bounds and abs(bounds["width"] - size["cssWidth"]) < .01 and abs(bounds["height"] - size["cssHeight"]) < .01, bounds
                         geometry = target.evaluate("""node => {
                           const a = node.getBoundingClientRect();
-                          const frameless = node.hasAttribute('data-c22-play-artboard');
+                          const frameless = !node.querySelector('[data-c22-phone]');
                           const phoneElement = node.querySelector('[data-c22-phone]') ?? node.querySelector('[data-c22-play-frame]');
                           const screen = (node.querySelector('[data-c22-screen]') ?? phoneElement).getBoundingClientRect();
                           const phone = phoneElement.getBoundingClientRect();
@@ -196,7 +196,8 @@ def main() -> None:
                         }""")
                         assert not geometry["proofImages"], geometry["proofImages"]
                         if args.play:
-                            assert geometry["frameless"] and .995 <= geometry["visibleScreenRatio"] <= 1.005, (variant, format_id, story, geometry)
+                            assert not geometry["frameless"] and .95 <= geometry["visibleScreenRatio"] <= .98, (variant, format_id, story, geometry)
+                            assert geometry["fullPhoneContained"], (variant, format_id, story, geometry)
                         else:
                             assert .75 <= geometry["visibleScreenRatio"] <= .905, (variant, format_id, story, geometry["visibleScreenRatio"])
                         assert geometry["productWidth"] >= 320, (format_id, geometry["productWidth"])
@@ -214,7 +215,7 @@ def main() -> None:
                             "item": "C22", "status": "design-review-only", "data": "fictional",
                             "variant": variant, "format": format_id, "theme": theme, "story": story,
                             "order": order, "size": [size["width"], size["height"]],
-                            "model": size["modelLabel"], "deviceFrame": "frameless real-component composition, not a native simulator capture" if args.play else "coded illustration, not a native simulator capture",
+                            "model": size["modelLabel"], "deviceFrame": "coded illustration, not a native simulator capture",
                             "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
                             "sourceFingerprint": source_fingerprint,
                             "persona": data["scenario"]["person"], "asOf": data["scenario"]["asOf"],

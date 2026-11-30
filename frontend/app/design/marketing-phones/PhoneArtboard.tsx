@@ -25,7 +25,7 @@ export default function PhoneArtboard({ format, story, theme, variant }: Props) 
     data-c22-theme={theme}
     data-c22-play-artboard
     role="img"
-    aria-label={`${item.title}, Android Play portrait product artwork`}
+    aria-label={`${item.title}, ${spec.modelLabel} illustrative phone artwork`}
     style={geometry}
   >
     <PlayProductFrame variant={variant}><ProductScreen story={story} theme={theme} /></PlayProductFrame>

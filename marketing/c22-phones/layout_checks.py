@@ -6,12 +6,14 @@ BODY_RATIOS = {
     "iphone-69": 77.6 / 163,
     "iphone-65": 77.8 / 158,
     "android": 76.6 / 162.8,
+    "android-play": 76.6 / 162.8,
 }
 DISPLAY_RATIOS = {
     "iphone-63": 1206 / 2622,
     "iphone-69": 1320 / 2868,
     "iphone-65": 1242 / 2688,
     "android": 1344 / 2992,
+    "android-play": 1344 / 2992,
 }
 LOGICAL_WIDTHS = {"iphone-63": 402, "iphone-69": 440, "iphone-65": 414, "android": 412}
 
@@ -22,7 +24,7 @@ MEASURE = r"""node => {
     return {left:r.left, top:r.top, right:r.right, bottom:r.bottom, width:r.width, height:r.height};
   };
   const article = rect(node);
-  const frameless = node.hasAttribute('data-c22-play-artboard');
+  const frameless = !node.querySelector('[data-c22-phone]');
   const phoneElement = node.querySelector('[data-c22-phone]') ?? node.querySelector('[data-c22-play-frame]');
   const screenElement = node.querySelector('[data-c22-screen]') ?? phoneElement;
   const phone = rect(phoneElement);
@@ -90,6 +92,7 @@ MEASURE = r"""node => {
   }) : [];
   return {
     frameless,variant:node.getAttribute('data-c22-variant'),
+    phoneContained:phone.top>=article.top&&phone.bottom<=article.bottom&&phone.left>=article.left&&phone.right<=article.right,
     bodyRatio:phone.width/phone.height,displayRatio:screen.width/screen.height,
     screenInsidePhone:screen.left>=phone.left-.5&&screen.right<=phone.right+.5&&screen.top>=phone.top-.5&&screen.bottom<=phone.bottom+.5,
     uniformScale:Math.abs(matrix.a-matrix.d)<.0001&&Math.abs(matrix.b)<.0001&&Math.abs(matrix.c)<.0001,
@@ -128,28 +131,20 @@ def check_layout(target, format_id: str, story: str) -> dict:
     result = target.evaluate(MEASURE)
     context = (format_id, story)
     assert result["uniformScale"] and result["screenInsidePhone"], (context, result)
-    if format_id == "android-play":
-        assert result["frameless"], (context, "Play must use the independent frameless composition", result)
-        assert abs(result["bodyRatio"] - 9 / 16) < .001 and abs(result["displayRatio"] - 9 / 16) < .001, (context, result)
-        assert result["logicalWidth"] == (440 if result["variant"] == "a" else 428), (context, "Unexpected Play logical viewport", result)
-    else:
-        assert not result["frameless"], (context, "Retained handset composition changed", result)
-        assert abs(result["bodyRatio"] / BODY_RATIOS[format_id] - 1) <= .01, (context, "Distorted chassis", result)
-        assert abs(result["displayRatio"] / DISPLAY_RATIOS[format_id] - 1) <= .01, (context, "Distorted display", result)
-        assert result["logicalWidth"] == LOGICAL_WIDTHS[format_id], (context, "Changed product viewport", result)
+    assert not result["frameless"] and result["phoneContained"], (context, "Complete phone graphic required", result)
+    assert abs(result["bodyRatio"] / BODY_RATIOS[format_id] - 1) <= .01, (context, "Distorted chassis", result)
+    assert abs(result["displayRatio"] / DISPLAY_RATIOS[format_id] - 1) <= .01, (context, "Distorted display", result)
+    logical_width = (412 if result["variant"] == "a" else 400) if format_id == "android-play" else LOGICAL_WIDTHS[format_id]
+    assert result["logicalWidth"] == logical_width, (context, "Changed product viewport", result)
     assert result["contentScrollTop"] == 0, (context, "Unexpected initial scroll", result)
     assert result["mockSystemIcons"] == 0, (context, "Mock handset system icons remain", result)
     assert result["clockAbsent"], (context, "Handset clock remains", result)
     safe = result["safeArea"]
-    if format_id == "android-play":
-        assert safe["cameraInsideScreen"] is None and safe["cameraClearance"] is None, (context, "Unexpected camera in frameless Play artwork", safe)
-        assert safe["paddingTop"] == safe["paddingBottom"] == 0, (context, "Unexpected border around full product", safe)
-    else:
-        assert safe["paddingTop"] == (36 if format_id == "android" else 48), (context, "Wrong camera safe inset", safe)
-        assert safe["paddingBottom"] == 18, (context, "Changed bottom safe inset", safe)
-        assert safe["cameraInsideScreen"], (context, "Camera clipped by rounded screen", safe)
-        assert abs(safe["productTop"]-safe["paddingTop"]) <= .5 and safe["cameraClearance"] >= 11.5, (context, "App starts before safe area clears camera", safe)
-        assert safe["background"] == ("rgb(15, 23, 42)" if safe["theme"] == "dark" else "rgb(248, 250, 252)"), (context, "Changed themed safe strip", safe)
+    assert safe["paddingTop"] == (36 if format_id in {"android", "android-play"} else 48), (context, "Wrong camera safe inset", safe)
+    assert safe["paddingBottom"] == 18, (context, "Changed bottom safe inset", safe)
+    assert safe["cameraInsideScreen"], (context, "Camera clipped by rounded screen", safe)
+    assert abs(safe["productTop"]-safe["paddingTop"]) <= .5 and safe["cameraClearance"] >= 11.5, (context, "App starts before safe area clears camera", safe)
+    assert safe["background"] == ("rgb(15, 23, 42)" if safe["theme"] == "dark" else "rgb(248, 250, 252)"), (context, "Changed themed safe strip", safe)
     if story == "amount":
         home = result["home"]
         assert home and home["scopeVisible"] and "buffer" in home["scope"], (context, home)

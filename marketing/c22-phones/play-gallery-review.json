@@ -13,19 +13,19 @@
       "disclosures": [
         {
           "label": "What this estimate counts",
-          "top": 13.99993896484375,
-          "bottom": 13.99993896484375
+          "top": 14.000032266610255,
+          "bottom": 13.999908025082917
         },
         {
           "label": "How we got\n\u00a3312",
-          "top": 13.99993896484375,
-          "bottom": 14.000040690104168
+          "top": 14.000032266610255,
+          "bottom": 14.000032266610255
         }
       ],
       "identityRows": [],
       "controls": [
         {
-          "name": "A \u00b7 Full view",
+          "name": "A \u00b7 Full phone",
           "height": 44
         },
         {
@@ -60,56 +60,56 @@
       ],
       "images": [
         {
-          "src": "/design-media/c22/phones/a-android-play-light-01-amount.png",
+          "src": "/design-media/c22/phones/a-android-play-light-01-amount.png?rev=pixel-frame-2026-11-30",
           "width": 288,
           "height": 512,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-02-upcoming.png",
+          "src": "/design-media/c22/phones/a-android-play-light-02-upcoming.png?rev=pixel-frame-2026-11-30",
           "width": 288,
           "height": 512,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-03-upcoming-accounts.png",
+          "src": "/design-media/c22/phones/a-android-play-light-03-upcoming-accounts.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-04-cover.png",
+          "src": "/design-media/c22/phones/a-android-play-light-04-cover.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-05-spend.png",
+          "src": "/design-media/c22/phones/a-android-play-light-05-spend.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-06-aside.png",
+          "src": "/design-media/c22/phones/a-android-play-light-06-aside.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-07-goal.png",
+          "src": "/design-media/c22/phones/a-android-play-light-07-goal.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-08-schedule.png",
+          "src": "/design-media/c22/phones/a-android-play-light-08-schedule.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
@@ -118,35 +118,36 @@
       ],
       "artboardHeight": 469.3333740234375,
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5624999512325676,
-        "displayRatio": 0.5624999512325676,
+        "phoneContained": true,
+        "bodyRatio": 0.4704916393524858,
+        "displayRatio": 0.4491805800869439,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 28,
-          "top": 483.296875,
-          "right": 292,
-          "bottom": 858.5499877929688
+          "left": 58.868751525878906,
+          "top": 510.8794860839844,
+          "right": 261.1198196411133,
+          "bottom": 844.5155639648438
         },
         "nav": {
-          "left": 28,
-          "top": 863.3499755859375,
-          "right": 292,
-          "bottom": 901.75,
-          "width": 264,
-          "height": 38.4000244140625
+          "left": 58.868751525878906,
+          "top": 848.4456787109375,
+          "right": 261.2687454223633,
+          "bottom": 879.886474609375,
+          "width": 202.39999389648438,
+          "height": 31.4407958984375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.026542683719,
+          "cameraPaintedBottom": 24.016197392537574,
+          "cameraClearance": 12.010345291181425,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -189,19 +190,19 @@
       "disclosures": [
         {
           "label": "What this estimate counts",
-          "top": 14.000061400636229,
-          "bottom": 14.000061400636229
+          "top": 14,
+          "bottom": 14
         },
         {
           "label": "How we got\n\u00a3312",
-          "top": 14.000061400636229,
-          "bottom": 13.999980995041168
+          "top": 14.000098202887164,
+          "bottom": 14.000098202887164
         }
       ],
       "identityRows": [],
       "controls": [
         {
-          "name": "A \u00b7 Full view",
+          "name": "A \u00b7 Full phone",
           "height": 44
         },
         {
@@ -236,56 +237,56 @@
       ],
       "images": [
         {
-          "src": "/design-media/c22/phones/a-android-play-light-01-amount.png",
+          "src": "/design-media/c22/phones/a-android-play-light-01-amount.png?rev=pixel-frame-2026-11-30",
           "width": 358,
           "height": 636,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-02-upcoming.png",
+          "src": "/design-media/c22/phones/a-android-play-light-02-upcoming.png?rev=pixel-frame-2026-11-30",
           "width": 358,
           "height": 636,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-03-upcoming-accounts.png",
+          "src": "/design-media/c22/phones/a-android-play-light-03-upcoming-accounts.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-04-cover.png",
+          "src": "/design-media/c22/phones/a-android-play-light-04-cover.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-05-spend.png",
+          "src": "/design-media/c22/phones/a-android-play-light-05-spend.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-06-aside.png",
+          "src": "/design-media/c22/phones/a-android-play-light-06-aside.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-07-goal.png",
+          "src": "/design-media/c22/phones/a-android-play-light-07-goal.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-08-schedule.png",
+          "src": "/design-media/c22/phones/a-android-play-light-08-schedule.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
@@ -294,35 +295,36 @@
       ],
       "artboardHeight": 593.7777709960938,
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625000064244529,
-        "displayRatio": 0.5625000064244529,
+        "phoneContained": true,
+        "bodyRatio": 0.4704916569645694,
+        "displayRatio": 0.4491805468992162,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 28,
-          "top": 386.6551818847656,
-          "right": 362,
-          "bottom": 861.4072265625
+          "left": 67.05364990234375,
+          "top": 421.5513610839844,
+          "right": 322.9318542480469,
+          "bottom": 843.6515502929688
         },
         "nav": {
-          "left": 28,
-          "top": 867.47998046875,
-          "right": 362,
-          "bottom": 916.0618286132812,
-          "width": 334,
-          "height": 48.58184814453125
+          "left": 67.05364990234375,
+          "top": 848.6237182617188,
+          "right": 323.12030029296875,
+          "bottom": 888.4010620117188,
+          "width": 256.066650390625,
+          "height": 39.77734375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.026541462776414,
+          "cameraPaintedBottom": 24.01622709779111,
+          "cameraClearance": 12.010314364985305,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -365,19 +367,19 @@
       "disclosures": [
         {
           "label": "What this estimate counts",
-          "top": 14.000054253472221,
-          "bottom": 13.999979654947916
+          "top": 14.000031844429348,
+          "bottom": 13.999940733978713
         },
         {
           "label": "How we got\n\u00a3312",
-          "top": 13.999979654947916,
-          "bottom": 13.999979654947916
+          "top": 14.000031844429348,
+          "bottom": 14.000031844429348
         }
       ],
       "identityRows": [],
       "controls": [
         {
-          "name": "A \u00b7 Full view",
+          "name": "A \u00b7 Full phone",
           "height": 44
         },
         {
@@ -412,56 +414,56 @@
       ],
       "images": [
         {
-          "src": "/design-media/c22/phones/a-android-play-light-01-amount.png",
+          "src": "/design-media/c22/phones/a-android-play-light-01-amount.png?rev=pixel-frame-2026-11-30",
           "width": 267,
           "height": 474,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-02-upcoming.png",
+          "src": "/design-media/c22/phones/a-android-play-light-02-upcoming.png?rev=pixel-frame-2026-11-30",
           "width": 267,
           "height": 474,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-03-upcoming-accounts.png",
+          "src": "/design-media/c22/phones/a-android-play-light-03-upcoming-accounts.png?rev=pixel-frame-2026-11-30",
           "width": 267,
           "height": 474,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-04-cover.png",
+          "src": "/design-media/c22/phones/a-android-play-light-04-cover.png?rev=pixel-frame-2026-11-30",
           "width": 267,
           "height": 474,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-05-spend.png",
+          "src": "/design-media/c22/phones/a-android-play-light-05-spend.png?rev=pixel-frame-2026-11-30",
           "width": 267,
           "height": 474,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-06-aside.png",
+          "src": "/design-media/c22/phones/a-android-play-light-06-aside.png?rev=pixel-frame-2026-11-30",
           "width": 267,
           "height": 474,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-07-goal.png",
+          "src": "/design-media/c22/phones/a-android-play-light-07-goal.png?rev=pixel-frame-2026-11-30",
           "width": 267,
           "height": 474,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-light-08-schedule.png",
+          "src": "/design-media/c22/phones/a-android-play-light-08-schedule.png?rev=pixel-frame-2026-11-30",
           "width": 267,
           "height": 474,
           "naturalWidth": 1080,
@@ -470,35 +472,36 @@
       ],
       "artboardHeight": 640,
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 281.296875,
-          "top": 344.28692626953125,
-          "right": 641.296875,
-          "bottom": 855.9957275390625
+          "left": 323.390625,
+          "top": 381.8995666503906,
+          "right": 599.1875,
+          "bottom": 836.8578491210938
         },
         "nav": {
-          "left": 281.296875,
-          "top": 862.5411987304688,
-          "right": 641.296875,
-          "bottom": 914.9048461914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 323.390625,
+          "top": 842.2171020507812,
+          "right": 599.390625,
+          "bottom": 885.0908813476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -541,19 +544,19 @@
       "disclosures": [
         {
           "label": "What this estimate counts",
-          "top": 13.99993896484375,
-          "bottom": 13.99993896484375
+          "top": 14.000032266610255,
+          "bottom": 13.999908025082917
         },
         {
           "label": "How we got\n\u00a3312",
-          "top": 13.99993896484375,
-          "bottom": 14.000040690104168
+          "top": 14.000032266610255,
+          "bottom": 14.000032266610255
         }
       ],
       "identityRows": [],
       "controls": [
         {
-          "name": "A \u00b7 Full view",
+          "name": "A \u00b7 Full phone",
           "height": 44
         },
         {
@@ -588,56 +591,56 @@
       ],
       "images": [
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-01-amount.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-01-amount.png?rev=pixel-frame-2026-11-30",
           "width": 288,
           "height": 512,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-02-upcoming.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-02-upcoming.png?rev=pixel-frame-2026-11-30",
           "width": 288,
           "height": 512,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-03-upcoming-accounts.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-03-upcoming-accounts.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-04-cover.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-04-cover.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-05-spend.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-05-spend.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-06-aside.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-06-aside.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-07-goal.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-07-goal.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-08-schedule.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-08-schedule.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
@@ -646,35 +649,36 @@
       ],
       "artboardHeight": 469.3333740234375,
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5624999512325676,
-        "displayRatio": 0.5624999512325676,
+        "phoneContained": true,
+        "bodyRatio": 0.4704916393524858,
+        "displayRatio": 0.4491805800869439,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 28,
-          "top": 483.296875,
-          "right": 292,
-          "bottom": 858.5499877929688
+          "left": 58.868751525878906,
+          "top": 510.8794860839844,
+          "right": 261.1198196411133,
+          "bottom": 844.5155639648438
         },
         "nav": {
-          "left": 28,
-          "top": 863.3499755859375,
-          "right": 292,
-          "bottom": 901.75,
-          "width": 264,
-          "height": 38.4000244140625
+          "left": 58.868751525878906,
+          "top": 848.4456787109375,
+          "right": 261.2687454223633,
+          "bottom": 879.886474609375,
+          "width": 202.39999389648438,
+          "height": 31.4407958984375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.026542683719,
+          "cameraPaintedBottom": 24.016197392537574,
+          "cameraClearance": 12.010345291181425,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
@@ -717,19 +721,19 @@
       "disclosures": [
         {
           "label": "What this estimate counts",
-          "top": 14.000061400636229,
-          "bottom": 14.000061400636229
+          "top": 14,
+          "bottom": 14
         },
         {
           "label": "How we got\n\u00a3312",
-          "top": 14.000061400636229,
-          "bottom": 13.999980995041168
+          "top": 14.000098202887164,
+          "bottom": 14.000098202887164
         }
       ],
       "identityRows": [],
       "controls": [
         {
-          "name": "A \u00b7 Full view",
+          "name": "A \u00b7 Full phone",
           "height": 44
         },
         {
@@ -764,56 +768,56 @@
       ],
       "images": [
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-01-amount.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-01-amount.png?rev=pixel-frame-2026-11-30",
           "width": 358,
           "height": 636,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-02-upcoming.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-02-upcoming.png?rev=pixel-frame-2026-11-30",
           "width": 358,
           "height": 636,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-03-upcoming-accounts.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-03-upcoming-accounts.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-04-cover.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-04-cover.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-05-spend.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-05-spend.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-06-aside.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-06-aside.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-07-goal.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-07-goal.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
           "naturalHeight": 0
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-08-schedule.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-08-schedule.png?rev=pixel-frame-2026-11-30",
           "width": 0,
           "height": 0,
           "naturalWidth": 0,
@@ -822,35 +826,36 @@
       ],
       "artboardHeight": 593.7777709960938,
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625000064244529,
-        "displayRatio": 0.5625000064244529,
+        "phoneContained": true,
+        "bodyRatio": 0.4704916569645694,
+        "displayRatio": 0.4491805468992162,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 28,
-          "top": 386.6551818847656,
-          "right": 362,
-          "bottom": 861.4072265625
+          "left": 67.05364990234375,
+          "top": 421.5513610839844,
+          "right": 322.9318542480469,
+          "bottom": 843.6515502929688
         },
         "nav": {
-          "left": 28,
-          "top": 867.47998046875,
-          "right": 362,
-          "bottom": 916.0618286132812,
-          "width": 334,
-          "height": 48.58184814453125
+          "left": 67.05364990234375,
+          "top": 848.6237182617188,
+          "right": 323.12030029296875,
+          "bottom": 888.4010620117188,
+          "width": 256.066650390625,
+          "height": 39.77734375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.026541462776414,
+          "cameraPaintedBottom": 24.01622709779111,
+          "cameraClearance": 12.010314364985305,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
@@ -893,19 +898,19 @@
       "disclosures": [
         {
           "label": "What this estimate counts",
-          "top": 14.000054253472221,
-          "bottom": 13.999979654947916
+          "top": 14.000031844429348,
+          "bottom": 13.999940733978713
         },
         {
           "label": "How we got\n\u00a3312",
-          "top": 13.999979654947916,
-          "bottom": 13.999979654947916
+          "top": 14.000031844429348,
+          "bottom": 14.000031844429348
         }
       ],
       "identityRows": [],
       "controls": [
         {
-          "name": "A \u00b7 Full view",
+          "name": "A \u00b7 Full phone",
           "height": 44
         },
         {
@@ -940,56 +945,56 @@
       ],
       "images": [
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-01-amount.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-01-amount.png?rev=pixel-frame-2026-11-30",
           "width": 267,
           "height": 474,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-02-upcoming.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-02-upcoming.png?rev=pixel-frame-2026-11-30",
           "width": 267,
           "height": 474,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-03-upcoming-accounts.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-03-upcoming-accounts.png?rev=pixel-frame-2026-11-30",
           "width": 267,
           "height": 474,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-04-cover.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-04-cover.png?rev=pixel-frame-2026-11-30",
           "width": 267,
           "height": 474,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-05-spend.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-05-spend.png?rev=pixel-frame-2026-11-30",
           "width": 267,
           "height": 474,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-06-aside.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-06-aside.png?rev=pixel-frame-2026-11-30",
           "width": 267,
           "height": 474,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-07-goal.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-07-goal.png?rev=pixel-frame-2026-11-30",
           "width": 267,
           "height": 474,
           "naturalWidth": 1080,
           "naturalHeight": 1920
         },
         {
-          "src": "/design-media/c22/phones/a-android-play-dark-08-schedule.png",
+          "src": "/design-media/c22/phones/a-android-play-dark-08-schedule.png?rev=pixel-frame-2026-11-30",
           "width": 267,
           "height": 474,
           "naturalWidth": 1080,
@@ -998,35 +1003,36 @@
       ],
       "artboardHeight": 640,
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 281.296875,
-          "top": 344.28692626953125,
-          "right": 641.296875,
-          "bottom": 855.9957275390625
+          "left": 323.390625,
+          "top": 381.8995666503906,
+          "right": 599.1875,
+          "bottom": 836.8578491210938
         },
         "nav": {
-          "left": 281.296875,
-          "top": 862.5411987304688,
-          "right": 641.296875,
-          "bottom": 914.9048461914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 323.390625,
+          "top": 842.2171020507812,
+          "right": 599.390625,
+          "bottom": 885.0908813476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },

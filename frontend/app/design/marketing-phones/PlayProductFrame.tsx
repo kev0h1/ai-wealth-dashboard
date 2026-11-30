@@ -1,27 +1,21 @@
 "use client";
 
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from "react";
+import { useLayoutEffect, useRef, type ReactNode } from "react";
 import { PLAY_VIEWPORT_WIDTHS, type PhoneVariant } from "./catalog";
+import PhoneFrame from "./PhoneFrame";
 import styles from "./phones.module.css";
 
 type Props = { variant: PhoneVariant; children: ReactNode };
 
 /**
- * A clean 9:16 upload composition, rather than a reduced handset mock-up.
- * The internal product canvas is deliberately a little larger than the export
- * canvas, then scaled as one unit. This preserves the production layout while
- * keeping the proposal actions and bottom navigation in the captured frame.
+ * A full-height Pixel surround for the 9:16 upload canvas. It deliberately
+ * reuses the native chassis and safe-area behaviour of the existing Android
+ * artwork, while the wider product viewport keeps critical proposal controls
+ * and the bottom navigation in the captured display.
  */
 export default function PlayProductFrame({ variant, children }: Props) {
   const frameRef = useRef<HTMLDivElement>(null);
   const logicalWidth = PLAY_VIEWPORT_WIDTHS[variant];
-  const scale = 360 / logicalWidth;
-  const logicalHeight = 640 / scale;
-  const viewport = {
-    width: logicalWidth,
-    height: logicalHeight,
-    transform: `scale(${scale})`,
-  } as CSSProperties;
 
   useLayoutEffect(() => {
     const frame = frameRef.current;
@@ -37,6 +31,6 @@ export default function PlayProductFrame({ variant, children }: Props) {
   }, []);
 
   return <div className={styles.playFrame} ref={frameRef} data-c22-play-frame data-c22-play-variant={variant} data-c22-logical-width={logicalWidth}>
-    <div className={styles.playViewport} data-c22-play-viewport data-c22-product-viewport data-c22-viewport-ready="true" aria-hidden="true" inert style={viewport}>{children}</div>
+    <PhoneFrame model="pixel9" viewportWidth={logicalWidth}>{children}</PhoneFrame>
   </div>;
 }

@@ -19,7 +19,7 @@
 .frameNote { flex: 0 0 auto; width: 86%; margin: 5px 0 8px; color: var(--muted); font-size: 8px; line-height: 1.2; text-align: center; }
 .artboardB .artCopy { padding-top: 13px; }.artboardB .artCopy h1 { font-size: 20px; }.artboardB .phoneStage { padding-top: 6px; }.artboardB .phone { height: calc(100cqb - 6px); width: calc((100cqb - 6px) * var(--phone-body-ratio)); }.artboardB .frameNote { margin-top: 3px; }
 .android .artCopy { padding-top: 15px; }.android .phone { border-radius: 42px; }.android .phoneScreen { border-radius: 36px; }
-.android-play { background: var(--screen); }.playFrame { position: absolute; inset: 0; overflow: hidden; background: var(--screen); }.playViewport { transform-origin: top left; overflow: hidden; }
+.android-play { background: var(--canvas); }.playFrame { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--canvas); container-type: size; }
 .footerLinks { display: grid; gap: 4px; }.footerLinks a { display: inline-flex; align-items: center; min-height: 44px; }
 
 .gallery { --page: #f0f2f7; --surface: #fff; --ink: #0f172a; --muted: #475569; --line: #dbe3ee; min-height: 100dvh; padding: clamp(20px, 5vw, 64px); background: var(--page); color: var(--ink); font-family: var(--font-figtree), Figtree, system-ui, sans-serif; }
