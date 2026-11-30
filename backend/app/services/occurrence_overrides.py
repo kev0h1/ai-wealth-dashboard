@@ -12,10 +12,10 @@ Rule (see the G502 board note):
    date; each later occurrence is re-anchored to it: a monthly series keeps the new
    day of the month (clamped to short months), any other cadence keeps the same day
    shift. A later "this and future" supersedes an earlier one from its anchor on.
-4. A series never shows twice because of an edit: two occurrences of one series that
-   land closer together than half its interval collapse to one, the edited row winning.
-   Dedupe runs BEFORE dismissals are applied, so dismissing the row that is shown never
-   brings back a collapsed neighbour.
+4. A series never shows twice because of an edit: "this and future" re-anchors every later
+   row together. G503: no row is ever dropped because of another row's edit (a hidden payment
+   overstates Left to spend); an edit that would land within half an interval of a different,
+   unedited occurrence is refused at the edit route instead.
 5. A dismissal removes only the occurrence whose id it carries.
 6. Compatibility: overrides saved before this rule used whatever date the screen held
    (usually the working-day display date). A saved date that is not any occurrence id is
@@ -96,6 +96,7 @@ def resolve_series_occurrences(
             if best is None or abs((raw - d).days) < abs((best - d).days):
                 best = raw
         if best is not None:
+            claimed.add(best)  # G503: a legacy match claims its row, a second old override cannot attach to it
             targets.setdefault(best, []).append(ov)
 
     cands: list[dict] = []
@@ -135,22 +136,54 @@ def resolve_series_occurrences(
             edited = True
         cands.append({"raw": raw, "final": final, "amount": amount, "edited": edited, "skipped": skipped})
 
-    # One row per cycle: the edited row wins over a neighbour that landed too close.
-    gap = max(2.0, interval / 2.0)
-    kept: list[dict] = []
-    for c in sorted(cands, key=lambda c: (c["final"], c["raw"])):
-        if kept and (c["final"] - kept[-1]["final"]).days < gap:
-            if c["edited"] and kept[-1]["edited"]:
-                kept.append(c)  # two deliberate edits are both the user's: never drop one silently
-            elif c["edited"]:
-                kept[-1] = c
-            continue
-        kept.append(c)
-    kept.sort(key=lambda c: c["raw"])
+    # G503: no occurrence is ever dropped because another row was edited. Each row is identified by its
+    # own raw date, so a neighbour that an edit lands close to stays visible (a silently hidden payment
+    # would overstate Left to spend). Saves that would land that close are refused at the edit route
+    # (see edit_collision_reason); overrides saved before that keep both rows.
     return [
         {"raw": c["raw"].isoformat(), "final": c["final"].isoformat(), "amount": c["amount"], "edited": c["edited"]}
-        for c in kept if not c["skipped"]
+        for c in sorted(cands, key=lambda c: c["raw"]) if not c["skipped"]
     ]
+
+
+def edit_collision_reason(
+    rows: list[dict],
+    occurrence_id: str,
+    new_date: str,
+    scope: str,
+    interval: float | None = None,
+) -> str | None:
+    """G503: a reason to refuse a date edit, or None when it is safe.
+
+    `rows` are the series' visible occurrences as {"occurrence_id", "date", "edited"} (date = where the
+    row sits now). A move is refused when the new date lands closer than half the series interval
+    (minimum two days) to a DIFFERENT, unedited occurrence. For "future" only occurrences before the
+    anchor count, since later ones move with it."""
+    target = _parse(new_date)
+    anchor = _parse(occurrence_id)
+    if target is None or anchor is None:
+        return None
+    dated = sorted(
+        [(_parse(r.get("occurrence_id")), r) for r in rows if _parse(r.get("occurrence_id")) is not None],
+        key=lambda p: p[0],
+    )
+    if interval is None or interval <= 0:
+        raws = [d for d, _ in dated]
+        gaps = [(b - a).days for a, b in zip(raws, raws[1:]) if (b - a).days > 0]
+        interval = float(min(gaps)) if gaps else 30.0
+    gap = max(2.0, float(interval) / 2.0)
+    for raw, r in dated:
+        if raw == anchor or r.get("edited"):
+            continue
+        if scope == "future" and raw >= anchor:
+            continue
+        cur = _parse(r.get("date")) or raw
+        if abs((cur - target).days) < gap:
+            return (
+                "That day is too close to another payment in this series, so it could hide it. "
+                "Try 'this and future', or choose a different day."
+            )
+    return None
 
 
 def resolve_clear_dates(occurrence_id: str) -> list[str]:

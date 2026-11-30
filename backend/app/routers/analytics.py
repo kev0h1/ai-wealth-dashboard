@@ -43,7 +43,7 @@ from app.services.pay_period import current_period_facts, get_pay_period_for_dat
 from app.services import response_cache
 from app.services import derived_caches as _derived_caches  # E20: bound at import, never first imported while a test patches db_collections (H143)
 from app.services.sync_freshness import first_sync_state, last_bank_sync
-from app.services.occurrence_overrides import resolve_series_occurrences, resolve_clear_dates
+from app.services.occurrence_overrides import resolve_series_occurrences, resolve_clear_dates, edit_collision_reason
 from app.services.own_account_transfers import (  # G413: IssuerFallback*: saved decisions under the old merged issuer key still apply
     IssuerFallbackDict, IssuerFallbackSet, saved_key_applies, series_key, repayment_display_name,
     pair_timing_ok, ai_verdict_for,
@@ -3939,6 +3939,24 @@ async def edit_upcoming(body: dict, user: dict = Depends(current_user)):
             raise HTTPException(400, "new_amount must be a positive number")
     if new_date is None and new_amount is None:
         raise HTTPException(400, "at least one of new_date or new_amount must be provided")
+
+    if new_date:
+        # G503: never let an edit land close enough to a neighbouring occurrence to hide it.
+        try:
+            _cached = await cashflow_cache_col.find_one({"_id": uid})
+            _resp = await _build_cashflow_response(_cached, uid=uid) if _cached else {}
+            _rows = [
+                {"occurrence_id": b.get("occurrence_id"), "date": b.get("original_date") or b.get("expected_date"), "edited": bool(b.get("edited"))}
+                for b in list(_resp.get("upcoming_bills") or []) + list(_resp.get("upcoming_income") or [])
+                if b.get("name") == key and b.get("occurrence_id")
+            ]
+            _pat = next((p for p in (_cached or {}).get("recurring_spend", []) + (_cached or {}).get("recurring_income", []) if p.get("key") == key), None)
+            _reason = edit_collision_reason(_rows, date_str, new_date, scope, float(_pat["avg_interval"]) if _pat and _pat.get("avg_interval") else None)
+        except Exception:
+            logger.exception("edit-upcoming collision check failed for %s", uid)
+            _reason = None  # the read-time resolver never hides a row, so failing open cannot lose a payment
+        if _reason:
+            raise HTTPException(400, _reason)
 
     doc = {
         "uid": uid,

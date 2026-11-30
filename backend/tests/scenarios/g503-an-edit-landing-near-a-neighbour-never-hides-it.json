@@ -1,0 +1,73 @@
+{
+  "name": "G503 a saved date edit that lands within half an interval of a neighbour keeps both rows",
+  "today": "2026-11-30",
+  "pay_period_config": {
+    "type": "last_friday"
+  },
+  "confirmed_income_streams": [],
+  "accounts": [
+    {
+      "_id": "acc-bc",
+      "name": "Example Current",
+      "provider": "barclays",
+      "type": "BANK",
+      "subtype": "TRANSACTION",
+      "balance": 1500.0,
+      "currency": "GBP",
+      "status": "connected",
+      "include_in_safe_to_spend": true
+    }
+  ],
+  "manual_accounts": [],
+  "cashflow_cache": {
+    "recurring_spend": [
+      {
+        "key": "MAIN G TO REGULAR SAVER",
+        "avg_amount": 100.0,
+        "avg_interval": 7,
+        "next_date": "2026-12-04",
+        "account_id": "acc-bc",
+        "account_name": "Example Current",
+        "account_bank": "barclays",
+        "account_balance": 1500.0,
+        "is_credit_card": false,
+        "category": "Bills"
+      }
+    ],
+    "recurring_income": [],
+    "bnpl_commitments": [],
+    "avg_daily_spend": 0
+  },
+  "transactions": [],
+  "commitments": [],
+  "allocations": [],
+  "card_terms": [],
+  "expected": {
+    "left_to_spend": 1200.0,
+    "accounts": {
+      "acc-bc": {
+        "spend_from": 1200.0,
+        "after_payments": 1200.0,
+        "low_point": 1200.0,
+        "verdict": "covered"
+      }
+    },
+    "cover_plan": {
+      "moves_total": 0,
+      "moves": []
+    },
+    "payday_plan": null,
+    "at_risk_count": 0,
+    "notes": "The same weekly 100 payment. A saved edit moved 11 Dec to Mon 7 Dec, three days from the unedited 4 Dec row (under half the seven day interval). Both rows stay: 4 Dec, 7 Dec and 18 Dec are 3 x 100 before payday, so 1,500 - 300 = 1,200. Before G503 the 4 Dec row was dropped (1,300), overstating Left to spend. New edits like this are refused at the edit route."
+  },
+  "upcoming_overrides": [
+    {
+      "key": "MAIN G TO REGULAR SAVER",
+      "scope": "one",
+      "new_date": "2026-12-07",
+      "new_amount": null,
+      "skip": false,
+      "date": "2026-12-11"
+    }
+  ]
+}
