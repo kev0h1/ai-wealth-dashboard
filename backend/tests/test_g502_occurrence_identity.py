@@ -1,7 +1,7 @@
 """G502: edited predicted payments keep one identity (raw predicted date as the stable id)."""
 from datetime import date
 
-from app.services.occurrence_overrides import resolve_clear_dates, resolve_series_occurrences
+from app.services.occurrence_overrides import edit_collision_reason, resolve_clear_dates, resolve_series_occurrences
 from app.services.own_account_transfers import saved_key_applies
 
 KEY = "MAIN G TO REGULAR SAVER"
@@ -62,17 +62,16 @@ def test_dismissing_a_moved_row_by_its_id_hides_it_and_nothing_else():
     assert [o["raw"] for o in out] == ["2026-12-31", "2027-01-31"]
 
 
-def test_moved_occurrence_never_shows_twice_with_its_neighbour():
-    # 30 Nov moved to 20 Dec still sits within half an interval of nothing, but 31 Dec edited to 28 Nov collides with 30 Nov.
+def test_edit_landing_near_a_neighbour_never_hides_it():
+    # G503: 31 Dec edited to 29 Nov sits next to the unedited 30 Nov; both stay visible.
     out = _run(EOM, [_ov(date="2026-12-31", new_date="2026-11-29")])
-    assert [o["final"] for o in out] == ["2026-11-29", "2027-01-31"]
-    assert out[0]["raw"] == "2026-12-31" and out[0]["edited"]
+    assert sorted(_finals(out)) == ["2026-11-29", "2026-11-30", "2027-01-31"]
 
 
-def test_dismissing_the_shown_edited_row_does_not_bring_back_the_collapsed_neighbour():
+def test_dismissing_the_edited_row_leaves_its_neighbour_alone():
     ovs = [_ov(date="2026-12-31", new_date="2026-11-29"), _ov(date="2026-12-31", skip=True)]
     out = _run(EOM, ovs)
-    assert [o["raw"] for o in out] == ["2027-01-31"]
+    assert [o["raw"] for o in out] == ["2026-11-30", "2027-01-31"]
 
 
 def test_legacy_override_saved_under_a_display_date_still_applies():
@@ -106,3 +105,51 @@ def test_clear_dates_include_legacy_neighbours_only():
 def test_two_deliberate_edits_close_together_are_both_kept():
     out = _run(EOM, [_ov(date="2026-12-31", new_date="2026-11-29"), _ov(date="2026-11-30", new_amount=1.0)])
     assert [o["raw"] for o in out][:2] == ["2026-11-30", "2026-12-31"]
+
+
+def test_two_legacy_overrides_cannot_attach_to_one_row():
+    raws = [date(2026, 12, 4), date(2026, 12, 11)]
+    ovs = [_ov(date="2026-12-05", new_amount=50.0), _ov(date="2026-12-07", skip=True)]
+    out = _run(raws, ovs, interval=7)
+    assert [(o["raw"], o["amount"]) for o in out] == [("2026-12-04", 50.0), ("2026-12-11", 500.0)]
+
+
+def test_legacy_override_falls_to_next_nearest_unclaimed_row():
+    raws = [date(2026, 12, 4), date(2026, 12, 8)]
+    ovs = [_ov(date="2026-12-04", new_amount=1.0), _ov(date="2026-12-05", skip=True)]
+    out = _run(raws, ovs, interval=7)
+    assert [(o["raw"], o["amount"]) for o in out] == [("2026-12-04", 1.0)]
+
+
+WEEKLY_ROWS = [
+    {"occurrence_id": "2026-12-04", "date": "2026-12-04", "edited": False},
+    {"occurrence_id": "2026-12-11", "date": "2026-12-11", "edited": False},
+    {"occurrence_id": "2026-12-18", "date": "2026-12-18", "edited": False},
+]
+
+
+def test_edit_within_half_an_interval_of_a_neighbour_is_refused():
+    reason = edit_collision_reason(WEEKLY_ROWS, "2026-12-11", "2026-12-07", "one", 7)
+    assert reason and "\u2014" not in reason and "this and future" in reason
+    assert "this and future" not in edit_collision_reason(WEEKLY_ROWS, "2026-12-11", "2026-12-07", "future", 7)
+
+
+def test_edit_outside_half_an_interval_is_allowed():
+    assert edit_collision_reason(WEEKLY_ROWS, "2026-12-11", "2026-12-08", "one", 7) is None
+
+
+def test_future_scope_only_counts_earlier_neighbours():
+    # 11 Dec to 17 Dec is next to 18 Dec, which moves with the anchor, so it is fine.
+    assert edit_collision_reason(WEEKLY_ROWS, "2026-12-11", "2026-12-17", "future", 7) is None
+    assert edit_collision_reason(WEEKLY_ROWS, "2026-12-11", "2026-12-07", "future", 7)
+
+
+def test_edited_neighbour_does_not_block():
+    rows = [{**WEEKLY_ROWS[0], "edited": True}, WEEKLY_ROWS[1]]
+    assert edit_collision_reason(rows, "2026-12-11", "2026-12-07", "one", 7) is None
+
+
+def test_month_end_to_first_reanchor_is_allowed():
+    rows = [{"occurrence_id": d, "date": d, "edited": False} for d in ("2026-10-30", "2026-11-30", "2026-12-31")]
+    assert edit_collision_reason(rows, "2026-11-30", "2026-12-01", "future", 30) is None
+    assert edit_collision_reason(rows, "2026-11-30", "2026-12-01", "one", 30) is None

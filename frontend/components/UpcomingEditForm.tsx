@@ -22,11 +22,15 @@ const secondaryAction = `${editorSecondary} w-full active:scale-95 disabled:opac
 const destructiveOutline = "min-h-11 w-full rounded-xl border border-red-300 px-4 py-3 text-sm font-semibold text-red-700 hover:bg-red-50 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950";
 const destructiveAction = "min-h-11 w-full rounded-xl bg-red-600 px-4 py-3 text-sm font-semibold text-white hover:bg-red-700 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500 disabled:opacity-50";
 
+// G503: the server refuses a date that would sit next to another payment in the series (it could hide it).
+const DATE_EDIT_HINT = "If you moved the date, it may be too close to another payment in this series, so try 'this and future' or a different day.";
+
 export function UpcomingEditForm({ item, onCancel, onDone, onDismiss, onSaved, services = api, renderActions }: UpcomingEditFormProps) {
   const formId = useId();
   const [date, setDate] = useState(item.expected_date);
   const [amount, setAmount] = useState(item.amount.toFixed(2));
   const [scope, setScope] = useState<"one" | "future">("one");
+  const [dateHint, setDateHint] = useState(false);
   const [removing, setRemoving] = useState(false);
   const [ruleText, setRuleText] = useState("");
   const [rulePreview, setRulePreview] = useState<{ schedule: Record<string, unknown>; label: string; next_dates: string[] } | null>(null);
@@ -41,7 +45,8 @@ export function UpcomingEditForm({ item, onCancel, onDone, onDismiss, onSaved, s
     const parsed = Number(amount);
     if (!Number.isFinite(parsed) || parsed <= 0 || parsed > 1000000 || !validDate(date)) { request.setError("Enter a valid date and an amount between £0.01 and £1,000,000."); return; }
     if (date === item.expected_date && parsed === item.amount) { onCancel(); return; }
-    void mutate(() => services.editUpcoming({ key: item.name, date: originalDate, scope, ...(date !== item.expected_date ? { new_date: date } : {}), ...(parsed !== item.amount ? { new_amount: parsed } : {}) }));
+    setDateHint(false);
+    void mutate(() => services.editUpcoming({ key: item.name, date: originalDate, scope, ...(date !== item.expected_date ? { new_date: date } : {}), ...(parsed !== item.amount ? { new_amount: parsed } : {}) }).catch((error: unknown) => { if (date !== item.expected_date) setDateHint(true); throw error; }));
   }
   async function previewRule() {
     const generation = ++previewGeneration.current;
@@ -78,6 +83,7 @@ export function UpcomingEditForm({ item, onCancel, onDone, onDismiss, onSaved, s
       </div>
     </fieldset>
     <EditorError message={request.error} />
+    {dateHint && request.error && <p className="text-xs leading-5 text-slate-600 dark:text-slate-400">{DATE_EDIT_HINT}</p>}
     <EditorActions formId={formId} busy={request.busy} needsRefresh={request.needsRefresh} onCancel={onCancel} renderActions={renderActions} />
   </form>;
 }

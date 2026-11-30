@@ -1,0 +1,81 @@
+{
+  "name": "G503 two overrides saved under display dates cannot both attach to one occurrence",
+  "today": "2026-11-30",
+  "pay_period_config": {
+    "type": "last_friday"
+  },
+  "confirmed_income_streams": [],
+  "accounts": [
+    {
+      "_id": "acc-bc",
+      "name": "Example Current",
+      "provider": "barclays",
+      "type": "BANK",
+      "subtype": "TRANSACTION",
+      "balance": 1500.0,
+      "currency": "GBP",
+      "status": "connected",
+      "include_in_safe_to_spend": true
+    }
+  ],
+  "manual_accounts": [],
+  "cashflow_cache": {
+    "recurring_spend": [
+      {
+        "key": "MAIN G TO REGULAR SAVER",
+        "avg_amount": 100.0,
+        "avg_interval": 7,
+        "next_date": "2026-12-04",
+        "account_id": "acc-bc",
+        "account_name": "Example Current",
+        "account_bank": "barclays",
+        "account_balance": 1500.0,
+        "is_credit_card": false,
+        "category": "Bills"
+      }
+    ],
+    "recurring_income": [],
+    "bnpl_commitments": [],
+    "avg_daily_spend": 0
+  },
+  "transactions": [],
+  "commitments": [],
+  "allocations": [],
+  "card_terms": [],
+  "expected": {
+    "left_to_spend": 1250.0,
+    "accounts": {
+      "acc-bc": {
+        "spend_from": 1250.0,
+        "after_payments": 1250.0,
+        "low_point": 1250.0,
+        "verdict": "covered"
+      }
+    },
+    "cover_plan": {
+      "moves_total": 0,
+      "moves": []
+    },
+    "payday_plan": null,
+    "at_risk_count": 0,
+    "notes": "A 100 weekly payment predicted Fri 4, 11, 18 Dec before payday on 25 Dec. Two overrides saved before stable ids: 5 Dec (amount 50) and 7 Dec (dismiss). 5 Dec claims the 4 Dec row; 7 Dec is within three days of only that claimed row (11 Dec is four away), so it attaches to nothing and the 4 Dec row is not dismissed. 4 Dec costs 50, 11 and 18 Dec cost 100 each: 1,500 - 250 = 1,250. Before G503 the dismissal also attached to 4 Dec and hid it (1,400)."
+  },
+  "upcoming_overrides": [
+    {
+      "key": "MAIN G TO REGULAR SAVER",
+      "scope": "one",
+      "new_date": null,
+      "new_amount": 50.0,
+      "skip": false,
+      "date": "2026-12-05"
+    },
+    {
+      "key": "MAIN G TO REGULAR SAVER",
+      "scope": "one",
+      "new_date": null,
+      "new_amount": null,
+      "skip": true,
+      "date": "2026-12-07"
+    }
+  ]
+}
