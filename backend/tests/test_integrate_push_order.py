@@ -276,8 +276,15 @@ def test_marker_pid_of_a_live_integrate_process_is_active(env):
     from app.services import backlog
 
     backlog._pid_is_integrate = env.real_pid_check
-    proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)", "scripts/integrate.py"])
+    # H166: wait for the child to report it is running its script (so exec has
+    # fully completed and /proc/<pid>/cmdline is populated) instead of reading
+    # cmdline in the window right after Popen returns, which flaked under load.
+    proc = subprocess.Popen(
+        [sys.executable, "-c", "import sys, time; print('ready', flush=True); time.sleep(30)", "scripts/integrate.py"],
+        stdout=subprocess.PIPE,
+    )
     try:
+        assert proc.stdout.readline().strip() == b"ready"
         (env.shared / ".integrate-window").write_text(f"{proc.pid}\n")
         assert backlog.integrate_window_active(env.shared) is True
         _, committed, _t = backlog.add_note("A2", "held back note", actor="claude")
@@ -286,6 +293,7 @@ def test_marker_pid_of_a_live_integrate_process_is_active(env):
     finally:
         proc.kill()
         proc.wait()
+        proc.stdout.close()
 
 
 def test_origin_gaining_a_board_commit_is_rebased_over_and_pushed(env, monkeypatch, tmp_path):
