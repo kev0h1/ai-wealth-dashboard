@@ -50,7 +50,7 @@ def _edit(**kw):
 def test_close_edit_is_refused_with_a_reason_and_nothing_is_saved(harness):
     with pytest.raises(analytics.HTTPException) as e:
         _edit(new_date="2026-12-07")
-    assert e.value.status_code == 400 and "this and future" in e.value.detail
+    assert e.value.status_code == 400 and "this and future" in e.value.detail and "different day" in e.value.detail
     assert "—" not in e.value.detail
     assert harness.docs == []
 

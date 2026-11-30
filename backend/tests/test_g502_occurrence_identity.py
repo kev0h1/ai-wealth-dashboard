@@ -131,6 +131,7 @@ WEEKLY_ROWS = [
 def test_edit_within_half_an_interval_of_a_neighbour_is_refused():
     reason = edit_collision_reason(WEEKLY_ROWS, "2026-12-11", "2026-12-07", "one", 7)
     assert reason and "\u2014" not in reason and "this and future" in reason
+    assert "this and future" not in edit_collision_reason(WEEKLY_ROWS, "2026-12-11", "2026-12-07", "future", 7)
 
 
 def test_edit_outside_half_an_interval_is_allowed():

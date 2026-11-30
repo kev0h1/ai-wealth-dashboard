@@ -179,10 +179,8 @@ def edit_collision_reason(
             continue
         cur = _parse(r.get("date")) or raw
         if abs((cur - target).days) < gap:
-            return (
-                "That day is too close to another payment in this series, so it could hide it. "
-                "Try 'this and future', or choose a different day."
-            )
+            hint = "choose a different day" if scope == "future" else "try 'this and future', or choose a different day"
+            return f"That day is too close to another payment in this series, so it could hide it. Please {hint}."
     return None
 
 
