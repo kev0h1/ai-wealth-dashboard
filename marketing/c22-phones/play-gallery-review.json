@@ -1,0 +1,1281 @@
+{
+  "item": "C22",
+  "status": "passed",
+  "cases": [
+    {
+      "theme": "light",
+      "width": 320,
+      "scrollWidth": 320,
+      "viewport": 320,
+      "format": "android-play",
+      "variant": "a",
+      "story": "amount",
+      "disclosures": [
+        {
+          "label": "What this estimate counts",
+          "top": 13.99993896484375,
+          "bottom": 13.99993896484375
+        },
+        {
+          "label": "How we got\n\u00a3312",
+          "top": 13.99993896484375,
+          "bottom": 14.000040690104168
+        }
+      ],
+      "identityRows": [],
+      "controls": [
+        {
+          "name": "A \u00b7 Full view",
+          "height": 44
+        },
+        {
+          "name": "B \u00b7 Close view",
+          "height": 44
+        },
+        {
+          "name": "iPhone 6.3 inch\niPhone 6.9 inch\niPhone 6.5 inch\nAndroid phone (20:9)\nAndroid Play portrait (9:16)",
+          "height": 44
+        },
+        {
+          "name": "Light",
+          "height": 44
+        },
+        {
+          "name": "Dark",
+          "height": 44
+        }
+      ],
+      "allProductControlsInert": true,
+      "extraCount": 0,
+      "coreDownloadCount": 8,
+      "storyOptions": [
+        "amount",
+        "upcoming",
+        "upcoming-accounts",
+        "cover",
+        "spend",
+        "aside",
+        "goal",
+        "schedule"
+      ],
+      "images": [
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-01-amount.png",
+          "width": 288,
+          "height": 512,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-02-upcoming.png",
+          "width": 288,
+          "height": 512,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-03-upcoming-accounts.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-04-cover.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-05-spend.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-06-aside.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-07-goal.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-08-schedule.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        }
+      ],
+      "artboardHeight": 469.3333740234375,
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5624999512325676,
+        "displayRatio": 0.5624999512325676,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 28,
+          "top": 483.296875,
+          "right": 292,
+          "bottom": 858.5499877929688
+        },
+        "nav": {
+          "left": 28,
+          "top": 863.3499755859375,
+          "right": 292,
+          "bottom": 901.75,
+          "width": 264,
+          "height": 38.4000244140625
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": {
+          "scopeVisible": true,
+          "scope": "Cash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate",
+          "accounts": [
+            {
+              "id": "c22-everyday",
+              "text": "Monzo\n\u00a3272",
+              "visible": true
+            },
+            {
+              "id": "c22-spending",
+              "text": "Starling\n\u00a3150",
+              "visible": true
+            }
+          ],
+          "ledgerVisible": true,
+          "ledger": "How we got\n\u00a3312"
+        },
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "theme": "light",
+      "width": 390,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "format": "android-play",
+      "variant": "a",
+      "story": "amount",
+      "disclosures": [
+        {
+          "label": "What this estimate counts",
+          "top": 14.000061400636229,
+          "bottom": 14.000061400636229
+        },
+        {
+          "label": "How we got\n\u00a3312",
+          "top": 14.000061400636229,
+          "bottom": 13.999980995041168
+        }
+      ],
+      "identityRows": [],
+      "controls": [
+        {
+          "name": "A \u00b7 Full view",
+          "height": 44
+        },
+        {
+          "name": "B \u00b7 Close view",
+          "height": 44
+        },
+        {
+          "name": "iPhone 6.3 inch\niPhone 6.9 inch\niPhone 6.5 inch\nAndroid phone (20:9)\nAndroid Play portrait (9:16)",
+          "height": 44
+        },
+        {
+          "name": "Light",
+          "height": 44
+        },
+        {
+          "name": "Dark",
+          "height": 44
+        }
+      ],
+      "allProductControlsInert": true,
+      "extraCount": 0,
+      "coreDownloadCount": 8,
+      "storyOptions": [
+        "amount",
+        "upcoming",
+        "upcoming-accounts",
+        "cover",
+        "spend",
+        "aside",
+        "goal",
+        "schedule"
+      ],
+      "images": [
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-01-amount.png",
+          "width": 358,
+          "height": 636,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-02-upcoming.png",
+          "width": 358,
+          "height": 636,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-03-upcoming-accounts.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-04-cover.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-05-spend.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-06-aside.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-07-goal.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-08-schedule.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        }
+      ],
+      "artboardHeight": 593.7777709960938,
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625000064244529,
+        "displayRatio": 0.5625000064244529,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 28,
+          "top": 386.6551818847656,
+          "right": 362,
+          "bottom": 861.4072265625
+        },
+        "nav": {
+          "left": 28,
+          "top": 867.47998046875,
+          "right": 362,
+          "bottom": 916.0618286132812,
+          "width": 334,
+          "height": 48.58184814453125
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": {
+          "scopeVisible": true,
+          "scope": "Cash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate",
+          "accounts": [
+            {
+              "id": "c22-everyday",
+              "text": "Monzo\n\u00a3272",
+              "visible": true
+            },
+            {
+              "id": "c22-spending",
+              "text": "Starling\n\u00a3150",
+              "visible": true
+            }
+          ],
+          "ledgerVisible": true,
+          "ledger": "How we got\n\u00a3312"
+        },
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "theme": "light",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "viewport": 1440,
+      "format": "android-play",
+      "variant": "a",
+      "story": "amount",
+      "disclosures": [
+        {
+          "label": "What this estimate counts",
+          "top": 14.000054253472221,
+          "bottom": 13.999979654947916
+        },
+        {
+          "label": "How we got\n\u00a3312",
+          "top": 13.999979654947916,
+          "bottom": 13.999979654947916
+        }
+      ],
+      "identityRows": [],
+      "controls": [
+        {
+          "name": "A \u00b7 Full view",
+          "height": 44
+        },
+        {
+          "name": "B \u00b7 Close view",
+          "height": 44
+        },
+        {
+          "name": "iPhone 6.3 inch\niPhone 6.9 inch\niPhone 6.5 inch\nAndroid phone (20:9)\nAndroid Play portrait (9:16)",
+          "height": 44
+        },
+        {
+          "name": "Light",
+          "height": 44
+        },
+        {
+          "name": "Dark",
+          "height": 44
+        }
+      ],
+      "allProductControlsInert": true,
+      "extraCount": 0,
+      "coreDownloadCount": 8,
+      "storyOptions": [
+        "amount",
+        "upcoming",
+        "upcoming-accounts",
+        "cover",
+        "spend",
+        "aside",
+        "goal",
+        "schedule"
+      ],
+      "images": [
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-01-amount.png",
+          "width": 267,
+          "height": 474,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-02-upcoming.png",
+          "width": 267,
+          "height": 474,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-03-upcoming-accounts.png",
+          "width": 267,
+          "height": 474,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-04-cover.png",
+          "width": 267,
+          "height": 474,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-05-spend.png",
+          "width": 267,
+          "height": 474,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-06-aside.png",
+          "width": 267,
+          "height": 474,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-07-goal.png",
+          "width": 267,
+          "height": 474,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-light-08-schedule.png",
+          "width": 267,
+          "height": 474,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        }
+      ],
+      "artboardHeight": 640,
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 281.296875,
+          "top": 344.28692626953125,
+          "right": 641.296875,
+          "bottom": 855.9957275390625
+        },
+        "nav": {
+          "left": 281.296875,
+          "top": 862.5411987304688,
+          "right": 641.296875,
+          "bottom": 914.9048461914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": {
+          "scopeVisible": true,
+          "scope": "Cash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate",
+          "accounts": [
+            {
+              "id": "c22-everyday",
+              "text": "Monzo\n\u00a3272",
+              "visible": true
+            },
+            {
+              "id": "c22-spending",
+              "text": "Starling\n\u00a3150",
+              "visible": true
+            }
+          ],
+          "ledgerVisible": true,
+          "ledger": "How we got\n\u00a3312"
+        },
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 320,
+      "scrollWidth": 320,
+      "viewport": 320,
+      "format": "android-play",
+      "variant": "a",
+      "story": "amount",
+      "disclosures": [
+        {
+          "label": "What this estimate counts",
+          "top": 13.99993896484375,
+          "bottom": 13.99993896484375
+        },
+        {
+          "label": "How we got\n\u00a3312",
+          "top": 13.99993896484375,
+          "bottom": 14.000040690104168
+        }
+      ],
+      "identityRows": [],
+      "controls": [
+        {
+          "name": "A \u00b7 Full view",
+          "height": 44
+        },
+        {
+          "name": "B \u00b7 Close view",
+          "height": 44
+        },
+        {
+          "name": "iPhone 6.3 inch\niPhone 6.9 inch\niPhone 6.5 inch\nAndroid phone (20:9)\nAndroid Play portrait (9:16)",
+          "height": 44
+        },
+        {
+          "name": "Light",
+          "height": 44
+        },
+        {
+          "name": "Dark",
+          "height": 44
+        }
+      ],
+      "allProductControlsInert": true,
+      "extraCount": 0,
+      "coreDownloadCount": 8,
+      "storyOptions": [
+        "amount",
+        "upcoming",
+        "upcoming-accounts",
+        "cover",
+        "spend",
+        "aside",
+        "goal",
+        "schedule"
+      ],
+      "images": [
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-01-amount.png",
+          "width": 288,
+          "height": 512,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-02-upcoming.png",
+          "width": 288,
+          "height": 512,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-03-upcoming-accounts.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-04-cover.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-05-spend.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-06-aside.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-07-goal.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-08-schedule.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        }
+      ],
+      "artboardHeight": 469.3333740234375,
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5624999512325676,
+        "displayRatio": 0.5624999512325676,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 28,
+          "top": 483.296875,
+          "right": 292,
+          "bottom": 858.5499877929688
+        },
+        "nav": {
+          "left": 28,
+          "top": 863.3499755859375,
+          "right": 292,
+          "bottom": 901.75,
+          "width": 264,
+          "height": 38.4000244140625
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": {
+          "scopeVisible": true,
+          "scope": "Cash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate",
+          "accounts": [
+            {
+              "id": "c22-everyday",
+              "text": "Monzo\n\u00a3272",
+              "visible": true
+            },
+            {
+              "id": "c22-spending",
+              "text": "Starling\n\u00a3150",
+              "visible": true
+            }
+          ],
+          "ledgerVisible": true,
+          "ledger": "How we got\n\u00a3312"
+        },
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 390,
+      "scrollWidth": 390,
+      "viewport": 390,
+      "format": "android-play",
+      "variant": "a",
+      "story": "amount",
+      "disclosures": [
+        {
+          "label": "What this estimate counts",
+          "top": 14.000061400636229,
+          "bottom": 14.000061400636229
+        },
+        {
+          "label": "How we got\n\u00a3312",
+          "top": 14.000061400636229,
+          "bottom": 13.999980995041168
+        }
+      ],
+      "identityRows": [],
+      "controls": [
+        {
+          "name": "A \u00b7 Full view",
+          "height": 44
+        },
+        {
+          "name": "B \u00b7 Close view",
+          "height": 44
+        },
+        {
+          "name": "iPhone 6.3 inch\niPhone 6.9 inch\niPhone 6.5 inch\nAndroid phone (20:9)\nAndroid Play portrait (9:16)",
+          "height": 44
+        },
+        {
+          "name": "Light",
+          "height": 44
+        },
+        {
+          "name": "Dark",
+          "height": 44
+        }
+      ],
+      "allProductControlsInert": true,
+      "extraCount": 0,
+      "coreDownloadCount": 8,
+      "storyOptions": [
+        "amount",
+        "upcoming",
+        "upcoming-accounts",
+        "cover",
+        "spend",
+        "aside",
+        "goal",
+        "schedule"
+      ],
+      "images": [
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-01-amount.png",
+          "width": 358,
+          "height": 636,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-02-upcoming.png",
+          "width": 358,
+          "height": 636,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-03-upcoming-accounts.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-04-cover.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-05-spend.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-06-aside.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-07-goal.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-08-schedule.png",
+          "width": 0,
+          "height": 0,
+          "naturalWidth": 0,
+          "naturalHeight": 0
+        }
+      ],
+      "artboardHeight": 593.7777709960938,
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625000064244529,
+        "displayRatio": 0.5625000064244529,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 28,
+          "top": 386.6551818847656,
+          "right": 362,
+          "bottom": 861.4072265625
+        },
+        "nav": {
+          "left": 28,
+          "top": 867.47998046875,
+          "right": 362,
+          "bottom": 916.0618286132812,
+          "width": 334,
+          "height": 48.58184814453125
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": {
+          "scopeVisible": true,
+          "scope": "Cash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate",
+          "accounts": [
+            {
+              "id": "c22-everyday",
+              "text": "Monzo\n\u00a3272",
+              "visible": true
+            },
+            {
+              "id": "c22-spending",
+              "text": "Starling\n\u00a3150",
+              "visible": true
+            }
+          ],
+          "ledgerVisible": true,
+          "ledger": "How we got\n\u00a3312"
+        },
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "theme": "dark",
+      "width": 1440,
+      "scrollWidth": 1440,
+      "viewport": 1440,
+      "format": "android-play",
+      "variant": "a",
+      "story": "amount",
+      "disclosures": [
+        {
+          "label": "What this estimate counts",
+          "top": 14.000054253472221,
+          "bottom": 13.999979654947916
+        },
+        {
+          "label": "How we got\n\u00a3312",
+          "top": 13.999979654947916,
+          "bottom": 13.999979654947916
+        }
+      ],
+      "identityRows": [],
+      "controls": [
+        {
+          "name": "A \u00b7 Full view",
+          "height": 44
+        },
+        {
+          "name": "B \u00b7 Close view",
+          "height": 44
+        },
+        {
+          "name": "iPhone 6.3 inch\niPhone 6.9 inch\niPhone 6.5 inch\nAndroid phone (20:9)\nAndroid Play portrait (9:16)",
+          "height": 44
+        },
+        {
+          "name": "Light",
+          "height": 44
+        },
+        {
+          "name": "Dark",
+          "height": 44
+        }
+      ],
+      "allProductControlsInert": true,
+      "extraCount": 0,
+      "coreDownloadCount": 8,
+      "storyOptions": [
+        "amount",
+        "upcoming",
+        "upcoming-accounts",
+        "cover",
+        "spend",
+        "aside",
+        "goal",
+        "schedule"
+      ],
+      "images": [
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-01-amount.png",
+          "width": 267,
+          "height": 474,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-02-upcoming.png",
+          "width": 267,
+          "height": 474,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-03-upcoming-accounts.png",
+          "width": 267,
+          "height": 474,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-04-cover.png",
+          "width": 267,
+          "height": 474,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-05-spend.png",
+          "width": 267,
+          "height": 474,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-06-aside.png",
+          "width": 267,
+          "height": 474,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-07-goal.png",
+          "width": 267,
+          "height": 474,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        },
+        {
+          "src": "/design-media/c22/phones/a-android-play-dark-08-schedule.png",
+          "width": 267,
+          "height": 474,
+          "naturalWidth": 1080,
+          "naturalHeight": 1920
+        }
+      ],
+      "artboardHeight": 640,
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 281.296875,
+          "top": 344.28692626953125,
+          "right": 641.296875,
+          "bottom": 855.9957275390625
+        },
+        "nav": {
+          "left": 281.296875,
+          "top": 862.5411987304688,
+          "right": 641.296875,
+          "bottom": 914.9048461914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": {
+          "scopeVisible": true,
+          "scope": "Cash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate",
+          "accounts": [
+            {
+              "id": "c22-everyday",
+              "text": "Monzo\n\u00a3272",
+              "visible": true
+            },
+            {
+              "id": "c22-spending",
+              "text": "Starling\n\u00a3150",
+              "visible": true
+            }
+          ],
+          "ledgerVisible": true,
+          "ledger": "How we got\n\u00a3312"
+        },
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    }
+  ],
+  "captures": [
+    "frontend/.screens/c22-play/gallery-light-320-top.png",
+    "frontend/.screens/c22-play/gallery-light-390-top.png",
+    "frontend/.screens/c22-play/gallery-light-390-preview.png",
+    "frontend/.screens/c22-play/gallery-light-1440-top.png",
+    "frontend/.screens/c22-play/gallery-dark-320-top.png",
+    "frontend/.screens/c22-play/gallery-dark-390-top.png",
+    "frontend/.screens/c22-play/gallery-dark-390-preview.png",
+    "frontend/.screens/c22-play/gallery-dark-1440-top.png"
+  ],
+  "downloads": [
+    {
+      "file": "sorted-b-android-play-light.zip",
+      "keyboardInert": [
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "SELECT",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "SELECT",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        }
+      ],
+      "bytesMatch": true
+    },
+    {
+      "file": "sorted-b-android-play-dark.zip",
+      "keyboardInert": [
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "SELECT",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "SELECT",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        },
+        {
+          "tag": "A",
+          "inProduct": false
+        }
+      ],
+      "bytesMatch": true
+    }
+  ],
+  "boundaryCases": [
+    {
+      "query": "format=android-play&mode=light&story=split",
+      "result": [
+        "android-play",
+        "amount"
+      ]
+    },
+    {
+      "query": "format=android-play&mode=light&state=goal",
+      "result": [
+        "android-play",
+        "goal"
+      ]
+    },
+    {
+      "query": "format=android-play&mode=light&story=unknown",
+      "result": [
+        "android-play",
+        "amount"
+      ]
+    },
+    {
+      "query": "format=unknown&mode=light&story=amount",
+      "result": [
+        "iphone-63",
+        "amount"
+      ]
+    },
+    {
+      "query": "format=android-play&mode=dark&story=split",
+      "result": [
+        "android-play",
+        "amount"
+      ]
+    },
+    {
+      "query": "format=android-play&mode=dark&state=goal",
+      "result": [
+        "android-play",
+        "goal"
+      ]
+    },
+    {
+      "query": "format=android-play&mode=dark&story=unknown",
+      "result": [
+        "android-play",
+        "amount"
+      ]
+    },
+    {
+      "query": "format=unknown&mode=dark&story=amount",
+      "result": [
+        "iphone-63",
+        "amount"
+      ]
+    }
+  ],
+  "publicFilesVerified": [
+    "a-android-play-light-01-amount.png",
+    "a-android-play-light-02-upcoming.png",
+    "a-android-play-light-03-upcoming-accounts.png",
+    "a-android-play-light-04-cover.png",
+    "a-android-play-light-05-spend.png",
+    "a-android-play-light-06-aside.png",
+    "a-android-play-light-07-goal.png",
+    "a-android-play-light-08-schedule.png",
+    "b-android-play-light-01-amount.png",
+    "b-android-play-light-02-upcoming.png",
+    "b-android-play-light-03-upcoming-accounts.png",
+    "b-android-play-light-04-cover.png",
+    "b-android-play-light-05-spend.png",
+    "b-android-play-light-06-aside.png",
+    "b-android-play-light-07-goal.png",
+    "b-android-play-light-08-schedule.png",
+    "a-android-play-dark-01-amount.png",
+    "a-android-play-dark-02-upcoming.png",
+    "a-android-play-dark-03-upcoming-accounts.png",
+    "a-android-play-dark-04-cover.png",
+    "a-android-play-dark-05-spend.png",
+    "a-android-play-dark-06-aside.png",
+    "a-android-play-dark-07-goal.png",
+    "a-android-play-dark-08-schedule.png",
+    "b-android-play-dark-01-amount.png",
+    "b-android-play-dark-02-upcoming.png",
+    "b-android-play-dark-03-upcoming-accounts.png",
+    "b-android-play-dark-04-cover.png",
+    "b-android-play-dark-05-spend.png",
+    "b-android-play-dark-06-aside.png",
+    "b-android-play-dark-07-goal.png",
+    "b-android-play-dark-08-schedule.png",
+    "sorted-a-android-play-light.zip",
+    "sorted-a-android-play-dark.zip",
+    "sorted-b-android-play-light.zip",
+    "sorted-b-android-play-dark.zip"
+  ],
+  "pageErrors": [],
+  "shellGetStubs": [],
+  "input": "Chromium keyboard and select controls; emulated phone and desktop viewports"
+}

@@ -1,10 +1,14 @@
 export const PACK_STORY_IDS = ["amount", "upcoming", "upcoming-accounts", "cover", "spend", "aside", "goal", "schedule"] as const;
 export const EXTRA_STORY_IDS = ["split"] as const;
 export const STORY_IDS = [...PACK_STORY_IDS, ...EXTRA_STORY_IDS] as const;
+export type PackStoryId = (typeof PACK_STORY_IDS)[number];
 export type StoryId = (typeof STORY_IDS)[number];
 export type PhoneTheme = "light" | "dark";
 export type PhoneVariant = "a" | "b";
 export type PhoneModel = "iphone16" | "iphone11" | "pixel9";
+
+/** Logical live-product widths inside the fixed 360px Play export canvas. */
+export const PLAY_VIEWPORT_WIDTHS: Record<PhoneVariant, number> = { a: 440, b: 428 };
 
 /** One monthly-payday scenario, matching the pure-engine goal preview. */
 export const SCENARIO = {
@@ -14,7 +18,7 @@ export const SCENARIO = {
   completedPeriodStart: "2026-09-30", completedPeriodEnd: "2026-10-29", completedPeriodLabel: "30 Sep to 29 Oct",
 } as const;
 
-export const FORMAT_IDS = ["iphone-63", "iphone-69", "iphone-65", "android"] as const;
+export const FORMAT_IDS = ["iphone-63", "iphone-69", "iphone-65", "android", "android-play"] as const;
 export type PhoneFormat = (typeof FORMAT_IDS)[number];
 
 /**
@@ -26,12 +30,15 @@ export type PhoneFormat = (typeof FORMAT_IDS)[number];
 export const FORMATS: Record<PhoneFormat, {
   label: string; model: PhoneModel; modelLabel: string;
   width: number; height: number; cssWidth: number; cssHeight: number;
-  viewportWidth: number; displayAspectRatio: number; bodyAspectRatio: number;
+  viewportWidth: number; viewportWidths?: Record<PhoneVariant, number>; displayAspectRatio: number; bodyAspectRatio: number;
 }> = {
   "iphone-63": { label: "iPhone 6.3 inch", model: "iphone16", modelLabel: "iPhone 16 Pro", width: 1206, height: 2622, cssWidth: 402, cssHeight: 874, viewportWidth: 402, displayAspectRatio: 1206 / 2622, bodyAspectRatio: 71.5 / 149.6 },
   "iphone-69": { label: "iPhone 6.9 inch", model: "iphone16", modelLabel: "iPhone 16 Pro Max", width: 1320, height: 2868, cssWidth: 440, cssHeight: 956, viewportWidth: 440, displayAspectRatio: 1320 / 2868, bodyAspectRatio: 77.6 / 163 },
   "iphone-65": { label: "iPhone 6.5 inch", model: "iphone11", modelLabel: "iPhone 11 Pro Max", width: 1242, height: 2688, cssWidth: 414, cssHeight: 896, viewportWidth: 414, displayAspectRatio: 1242 / 2688, bodyAspectRatio: 77.8 / 158 },
   android: { label: "Android phone (20:9)", model: "pixel9", modelLabel: "Pixel 9 Pro XL", width: 1080, height: 2400, cssWidth: 360, cssHeight: 800, viewportWidth: 412, displayAspectRatio: 1344 / 2992, bodyAspectRatio: 76.6 / 162.8 },
+  // This is an upload canvas, not a handset mock-up. The model fields keep
+  // the shared format contract intact; PlayProductFrame owns its rendering.
+  "android-play": { label: "Android Play portrait (9:16)", model: "pixel9", modelLabel: "Android Play portrait", width: 1080, height: 1920, cssWidth: 360, cssHeight: 640, viewportWidth: PLAY_VIEWPORT_WIDTHS.a, viewportWidths: PLAY_VIEWPORT_WIDTHS, displayAspectRatio: 9 / 16, bodyAspectRatio: 9 / 16 },
 };
 
 export const STORIES: Record<StoryId, {
@@ -61,4 +68,5 @@ export const packName = (variant: PhoneVariant, format: PhoneFormat, theme: Phon
   `sorted-${variant}-${format}-${theme}.zip`;
 
 export const isStory = (value: string | null): value is StoryId => STORY_IDS.includes(value as StoryId);
+export const isPackStory = (value: StoryId): value is PackStoryId => PACK_STORY_IDS.includes(value as PackStoryId);
 export const isFormat = (value: string | null): value is PhoneFormat => FORMAT_IDS.includes(value as PhoneFormat);

@@ -1,4 +1,5 @@
 import PhoneFrame from "./PhoneFrame";
+import PlayProductFrame from "./PlayProductFrame";
 import ProductScreen from "./ProductScreen";
 import { FORMATS, STORIES, type PhoneFormat, type PhoneTheme, type PhoneVariant, type StoryId } from "./catalog";
 import styles from "./phones.module.css";
@@ -15,8 +16,22 @@ export default function PhoneArtboard({ format, story, theme, variant }: Props) 
     "--phone-body-ratio": String(spec.bodyAspectRatio),
     "--phone-display-ratio": String(spec.displayAspectRatio),
   } as CSSProperties;
+  const className = `${styles.artboard} ${styles[`artboard${variant.toUpperCase()}`]} ${styles[theme]} ${theme === "dark" ? "dark" : ""} ${styles[format]}`;
+  if (format === "android-play") return <article
+    className={className}
+    data-c22-artboard
+    data-c22-format={format}
+    data-c22-variant={variant}
+    data-c22-theme={theme}
+    data-c22-play-artboard
+    role="img"
+    aria-label={`${item.title}, Android Play portrait product artwork`}
+    style={geometry}
+  >
+    <PlayProductFrame variant={variant}><ProductScreen story={story} theme={theme} /></PlayProductFrame>
+  </article>;
   return <article
-    className={`${styles.artboard} ${styles[`artboard${variant.toUpperCase()}`]} ${styles[theme]} ${theme === "dark" ? "dark" : ""} ${styles[format]}`}
+    className={className}
     data-c22-artboard
     data-c22-format={format}
     data-c22-variant={variant}

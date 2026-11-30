@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { usePreferences } from "@/components/PreferencesContext";
-import { ASSET_BASE, EXTRA_STORY_IDS, FORMATS, FORMAT_IDS, imageName, isFormat, isStory, packName, PACK_STORY_IDS, STORIES, STORY_IDS, VARIANTS, type PhoneFormat, type PhoneTheme, type PhoneVariant, type StoryId } from "./catalog";
+import { ASSET_BASE, EXTRA_STORY_IDS, FORMATS, FORMAT_IDS, imageName, isFormat, isPackStory, isStory, packName, PACK_STORY_IDS, STORIES, STORY_IDS, VARIANTS, type PhoneFormat, type PhoneTheme, type PhoneVariant, type StoryId } from "./catalog";
 import styles from "./phones.module.css";
 
 const PhoneArtboard = dynamic(() => import("./PhoneArtboard"), { ssr: false, loading: () => <div className={styles.artboardLoading} /> });
@@ -18,7 +18,10 @@ const variantValue = (value: string | null): PhoneVariant => value === "b" ? "b"
 export default function PhoneGallery() {
   const search = useSearchParams();
   const format = formatValue(search.get("format"));
-  const story = storyValue(search.get("story") ?? search.get("state"));
+  const requestedStory = storyValue(search.get("story") ?? search.get("state"));
+  // Play exports have exactly the eight ordered store stories. A retained
+  // 50/30/20 deep link becomes the first core story instead of a broken file.
+  const story = format === "android-play" && !isPackStory(requestedStory) ? "amount" : requestedStory;
   const theme = themeValue(search.get("mode"));
   const variant = variantValue(search.get("variant"));
   const exportOnly = search.get("export") === "1";
@@ -62,6 +65,7 @@ export default function PhoneGallery() {
 
   if (exportOnly) return <PhoneArtboard format={format} story={story} theme={theme} variant={variant} />;
   const model = FORMATS[format];
+  const isPlayFormat = format === "android-play";
   const selectedPack = `${ASSET_BASE}/${packName(variant, format, theme)}`;
   const previewScale = Math.min(Math.max((previewWidth - 24) / model.cssWidth, 0), 400 / model.cssWidth, 1);
 
@@ -70,37 +74,38 @@ export default function PhoneGallery() {
     <header className={styles.header}>
       <Link href="/design">Design previews</Link>
       <h1>Sorted on your phone.</h1>
-      <p>Eight product stories and an additional 50/30/20 image, framed for iPhone and Android review.</p>
+      <p>{isPlayFormat ? "Eight product stories prepared as a separate Android Play portrait upload set." : "Eight product stories and an additional 50/30/20 image, framed for iPhone and Android review."}</p>
     </header>
 
     <section className={styles.controls} aria-label="Artwork controls">
-      <fieldset><legend>Direction</legend>{(Object.keys(VARIANTS) as PhoneVariant[]).map(value => <Link key={value} href={href({ variant: value })} aria-current={variant === value ? "true" : undefined}>{VARIANTS[value].label}</Link>)}</fieldset>
+      <fieldset><legend>Direction</legend>{(Object.keys(VARIANTS) as PhoneVariant[]).map(value => <Link key={value} href={href({ variant: value })} aria-current={variant === value ? "true" : undefined}>{isPlayFormat && value === "a" ? "A · Full view" : VARIANTS[value].label}</Link>)}</fieldset>
       <label className={styles.selectControl}>Device export<select aria-label="Device export" value={format} onChange={event => select("format", event.target.value)}>{FORMAT_IDS.map(value => <option key={value} value={value}>{FORMATS[value].label}</option>)}</select></label>
       <fieldset><legend>Theme</legend>{(["light", "dark"] as PhoneTheme[]).map(value => <Link key={value} href={href({ mode: value })} aria-current={theme === value ? "true" : undefined}>{value === "light" ? "Light" : "Dark"}</Link>)}</fieldset>
     </section>
 
     <section className={styles.selected} aria-labelledby="preview-title">
       <div className={styles.previewShell} ref={previewRef} data-c22-preview-ready={previewWidth > 0 ? "true" : "false"}><div className={styles.previewScale} style={{ width: model.cssWidth * previewScale, height: model.cssHeight * previewScale }}><div style={{ width: model.cssWidth, height: model.cssHeight, transform: `scale(${previewScale})`, transformOrigin: "top left" }}><PhoneArtboard format={format} story={story} theme={theme} variant={variant} /></div></div></div>
-      <div className={styles.selectedCopy}><label className={styles.selectControl}>Story<select aria-label="Story" value={story} onChange={event => select("story", event.target.value)}>{STORY_IDS.map(value => <option key={value} value={value}>{STORIES[value].title}</option>)}</select></label><h2 id="preview-title">{STORIES[story].title}</h2><p>{VARIANTS[variant].description} {model.modelLabel} proportions are illustrative.</p><p>{model.width} × {model.height} pixels</p><a href={href({ export: "1" })} target="_blank" rel="noreferrer">Preview exact artwork</a></div>
+      <div className={styles.selectedCopy}><label className={styles.selectControl}>Story<select aria-label="Story" value={story} onChange={event => select("story", event.target.value)}>{(isPlayFormat ? PACK_STORY_IDS : STORY_IDS).map(value => <option key={value} value={value}>{STORIES[value].title}</option>)}</select></label><h2 id="preview-title">{STORIES[story].title}</h2><p>{isPlayFormat ? "A frameless 9:16 product composition for the Android Play upload set. The original 20:9 Android marketing artwork remains available." : `${VARIANTS[variant].description} ${model.modelLabel} proportions are illustrative.`}</p><p>{model.width} × {model.height} pixels</p><a href={href({ export: "1" })} target="_blank" rel="noreferrer">Preview exact artwork</a></div>
     </section>
 
     <section id="downloads" className={styles.downloads} aria-labelledby="downloads-title">
-      <div><h2 id="downloads-title">Ready-to-review exports</h2><p>One ordered eight-image set for the selected format, direction and theme.</p></div>
-      <a className={styles.packLink} href={selectedPack} download>Download eight PNGs · ZIP</a>
+      <div><h2 id="downloads-title">Ready-to-review exports</h2><p>{isPlayFormat ? "One ordered eight-image Android Play upload set for the selected direction and theme." : "One ordered eight-image set for the selected format, direction and theme."}</p></div>
+      <a className={isPlayFormat ? `${styles.packLink} ${styles.packLinkPlay}` : styles.packLink} href={selectedPack} download>Download eight PNGs · ZIP</a>
+      {isPlayFormat && <a className={styles.manifestLink} href={`${ASSET_BASE}/play-manifest.json`} download>Download upload order · JSON</a>}
       <ol className={styles.thumbGrid}>{PACK_STORY_IDS.map((id, index) => {
         const image = `${ASSET_BASE}/${imageName(variant, format, theme, id)}`;
-        return <li key={id}><a href={image}><img src={image} width={model.width} height={model.height} alt={`${STORIES[id].title} in an illustrative ${model.modelLabel} frame`} loading={index < 2 ? "eager" : "lazy"} /></a><div><strong>{index + 1}. {STORIES[id].title}</strong><a href={image} download>PNG</a><a href={image}>Full size</a></div></li>;
+        return <li key={id}><a href={image}><img src={image} width={model.width} height={model.height} alt={isPlayFormat ? `${STORIES[id].title} Android Play portrait artwork` : `${STORIES[id].title} in an illustrative ${model.modelLabel} frame`} loading={index < 2 ? "eager" : "lazy"} /></a><div><strong>{index + 1}. {STORIES[id].title}</strong><a href={image} download>PNG</a><a href={image}>Full size</a></div></li>;
       })}</ol>
     </section>
 
-    <section className={styles.downloads} aria-labelledby="additional-title" data-c22-extra-downloads>
+    {!isPlayFormat && <section className={styles.downloads} aria-labelledby="additional-title" data-c22-extra-downloads>
       <div><h2 id="additional-title">Additional image</h2><p>A completed pay period compared with the 50/30/20 example. Download separately from the eight-image ZIP.</p></div>
       <ul className={styles.thumbGrid}>{EXTRA_STORY_IDS.map(id => {
         const image = `${ASSET_BASE}/${imageName(variant, format, theme, id)}`;
         return <li key={id}><a href={image}><img src={image} width={model.width} height={model.height} alt={`${STORIES[id].title} in an illustrative ${model.modelLabel} frame`} loading="lazy" /></a><div><strong>{STORIES[id].title}</strong><a href={image} download>PNG</a><a href={image}>Full size</a></div></li>;
       })}</ul>
-    </section>
+    </section>}
 
-    <footer className={styles.footer}><p>Each handset is an illustrative frame around live coded product components. It is not a screenshot from an iOS or Android simulator.</p><Link href="/design/marketing-kit">Open the earlier social and video library</Link></footer>
+    <footer className={styles.footer}><p>{isPlayFormat ? "The Android Play artwork is a live coded product composition. It is not a screenshot from an Android simulator." : "Each handset is an illustrative frame around live coded product components. It is not a screenshot from an iOS or Android simulator."}</p><div className={styles.footerLinks}><a href="/design-media/c22/listing-copy.json" download>Download store listing copy</a><Link href="/design/marketing-kit">Open the earlier social and video library</Link></div></footer>
   </main>;
 }

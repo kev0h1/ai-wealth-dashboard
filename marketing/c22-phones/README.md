@@ -4,6 +4,21 @@ Revised store artwork for Kevin's 24 and 25 November feedback. Review at
 `/design/marketing-phones`. This is a design round for choosing a composition,
 with downloadable assets, not permission to publish to either store.
 
+The 30 November revision adds a separate Android Play portrait option at
+1080 × 1920. Its eight core stories have light and dark sets and A/B
+compositions, with four new ZIPs. The product fills the canvas without a
+hardware frame, clock or system status icons. A uses a 440-pixel logical
+product width and B uses 428 pixels, each uniformly scaled into the final
+360 × 640 CSS canvas and captured at 3x. The original four phone formats,
+144 PNGs, 16 ZIPs and earlier films remain byte for byte unchanged.
+
+The store listing copy is revised alongside the screenshots. It leads with
+the payday promise and read-only boundary, introduces Penny as Sorted's
+assistant, and explains the free Statements plan and current paid tiers.
+Download it from the phone gallery footer. Field counts, entitlement sources
+and the pending Finexer wording confirmation are recorded in
+`listing-copy-review.md`.
+
 The latest content revision shows two genuine current-account Available figures
 under Home's Spend from. It gives Upcoming's payment and account groupings their
 own images, rather than inventing a new product tab control. Give your money a
@@ -42,8 +57,12 @@ own production borders and dividers.
 
 ## Review directions and exports
 
-- A, Full phone: a compact headline and the complete handset.
-- B, Close view: a smaller heading and a closer view of the complete handset.
+- Retained A, Full phone: a compact headline and the complete handset.
+- Retained B, Close view: a smaller heading and a closer view of the complete handset.
+
+The additional Play format uses A, Full view and B, Close view. Both fill
+the 9:16 canvas with the product; the B composition uses the closer logical
+viewport. Neither introduces a physical-device cutout.
 
 Each direction has one ordered set per format and theme. Themes never alternate
 within a set. The eight stories are Left to spend, Upcoming payments, Upcoming
@@ -51,12 +70,21 @@ by account, Cover the gap, Spending changes, Plan a one-off, Plan with Penny and
 Change a planned payment. The Penny chart story is omitted. The stable `aside`
 story URL now opens the one-off creation story.
 
-The gallery contains 144 RGB PNGs: 128 core images and 16 additional 50/30/20
-images. The 16 ZIPs still contain the eight ordered core images each. The
+The retained phone gallery contains 144 RGB PNGs: 128 core images and 16 additional 50/30/20
+images. Its 16 ZIPs still contain the eight ordered core images each. The
 additional comparison is downloaded separately and can replace another image
 when selecting a final eight-image store set. Individual files and the selected
 ZIP are linked from the gallery.
 The manifest and assets live at `/design-media/c22/phones/`.
+
+Android Play adds 32 RGB PNGs and four ZIPs, giving 176 phone images and 20
+ZIPs in total. Choose Android Play portrait (9:16) in Device export. It has
+the same eight-story upload order, displayed above the individual PNG links
+and recorded in each ZIP's `order-and-provenance.json`. The selected pack's
+files all use one theme and direction. Its separate `play-manifest.json`
+download records every set and its order. The optional 50/30/20 image stays
+available in the original formats; the Play pack has eight core stories.
+Unzip the selected pack and upload its eight PNGs in filename order, 01 to 08.
 
 | Format | Pixels | Illustrative model |
 | --- | --- | --- |
@@ -64,6 +92,7 @@ The manifest and assets live at `/design-media/c22/phones/`.
 | iPhone with Dynamic Island, large | 1320 × 2868 | iPhone 16 Pro Max |
 | iPhone with Face ID, large | 1242 × 2688 | iPhone 11 Pro Max |
 | Android phone, 20:9 | 1080 × 2400 | Pixel 9 Pro XL |
+| Android Play portrait, 9:16 | 1080 × 1920 | Frameless production UI |
 
 The surrounds are coded hardware illustrations with model-specific cutouts and
 proportions. They are not simulator captures or photographs of physical devices.
@@ -71,13 +100,15 @@ The Android composition uses a taller 20:9 export canvas. Its illustrated Pixel
 display keeps the model's own resolution ratio; that display is distinct from
 the physical chassis ratio.
 
-Apple currently requires the medium Dynamic Island category and disallows alpha
-channels. The two larger iPhone options are supplied as well.
+The retained iPhone options are supplied without alpha channels. Select the
+category required by the submitted build in App Store Connect.
 [Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications/).
-Google Play's current standard screenshot limit permits an aspect ratio up to
-2.3:1, which includes this 1080 × 2400 RGB artwork without transparency. Its
-separate recommendation surfaces still request 9:16 portrait screenshots; this
-20:9 phone set does not claim eligibility for every recommendation placement.
+Google Play's phone screenshot rules, checked on 30 November 2026, require
+JPEG or 24-bit PNG without alpha, dimensions from 320 to 3840 pixels, and a
+longest side no more than twice the shortest. Portrait recommendation surfaces
+use at least 1080 × 1920 at 9:16. The new set meets that requested image format.
+The retained 1080 × 2400 Android artwork is marketing material and falls outside
+the current two-to-one upload limit. The earlier README's 2.3:1 claim was wrong.
 [Google Play preview asset requirements](https://support.google.com/googleplay/android-developer/answer/9866151?hl=en).
 Device proportions were checked against Apple's
 [iPhone 16 Pro](https://support.apple.com/en-us/121031),
@@ -156,9 +187,10 @@ authenticated account data and no feature API call.
 Run from the worktree root with a local preview on port 3158:
 
 ```sh
-python3 marketing/c22-phones/export_assets.py
-python3 marketing/c22-phones/validate_assets.py
+python3 marketing/c22-phones/export_assets.py --play
+python3 marketing/c22-phones/validate_assets.py --current-source
 python3 marketing/c22-phones/verify_gallery.py
+python3 marketing/c22-phones/verify_play_gallery.py
 ```
 
 The exporter captures the final CSS artboard at device scale factor 3. There is
@@ -167,6 +199,31 @@ visible screen height, excluded Penny-chart and obsolete payday copy, and unexpe
 network requests. Every PNG has source metadata and a checksum. The manifest
 records the checked-in component and formatter source hashes; each ZIP records
 its exact sequence and provenance.
+
+`manifest.json` keeps the retained handset exports and their historical source
+fingerprint. It is not evidence that those earlier images were recaptured from
+today's components. `play-manifest.json` records the new Play exports, the current
+source dependency snapshot and a pinned reference to the preserved manifest.
+`retained-asset-hashes.json` pins the 707 original marketing files before this
+revision. Validation checks that 706 remain unchanged; `listing-copy.json` is
+the one authorised replacement. It also checks every new PNG's IHDR dimensions,
+8-bit RGB colour type, absent alpha, byte size below 8,000,000, embedded source
+metadata and checksum, plus all four ordered ZIPs. The per-file result is
+`play-validation.json`.
+
+The normal `check:c22-play-assets` gate checks asset integrity, preservation and
+upload constraints without changing evidence or freezing unrelated application
+source. Explicit `--current-source` additionally checks the captured dependency
+snapshot against the current checkout and writes the release evidence. Run that
+strict profile when exporting or reviewing C22; an earlier captured image is
+historical after its render dependencies change.
+
+The new Play gallery verifier covers 320, 390 and 1440-pixel viewports in both
+themes, keyboard direction changes, the native format selector, actual ZIP
+downloads, current download bytes, filtered core stories and invalid or retained
+extra-story query values. Its captures are under `frontend/.screens/c22-play/`,
+with results in `play-gallery-review.json`. Export geometry and financial/action
+checks are recorded in `play-export-review.json`.
 
 Browser review covers phone and desktop galleries, both themes, all handset
 formats, controls, downloads, readable content, model cutouts and balanced

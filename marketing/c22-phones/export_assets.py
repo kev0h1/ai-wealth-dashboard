@@ -21,6 +21,8 @@ from layout_checks import check_layout
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "frontend/public/design-media/c22/phones"
 SOURCE = ROOT / "frontend/app/design/marketing-phones"
+PLAY_FORMAT = "android-play"
+LEGACY_FORMATS = ("iphone-63", "iphone-69", "iphone-65", "android")
 SHELL_GETS = {
     "/api/cashflow/at-risk-count": {"count": 0},
     "/api/categories": [],
@@ -59,7 +61,7 @@ def source_hashes() -> dict[str, str]:
     # Imported frozen pure-engine goal data is a fixture input, not an image.
     fixture_directory = ROOT / "frontend/app/design/marketing-kit/capabilities"
     paths.extend(p for p in fixture_directory.iterdir() if p.suffix in {".ts", ".json"})
-    paths.extend([Path(__file__).resolve(), ROOT / "marketing/c22-phones/validate_assets.py", ROOT / "marketing/c22-phones/layout_checks.py", ROOT / "marketing/c22-phones/verify_fixture.mjs", ROOT / "marketing/c22-phones/fixture-loader.mjs"])
+    paths.extend([Path(__file__).resolve(), ROOT / "marketing/c22-phones/validate_assets.py", ROOT / "marketing/c22-phones/layout_checks.py", ROOT / "marketing/c22-phones/verify_fixture.mjs", ROOT / "marketing/c22-phones/fixture-loader.mjs", ROOT / "marketing/c22-phones/retained-asset-hashes.json"])
     return {str(p.relative_to(ROOT)): digest(p) for p in sorted(set(paths))}
 
 
@@ -76,9 +78,27 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--base", default="http://127.0.0.1:3158")
     parser.add_argument("--variants", nargs="+", choices=("a", "b"), default=["a", "b"])
+    parser.add_argument("--play", action="store_true", help="Add only the 9:16 Play set, preserving the original manifest and artwork")
     args = parser.parse_args()
     assert urlparse(args.base).hostname in {"127.0.0.1", "localhost"}, "Use a local preview only"
     data = catalog()
+    format_ids = [PLAY_FORMAT] if args.play else list(LEGACY_FORMATS)
+    story_ids = data["packStoryIds"] if args.play else data["storyIds"]
+    retained = None
+    if args.play:
+        legacy_path = OUT / "manifest.json"
+        legacy = json.loads(legacy_path.read_text())
+        retained_commit = subprocess.check_output(
+            ["git", "log", "-1", "--format=%H", "--", str(legacy_path.relative_to(ROOT))], cwd=ROOT, text=True,
+        ).strip()
+        assert retained_commit, "Retained artwork must already be committed"
+        retained = {
+            "file": "manifest.json", "sha256": digest(legacy_path),
+            "sourceFingerprint": legacy["sourceFingerprint"],
+            "assetCommit": retained_commit,
+            "provenance": "historical; retained images have not been re-rendered from the current source",
+            "assetCount": len(legacy["assets"]), "packCount": len(legacy["packs"]),
+        }
     dependencies = source_hashes()
     source_fingerprint = hashlib.sha256(json.dumps(dependencies, sort_keys=True).encode()).hexdigest()
     OUT.mkdir(parents=True, exist_ok=True)
@@ -125,10 +145,10 @@ def main() -> None:
             page = context.new_page()
             page.on("pageerror", lambda error: errors.append(str(error)))
             for variant in args.variants:
-                for format_id in data["formatIds"]:
+                for format_id in format_ids:
                     size = data["formats"][format_id]
                     page.set_viewport_size({"width": size["cssWidth"], "height": size["cssHeight"]})
-                    for order, story in enumerate(data["storyIds"], 1):
+                    for order, story in enumerate(story_ids, 1):
                         query = urlencode({"export": "1", "variant": variant, "format": format_id, "mode": theme, "story": story})
                         url = f"{args.base}/design/marketing-phones?{query}"
                         response = page.goto(url, wait_until="networkidle")
@@ -144,11 +164,12 @@ def main() -> None:
                         assert bounds and abs(bounds["width"] - size["cssWidth"]) < .01 and abs(bounds["height"] - size["cssHeight"]) < .01, bounds
                         geometry = target.evaluate("""node => {
                           const a = node.getBoundingClientRect();
-                          const screen = node.querySelector('[data-c22-screen]').getBoundingClientRect();
-                          const phoneElement = node.querySelector('[data-c22-phone]');
+                          const frameless = node.hasAttribute('data-c22-play-artboard');
+                          const phoneElement = node.querySelector('[data-c22-phone]') ?? node.querySelector('[data-c22-play-frame]');
+                          const screen = (node.querySelector('[data-c22-screen]') ?? phoneElement).getBoundingClientRect();
                           const phone = phoneElement.getBoundingClientRect();
                           const stage = phoneElement.parentElement.getBoundingClientRect();
-                          const copy = node.querySelector('[data-c22-copy]').getBoundingClientRect();
+                          const copy = node.querySelector('[data-c22-copy]')?.getBoundingClientRect();
                           const product = node.querySelector('[data-c22-product]');
                           const scale = product.getBoundingClientRect().width / product.clientWidth;
                           const visibleHeight = Math.max(0, Math.min(screen.bottom,a.bottom,stage.bottom)-Math.max(screen.top,a.top,stage.top));
@@ -168,15 +189,19 @@ def main() -> None:
                             return {label:el.innerText,top:(c.top-r.top)/scale,bottom:(r.bottom-c.bottom)/scale,height:r.height/scale};
                           });
                           return {visibleScreenRatio:visibleHeight/a.height, screenWidth:screen.width,
-                            productWidth:product.clientWidth, copyGap:phone.top-copy.bottom,
+                            frameless,productWidth:product.clientWidth,productHeight:product.clientHeight, copyGap:copy ? phone.top-copy.bottom : null,
                             fullPhoneContained:phone.top>=Math.max(a.top,stage.top) && phone.bottom<=Math.min(a.bottom,stage.bottom) && phone.left>=a.left && phone.right<=a.right,
                             productScrollHeight:product.scrollHeight, productClientHeight:product.clientHeight,
                             proofImages, balancedRows:rows, disclosures, text:node.innerText};
                         }""")
                         assert not geometry["proofImages"], geometry["proofImages"]
-                        assert .75 <= geometry["visibleScreenRatio"] <= .905, (variant, format_id, story, geometry["visibleScreenRatio"])
+                        if args.play:
+                            assert geometry["frameless"] and .995 <= geometry["visibleScreenRatio"] <= 1.005, (variant, format_id, story, geometry)
+                        else:
+                            assert .75 <= geometry["visibleScreenRatio"] <= .905, (variant, format_id, story, geometry["visibleScreenRatio"])
                         assert geometry["productWidth"] >= 320, (format_id, geometry["productWidth"])
-                        assert geometry["copyGap"] >= 11.5, (variant, format_id, story, geometry["copyGap"])
+                        if not args.play:
+                            assert geometry["copyGap"] >= 11.5, (variant, format_id, story, geometry["copyGap"])
                         if variant == "a":
                             assert geometry["fullPhoneContained"], (format_id, story, geometry)
                         assert all(abs(row["top"]-row["bottom"]) <= 1.01 for row in geometry["disclosures"]), (variant, format_id, story, geometry["disclosures"])
@@ -189,7 +214,7 @@ def main() -> None:
                             "item": "C22", "status": "design-review-only", "data": "fictional",
                             "variant": variant, "format": format_id, "theme": theme, "story": story,
                             "order": order, "size": [size["width"], size["height"]],
-                            "model": size["modelLabel"], "deviceFrame": "coded illustration, not a native simulator capture",
+                            "model": size["modelLabel"], "deviceFrame": "frameless real-component composition, not a native simulator capture" if args.play else "coded illustration, not a native simulator capture",
                             "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
                             "sourceFingerprint": source_fingerprint,
                             "persona": data["scenario"]["person"], "asOf": data["scenario"]["asOf"],
@@ -197,6 +222,9 @@ def main() -> None:
                             "pack": "additional" if story in data["extraStoryIds"] else "core",
                             "alt": f"{data['stories'][story]['title']}. {data['stories'][story]['caption']}",
                         }
+                        if args.play:
+                            assert geometry["productWidth"] == size["viewportWidths"][variant]
+                            provenance["logicalViewport"] = {"width": geometry["productWidth"], "height": geometry["productHeight"]}
                         records.append(save_rgb(target.screenshot(scale="device", animations="disabled"), OUT / filename, provenance))
                         metrics.append({"file": filename, **geometry})
                         print(f"Captured {filename}", flush=True)
@@ -206,7 +234,7 @@ def main() -> None:
     assert dependencies == source_hashes(), "Source changed during export; capture only a settled implementation"
     packs = []
     for variant in args.variants:
-        for format_id in data["formatIds"]:
+        for format_id in format_ids:
             for theme in ("light", "dark"):
                 selected = [r for r in records if r["variant"] == variant and r["format"] == format_id and r["theme"] == theme and r["story"] in data["packStoryIds"]]
                 assert [r["story"] for r in selected] == data["packStoryIds"]
@@ -219,11 +247,20 @@ def main() -> None:
     manifest = {
         "item": "C22", "status": "design-review-only", "renderScale": 3,
         "sourceFingerprint": source_fingerprint, "dependencies": dependencies,
-        "formats": data["formats"], "scenario": data["scenario"], "order": data["storyIds"], "packOrder": data["packStoryIds"], "extraOrder": data["extraStoryIds"], "assets": records, "packs": packs,
+        "formats": {key: data["formats"][key] for key in format_ids}, "scenario": data["scenario"], "order": story_ids, "packOrder": data["packStoryIds"], "extraOrder": [] if args.play else data["extraStoryIds"], "assets": records, "packs": packs,
         "shellGetStubs": sorted(set(shell_requests)), "unexpectedRequests": [],
     }
-    (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    evidence = ROOT / "marketing/c22-phones/export-review.json"
+    if args.play:
+        manifest["retained"] = retained
+        manifest["upload"] = {
+            "target": "Google Play phone screenshots", "size": [1080, 1920],
+            "colour": "24-bit RGB PNG, no alpha", "maxBytesExclusive": 8_000_000,
+            "checkedOn": "2026-11-30",
+            "source": "https://support.google.com/googleplay/android-developer/answer/9866151?hl=en-GB",
+        }
+        assert digest(OUT / "manifest.json") == retained["sha256"], "Retained manifest changed during export"
+    (OUT / ("play-manifest.json" if args.play else "manifest.json")).write_text(json.dumps(manifest, indent=2) + "\n")
+    evidence = ROOT / "marketing/c22-phones" / ("play-export-review.json" if args.play else "export-review.json")
     evidence.write_text(json.dumps({"item": "C22", "errors": errors, "assets": metrics}, indent=2) + "\n")
     print(f"Exported {len(records)} RGB PNGs and {len(packs)} ordered ZIPs.")
 
