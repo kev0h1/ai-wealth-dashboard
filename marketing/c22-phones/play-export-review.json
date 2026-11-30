@@ -1,0 +1,2578 @@
+{
+  "item": "C22",
+  "errors": [],
+  "assets": [
+    {
+      "file": "a-android-play-light-01-amount.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 440,
+      "productHeight": 782,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 782,
+      "productClientHeight": 782,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "What this estimate counts",
+          "top": 14.000016954210068,
+          "bottom": 14.000016954210068,
+          "height": 48.00001017252604
+        },
+        {
+          "label": "How we got\n\u00a3312",
+          "top": 13.999979654947916,
+          "bottom": 14.000016954210068,
+          "height": 48.00001017252604
+        }
+      ],
+      "text": "Good morning, Alex\n\n17 November \u00b7 13 days to payday\n\nESTIMATED LEFT TO SPEND\n\nLooks on track\n\u00a3312\n\nCash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate\n\nBased on your connected current accounts and the bills Sorted knows about.\n\nSPEND FROM\n\nMonzo\n\u00a3272\nStarling\n\u00a3150\n\nShowing your top 2. See them all in Your accounts.\n\nWhat this estimate counts\nHow we got\n\u00a3312\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 62.833805084228516,
+          "right": 360,
+          "bottom": 574.5426063537598
+        },
+        "nav": {
+          "left": 0,
+          "top": 581.0880737304688,
+          "right": 360,
+          "bottom": 633.4517211914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": {
+          "scopeVisible": true,
+          "scope": "Cash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate",
+          "accounts": [
+            {
+              "id": "c22-everyday",
+              "text": "Monzo\n\u00a3272",
+              "visible": true
+            },
+            {
+              "id": "c22-spending",
+              "text": "Starling\n\u00a3150",
+              "visible": true
+            }
+          ],
+          "ledgerVisible": true,
+          "ledger": "How we got\n\u00a3312"
+        },
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "a-android-play-light-02-upcoming.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 440,
+      "productHeight": 782,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 782,
+      "productClientHeight": 782,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "1 covered payment \u00b7 \u00a338\nShow",
+          "top": 11.499996609157986,
+          "bottom": 11.499996609157986,
+          "height": 44
+        },
+        {
+          "label": "1 covered payment \u00b7 \u00a395\nShow",
+          "top": 11.499996609157986,
+          "bottom": 11.499996609157986,
+          "height": 44
+        }
+      ],
+      "text": "Upcoming\n\n30 Oct to 29 Nov\n\n\u00a3321 due before payday \u00b7 \u00a3312 left after your plan and buffer\n\nUpcoming\n\nCovered payments stay folded\n\nFri 20 Nov\nNot recurring\n\nEnergy\n\nBills account\n\n\u2212\u00a3188.00\n\n\u00a3120 short\n\nMon 23 Nov\n1 covered payment \u00b7 \u00a338\nShow\nThu 26 Nov\n1 covered payment \u00b7 \u00a395\nShow\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 62.833805084228516,
+          "right": 360,
+          "bottom": 574.5426063537598
+        },
+        "nav": {
+          "left": 0,
+          "top": 581.0880737304688,
+          "right": 360,
+          "bottom": 633.4517211914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": "Upcoming\n\nCovered payments stay folded\n\nFri 20 Nov\nNot recurring\n\nEnergy\n\nBills account\n\n\u2212\u00a3188.00\n\n\u00a3120 short\n\nMon 23 Nov\n1 covered payment \u00b7 \u00a338\nShow\nThu 26 Nov\n1 covered payment \u00b7 \u00a395\nShow",
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "a-android-play-light-03-upcoming-accounts.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 440,
+      "productHeight": 782,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 782,
+      "productClientHeight": 782,
+      "proofImages": [],
+      "balancedRows": [
+        {
+          "name": "other-account-fold",
+          "top": 15.49998813205295,
+          "bottom": 15.500006781684027
+        },
+        {
+          "name": "account-c22-everyday",
+          "top": 12.999986436631943,
+          "bottom": 11.999993218315971
+        },
+        {
+          "name": "account-c22-spending",
+          "top": 13.00000508626302,
+          "bottom": 12.000030517578125
+        },
+        {
+          "name": "account-c22-bills",
+          "top": 12.999986436631943,
+          "bottom": 11.999993218315971
+        }
+      ],
+      "disclosures": [],
+      "text": "Upcoming\n\n30 Oct to 29 Nov\n\n\u00a3321 due before payday \u00b7 \u00a3312 left after your plan and buffer\n\nBy account\n\nPayments through Sun 29 Nov\n\n3 accounts are fine\nMonzo\nMonzo current account\n\u00a3272\nAvailable to spend\nStarling\nSpending account\n\u00a3150\nAvailable to spend\nBarclays\nBills account\nMove suggested\n\u00a30\nAvailable to spend\n\nPayments can take a day or two to appear, so a very recent one may not be counted yet.\n\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 62.833805084228516,
+          "right": 360,
+          "bottom": 574.5426063537598
+        },
+        "nav": {
+          "left": 0,
+          "top": 581.0880737304688,
+          "right": 360,
+          "bottom": 633.4517211914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [
+          {
+            "id": "c22-everyday",
+            "text": "Monzo\nMonzo current account\n\u00a3272\nAvailable to spend",
+            "visible": true,
+            "height": 74.99999491373697
+          },
+          {
+            "id": "c22-spending",
+            "text": "Starling\nSpending account\n\u00a3150\nAvailable to spend",
+            "visible": true,
+            "height": 75.00001356336806
+          },
+          {
+            "id": "c22-bills",
+            "text": "Barclays\nBills account\nMove suggested\n\u00a30\nAvailable to spend",
+            "visible": true,
+            "height": 96.9999762641059
+          }
+        ],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "a-android-play-light-04-cover.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 440,
+      "productHeight": 782,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 782,
+      "productClientHeight": 782,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "How \u00a3120 is made up",
+          "top": 13.000023735894096,
+          "bottom": 12.999986436631943,
+          "height": 44
+        }
+      ],
+      "text": "Good morning, Alex\n\nYour money, in view\n\nCOVER PLAN\n\nA move that would cover this\n\nSuggested move\n\n\u00a3120\n\nPayment due 20 Nov\n\nFROM\n\nMonzo current account\n\nTO\n\nBills account\n\nHow \u00a3120 is made up\n\nEnergy\n\nPayment due 20 Nov\n\n\u00a3188\n\nClears the payment; the source still covers its own bills.\n\nReview the move\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 62.833805084228516,
+          "right": 360,
+          "bottom": 574.5426063537598
+        },
+        "nav": {
+          "left": 0,
+          "top": 581.0880737304688,
+          "right": 360,
+          "bottom": 633.4517211914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "a-android-play-light-05-spend.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 440,
+      "productHeight": 782,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 782,
+      "productClientHeight": 782,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "How Out adds up",
+          "top": 14.000016954210068,
+          "bottom": 13.999979654947916,
+          "height": 44
+        }
+      ],
+      "text": "Spend\n\nDay 19 of 31\n\n30 Oct to 29 Nov\nOUT THIS PAY PERIOD\nAbove usual\n\u00a3860.00\n\nDay 19 of 31\n\n\u00a3120.00 above usual pace by day 19.\n\nUsual: \u00a3740.00.\n\nIN\n\u00a31,800.00\nMOVED SEPARATELY\n\u00a3400.00\nHow Out adds up\nCHANGES\nNEEDS A LOOK\n\u00a3120\nSPENDING\n\u00a3860\nCHARTS\n1 shown\n\nPAY ARRIVED \u00b7 30 OCT\n\n\u00a31,800 recorded coming in\n\nTODAY \u00b7 DAY 19\n\nCompared with a usual month\n\nBy day 19 you usually spend about \u00a3740. We work this out from your last 3 months.\n\nMore than usual on Eating Out\n+\u00a3120.00\nSame as usual on everything else\n\u00a30.00\nMore than usual in total\n+\u00a3120.00\n\nThis is what's left after the categories above.\n\nBIGGEST IMPACT THIS PERIOD\n\nEating Out\n\n4 payments \u00b7 day 19\n\n\u00a3240\n2\u00d7 usual\nusual updating\n\nAbout twice what you usually spend by day 19.\n\nBiggest payments: Brixton Kitchen \u00a392, Canal Caf\u00e9 \u00a358, Market Lunch \u00a348.\n\nSee the 4 payments\n\nIs this a one-off, or will it happen again?\n\nOne-off\nKeep my usual\nIt'll happen again\nUpdate my usual\nThe rest of your spending\n\n4 quieter categories.\n\n\u00a3620\n\nGroceries\n\n5 payments\n\n\u00a3220\n\nBills\n\n2 payments\n\n\u00a3180\n\nTransport\n\n6 payments\n\n\u00a3120\nShow all 4\nMoney moved on a separate route\n\nThis is kept outside Out.\n\nMoney you moved \u00b7 \u00a3400, not counted in spending\n\nYour charts\n\nYour spending pace tracks this period's running total against your usual. Add more charts, drag the handle to reorder, or pin one chart to Home.\n\nSpending pace\n\nDay 19: \u00a3860 so far \u00b7 \u00a3120 more than usual\n\nDay 1\nDay 9\nDay 19\n\u00a30\n\u00a3500\n\u00a31,000\nAdd chart\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 0,
+          "right": 360,
+          "bottom": 574.5426025390625
+        },
+        "nav": {
+          "left": 0,
+          "top": 581.0880737304688,
+          "right": 360,
+          "bottom": 633.4517211914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": {
+          "heroVisible": true,
+          "periodBar": true,
+          "summaryPresent": true,
+          "summaryText": "CHANGES\nNEEDS A LOOK\n\u00a3120\nSPENDING\n\u00a3860\nCHARTS\n1 shown",
+          "arrivalVisible": true,
+          "arrivalText": "PAY ARRIVED \u00b7 30 OCT\n\n\u00a31,800 recorded coming in",
+          "railPresent": true,
+          "railWidth": "1px",
+          "railColour": "lab(84.7652 -1.94535 -7.93337)",
+          "railVisibleHeight": 162.71873982747394,
+          "heroText": "OUT THIS PAY PERIOD\nAbove usual\n\u00a3860.00\n\nDay 19 of 31\n\n\u00a3120.00 above usual pace by day 19.\n\nUsual: \u00a3740.00.\n\nIN\n\u00a31,800.00\nMOVED SEPARATELY\n\u00a3400.00\nHow Out adds up"
+        }
+      }
+    },
+    {
+      "file": "a-android-play-light-06-aside.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 440,
+      "productHeight": 782,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 782,
+      "productClientHeight": 782,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [],
+      "text": "Ask Penny\n\nYour money, in view\n\nPlan a \u00a3120 one-off payment for my car service on 12 December. Pay from my Monzo current account.\n\nI can add your Car service payment to the plan.\n\nIt is due on 12 December in your next pay period, from your Monzo current account. No bank payment is made, and this pay period stays unchanged.\n\nPlan a \u00a3120 one-off payment for Car service on 12 December\n\nReduces what's shown as spendable from that date onward.\n\nBefore:\nNo Car service payment planned\n\nAfter:\n\u00a3120 due 12 Dec \u00b7 Monzo current account\n\nConfirm\nCancel\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 62.833805084228516,
+          "right": 360,
+          "bottom": 574.5426063537598
+        },
+        "nav": {
+          "left": 0,
+          "top": 581.0880737304688,
+          "right": 360,
+          "bottom": 633.4517211914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": {
+          "completeCardVisible": true,
+          "text": "Plan a \u00a3120 one-off payment for my car service on 12 December. Pay from my Monzo current account.\n\nI can add your Car service payment to the plan.\n\nIt is due on 12 December in your next pay period, from your Monzo current account. No bank payment is made, and this pay period stays unchanged.\n\nPlan a \u00a3120 one-off payment for Car service on 12 December\n\nReduces what's shown as spendable from that date onward.\n\nBefore:\nNo Car service payment planned\n\nAfter:\n\u00a3120 due 12 Dec \u00b7 Monzo current account\n\nConfirm\nCancel",
+          "buttons": [
+            {
+              "label": "Confirm",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 44,
+              "width": 290.000010172526,
+              "clearance": 189.04687160915796
+            },
+            {
+              "label": "Cancel",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 44,
+              "width": 76.00000678168402,
+              "clearance": 189.04687160915796
+            }
+          ]
+        },
+        "spend": null
+      }
+    },
+    {
+      "file": "a-android-play-light-07-goal.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 440,
+      "productHeight": 782,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 782,
+      "productClientHeight": 782,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "See full schedule",
+          "top": 15.000010172526041,
+          "bottom": 16.000003390842014,
+          "height": 48.00001017252604
+        }
+      ],
+      "text": "Ask Penny\n\nYour money, in view\n\nCar insurance\n\nGOAL TOTAL\n\n\u00a3600.00\n\nBy 27 Feb 2027\n\n\u00a3200, \u00a3200, \u00a3200, one a pay period from 30 Nov 2026\n\nStarts 30 Nov 2026\n\nThis pay period\n\n30 Oct 2026 to 29 Nov 2026\n\n\u00a30.00\n\nPlanned\n\nSee full schedule\n\nMoney comes from\nMonzo current account\nChange\n\nNothing moves until you move it. Sorted tracks the plan; existing bank transfers carry on as usual.\n\nCreate goal\nCancel\nEdit schedule\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 62.833805084228516,
+          "right": 360,
+          "bottom": 574.5426063537598
+        },
+        "nav": {
+          "left": 0,
+          "top": 581.0880737304688,
+          "right": 360,
+          "bottom": 633.4517211914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": {
+          "completeCardVisible": true,
+          "buttons": [
+            {
+              "label": "Create goal",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 44,
+              "width": 290.000010172526,
+              "clearance": 119.42186821831596
+            },
+            {
+              "label": "Cancel",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 44,
+              "width": 76.00000678168402,
+              "clearance": 119.42186821831596
+            },
+            {
+              "label": "Edit schedule",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 44,
+              "width": 374,
+              "clearance": 59.42190212673611
+            }
+          ],
+          "text": "Car insurance\n\nGOAL TOTAL\n\n\u00a3600.00\n\nBy 27 Feb 2027\n\n\u00a3200, \u00a3200, \u00a3200, one a pay period from 30 Nov 2026\n\nStarts 30 Nov 2026\n\nThis pay period\n\n30 Oct 2026 to 29 Nov 2026\n\n\u00a30.00\n\nPlanned\n\nSee full schedule\n\nMoney comes from\nMonzo current account\nChange\n\nNothing moves until you move it. Sorted tracks the plan; existing bank transfers carry on as usual.\n\nCreate goal\nCancel\nEdit schedule"
+        },
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "a-android-play-light-08-schedule.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 440,
+      "productHeight": 782,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 782,
+      "productClientHeight": 782,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [],
+      "text": "Ask Penny\n\nYour money, in view\n\nChange my Boiler service from \u00a390 on 24 Nov to \u00a395 on 26 Nov.\n\nI can update this planned payment.\n\nThe Boiler service changes from \u00a390 on 24 Nov to \u00a395 on 26 Nov. It updates your plan only, not your bank payment.\n\nChange the Boiler service one-off from \u00a390 to \u00a395 on 26 Nov\n\nAdjusts what's shown as spendable around that date, nothing else changes.\n\nBefore:\n\u00a390 due 24 Nov\n\nAfter:\n\u00a395 due 26 Nov\n\nConfirm\nCancel\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 62.833805084228516,
+          "right": 360,
+          "bottom": 574.5426063537598
+        },
+        "nav": {
+          "left": 0,
+          "top": 581.0880737304688,
+          "right": 360,
+          "bottom": 633.4517211914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "b-android-play-light-01-amount.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 428,
+      "productHeight": 761,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 761,
+      "productClientHeight": 761,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "What this estimate counts",
+          "top": 13.999993896484375,
+          "bottom": 13.999993896484375,
+          "height": 48.00001017252604
+        },
+        {
+          "label": "How we got\n\u00a3312",
+          "top": 13.999993896484375,
+          "bottom": 14.000030178493924,
+          "height": 48.00001017252604
+        }
+      ],
+      "text": "Good morning, Alex\n\n17 November \u00b7 13 days to payday\n\nESTIMATED LEFT TO SPEND\n\nLooks on track\n\u00a3312\n\nCash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate\n\nBased on your connected current accounts and the bills Sorted knows about.\n\nSPEND FROM\n\nMonzo\n\u00a3272\nStarling\n\u00a3150\n\nShowing your top 2. See them all in Your accounts.\n\nWhat this estimate counts\nHow we got\n\u00a3312\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "b",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 428,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 64.59550476074219,
+          "right": 360,
+          "bottom": 572.6985931396484
+        },
+        "nav": {
+          "left": 0,
+          "top": 579.4275512695312,
+          "right": 360,
+          "bottom": 633.2593383789062,
+          "width": 360,
+          "height": 53.831787109375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": {
+          "scopeVisible": true,
+          "scope": "Cash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate",
+          "accounts": [
+            {
+              "id": "c22-everyday",
+              "text": "Monzo\n\u00a3272",
+              "visible": true
+            },
+            {
+              "id": "c22-spending",
+              "text": "Starling\n\u00a3150",
+              "visible": true
+            }
+          ],
+          "ledgerVisible": true,
+          "ledger": "How we got\n\u00a3312"
+        },
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "b-android-play-light-02-upcoming.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 428,
+      "productHeight": 761,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 761,
+      "productClientHeight": 761,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "1 covered payment \u00b7 \u00a338\nShow",
+          "top": 11.499982028537326,
+          "bottom": 11.499982028537326,
+          "height": 43.999991183810764
+        },
+        {
+          "label": "1 covered payment \u00b7 \u00a395\nShow",
+          "top": 11.500018310546876,
+          "bottom": 11.499982028537326,
+          "height": 43.999991183810764
+        }
+      ],
+      "text": "Upcoming\n\n30 Oct to 29 Nov\n\n\u00a3321 due before payday \u00b7 \u00a3312 left after your plan and buffer\n\nUpcoming\n\nCovered payments stay folded\n\nFri 20 Nov\nNot recurring\n\nEnergy\n\nBills account\n\n\u2212\u00a3188.00\n\n\u00a3120 short\n\nMon 23 Nov\n1 covered payment \u00b7 \u00a338\nShow\nThu 26 Nov\n1 covered payment \u00b7 \u00a395\nShow\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "b",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 428,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 64.59550476074219,
+          "right": 360,
+          "bottom": 572.6985931396484
+        },
+        "nav": {
+          "left": 0,
+          "top": 579.4275512695312,
+          "right": 360,
+          "bottom": 633.2593383789062,
+          "width": 360,
+          "height": 53.831787109375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": "Upcoming\n\nCovered payments stay folded\n\nFri 20 Nov\nNot recurring\n\nEnergy\n\nBills account\n\n\u2212\u00a3188.00\n\n\u00a3120 short\n\nMon 23 Nov\n1 covered payment \u00b7 \u00a338\nShow\nThu 26 Nov\n1 covered payment \u00b7 \u00a395\nShow",
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "b-android-play-light-03-upcoming-accounts.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 428,
+      "productHeight": 761,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 761,
+      "productClientHeight": 761,
+      "proofImages": [],
+      "balancedRows": [
+        {
+          "name": "other-account-fold",
+          "top": 15.500001017252604,
+          "bottom": 15.500001017252604
+        },
+        {
+          "name": "account-c22-everyday",
+          "top": 13.00000729031033,
+          "bottom": 12.00000254313151
+        },
+        {
+          "name": "account-c22-spending",
+          "top": 12.999989149305556,
+          "bottom": 11.999984402126737
+        },
+        {
+          "name": "account-c22-bills",
+          "top": 12.999989149305556,
+          "bottom": 11.999984402126737
+        }
+      ],
+      "disclosures": [],
+      "text": "Upcoming\n\n30 Oct to 29 Nov\n\n\u00a3321 due before payday \u00b7 \u00a3312 left after your plan and buffer\n\nBy account\n\nPayments through Sun 29 Nov\n\n3 accounts are fine\nMonzo\nMonzo current account\n\u00a3272\nAvailable to spend\nStarling\nSpending account\n\u00a3150\nAvailable to spend\nBarclays\nBills account\nMove suggested\n\u00a30\nAvailable to spend\n\nPayments can take a day or two to appear, so a very recent one may not be counted yet.\n\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "b",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 428,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 64.59550476074219,
+          "right": 360,
+          "bottom": 572.6985931396484
+        },
+        "nav": {
+          "left": 0,
+          "top": 579.4275512695312,
+          "right": 360,
+          "bottom": 633.2593383789062,
+          "width": 360,
+          "height": 53.831787109375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [
+          {
+            "id": "c22-everyday",
+            "text": "Monzo\nMonzo current account\n\u00a3272\nAvailable to spend",
+            "visible": true,
+            "height": 75.00001135932075
+          },
+          {
+            "id": "c22-spending",
+            "text": "Starling\nSpending account\n\u00a3150\nAvailable to spend",
+            "visible": true,
+            "height": 74.99999321831598
+          },
+          {
+            "id": "c22-bills",
+            "text": "Barclays\nBills account\nMove suggested\n\u00a30\nAvailable to spend",
+            "visible": true,
+            "height": 96.99998881022135
+          }
+        ],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "b-android-play-light-04-cover.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 428,
+      "productHeight": 761,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 761,
+      "productClientHeight": 761,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "How \u00a3120 is made up",
+          "top": 12.999989149305556,
+          "bottom": 12.999989149305556,
+          "height": 43.999991183810764
+        }
+      ],
+      "text": "Good morning, Alex\n\nYour money, in view\n\nCOVER PLAN\n\nA move that would cover this\n\nSuggested move\n\n\u00a3120\n\nPayment due 20 Nov\n\nFROM\n\nMonzo current account\n\nTO\n\nBills account\n\nHow \u00a3120 is made up\n\nEnergy\n\nPayment due 20 Nov\n\n\u00a3188\n\nClears the payment; the source still covers its own bills.\n\nReview the move\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "b",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 428,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 64.59550476074219,
+          "right": 360,
+          "bottom": 572.6985931396484
+        },
+        "nav": {
+          "left": 0,
+          "top": 579.4275512695312,
+          "right": 360,
+          "bottom": 633.2593383789062,
+          "width": 360,
+          "height": 53.831787109375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "b-android-play-light-05-spend.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 428,
+      "productHeight": 761,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 761,
+      "productClientHeight": 761,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "How Out adds up",
+          "top": 13.999993896484375,
+          "bottom": 13.999993896484375,
+          "height": 43.999991183810764
+        }
+      ],
+      "text": "Spend\n\nDay 19 of 31\n\n30 Oct to 29 Nov\nOUT THIS PAY PERIOD\nAbove usual\n\u00a3860.00\n\nDay 19 of 31\n\n\u00a3120.00 above usual pace by day 19.\n\nUsual: \u00a3740.00.\n\nIN\n\u00a31,800.00\nMOVED SEPARATELY\n\u00a3400.00\nHow Out adds up\nCHANGES\nNEEDS A LOOK\n\u00a3120\nSPENDING\n\u00a3860\nCHARTS\n1 shown\n\nPAY ARRIVED \u00b7 30 OCT\n\n\u00a31,800 recorded coming in\n\nTODAY \u00b7 DAY 19\n\nCompared with a usual month\n\nBy day 19 you usually spend about \u00a3740. We work this out from your last 3 months.\n\nMore than usual on Eating Out\n+\u00a3120.00\nSame as usual on everything else\n\u00a30.00\nMore than usual in total\n+\u00a3120.00\n\nThis is what's left after the categories above.\n\nBIGGEST IMPACT THIS PERIOD\n\nEating Out\n\n4 payments \u00b7 day 19\n\n\u00a3240\n2\u00d7 usual\nusual updating\n\nAbout twice what you usually spend by day 19.\n\nBiggest payments: Brixton Kitchen \u00a392, Canal Caf\u00e9 \u00a358, Market Lunch \u00a348.\n\nSee the 4 payments\n\nIs this a one-off, or will it happen again?\n\nOne-off\nKeep my usual\nIt'll happen again\nUpdate my usual\nThe rest of your spending\n\n4 quieter categories.\n\n\u00a3620\n\nGroceries\n\n5 payments\n\n\u00a3220\n\nBills\n\n2 payments\n\n\u00a3180\n\nTransport\n\n6 payments\n\n\u00a3120\nShow all 4\nMoney moved on a separate route\n\nThis is kept outside Out.\n\nMoney you moved \u00b7 \u00a3400, not counted in spending\n\nYour charts\n\nYour spending pace tracks this period's running total against your usual. Add more charts, drag the handle to reorder, or pin one chart to Home.\n\nSpending pace\n\nDay 19: \u00a3860 so far \u00b7 \u00a3120 more than usual\n\nDay 1\nDay 9\nDay 19\n\u00a30\n\u00a3500\n\u00a31,000\nAdd chart\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "b",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 428,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 0,
+          "right": 360,
+          "bottom": 572.6986083984375
+        },
+        "nav": {
+          "left": 0,
+          "top": 579.4275512695312,
+          "right": 360,
+          "bottom": 633.2593383789062,
+          "width": 360,
+          "height": 53.831787109375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": {
+          "heroVisible": true,
+          "periodBar": true,
+          "summaryPresent": true,
+          "summaryText": "CHANGES\nNEEDS A LOOK\n\u00a3120\nSPENDING\n\u00a3860\nCHARTS\n1 shown",
+          "arrivalVisible": true,
+          "arrivalText": "PAY ARRIVED \u00b7 30 OCT\n\n\u00a31,800 recorded coming in",
+          "railPresent": true,
+          "railWidth": "1px",
+          "railColour": "lab(84.7652 -1.94535 -7.93337)",
+          "railVisibleHeight": 141.37502712673611,
+          "heroText": "OUT THIS PAY PERIOD\nAbove usual\n\u00a3860.00\n\nDay 19 of 31\n\n\u00a3120.00 above usual pace by day 19.\n\nUsual: \u00a3740.00.\n\nIN\n\u00a31,800.00\nMOVED SEPARATELY\n\u00a3400.00\nHow Out adds up"
+        }
+      }
+    },
+    {
+      "file": "b-android-play-light-06-aside.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 428,
+      "productHeight": 761,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 761,
+      "productClientHeight": 761,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [],
+      "text": "Ask Penny\n\nYour money, in view\n\nPlan a \u00a3120 one-off payment for my car service on 12 December. Pay from my Monzo current account.\n\nI can add your Car service payment to the plan.\n\nIt is due on 12 December in your next pay period, from your Monzo current account. No bank payment is made, and this pay period stays unchanged.\n\nPlan a \u00a3120 one-off payment for Car service on 12 December\n\nReduces what's shown as spendable from that date onward.\n\nBefore:\nNo Car service payment planned\n\nAfter:\n\u00a3120 due 12 Dec \u00b7 Monzo current account\n\nConfirm\nCancel\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "b",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 428,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 64.59550476074219,
+          "right": 360,
+          "bottom": 572.6985931396484
+        },
+        "nav": {
+          "left": 0,
+          "top": 579.4275512695312,
+          "right": 360,
+          "bottom": 633.2593383789062,
+          "width": 360,
+          "height": 53.831787109375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": {
+          "completeCardVisible": true,
+          "text": "Plan a \u00a3120 one-off payment for my car service on 12 December. Pay from my Monzo current account.\n\nI can add your Car service payment to the plan.\n\nIt is due on 12 December in your next pay period, from your Monzo current account. No bank payment is made, and this pay period stays unchanged.\n\nPlan a \u00a3120 one-off payment for Car service on 12 December\n\nReduces what's shown as spendable from that date onward.\n\nBefore:\nNo Car service payment planned\n\nAfter:\n\u00a3120 due 12 Dec \u00b7 Monzo current account\n\nConfirm\nCancel",
+          "buttons": [
+            {
+              "label": "Confirm",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 44.00002746582032,
+              "width": 277.99999542236327,
+              "clearance": 144.95308634440104
+            },
+            {
+              "label": "Cancel",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 44.00002746582032,
+              "width": 75.9999979654948,
+              "clearance": 144.95308634440104
+            }
+          ]
+        },
+        "spend": null
+      }
+    },
+    {
+      "file": "b-android-play-light-07-goal.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 428,
+      "productHeight": 761,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 761,
+      "productClientHeight": 761,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "See full schedule",
+          "top": 14.999998643663195,
+          "bottom": 16.000003390842014,
+          "height": 47.99997389051649
+        }
+      ],
+      "text": "Ask Penny\n\nYour money, in view\n\nCar insurance\n\nGOAL TOTAL\n\n\u00a3600.00\n\nBy 27 Feb 2027\n\n\u00a3200, \u00a3200, \u00a3200, one a pay period from 30 Nov 2026\n\nStarts 30 Nov 2026\n\nThis pay period\n\n30 Oct 2026 to 29 Nov 2026\n\n\u00a30.00\n\nPlanned\n\nSee full schedule\n\nMoney comes from\nMonzo current account\nChange\n\nNothing moves until you move it. Sorted tracks the plan; existing bank transfers carry on as usual.\n\nCreate goal\nCancel\nEdit schedule\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "b",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 428,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 64.59550476074219,
+          "right": 360,
+          "bottom": 572.6985931396484
+        },
+        "nav": {
+          "left": 0,
+          "top": 579.4275512695312,
+          "right": 360,
+          "bottom": 633.2593383789062,
+          "width": 360,
+          "height": 53.831787109375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": {
+          "completeCardVisible": true,
+          "buttons": [
+            {
+              "label": "Create goal",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 43.999991183810764,
+              "width": 277.99999542236327,
+              "clearance": 98.07810872395834
+            },
+            {
+              "label": "Cancel",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 43.999991183810764,
+              "width": 75.9999979654948,
+              "clearance": 98.07810872395834
+            },
+            {
+              "label": "Edit schedule",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 43.999991183810764,
+              "width": 361.9999769422743,
+              "clearance": 38.078114149305556
+            }
+          ],
+          "text": "Car insurance\n\nGOAL TOTAL\n\n\u00a3600.00\n\nBy 27 Feb 2027\n\n\u00a3200, \u00a3200, \u00a3200, one a pay period from 30 Nov 2026\n\nStarts 30 Nov 2026\n\nThis pay period\n\n30 Oct 2026 to 29 Nov 2026\n\n\u00a30.00\n\nPlanned\n\nSee full schedule\n\nMoney comes from\nMonzo current account\nChange\n\nNothing moves until you move it. Sorted tracks the plan; existing bank transfers carry on as usual.\n\nCreate goal\nCancel\nEdit schedule"
+        },
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "b-android-play-light-08-schedule.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 428,
+      "productHeight": 761,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 761,
+      "productClientHeight": 761,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [],
+      "text": "Ask Penny\n\nYour money, in view\n\nChange my Boiler service from \u00a390 on 24 Nov to \u00a395 on 26 Nov.\n\nI can update this planned payment.\n\nThe Boiler service changes from \u00a390 on 24 Nov to \u00a395 on 26 Nov. It updates your plan only, not your bank payment.\n\nChange the Boiler service one-off from \u00a390 to \u00a395 on 26 Nov\n\nAdjusts what's shown as spendable around that date, nothing else changes.\n\nBefore:\n\u00a390 due 24 Nov\n\nAfter:\n\u00a395 due 26 Nov\n\nConfirm\nCancel\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "b",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 428,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 64.59550476074219,
+          "right": 360,
+          "bottom": 572.6985931396484
+        },
+        "nav": {
+          "left": 0,
+          "top": 579.4275512695312,
+          "right": 360,
+          "bottom": 633.2593383789062,
+          "width": 360,
+          "height": 53.831787109375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(248, 250, 252)",
+          "theme": "light"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "a-android-play-dark-01-amount.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 440,
+      "productHeight": 782,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 782,
+      "productClientHeight": 782,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "What this estimate counts",
+          "top": 14.000016954210068,
+          "bottom": 14.000016954210068,
+          "height": 48.00001017252604
+        },
+        {
+          "label": "How we got\n\u00a3312",
+          "top": 13.999979654947916,
+          "bottom": 14.000016954210068,
+          "height": 48.00001017252604
+        }
+      ],
+      "text": "Good morning, Alex\n\n17 November \u00b7 13 days to payday\n\nESTIMATED LEFT TO SPEND\n\nLooks on track\n\u00a3312\n\nCash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate\n\nBased on your connected current accounts and the bills Sorted knows about.\n\nSPEND FROM\n\nMonzo\n\u00a3272\nStarling\n\u00a3150\n\nShowing your top 2. See them all in Your accounts.\n\nWhat this estimate counts\nHow we got\n\u00a3312\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 62.833805084228516,
+          "right": 360,
+          "bottom": 574.5426063537598
+        },
+        "nav": {
+          "left": 0,
+          "top": 581.0880737304688,
+          "right": 360,
+          "bottom": 633.4517211914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": {
+          "scopeVisible": true,
+          "scope": "Cash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate",
+          "accounts": [
+            {
+              "id": "c22-everyday",
+              "text": "Monzo\n\u00a3272",
+              "visible": true
+            },
+            {
+              "id": "c22-spending",
+              "text": "Starling\n\u00a3150",
+              "visible": true
+            }
+          ],
+          "ledgerVisible": true,
+          "ledger": "How we got\n\u00a3312"
+        },
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "a-android-play-dark-02-upcoming.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 440,
+      "productHeight": 782,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 782,
+      "productClientHeight": 782,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "1 covered payment \u00b7 \u00a338\nShow",
+          "top": 11.499996609157986,
+          "bottom": 11.499996609157986,
+          "height": 44
+        },
+        {
+          "label": "1 covered payment \u00b7 \u00a395\nShow",
+          "top": 11.499996609157986,
+          "bottom": 11.499996609157986,
+          "height": 44
+        }
+      ],
+      "text": "Upcoming\n\n30 Oct to 29 Nov\n\n\u00a3321 due before payday \u00b7 \u00a3312 left after your plan and buffer\n\nUpcoming\n\nCovered payments stay folded\n\nFri 20 Nov\nNot recurring\n\nEnergy\n\nBills account\n\n\u2212\u00a3188.00\n\n\u00a3120 short\n\nMon 23 Nov\n1 covered payment \u00b7 \u00a338\nShow\nThu 26 Nov\n1 covered payment \u00b7 \u00a395\nShow\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 62.833805084228516,
+          "right": 360,
+          "bottom": 574.5426063537598
+        },
+        "nav": {
+          "left": 0,
+          "top": 581.0880737304688,
+          "right": 360,
+          "bottom": 633.4517211914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": "Upcoming\n\nCovered payments stay folded\n\nFri 20 Nov\nNot recurring\n\nEnergy\n\nBills account\n\n\u2212\u00a3188.00\n\n\u00a3120 short\n\nMon 23 Nov\n1 covered payment \u00b7 \u00a338\nShow\nThu 26 Nov\n1 covered payment \u00b7 \u00a395\nShow",
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "a-android-play-dark-03-upcoming-accounts.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 440,
+      "productHeight": 782,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 782,
+      "productClientHeight": 782,
+      "proofImages": [],
+      "balancedRows": [
+        {
+          "name": "other-account-fold",
+          "top": 15.49998813205295,
+          "bottom": 15.500006781684027
+        },
+        {
+          "name": "account-c22-everyday",
+          "top": 12.999986436631943,
+          "bottom": 11.999993218315971
+        },
+        {
+          "name": "account-c22-spending",
+          "top": 13.00000508626302,
+          "bottom": 12.000030517578125
+        },
+        {
+          "name": "account-c22-bills",
+          "top": 12.999986436631943,
+          "bottom": 11.999993218315971
+        }
+      ],
+      "disclosures": [],
+      "text": "Upcoming\n\n30 Oct to 29 Nov\n\n\u00a3321 due before payday \u00b7 \u00a3312 left after your plan and buffer\n\nBy account\n\nPayments through Sun 29 Nov\n\n3 accounts are fine\nMonzo\nMonzo current account\n\u00a3272\nAvailable to spend\nStarling\nSpending account\n\u00a3150\nAvailable to spend\nBarclays\nBills account\nMove suggested\n\u00a30\nAvailable to spend\n\nPayments can take a day or two to appear, so a very recent one may not be counted yet.\n\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 62.833805084228516,
+          "right": 360,
+          "bottom": 574.5426063537598
+        },
+        "nav": {
+          "left": 0,
+          "top": 581.0880737304688,
+          "right": 360,
+          "bottom": 633.4517211914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [
+          {
+            "id": "c22-everyday",
+            "text": "Monzo\nMonzo current account\n\u00a3272\nAvailable to spend",
+            "visible": true,
+            "height": 74.99999491373697
+          },
+          {
+            "id": "c22-spending",
+            "text": "Starling\nSpending account\n\u00a3150\nAvailable to spend",
+            "visible": true,
+            "height": 75.00001356336806
+          },
+          {
+            "id": "c22-bills",
+            "text": "Barclays\nBills account\nMove suggested\n\u00a30\nAvailable to spend",
+            "visible": true,
+            "height": 96.9999762641059
+          }
+        ],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "a-android-play-dark-04-cover.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 440,
+      "productHeight": 782,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 782,
+      "productClientHeight": 782,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "How \u00a3120 is made up",
+          "top": 13.000023735894096,
+          "bottom": 12.999986436631943,
+          "height": 44
+        }
+      ],
+      "text": "Good morning, Alex\n\nYour money, in view\n\nCOVER PLAN\n\nA move that would cover this\n\nSuggested move\n\n\u00a3120\n\nPayment due 20 Nov\n\nFROM\n\nMonzo current account\n\nTO\n\nBills account\n\nHow \u00a3120 is made up\n\nEnergy\n\nPayment due 20 Nov\n\n\u00a3188\n\nClears the payment; the source still covers its own bills.\n\nReview the move\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 62.833805084228516,
+          "right": 360,
+          "bottom": 574.5426063537598
+        },
+        "nav": {
+          "left": 0,
+          "top": 581.0880737304688,
+          "right": 360,
+          "bottom": 633.4517211914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "a-android-play-dark-05-spend.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 440,
+      "productHeight": 782,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 782,
+      "productClientHeight": 782,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "How Out adds up",
+          "top": 14.000016954210068,
+          "bottom": 13.999979654947916,
+          "height": 44
+        }
+      ],
+      "text": "Spend\n\nDay 19 of 31\n\n30 Oct to 29 Nov\nOUT THIS PAY PERIOD\nAbove usual\n\u00a3860.00\n\nDay 19 of 31\n\n\u00a3120.00 above usual pace by day 19.\n\nUsual: \u00a3740.00.\n\nIN\n\u00a31,800.00\nMOVED SEPARATELY\n\u00a3400.00\nHow Out adds up\nCHANGES\nNEEDS A LOOK\n\u00a3120\nSPENDING\n\u00a3860\nCHARTS\n1 shown\n\nPAY ARRIVED \u00b7 30 OCT\n\n\u00a31,800 recorded coming in\n\nTODAY \u00b7 DAY 19\n\nCompared with a usual month\n\nBy day 19 you usually spend about \u00a3740. We work this out from your last 3 months.\n\nMore than usual on Eating Out\n+\u00a3120.00\nSame as usual on everything else\n\u00a30.00\nMore than usual in total\n+\u00a3120.00\n\nThis is what's left after the categories above.\n\nBIGGEST IMPACT THIS PERIOD\n\nEating Out\n\n4 payments \u00b7 day 19\n\n\u00a3240\n2\u00d7 usual\nusual updating\n\nAbout twice what you usually spend by day 19.\n\nBiggest payments: Brixton Kitchen \u00a392, Canal Caf\u00e9 \u00a358, Market Lunch \u00a348.\n\nSee the 4 payments\n\nIs this a one-off, or will it happen again?\n\nOne-off\nKeep my usual\nIt'll happen again\nUpdate my usual\nThe rest of your spending\n\n4 quieter categories.\n\n\u00a3620\n\nGroceries\n\n5 payments\n\n\u00a3220\n\nBills\n\n2 payments\n\n\u00a3180\n\nTransport\n\n6 payments\n\n\u00a3120\nShow all 4\nMoney moved on a separate route\n\nThis is kept outside Out.\n\nMoney you moved \u00b7 \u00a3400, not counted in spending\n\nYour charts\n\nYour spending pace tracks this period's running total against your usual. Add more charts, drag the handle to reorder, or pin one chart to Home.\n\nSpending pace\n\nDay 19: \u00a3860 so far \u00b7 \u00a3120 more than usual\n\nDay 1\nDay 9\nDay 19\n\u00a30\n\u00a3500\n\u00a31,000\nAdd chart\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 0,
+          "right": 360,
+          "bottom": 574.5426025390625
+        },
+        "nav": {
+          "left": 0,
+          "top": 581.0880737304688,
+          "right": 360,
+          "bottom": 633.4517211914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": {
+          "heroVisible": true,
+          "periodBar": true,
+          "summaryPresent": true,
+          "summaryText": "CHANGES\nNEEDS A LOOK\n\u00a3120\nSPENDING\n\u00a3860\nCHARTS\n1 shown",
+          "arrivalVisible": true,
+          "arrivalText": "PAY ARRIVED \u00b7 30 OCT\n\n\u00a31,800 recorded coming in",
+          "railPresent": true,
+          "railWidth": "1px",
+          "railColour": "lab(35.5623 -1.74978 -15.4316)",
+          "railVisibleHeight": 162.71873982747394,
+          "heroText": "OUT THIS PAY PERIOD\nAbove usual\n\u00a3860.00\n\nDay 19 of 31\n\n\u00a3120.00 above usual pace by day 19.\n\nUsual: \u00a3740.00.\n\nIN\n\u00a31,800.00\nMOVED SEPARATELY\n\u00a3400.00\nHow Out adds up"
+        }
+      }
+    },
+    {
+      "file": "a-android-play-dark-06-aside.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 440,
+      "productHeight": 782,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 782,
+      "productClientHeight": 782,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [],
+      "text": "Ask Penny\n\nYour money, in view\n\nPlan a \u00a3120 one-off payment for my car service on 12 December. Pay from my Monzo current account.\n\nI can add your Car service payment to the plan.\n\nIt is due on 12 December in your next pay period, from your Monzo current account. No bank payment is made, and this pay period stays unchanged.\n\nPlan a \u00a3120 one-off payment for Car service on 12 December\n\nReduces what's shown as spendable from that date onward.\n\nBefore:\nNo Car service payment planned\n\nAfter:\n\u00a3120 due 12 Dec \u00b7 Monzo current account\n\nConfirm\nCancel\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 62.833805084228516,
+          "right": 360,
+          "bottom": 574.5426063537598
+        },
+        "nav": {
+          "left": 0,
+          "top": 581.0880737304688,
+          "right": 360,
+          "bottom": 633.4517211914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": {
+          "completeCardVisible": true,
+          "text": "Plan a \u00a3120 one-off payment for my car service on 12 December. Pay from my Monzo current account.\n\nI can add your Car service payment to the plan.\n\nIt is due on 12 December in your next pay period, from your Monzo current account. No bank payment is made, and this pay period stays unchanged.\n\nPlan a \u00a3120 one-off payment for Car service on 12 December\n\nReduces what's shown as spendable from that date onward.\n\nBefore:\nNo Car service payment planned\n\nAfter:\n\u00a3120 due 12 Dec \u00b7 Monzo current account\n\nConfirm\nCancel",
+          "buttons": [
+            {
+              "label": "Confirm",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 44,
+              "width": 290.000010172526,
+              "clearance": 189.04687160915796
+            },
+            {
+              "label": "Cancel",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 44,
+              "width": 76.00000678168402,
+              "clearance": 189.04687160915796
+            }
+          ]
+        },
+        "spend": null
+      }
+    },
+    {
+      "file": "a-android-play-dark-07-goal.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 440,
+      "productHeight": 782,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 782,
+      "productClientHeight": 782,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "See full schedule",
+          "top": 15.000010172526041,
+          "bottom": 16.000003390842014,
+          "height": 48.00001017252604
+        }
+      ],
+      "text": "Ask Penny\n\nYour money, in view\n\nCar insurance\n\nGOAL TOTAL\n\n\u00a3600.00\n\nBy 27 Feb 2027\n\n\u00a3200, \u00a3200, \u00a3200, one a pay period from 30 Nov 2026\n\nStarts 30 Nov 2026\n\nThis pay period\n\n30 Oct 2026 to 29 Nov 2026\n\n\u00a30.00\n\nPlanned\n\nSee full schedule\n\nMoney comes from\nMonzo current account\nChange\n\nNothing moves until you move it. Sorted tracks the plan; existing bank transfers carry on as usual.\n\nCreate goal\nCancel\nEdit schedule\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 62.833805084228516,
+          "right": 360,
+          "bottom": 574.5426063537598
+        },
+        "nav": {
+          "left": 0,
+          "top": 581.0880737304688,
+          "right": 360,
+          "bottom": 633.4517211914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": {
+          "completeCardVisible": true,
+          "buttons": [
+            {
+              "label": "Create goal",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 44,
+              "width": 290.000010172526,
+              "clearance": 119.42186821831596
+            },
+            {
+              "label": "Cancel",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 44,
+              "width": 76.00000678168402,
+              "clearance": 119.42186821831596
+            },
+            {
+              "label": "Edit schedule",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 44,
+              "width": 374,
+              "clearance": 59.42190212673611
+            }
+          ],
+          "text": "Car insurance\n\nGOAL TOTAL\n\n\u00a3600.00\n\nBy 27 Feb 2027\n\n\u00a3200, \u00a3200, \u00a3200, one a pay period from 30 Nov 2026\n\nStarts 30 Nov 2026\n\nThis pay period\n\n30 Oct 2026 to 29 Nov 2026\n\n\u00a30.00\n\nPlanned\n\nSee full schedule\n\nMoney comes from\nMonzo current account\nChange\n\nNothing moves until you move it. Sorted tracks the plan; existing bank transfers carry on as usual.\n\nCreate goal\nCancel\nEdit schedule"
+        },
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "a-android-play-dark-08-schedule.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 440,
+      "productHeight": 782,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 782,
+      "productClientHeight": 782,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [],
+      "text": "Ask Penny\n\nYour money, in view\n\nChange my Boiler service from \u00a390 on 24 Nov to \u00a395 on 26 Nov.\n\nI can update this planned payment.\n\nThe Boiler service changes from \u00a390 on 24 Nov to \u00a395 on 26 Nov. It updates your plan only, not your bank payment.\n\nChange the Boiler service one-off from \u00a390 to \u00a395 on 26 Nov\n\nAdjusts what's shown as spendable around that date, nothing else changes.\n\nBefore:\n\u00a390 due 24 Nov\n\nAfter:\n\u00a395 due 26 Nov\n\nConfirm\nCancel\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "a",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 440,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 62.833805084228516,
+          "right": 360,
+          "bottom": 574.5426063537598
+        },
+        "nav": {
+          "left": 0,
+          "top": 581.0880737304688,
+          "right": 360,
+          "bottom": 633.4517211914062,
+          "width": 360,
+          "height": 52.3636474609375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "b-android-play-dark-01-amount.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 428,
+      "productHeight": 761,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 761,
+      "productClientHeight": 761,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "What this estimate counts",
+          "top": 13.999993896484375,
+          "bottom": 13.999993896484375,
+          "height": 48.00001017252604
+        },
+        {
+          "label": "How we got\n\u00a3312",
+          "top": 13.999993896484375,
+          "bottom": 14.000030178493924,
+          "height": 48.00001017252604
+        }
+      ],
+      "text": "Good morning, Alex\n\n17 November \u00b7 13 days to payday\n\nESTIMATED LEFT TO SPEND\n\nLooks on track\n\u00a3312\n\nCash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate\n\nBased on your connected current accounts and the bills Sorted knows about.\n\nSPEND FROM\n\nMonzo\n\u00a3272\nStarling\n\u00a3150\n\nShowing your top 2. See them all in Your accounts.\n\nWhat this estimate counts\nHow we got\n\u00a3312\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "b",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 428,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 64.59550476074219,
+          "right": 360,
+          "bottom": 572.6985931396484
+        },
+        "nav": {
+          "left": 0,
+          "top": 579.4275512695312,
+          "right": 360,
+          "bottom": 633.2593383789062,
+          "width": 360,
+          "height": 53.831787109375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": {
+          "scopeVisible": true,
+          "scope": "Cash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate",
+          "accounts": [
+            {
+              "id": "c22-everyday",
+              "text": "Monzo\n\u00a3272",
+              "visible": true
+            },
+            {
+              "id": "c22-spending",
+              "text": "Starling\n\u00a3150",
+              "visible": true
+            }
+          ],
+          "ledgerVisible": true,
+          "ledger": "How we got\n\u00a3312"
+        },
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "b-android-play-dark-02-upcoming.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 428,
+      "productHeight": 761,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 761,
+      "productClientHeight": 761,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "1 covered payment \u00b7 \u00a338\nShow",
+          "top": 11.499982028537326,
+          "bottom": 11.499982028537326,
+          "height": 43.999991183810764
+        },
+        {
+          "label": "1 covered payment \u00b7 \u00a395\nShow",
+          "top": 11.500018310546876,
+          "bottom": 11.499982028537326,
+          "height": 43.999991183810764
+        }
+      ],
+      "text": "Upcoming\n\n30 Oct to 29 Nov\n\n\u00a3321 due before payday \u00b7 \u00a3312 left after your plan and buffer\n\nUpcoming\n\nCovered payments stay folded\n\nFri 20 Nov\nNot recurring\n\nEnergy\n\nBills account\n\n\u2212\u00a3188.00\n\n\u00a3120 short\n\nMon 23 Nov\n1 covered payment \u00b7 \u00a338\nShow\nThu 26 Nov\n1 covered payment \u00b7 \u00a395\nShow\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "b",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 428,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 64.59550476074219,
+          "right": 360,
+          "bottom": 572.6985931396484
+        },
+        "nav": {
+          "left": 0,
+          "top": 579.4275512695312,
+          "right": 360,
+          "bottom": 633.2593383789062,
+          "width": 360,
+          "height": 53.831787109375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": "Upcoming\n\nCovered payments stay folded\n\nFri 20 Nov\nNot recurring\n\nEnergy\n\nBills account\n\n\u2212\u00a3188.00\n\n\u00a3120 short\n\nMon 23 Nov\n1 covered payment \u00b7 \u00a338\nShow\nThu 26 Nov\n1 covered payment \u00b7 \u00a395\nShow",
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "b-android-play-dark-03-upcoming-accounts.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 428,
+      "productHeight": 761,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 761,
+      "productClientHeight": 761,
+      "proofImages": [],
+      "balancedRows": [
+        {
+          "name": "other-account-fold",
+          "top": 15.500001017252604,
+          "bottom": 15.500001017252604
+        },
+        {
+          "name": "account-c22-everyday",
+          "top": 13.00000729031033,
+          "bottom": 12.00000254313151
+        },
+        {
+          "name": "account-c22-spending",
+          "top": 12.999989149305556,
+          "bottom": 11.999984402126737
+        },
+        {
+          "name": "account-c22-bills",
+          "top": 12.999989149305556,
+          "bottom": 11.999984402126737
+        }
+      ],
+      "disclosures": [],
+      "text": "Upcoming\n\n30 Oct to 29 Nov\n\n\u00a3321 due before payday \u00b7 \u00a3312 left after your plan and buffer\n\nBy account\n\nPayments through Sun 29 Nov\n\n3 accounts are fine\nMonzo\nMonzo current account\n\u00a3272\nAvailable to spend\nStarling\nSpending account\n\u00a3150\nAvailable to spend\nBarclays\nBills account\nMove suggested\n\u00a30\nAvailable to spend\n\nPayments can take a day or two to appear, so a very recent one may not be counted yet.\n\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "b",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 428,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 64.59550476074219,
+          "right": 360,
+          "bottom": 572.6985931396484
+        },
+        "nav": {
+          "left": 0,
+          "top": 579.4275512695312,
+          "right": 360,
+          "bottom": 633.2593383789062,
+          "width": 360,
+          "height": 53.831787109375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [
+          {
+            "id": "c22-everyday",
+            "text": "Monzo\nMonzo current account\n\u00a3272\nAvailable to spend",
+            "visible": true,
+            "height": 75.00001135932075
+          },
+          {
+            "id": "c22-spending",
+            "text": "Starling\nSpending account\n\u00a3150\nAvailable to spend",
+            "visible": true,
+            "height": 74.99999321831598
+          },
+          {
+            "id": "c22-bills",
+            "text": "Barclays\nBills account\nMove suggested\n\u00a30\nAvailable to spend",
+            "visible": true,
+            "height": 96.99998881022135
+          }
+        ],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "b-android-play-dark-04-cover.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 428,
+      "productHeight": 761,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 761,
+      "productClientHeight": 761,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "How \u00a3120 is made up",
+          "top": 12.999989149305556,
+          "bottom": 12.999989149305556,
+          "height": 43.999991183810764
+        }
+      ],
+      "text": "Good morning, Alex\n\nYour money, in view\n\nCOVER PLAN\n\nA move that would cover this\n\nSuggested move\n\n\u00a3120\n\nPayment due 20 Nov\n\nFROM\n\nMonzo current account\n\nTO\n\nBills account\n\nHow \u00a3120 is made up\n\nEnergy\n\nPayment due 20 Nov\n\n\u00a3188\n\nClears the payment; the source still covers its own bills.\n\nReview the move\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "b",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 428,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 64.59550476074219,
+          "right": 360,
+          "bottom": 572.6985931396484
+        },
+        "nav": {
+          "left": 0,
+          "top": 579.4275512695312,
+          "right": 360,
+          "bottom": 633.2593383789062,
+          "width": 360,
+          "height": 53.831787109375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "b-android-play-dark-05-spend.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 428,
+      "productHeight": 761,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 761,
+      "productClientHeight": 761,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "How Out adds up",
+          "top": 13.999993896484375,
+          "bottom": 13.999993896484375,
+          "height": 43.999991183810764
+        }
+      ],
+      "text": "Spend\n\nDay 19 of 31\n\n30 Oct to 29 Nov\nOUT THIS PAY PERIOD\nAbove usual\n\u00a3860.00\n\nDay 19 of 31\n\n\u00a3120.00 above usual pace by day 19.\n\nUsual: \u00a3740.00.\n\nIN\n\u00a31,800.00\nMOVED SEPARATELY\n\u00a3400.00\nHow Out adds up\nCHANGES\nNEEDS A LOOK\n\u00a3120\nSPENDING\n\u00a3860\nCHARTS\n1 shown\n\nPAY ARRIVED \u00b7 30 OCT\n\n\u00a31,800 recorded coming in\n\nTODAY \u00b7 DAY 19\n\nCompared with a usual month\n\nBy day 19 you usually spend about \u00a3740. We work this out from your last 3 months.\n\nMore than usual on Eating Out\n+\u00a3120.00\nSame as usual on everything else\n\u00a30.00\nMore than usual in total\n+\u00a3120.00\n\nThis is what's left after the categories above.\n\nBIGGEST IMPACT THIS PERIOD\n\nEating Out\n\n4 payments \u00b7 day 19\n\n\u00a3240\n2\u00d7 usual\nusual updating\n\nAbout twice what you usually spend by day 19.\n\nBiggest payments: Brixton Kitchen \u00a392, Canal Caf\u00e9 \u00a358, Market Lunch \u00a348.\n\nSee the 4 payments\n\nIs this a one-off, or will it happen again?\n\nOne-off\nKeep my usual\nIt'll happen again\nUpdate my usual\nThe rest of your spending\n\n4 quieter categories.\n\n\u00a3620\n\nGroceries\n\n5 payments\n\n\u00a3220\n\nBills\n\n2 payments\n\n\u00a3180\n\nTransport\n\n6 payments\n\n\u00a3120\nShow all 4\nMoney moved on a separate route\n\nThis is kept outside Out.\n\nMoney you moved \u00b7 \u00a3400, not counted in spending\n\nYour charts\n\nYour spending pace tracks this period's running total against your usual. Add more charts, drag the handle to reorder, or pin one chart to Home.\n\nSpending pace\n\nDay 19: \u00a3860 so far \u00b7 \u00a3120 more than usual\n\nDay 1\nDay 9\nDay 19\n\u00a30\n\u00a3500\n\u00a31,000\nAdd chart\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "b",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 428,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 0,
+          "right": 360,
+          "bottom": 572.6986083984375
+        },
+        "nav": {
+          "left": 0,
+          "top": 579.4275512695312,
+          "right": 360,
+          "bottom": 633.2593383789062,
+          "width": 360,
+          "height": 53.831787109375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": {
+          "heroVisible": true,
+          "periodBar": true,
+          "summaryPresent": true,
+          "summaryText": "CHANGES\nNEEDS A LOOK\n\u00a3120\nSPENDING\n\u00a3860\nCHARTS\n1 shown",
+          "arrivalVisible": true,
+          "arrivalText": "PAY ARRIVED \u00b7 30 OCT\n\n\u00a31,800 recorded coming in",
+          "railPresent": true,
+          "railWidth": "1px",
+          "railColour": "lab(35.5623 -1.74978 -15.4316)",
+          "railVisibleHeight": 141.37502712673611,
+          "heroText": "OUT THIS PAY PERIOD\nAbove usual\n\u00a3860.00\n\nDay 19 of 31\n\n\u00a3120.00 above usual pace by day 19.\n\nUsual: \u00a3740.00.\n\nIN\n\u00a31,800.00\nMOVED SEPARATELY\n\u00a3400.00\nHow Out adds up"
+        }
+      }
+    },
+    {
+      "file": "b-android-play-dark-06-aside.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 428,
+      "productHeight": 761,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 761,
+      "productClientHeight": 761,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [],
+      "text": "Ask Penny\n\nYour money, in view\n\nPlan a \u00a3120 one-off payment for my car service on 12 December. Pay from my Monzo current account.\n\nI can add your Car service payment to the plan.\n\nIt is due on 12 December in your next pay period, from your Monzo current account. No bank payment is made, and this pay period stays unchanged.\n\nPlan a \u00a3120 one-off payment for Car service on 12 December\n\nReduces what's shown as spendable from that date onward.\n\nBefore:\nNo Car service payment planned\n\nAfter:\n\u00a3120 due 12 Dec \u00b7 Monzo current account\n\nConfirm\nCancel\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "b",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 428,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 64.59550476074219,
+          "right": 360,
+          "bottom": 572.6985931396484
+        },
+        "nav": {
+          "left": 0,
+          "top": 579.4275512695312,
+          "right": 360,
+          "bottom": 633.2593383789062,
+          "width": 360,
+          "height": 53.831787109375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": {
+          "completeCardVisible": true,
+          "text": "Plan a \u00a3120 one-off payment for my car service on 12 December. Pay from my Monzo current account.\n\nI can add your Car service payment to the plan.\n\nIt is due on 12 December in your next pay period, from your Monzo current account. No bank payment is made, and this pay period stays unchanged.\n\nPlan a \u00a3120 one-off payment for Car service on 12 December\n\nReduces what's shown as spendable from that date onward.\n\nBefore:\nNo Car service payment planned\n\nAfter:\n\u00a3120 due 12 Dec \u00b7 Monzo current account\n\nConfirm\nCancel",
+          "buttons": [
+            {
+              "label": "Confirm",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 44.00002746582032,
+              "width": 277.99999542236327,
+              "clearance": 144.95308634440104
+            },
+            {
+              "label": "Cancel",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 44.00002746582032,
+              "width": 75.9999979654948,
+              "clearance": 144.95308634440104
+            }
+          ]
+        },
+        "spend": null
+      }
+    },
+    {
+      "file": "b-android-play-dark-07-goal.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 428,
+      "productHeight": 761,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 761,
+      "productClientHeight": 761,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [
+        {
+          "label": "See full schedule",
+          "top": 14.999998643663195,
+          "bottom": 16.000003390842014,
+          "height": 47.99997389051649
+        }
+      ],
+      "text": "Ask Penny\n\nYour money, in view\n\nCar insurance\n\nGOAL TOTAL\n\n\u00a3600.00\n\nBy 27 Feb 2027\n\n\u00a3200, \u00a3200, \u00a3200, one a pay period from 30 Nov 2026\n\nStarts 30 Nov 2026\n\nThis pay period\n\n30 Oct 2026 to 29 Nov 2026\n\n\u00a30.00\n\nPlanned\n\nSee full schedule\n\nMoney comes from\nMonzo current account\nChange\n\nNothing moves until you move it. Sorted tracks the plan; existing bank transfers carry on as usual.\n\nCreate goal\nCancel\nEdit schedule\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "b",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 428,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 64.59550476074219,
+          "right": 360,
+          "bottom": 572.6985931396484
+        },
+        "nav": {
+          "left": 0,
+          "top": 579.4275512695312,
+          "right": 360,
+          "bottom": 633.2593383789062,
+          "width": 360,
+          "height": 53.831787109375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": {
+          "completeCardVisible": true,
+          "buttons": [
+            {
+              "label": "Create goal",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 43.999991183810764,
+              "width": 277.99999542236327,
+              "clearance": 98.07810872395834
+            },
+            {
+              "label": "Cancel",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 43.999991183810764,
+              "width": 75.9999979654948,
+              "clearance": 98.07810872395834
+            },
+            {
+              "label": "Edit schedule",
+              "fullyVisible": true,
+              "textVisible": true,
+              "textInsideButton": true,
+              "height": 43.999991183810764,
+              "width": 361.9999769422743,
+              "clearance": 38.078114149305556
+            }
+          ],
+          "text": "Car insurance\n\nGOAL TOTAL\n\n\u00a3600.00\n\nBy 27 Feb 2027\n\n\u00a3200, \u00a3200, \u00a3200, one a pay period from 30 Nov 2026\n\nStarts 30 Nov 2026\n\nThis pay period\n\n30 Oct 2026 to 29 Nov 2026\n\n\u00a30.00\n\nPlanned\n\nSee full schedule\n\nMoney comes from\nMonzo current account\nChange\n\nNothing moves until you move it. Sorted tracks the plan; existing bank transfers carry on as usual.\n\nCreate goal\nCancel\nEdit schedule"
+        },
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    },
+    {
+      "file": "b-android-play-dark-08-schedule.png",
+      "visibleScreenRatio": 1,
+      "screenWidth": 360,
+      "frameless": true,
+      "productWidth": 428,
+      "productHeight": 761,
+      "copyGap": null,
+      "fullPhoneContained": true,
+      "productScrollHeight": 761,
+      "productClientHeight": 761,
+      "proofImages": [],
+      "balancedRows": [],
+      "disclosures": [],
+      "text": "Ask Penny\n\nYour money, in view\n\nChange my Boiler service from \u00a390 on 24 Nov to \u00a395 on 26 Nov.\n\nI can update this planned payment.\n\nThe Boiler service changes from \u00a390 on 24 Nov to \u00a395 on 26 Nov. It updates your plan only, not your bank payment.\n\nChange the Boiler service one-off from \u00a390 to \u00a395 on 26 Nov\n\nAdjusts what's shown as spendable around that date, nothing else changes.\n\nBefore:\n\u00a390 due 24 Nov\n\nAfter:\n\u00a395 due 26 Nov\n\nConfirm\nCancel\nHome\nSpend\nUpcoming\nPlanning",
+      "fidelity": {
+        "frameless": true,
+        "variant": "b",
+        "bodyRatio": 0.5625,
+        "displayRatio": 0.5625,
+        "screenInsidePhone": true,
+        "uniformScale": true,
+        "logicalWidth": 428,
+        "contentScrollTop": 0,
+        "clip": {
+          "left": 0,
+          "top": 64.59550476074219,
+          "right": 360,
+          "bottom": 572.6985931396484
+        },
+        "nav": {
+          "left": 0,
+          "top": 579.4275512695312,
+          "right": 360,
+          "bottom": 633.2593383789062,
+          "width": 360,
+          "height": 53.831787109375
+        },
+        "safeArea": {
+          "paddingTop": 0,
+          "paddingBottom": 0,
+          "productTop": 0,
+          "cameraPaintedBottom": null,
+          "cameraClearance": null,
+          "cameraInsideScreen": null,
+          "background": "rgb(15, 23, 42)",
+          "theme": "dark"
+        },
+        "clockAbsent": true,
+        "mockSystemIcons": 0,
+        "split": null,
+        "goal": null,
+        "home": null,
+        "upcomingAccounts": [],
+        "upcomingPayments": null,
+        "purpose": null,
+        "spend": null
+      }
+    }
+  ]
+}

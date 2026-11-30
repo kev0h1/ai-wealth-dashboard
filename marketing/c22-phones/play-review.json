@@ -1,0 +1,83 @@
+{
+  "item": "C22",
+  "reviewedOn": "2026-11-30",
+  "status": "visual-and-scoped-checks-passed",
+  "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+  "existingArtworkPreserved": {
+    "files": 706,
+    "authorisedReplacement": [
+      "frontend/public/design-media/c22/listing-copy.json"
+    ],
+    "oldPhonePNGs": 144,
+    "oldPhoneZIPs": 16
+  },
+  "newPlay": {
+    "pngCount": 32,
+    "zipCount": 4,
+    "pixels": [
+      1080,
+      1920
+    ],
+    "alpha": false,
+    "bitDepth": 8,
+    "colourType": 2,
+    "largestPNGBytes": 187533,
+    "order": [
+      "amount",
+      "upcoming",
+      "upcoming-accounts",
+      "cover",
+      "spend",
+      "aside",
+      "goal",
+      "schedule"
+    ],
+    "provenance": "play-manifest.json; strict current-source validation passed"
+  },
+  "layout": {
+    "nativeCases": 32,
+    "closedDisclosures": 28,
+    "maxDisclosureImbalancePx": 1.000004747178819,
+    "floatToleranceNote": "The maximum rounds to1px; any excess is floating-point noise.",
+    "goalMinActionClearancePx": 38.078114149305556,
+    "oneOffMinActionClearancePx": 144.95308634440104
+  },
+  "browser": {
+    "retainedGalleryCases": 38,
+    "retainedHTTP200Files": 160,
+    "playGalleryCases": 6,
+    "playBoundaryCases": 8,
+    "playCurrentFilesVerified": 36,
+    "pageErrors": [],
+    "viewports": [
+      320,
+      390,
+      1440
+    ],
+    "themes": [
+      "light",
+      "dark"
+    ],
+    "engine": "Chromium with emulated viewports; no physical-device test claimed"
+  },
+  "independentReview": {
+    "aDirection": "c22_listing_copy: all16 native images individually read, PASS",
+    "bDirectionAndSource": "c22_play_independent_review: all16 native images individually read and stable source reviewed, PASS",
+    "finalPixels": "play-pixel-equivalence.json proves all32 final decoded images exactly match reviewed images",
+    "pinReview": "Root requests final immutable commit confirmation before session finish"
+  },
+  "scopedChecks": {
+    "typeScript": 0,
+    "eslint": 0,
+    "strictAssetValidation": 0,
+    "fixtureReconciliation": 0
+  },
+  "productionComponentChanges": false,
+  "delivery": {
+    "normalFinish": "Required before review publication; recorded separately by the session workflow",
+    "stateAfterIntegration": "uat",
+    "storePublication": false,
+    "nativeBinaryBuild": false,
+    "FinexerWording": "Approved fixed wording retained; Kevin confirmation with Finexer remains pending"
+  }
+}

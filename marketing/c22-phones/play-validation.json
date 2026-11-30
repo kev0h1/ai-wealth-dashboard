@@ -1,0 +1,451 @@
+{
+  "item": "C22",
+  "status": "passed",
+  "currentSourceVerified": true,
+  "retained": {
+    "file": "manifest.json",
+    "sha256": "946bc4adf9255b17b8ef55fc3a8bc09b808e9e0ee3525725c19efde8a7eaa8cf",
+    "sourceFingerprint": "4c6099a89b9238c86463290adf2ccdb7447e1319b00d3d81c4940b2b00dce99f",
+    "assetCommit": "af62bb59ce621686868d4dce0e87281252fadbc5",
+    "provenance": "historical; retained images have not been re-rendered from the current source",
+    "assetCount": 144,
+    "packCount": 16
+  },
+  "originalAssetsPreserved": 706,
+  "authorisedChangedFiles": [
+    "frontend/public/design-media/c22/listing-copy.json"
+  ],
+  "retainedPhoneAssetsVerified": 144,
+  "retainedPhonePacksVerified": 16,
+  "playSourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+  "playAssets": [
+    {
+      "file": "a-android-play-light-01-amount.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 138022,
+      "sha256": "98908a3fc6bf34bb80a17c29437f93a3aa7831b732b0d5dcf895106c27b4cf07"
+    },
+    {
+      "file": "a-android-play-light-02-upcoming.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 117628,
+      "sha256": "ccdd1e737c14fd112d8db5b61a4efc614edb339a2191a19d9fca7dee4e4edfe7"
+    },
+    {
+      "file": "a-android-play-light-03-upcoming-accounts.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 147955,
+      "sha256": "73e624eb66e2677b97d412573d71ac89a210492f04eee11535ed023e30cba2ce"
+    },
+    {
+      "file": "a-android-play-light-04-cover.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 129776,
+      "sha256": "8d2348b172f1640dd026422c9facf0c588f9a2916b2867ac8c6ead67a5d9035f"
+    },
+    {
+      "file": "a-android-play-light-05-spend.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 150786,
+      "sha256": "d8009043a72e87109de498f2f527d569c05f209d65cce1d14bc8f026a4318a47"
+    },
+    {
+      "file": "a-android-play-light-06-aside.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 171127,
+      "sha256": "fe913a7c8e265cab518b1213d4d175a7112ecfe32faff0ff0239decddabe66c4"
+    },
+    {
+      "file": "a-android-play-light-07-goal.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 155737,
+      "sha256": "3194ccbb7a14ae51e8fa2fafab2abba8b9d634a48efea741e13aad373b88428b"
+    },
+    {
+      "file": "a-android-play-light-08-schedule.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 157554,
+      "sha256": "035d6313b9f62595511d5cd0377d277e172abdbfba4f2380cb62652ada7b752e"
+    },
+    {
+      "file": "b-android-play-light-01-amount.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 144041,
+      "sha256": "e0dac120fdc7251bb09c11afb0815f679577be1ef42569b7c8cfb6a66535587d"
+    },
+    {
+      "file": "b-android-play-light-02-upcoming.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 123292,
+      "sha256": "0a05f98517e97bce36c2e1d538bbc3b9cefdde948323b861b793ad02e534930a"
+    },
+    {
+      "file": "b-android-play-light-03-upcoming-accounts.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 155369,
+      "sha256": "4ec5dbcd9984970a0da670208a376d9f9627ec8a3ec7a63a7af1219e898ec2cb"
+    },
+    {
+      "file": "b-android-play-light-04-cover.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 133365,
+      "sha256": "3ec455bec27074d678f4e4cd60bacb286e2c9653a8c20343464ade031096c78c"
+    },
+    {
+      "file": "b-android-play-light-05-spend.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 141436,
+      "sha256": "32651688049831bb1b741c1c295c7bb6e4ab3d618c1d4d82754aae5a0ec2c09c"
+    },
+    {
+      "file": "b-android-play-light-06-aside.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 182963,
+      "sha256": "06d0587de8848f52271110bdb499865e8774e942e69d11a8c762b0e41fe6c495"
+    },
+    {
+      "file": "b-android-play-light-07-goal.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 161780,
+      "sha256": "a0cd55838c80a6e5ef49cff70601bff37d07b5bd6ff6c3c08b4b0ea94555ca39"
+    },
+    {
+      "file": "b-android-play-light-08-schedule.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 162649,
+      "sha256": "8d91ec1cdc12d85115a2e18dbe95db400f20ba19da01b0c454406558c795b935"
+    },
+    {
+      "file": "a-android-play-dark-01-amount.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 143808,
+      "sha256": "5965fe2cc70b90bc50173dc801870415c27f475141b7e6290ff143a23b19e1f6"
+    },
+    {
+      "file": "a-android-play-dark-02-upcoming.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 118047,
+      "sha256": "d829671469cdfeaf5fdefe5234faa34f6111129da1bf1bfe2371f6e9b2eccf53"
+    },
+    {
+      "file": "a-android-play-dark-03-upcoming-accounts.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 150181,
+      "sha256": "2562e3af5003ece72b067692fcbd665d53314948ad0097cfdb4b67fccaf14a76"
+    },
+    {
+      "file": "a-android-play-dark-04-cover.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 133009,
+      "sha256": "2758f5dd918a40b176daf426ab6e0986c7aaad4b9513f1cc44b7a8653bcff278"
+    },
+    {
+      "file": "a-android-play-dark-05-spend.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 158852,
+      "sha256": "d889ec334e7d57385f6c98d830a290b712b839ef405968ecdc644598ad7e24c9"
+    },
+    {
+      "file": "a-android-play-dark-06-aside.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 176113,
+      "sha256": "0f15e5a6562d3d985647d4c5474343b465bea895aebef9a0d66b1943b13e7999"
+    },
+    {
+      "file": "a-android-play-dark-07-goal.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 155805,
+      "sha256": "e6c37bc0e6f798d320ca06b1e7120751637799160ffec026e85f3568180f7f0b"
+    },
+    {
+      "file": "a-android-play-dark-08-schedule.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 161268,
+      "sha256": "147114b62addb8c6d6ef52be0a1ef5f411c80be78174b056415239c58e2a4d39"
+    },
+    {
+      "file": "b-android-play-dark-01-amount.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 150745,
+      "sha256": "bace4abe1b557cb517e654dfd975d1b36ac4a0bf43b04ffa28246c4a07921c7e"
+    },
+    {
+      "file": "b-android-play-dark-02-upcoming.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 123644,
+      "sha256": "2cfb522af1fe2864117d8d19dfa42e3f291ff0162f93d4253eb09cffb8358a12"
+    },
+    {
+      "file": "b-android-play-dark-03-upcoming-accounts.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 157685,
+      "sha256": "2368474af98e882585a18f9205ae1fc6a0aa95a5cc41a88dbbfec0881e8557a5"
+    },
+    {
+      "file": "b-android-play-dark-04-cover.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 136470,
+      "sha256": "a754b6828ca81dc132ceac6a7a8f3395489c53b758487439a14b062b41bdff47"
+    },
+    {
+      "file": "b-android-play-dark-05-spend.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 149799,
+      "sha256": "d92cf1d28b67cdad2683ab42b5b55d35e952d808f9ab21c068d0d03affa7b140"
+    },
+    {
+      "file": "b-android-play-dark-06-aside.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 187533,
+      "sha256": "f59527d3562dc155be06273eb876e3ef46d1492e48ef2f7e26cfaa7af79917e9"
+    },
+    {
+      "file": "b-android-play-dark-07-goal.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 163669,
+      "sha256": "a448cc00067d9cade90cd0f97fe4aec4b448f0a706abf5575f9471514045f661"
+    },
+    {
+      "file": "b-android-play-dark-08-schedule.png",
+      "size": [
+        1080,
+        1920
+      ],
+      "mode": "RGB",
+      "bitDepth": 8,
+      "colourType": 2,
+      "alpha": false,
+      "bytes": 167234,
+      "sha256": "4a7b8cbfddf5e0a988f113e84e15df7c03634d42ff76d14d0a45d03949a44bea"
+    }
+  ],
+  "playPackCount": 4,
+  "uploadOrder": [
+    "amount",
+    "upcoming",
+    "upcoming-accounts",
+    "cover",
+    "spend",
+    "aside",
+    "goal",
+    "schedule"
+  ],
+  "unexpectedRequests": []
+}
