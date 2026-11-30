@@ -7,8 +7,8 @@ export type PhoneTheme = "light" | "dark";
 export type PhoneVariant = "a" | "b";
 export type PhoneModel = "iphone16" | "iphone11" | "pixel9";
 
-/** Logical live-product widths inside the fixed 360px Play export canvas. */
-export const PLAY_VIEWPORT_WIDTHS: Record<PhoneVariant, number> = { a: 440, b: 428 };
+/** Logical live-product widths inside the full-height Pixel Play composition. */
+export const PLAY_VIEWPORT_WIDTHS: Record<PhoneVariant, number> = { a: 412, b: 400 };
 
 /** One monthly-payday scenario, matching the pure-engine goal preview. */
 export const SCENARIO = {
@@ -36,9 +36,7 @@ export const FORMATS: Record<PhoneFormat, {
   "iphone-69": { label: "iPhone 6.9 inch", model: "iphone16", modelLabel: "iPhone 16 Pro Max", width: 1320, height: 2868, cssWidth: 440, cssHeight: 956, viewportWidth: 440, displayAspectRatio: 1320 / 2868, bodyAspectRatio: 77.6 / 163 },
   "iphone-65": { label: "iPhone 6.5 inch", model: "iphone11", modelLabel: "iPhone 11 Pro Max", width: 1242, height: 2688, cssWidth: 414, cssHeight: 896, viewportWidth: 414, displayAspectRatio: 1242 / 2688, bodyAspectRatio: 77.8 / 158 },
   android: { label: "Android phone (20:9)", model: "pixel9", modelLabel: "Pixel 9 Pro XL", width: 1080, height: 2400, cssWidth: 360, cssHeight: 800, viewportWidth: 412, displayAspectRatio: 1344 / 2992, bodyAspectRatio: 76.6 / 162.8 },
-  // This is an upload canvas, not a handset mock-up. The model fields keep
-  // the shared format contract intact; PlayProductFrame owns its rendering.
-  "android-play": { label: "Android Play portrait (9:16)", model: "pixel9", modelLabel: "Android Play portrait", width: 1080, height: 1920, cssWidth: 360, cssHeight: 640, viewportWidth: PLAY_VIEWPORT_WIDTHS.a, viewportWidths: PLAY_VIEWPORT_WIDTHS, displayAspectRatio: 9 / 16, bodyAspectRatio: 9 / 16 },
+  "android-play": { label: "Android Play portrait (9:16)", model: "pixel9", modelLabel: "Pixel 9 Pro XL", width: 1080, height: 1920, cssWidth: 360, cssHeight: 640, viewportWidth: PLAY_VIEWPORT_WIDTHS.a, viewportWidths: PLAY_VIEWPORT_WIDTHS, displayAspectRatio: 1344 / 2992, bodyAspectRatio: 76.6 / 162.8 },
 };
 
 export const STORIES: Record<StoryId, {
@@ -62,10 +60,13 @@ export const VARIANTS: Record<PhoneVariant, { label: string; description: string
 };
 
 export const ASSET_BASE = "/design-media/c22/phones";
+/** Replaces the first, frameless Play export without renaming its upload files. */
+export const PLAY_ASSET_REVISION = "pixel-frame-2026-11-30";
 export const imageName = (variant: PhoneVariant, format: PhoneFormat, theme: PhoneTheme, story: StoryId) =>
   `${variant}-${format}-${theme}-${String(STORY_IDS.indexOf(story) + 1).padStart(2, "0")}-${story}.png`;
 export const packName = (variant: PhoneVariant, format: PhoneFormat, theme: PhoneTheme) =>
   `sorted-${variant}-${format}-${theme}.zip`;
+export const assetUrl = (path: string, format: PhoneFormat) => format === "android-play" ? `${path}?rev=${PLAY_ASSET_REVISION}` : path;
 
 export const isStory = (value: string | null): value is StoryId => STORY_IDS.includes(value as StoryId);
 export const isPackStory = (value: StoryId): value is PackStoryId => PACK_STORY_IDS.includes(value as PackStoryId);

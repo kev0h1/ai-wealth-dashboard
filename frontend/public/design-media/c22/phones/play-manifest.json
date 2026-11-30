@@ -2,7 +2,7 @@
   "item": "C22",
   "status": "design-review-only",
   "renderScale": 3,
-  "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+  "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
   "dependencies": {
     "frontend/app/components/SpendPage.tsx": "add8e8d2ba952ade635567cbc2af6bfad9435360361427ba08d295add844e1f1",
     "frontend/app/design/marketing-kit/capabilities/goal-preview.json": "b9900641843dc75a90e9365ba87c99a7969380408a2cab13e3c040e577678d8d",
@@ -10,18 +10,18 @@
     "frontend/app/design/marketing-kit/capabilities/penny-fixtures.ts": "a9f20169958377939295af9ab3292758c0b992e8b6c9f6ee6e980b027e60d5f8",
     "frontend/app/design/marketing-kit/capabilities/spend-fixtures.ts": "df0a137a9be75bbabe5e2d65bdf475adb5c1435962568471480c936ed41b589d",
     "frontend/app/design/marketing-phones/PaySplitScreen.tsx": "eba12bf225458563109132075b3984da43e16db955dc7dd3a1ac135d6b39e2ce",
-    "frontend/app/design/marketing-phones/PhoneArtboard.tsx": "49e49a702d70c992e5294528d3380f50f9d8198fb7ae3bfaab01f0abb651b852",
+    "frontend/app/design/marketing-phones/PhoneArtboard.tsx": "1278307a44488026f84971022bc0733f90f1e8868ccd05df14e21664526c7caa",
     "frontend/app/design/marketing-phones/PhoneFrame.tsx": "e866d48a8d946afa8321f1de6c37e42717b40d6d6a22337dab2b50fee7312e77",
-    "frontend/app/design/marketing-phones/PhoneGallery.tsx": "4b88f4ecd77da2b769837182d6846967f1d00b11f99b6c15f2b8665eb9f940d1",
-    "frontend/app/design/marketing-phones/PlayProductFrame.tsx": "4c1ecf832ea6a0b312c3e4a3687fb7970bd528e0e6dce81c3d8a78bf5f88aaa6",
+    "frontend/app/design/marketing-phones/PhoneGallery.tsx": "4f0021cd6e0e6aed98a5d9f920acd1d446017c91886ad8b0dd2b0933da6b1df0",
+    "frontend/app/design/marketing-phones/PlayProductFrame.tsx": "5366425e87756709b60f9940d77f408ed0850fbc22f5d8926f1a752d2fa76e94",
     "frontend/app/design/marketing-phones/ProductScreen.tsx": "e0745ad41fa0b497bd90fbd5f6c5a216317f39b9484324f9c6210b5d8bbea49e",
     "frontend/app/design/marketing-phones/PurposeScreen.tsx": "229d03a036ac3143d6f540742831ab502e28838fbc1be087811f5c9304a2ee9f",
     "frontend/app/design/marketing-phones/SpendScreen.tsx": "f6114d97edc629cf158fd0cd3805c09f0b7f028bd8ca417b2e06f0c837bd973f",
     "frontend/app/design/marketing-phones/UpcomingScreen.tsx": "f9abe42cef6184d64444135af7782d42162c31abee8ecf9d12a64e05ac63ec97",
-    "frontend/app/design/marketing-phones/catalog.ts": "c467779a60dcddec53c5658e81a8eb8c550129f1c1d8285218c01daa5497ddb1",
+    "frontend/app/design/marketing-phones/catalog.ts": "e972458b740026cd13f66bc715084afdec9d744cad0696a021a0f569d861f25f",
     "frontend/app/design/marketing-phones/fixtures.ts": "99cd0938c69d64a275d8510e060ab5c300cab2853a5f141317064a1a859fbfc1",
     "frontend/app/design/marketing-phones/page.tsx": "db32d019a02153df6708ba9532732c9619a25b6a54631d4f76ff6d428fa3547b",
-    "frontend/app/design/marketing-phones/phones.module.css": "98cce1659461f17dddb500adca5e35bb57ed99cc9ba240feb1cbfeb6543a28ad",
+    "frontend/app/design/marketing-phones/phones.module.css": "b03c6802466554ee59df86340efc7559467b27c888bff345759a04d4b3f82873",
     "frontend/app/design/marketing-phones/product.module.css": "3786a98e2153a653238d118b435973db11fb4141969f89af1c2af84af47c3cfd",
     "frontend/app/design/marketing-phones/shape-fixture.ts": "7aa384c3ba88ce0c9be0a128e5216463491964dc26ca9e0cc2a78211b3666b64",
     "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
@@ -211,7 +211,7 @@
     "frontend/components/TutorialOffer.tsx": "d020e28f39ca37f62f1908dc664f9e1c1bfa5bd10dc4f64d007f1f2a4001c815",
     "frontend/components/TutorialOverlay.tsx": "d60884762470cffb834018186e7a8762f93733e5cffcade158da8f76024ca2b3",
     "frontend/components/UpcomingBillsStrip.tsx": "283f3a3b5ae4f032614fb0832616d8b8f553095c74746291d11cbaef895f27ec",
-    "frontend/components/UpcomingEditForm.tsx": "a201f6aeef4d5622aac75b33159d58d98f6c668fb76a6231251a50e194d17761",
+    "frontend/components/UpcomingEditForm.tsx": "0f811f41a0c313fd810c57f7cf235854043e147f0eeae01915f8036036ea4902",
     "frontend/components/UpcomingEditSheet.tsx": "7b730a54ad602d2059b0a920e6999c6118362ad9c310bcf23a4d297219e3eeca",
     "frontend/components/UpcomingFlowSheet.tsx": "1a269790e480cb0695d86dec88777c00d7b4611fd83e198bc8c4db0d584ba7a9",
     "frontend/components/YourPlanCard.tsx": "1c2f6460b438857960510d6b271bfb5f8f4d30ab08a10899e9696b8e51fd72e3",
@@ -491,11 +491,11 @@
     "frontend/lib/verdictCache.ts": "e4734e578669c35cc95fdb4c74a91ccfadb816a486ec99bf870cc11a88b81047",
     "frontend/lib/webProduct.ts": "79b06441aa181edeac5bdcdba69bafdc0b8002b7e5245222e3cfc078dea3c8fd",
     "frontend/package-lock.json": "7fd6087318d032d66b7bb86563a1634c53e33af98248c953b51a974db4e47031",
-    "marketing/c22-phones/export_assets.py": "12e5dfb737f173c4df222fcc4f00d3f4728ee8bcc5f1140dee60bb9394441c45",
+    "marketing/c22-phones/export_assets.py": "eae514ad64713f159baf0896f6002a563f06670ac10054fa87b31986d4481279",
     "marketing/c22-phones/fixture-loader.mjs": "33f1c9ca0e0cdc0deda7f6af9af046132639255b81401f3cb00a0bb44314d175",
-    "marketing/c22-phones/layout_checks.py": "076c8bba3bd4139254bd2158686272d4b02f2de1470b7a4da40e354b02c35690",
-    "marketing/c22-phones/retained-asset-hashes.json": "fad5c9eb90b14f9061c0186c870e2b39aaca2365474df193b032631c51394ce2",
-    "marketing/c22-phones/validate_assets.py": "b172011b5cd040cbec278b40e8a522b8b0ac60c1c319c766f31c82160ea13ec6",
+    "marketing/c22-phones/layout_checks.py": "3e3472d761ba64d8287d88d467947f875a96510ba82e71808e5b5cf34dae4cd5",
+    "marketing/c22-phones/retained-asset-hashes.json": "fd337f95149ed1f5e7223d00bb6e00b69609292e37869454c25a65a96c8a5e4b",
+    "marketing/c22-phones/validate_assets.py": "81af646c100aa32afd86a254b86451c6f34bfa6593028b5d70a73449923ca8eb",
     "marketing/c22-phones/verify_fixture.mjs": "73442aae18f5d45740cb1a80baf63c7a09eb96dc1667eb4313abc3cc0a2676ab",
     "shared/account-name-cases.json": "9f03bc00b30d9e31fbb8ae30712ae10dbfb9e5dab8cebc43e4d8e53115df9651",
     "shared/category-icons.json": "6ef228e2e4f10aba3f58b0875ad3de603ebab905c2e4d7e5e11853a73ea91896",
@@ -512,18 +512,18 @@
     "android-play": {
       "label": "Android Play portrait (9:16)",
       "model": "pixel9",
-      "modelLabel": "Android Play portrait",
+      "modelLabel": "Pixel 9 Pro XL",
       "width": 1080,
       "height": 1920,
       "cssWidth": 360,
       "cssHeight": 640,
-      "viewportWidth": 440,
+      "viewportWidth": 412,
       "viewportWidths": {
-        "a": 440,
-        "b": 428
+        "a": 412,
+        "b": 400
       },
-      "displayAspectRatio": 0.5625,
-      "bodyAspectRatio": 0.5625
+      "displayAspectRatio": 0.44919786096256686,
+      "bodyAspectRatio": 0.47051597051597044
     }
   },
   "scenario": {
@@ -575,10 +575,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -588,12 +588,12 @@
       "pack": "core",
       "alt": "Left to spend. An estimate after upcoming bills, plans and your buffer.",
       "logicalViewport": {
-        "width": 440,
-        "height": 782
+        "width": 412,
+        "height": 836
       },
       "file": "a-android-play-light-01-amount.png",
-      "bytes": 138022,
-      "sha256": "98908a3fc6bf34bb80a17c29437f93a3aa7831b732b0d5dcf895106c27b4cf07"
+      "bytes": 220390,
+      "sha256": "a8c08b0184b14cbd5cbeee5842fb3babb42755e880a5df359e456dce3496a331"
     },
     {
       "item": "C22",
@@ -608,10 +608,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -621,12 +621,12 @@
       "pack": "core",
       "alt": "Upcoming payments. Your bills and one-off payments, in one view.",
       "logicalViewport": {
-        "width": 440,
-        "height": 782
+        "width": 412,
+        "height": 836
       },
       "file": "a-android-play-light-02-upcoming.png",
-      "bytes": 117628,
-      "sha256": "ccdd1e737c14fd112d8db5b61a4efc614edb339a2191a19d9fca7dee4e4edfe7"
+      "bytes": 203398,
+      "sha256": "df68abd746e37a1be7ef9d306b1f99c37168fb700ecae3409a7e5bebd03aad62"
     },
     {
       "item": "C22",
@@ -641,10 +641,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -654,12 +654,12 @@
       "pack": "core",
       "alt": "Upcoming by account. See each account's available amount and suggested cover.",
       "logicalViewport": {
-        "width": 440,
-        "height": 782
+        "width": 412,
+        "height": 836
       },
       "file": "a-android-play-light-03-upcoming-accounts.png",
-      "bytes": 147955,
-      "sha256": "73e624eb66e2677b97d412573d71ac89a210492f04eee11535ed023e30cba2ce"
+      "bytes": 229531,
+      "sha256": "b9271f62b32947027512a03e8156ae8a5417cb010b9dd4e7c39da4b6b71310c4"
     },
     {
       "item": "C22",
@@ -674,10 +674,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -687,12 +687,12 @@
       "pack": "core",
       "alt": "Cover the gap. A suggested move. You make the transfer in your bank.",
       "logicalViewport": {
-        "width": 440,
-        "height": 782
+        "width": 412,
+        "height": 836
       },
       "file": "a-android-play-light-04-cover.png",
-      "bytes": 129776,
-      "sha256": "8d2348b172f1640dd026422c9facf0c588f9a2916b2867ac8c6ead67a5d9035f"
+      "bytes": 210897,
+      "sha256": "4a3e2e5ce0a2d07148058b79f7cbf19e104d69c32f1bfad64bc634383ced082c"
     },
     {
       "item": "C22",
@@ -707,10 +707,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -720,12 +720,12 @@
       "pack": "core",
       "alt": "Spending changes. Compare the same point in your usual pay period.",
       "logicalViewport": {
-        "width": 440,
-        "height": 782
+        "width": 412,
+        "height": 836
       },
       "file": "a-android-play-light-05-spend.png",
-      "bytes": 150786,
-      "sha256": "d8009043a72e87109de498f2f527d569c05f209d65cce1d14bc8f026a4318a47"
+      "bytes": 249212,
+      "sha256": "7466f51b4f202b4c70deed78fda19a3a8bfcc0a5a7e0a8131572ab3167526370"
     },
     {
       "item": "C22",
@@ -740,10 +740,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -753,12 +753,12 @@
       "pack": "core",
       "alt": "Plan a one-off. Choose an amount, date and account. Review before you confirm.",
       "logicalViewport": {
-        "width": 440,
-        "height": 782
+        "width": 412,
+        "height": 836
       },
       "file": "a-android-play-light-06-aside.png",
-      "bytes": 171127,
-      "sha256": "fe913a7c8e265cab518b1213d4d175a7112ecfe32faff0ff0239decddabe66c4"
+      "bytes": 252808,
+      "sha256": "3dfd052c8b2961dff54902055b1459c5c8a14022f89916dde13a743de7ba69af"
     },
     {
       "item": "C22",
@@ -773,10 +773,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -786,12 +786,12 @@
       "pack": "core",
       "alt": "Plan with Penny. Review the plan before you confirm. No money moves.",
       "logicalViewport": {
-        "width": 440,
-        "height": 782
+        "width": 412,
+        "height": 836
       },
       "file": "a-android-play-light-07-goal.png",
-      "bytes": 155737,
-      "sha256": "3194ccbb7a14ae51e8fa2fafab2abba8b9d634a48efea741e13aad373b88428b"
+      "bytes": 235109,
+      "sha256": "9bc64d9f0ff3d764bd9e08ea2b4ecfe811add250ac2ff5a5f4c840b67372a15e"
     },
     {
       "item": "C22",
@@ -806,10 +806,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -819,12 +819,12 @@
       "pack": "core",
       "alt": "Change a planned payment. Review a new amount and date with Penny.",
       "logicalViewport": {
-        "width": 440,
-        "height": 782
+        "width": 412,
+        "height": 836
       },
       "file": "a-android-play-light-08-schedule.png",
-      "bytes": 157554,
-      "sha256": "035d6313b9f62595511d5cd0377d277e172abdbfba4f2380cb62652ada7b752e"
+      "bytes": 236632,
+      "sha256": "bbe40123488855069af84e62e368924e080279ef4ce186d569930a9565277a12"
     },
     {
       "item": "C22",
@@ -839,10 +839,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -852,12 +852,12 @@
       "pack": "core",
       "alt": "Left to spend. An estimate after upcoming bills, plans and your buffer.",
       "logicalViewport": {
-        "width": 428,
-        "height": 761
+        "width": 400,
+        "height": 811
       },
       "file": "b-android-play-light-01-amount.png",
-      "bytes": 144041,
-      "sha256": "e0dac120fdc7251bb09c11afb0815f679577be1ef42569b7c8cfb6a66535587d"
+      "bytes": 226363,
+      "sha256": "4f7d5a723c0abfc4f5f7390b95c228ce432499baa2da94d904bc3e03262ccb29"
     },
     {
       "item": "C22",
@@ -872,10 +872,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -885,12 +885,12 @@
       "pack": "core",
       "alt": "Upcoming payments. Your bills and one-off payments, in one view.",
       "logicalViewport": {
-        "width": 428,
-        "height": 761
+        "width": 400,
+        "height": 811
       },
       "file": "b-android-play-light-02-upcoming.png",
-      "bytes": 123292,
-      "sha256": "0a05f98517e97bce36c2e1d538bbc3b9cefdde948323b861b793ad02e534930a"
+      "bytes": 203772,
+      "sha256": "803c7427ca3e9cfffd5644f9a2aad5e49aaba045686c29af63560c2453c98d15"
     },
     {
       "item": "C22",
@@ -905,10 +905,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -918,12 +918,12 @@
       "pack": "core",
       "alt": "Upcoming by account. See each account's available amount and suggested cover.",
       "logicalViewport": {
-        "width": 428,
-        "height": 761
+        "width": 400,
+        "height": 811
       },
       "file": "b-android-play-light-03-upcoming-accounts.png",
-      "bytes": 155369,
-      "sha256": "4ec5dbcd9984970a0da670208a376d9f9627ec8a3ec7a63a7af1219e898ec2cb"
+      "bytes": 233672,
+      "sha256": "3e28f23abaedadba2480f5078ca21fac13cab817b188dcc484940f9737a71936"
     },
     {
       "item": "C22",
@@ -938,10 +938,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -951,12 +951,12 @@
       "pack": "core",
       "alt": "Cover the gap. A suggested move. You make the transfer in your bank.",
       "logicalViewport": {
-        "width": 428,
-        "height": 761
+        "width": 400,
+        "height": 811
       },
       "file": "b-android-play-light-04-cover.png",
-      "bytes": 133365,
-      "sha256": "3ec455bec27074d678f4e4cd60bacb286e2c9653a8c20343464ade031096c78c"
+      "bytes": 214936,
+      "sha256": "d44ec17ed57a39cd324a2eb0d263577a1b4c2aa2dba3f2b2ec37d753cf55edbd"
     },
     {
       "item": "C22",
@@ -971,10 +971,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -984,12 +984,12 @@
       "pack": "core",
       "alt": "Spending changes. Compare the same point in your usual pay period.",
       "logicalViewport": {
-        "width": 428,
-        "height": 761
+        "width": 400,
+        "height": 811
       },
       "file": "b-android-play-light-05-spend.png",
-      "bytes": 141436,
-      "sha256": "32651688049831bb1b741c1c295c7bb6e4ab3d618c1d4d82754aae5a0ec2c09c"
+      "bytes": 244009,
+      "sha256": "a2dd14ee6a637cd9127fc19255b2c8a815139c47acb3d9e82736ca23fb628a51"
     },
     {
       "item": "C22",
@@ -1004,10 +1004,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1017,12 +1017,12 @@
       "pack": "core",
       "alt": "Plan a one-off. Choose an amount, date and account. Review before you confirm.",
       "logicalViewport": {
-        "width": 428,
-        "height": 761
+        "width": 400,
+        "height": 811
       },
       "file": "b-android-play-light-06-aside.png",
-      "bytes": 182963,
-      "sha256": "06d0587de8848f52271110bdb499865e8774e942e69d11a8c762b0e41fe6c495"
+      "bytes": 257496,
+      "sha256": "a5103d5857dc8388442271d779513c037afe0353c415c9792f50a7eba6d64c56"
     },
     {
       "item": "C22",
@@ -1037,10 +1037,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1050,12 +1050,12 @@
       "pack": "core",
       "alt": "Plan with Penny. Review the plan before you confirm. No money moves.",
       "logicalViewport": {
-        "width": 428,
-        "height": 761
+        "width": 400,
+        "height": 811
       },
       "file": "b-android-play-light-07-goal.png",
-      "bytes": 161780,
-      "sha256": "a0cd55838c80a6e5ef49cff70601bff37d07b5bd6ff6c3c08b4b0ea94555ca39"
+      "bytes": 237315,
+      "sha256": "303c5c6e3f9595da30151d99c9b394e1f32c9307bf2c52e0324c0b8f158deb79"
     },
     {
       "item": "C22",
@@ -1070,10 +1070,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1083,12 +1083,12 @@
       "pack": "core",
       "alt": "Change a planned payment. Review a new amount and date with Penny.",
       "logicalViewport": {
-        "width": 428,
-        "height": 761
+        "width": 400,
+        "height": 811
       },
       "file": "b-android-play-light-08-schedule.png",
-      "bytes": 162649,
-      "sha256": "8d91ec1cdc12d85115a2e18dbe95db400f20ba19da01b0c454406558c795b935"
+      "bytes": 240074,
+      "sha256": "36c9f4db9acdaa9a8d5c6234777c2fb83bae138b4a7eb0e80a5e07ef5f9af858"
     },
     {
       "item": "C22",
@@ -1103,10 +1103,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1116,12 +1116,12 @@
       "pack": "core",
       "alt": "Left to spend. An estimate after upcoming bills, plans and your buffer.",
       "logicalViewport": {
-        "width": 440,
-        "height": 782
+        "width": 412,
+        "height": 836
       },
       "file": "a-android-play-dark-01-amount.png",
-      "bytes": 143808,
-      "sha256": "5965fe2cc70b90bc50173dc801870415c27f475141b7e6290ff143a23b19e1f6"
+      "bytes": 191928,
+      "sha256": "1f8825b2e50b7a3c4c22a91aedf6b6b042a5f1aca5607884c5d3412d81136e7b"
     },
     {
       "item": "C22",
@@ -1136,10 +1136,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1149,12 +1149,12 @@
       "pack": "core",
       "alt": "Upcoming payments. Your bills and one-off payments, in one view.",
       "logicalViewport": {
-        "width": 440,
-        "height": 782
+        "width": 412,
+        "height": 836
       },
       "file": "a-android-play-dark-02-upcoming.png",
-      "bytes": 118047,
-      "sha256": "d829671469cdfeaf5fdefe5234faa34f6111129da1bf1bfe2371f6e9b2eccf53"
+      "bytes": 171717,
+      "sha256": "dd77804ff867630896665530e7608378b089b65a7d75617496cd52627fd27bab"
     },
     {
       "item": "C22",
@@ -1169,10 +1169,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1182,12 +1182,12 @@
       "pack": "core",
       "alt": "Upcoming by account. See each account's available amount and suggested cover.",
       "logicalViewport": {
-        "width": 440,
-        "height": 782
+        "width": 412,
+        "height": 836
       },
       "file": "a-android-play-dark-03-upcoming-accounts.png",
-      "bytes": 150181,
-      "sha256": "2562e3af5003ece72b067692fcbd665d53314948ad0097cfdb4b67fccaf14a76"
+      "bytes": 196787,
+      "sha256": "bfc36722b47726ffcd3ea5eec364d6814cfe52521eed79259906dbc13872d36d"
     },
     {
       "item": "C22",
@@ -1202,10 +1202,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1215,12 +1215,12 @@
       "pack": "core",
       "alt": "Cover the gap. A suggested move. You make the transfer in your bank.",
       "logicalViewport": {
-        "width": 440,
-        "height": 782
+        "width": 412,
+        "height": 836
       },
       "file": "a-android-play-dark-04-cover.png",
-      "bytes": 133009,
-      "sha256": "2758f5dd918a40b176daf426ab6e0986c7aaad4b9513f1cc44b7a8653bcff278"
+      "bytes": 180439,
+      "sha256": "a8ab1d669615127d81e5f3ce5fbec73b953d6476c48a15e94767a06e0070d8ba"
     },
     {
       "item": "C22",
@@ -1235,10 +1235,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1248,12 +1248,12 @@
       "pack": "core",
       "alt": "Spending changes. Compare the same point in your usual pay period.",
       "logicalViewport": {
-        "width": 440,
-        "height": 782
+        "width": 412,
+        "height": 836
       },
       "file": "a-android-play-dark-05-spend.png",
-      "bytes": 158852,
-      "sha256": "d889ec334e7d57385f6c98d830a290b712b839ef405968ecdc644598ad7e24c9"
+      "bytes": 223198,
+      "sha256": "0892cf508693f4c47eae441f50233538a6df6ad1887625fff41aaba321e5f9e9"
     },
     {
       "item": "C22",
@@ -1268,10 +1268,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1281,12 +1281,12 @@
       "pack": "core",
       "alt": "Plan a one-off. Choose an amount, date and account. Review before you confirm.",
       "logicalViewport": {
-        "width": 440,
-        "height": 782
+        "width": 412,
+        "height": 836
       },
       "file": "a-android-play-dark-06-aside.png",
-      "bytes": 176113,
-      "sha256": "0f15e5a6562d3d985647d4c5474343b465bea895aebef9a0d66b1943b13e7999"
+      "bytes": 222469,
+      "sha256": "9e0491f741f83f72ec1d0e3023af9b2ba538056e21217f6f5db9e95931ecedbe"
     },
     {
       "item": "C22",
@@ -1301,10 +1301,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1314,12 +1314,12 @@
       "pack": "core",
       "alt": "Plan with Penny. Review the plan before you confirm. No money moves.",
       "logicalViewport": {
-        "width": 440,
-        "height": 782
+        "width": 412,
+        "height": 836
       },
       "file": "a-android-play-dark-07-goal.png",
-      "bytes": 155805,
-      "sha256": "e6c37bc0e6f798d320ca06b1e7120751637799160ffec026e85f3568180f7f0b"
+      "bytes": 202009,
+      "sha256": "d51e5371cb17193c48a8de59784584b2797bbade73cb99832f71560f1c53f662"
     },
     {
       "item": "C22",
@@ -1334,10 +1334,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1347,12 +1347,12 @@
       "pack": "core",
       "alt": "Change a planned payment. Review a new amount and date with Penny.",
       "logicalViewport": {
-        "width": 440,
-        "height": 782
+        "width": 412,
+        "height": 836
       },
       "file": "a-android-play-dark-08-schedule.png",
-      "bytes": 161268,
-      "sha256": "147114b62addb8c6d6ef52be0a1ef5f411c80be78174b056415239c58e2a4d39"
+      "bytes": 206213,
+      "sha256": "faaadf07470a21fec16da2f6dfa770c5ab12b00e7ce16291c81d0ae7a79ec663"
     },
     {
       "item": "C22",
@@ -1367,10 +1367,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1380,12 +1380,12 @@
       "pack": "core",
       "alt": "Left to spend. An estimate after upcoming bills, plans and your buffer.",
       "logicalViewport": {
-        "width": 428,
-        "height": 761
+        "width": 400,
+        "height": 811
       },
       "file": "b-android-play-dark-01-amount.png",
-      "bytes": 150745,
-      "sha256": "bace4abe1b557cb517e654dfd975d1b36ac4a0bf43b04ffa28246c4a07921c7e"
+      "bytes": 200313,
+      "sha256": "c5f7fc78be5b88225bff4079fae326b7df8e6d266f622dd428a1e6278716e849"
     },
     {
       "item": "C22",
@@ -1400,10 +1400,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1413,12 +1413,12 @@
       "pack": "core",
       "alt": "Upcoming payments. Your bills and one-off payments, in one view.",
       "logicalViewport": {
-        "width": 428,
-        "height": 761
+        "width": 400,
+        "height": 811
       },
       "file": "b-android-play-dark-02-upcoming.png",
-      "bytes": 123644,
-      "sha256": "2cfb522af1fe2864117d8d19dfa42e3f291ff0162f93d4253eb09cffb8358a12"
+      "bytes": 175022,
+      "sha256": "80b345f6af94d3cde90f49f5cc4cb9504701de2e22a287f81386a07875911b03"
     },
     {
       "item": "C22",
@@ -1433,10 +1433,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1446,12 +1446,12 @@
       "pack": "core",
       "alt": "Upcoming by account. See each account's available amount and suggested cover.",
       "logicalViewport": {
-        "width": 428,
-        "height": 761
+        "width": 400,
+        "height": 811
       },
       "file": "b-android-play-dark-03-upcoming-accounts.png",
-      "bytes": 157685,
-      "sha256": "2368474af98e882585a18f9205ae1fc6a0aa95a5cc41a88dbbfec0881e8557a5"
+      "bytes": 204883,
+      "sha256": "4753bbcb5d6826875edf1beb73e3dea158dab70c8e782b2ae93517b832da8c4d"
     },
     {
       "item": "C22",
@@ -1466,10 +1466,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1479,12 +1479,12 @@
       "pack": "core",
       "alt": "Cover the gap. A suggested move. You make the transfer in your bank.",
       "logicalViewport": {
-        "width": 428,
-        "height": 761
+        "width": 400,
+        "height": 811
       },
       "file": "b-android-play-dark-04-cover.png",
-      "bytes": 136470,
-      "sha256": "a754b6828ca81dc132ceac6a7a8f3395489c53b758487439a14b062b41bdff47"
+      "bytes": 186481,
+      "sha256": "a07f0fbe39079e9fd53b5ca156d478902d044821e34df1e2140686864e1ad4db"
     },
     {
       "item": "C22",
@@ -1499,10 +1499,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1512,12 +1512,12 @@
       "pack": "core",
       "alt": "Spending changes. Compare the same point in your usual pay period.",
       "logicalViewport": {
-        "width": 428,
-        "height": 761
+        "width": 400,
+        "height": 811
       },
       "file": "b-android-play-dark-05-spend.png",
-      "bytes": 149799,
-      "sha256": "d92cf1d28b67cdad2683ab42b5b55d35e952d808f9ab21c068d0d03affa7b140"
+      "bytes": 219875,
+      "sha256": "5f569e3f3b029e647ccd401314b7d35fec7d602af046275d8924ee715dc724da"
     },
     {
       "item": "C22",
@@ -1532,10 +1532,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1545,12 +1545,12 @@
       "pack": "core",
       "alt": "Plan a one-off. Choose an amount, date and account. Review before you confirm.",
       "logicalViewport": {
-        "width": 428,
-        "height": 761
+        "width": 400,
+        "height": 811
       },
       "file": "b-android-play-dark-06-aside.png",
-      "bytes": 187533,
-      "sha256": "f59527d3562dc155be06273eb876e3ef46d1492e48ef2f7e26cfaa7af79917e9"
+      "bytes": 229345,
+      "sha256": "f3ec4cff8ffe931813b9f77eaed4ee0af4dabaae40d70392027c8f5faf5619dd"
     },
     {
       "item": "C22",
@@ -1565,10 +1565,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1578,12 +1578,12 @@
       "pack": "core",
       "alt": "Plan with Penny. Review the plan before you confirm. No money moves.",
       "logicalViewport": {
-        "width": 428,
-        "height": 761
+        "width": 400,
+        "height": 811
       },
       "file": "b-android-play-dark-07-goal.png",
-      "bytes": 163669,
-      "sha256": "a448cc00067d9cade90cd0f97fe4aec4b448f0a706abf5575f9471514045f661"
+      "bytes": 206304,
+      "sha256": "480b246f49fada898de3f40214ebb29045b26f87c6e5b85cd009cf0a77fac9dc"
     },
     {
       "item": "C22",
@@ -1598,10 +1598,10 @@
         1080,
         1920
       ],
-      "model": "Android Play portrait",
-      "deviceFrame": "frameless real-component composition, not a native simulator capture",
+      "model": "Pixel 9 Pro XL",
+      "deviceFrame": "coded illustration, not a native simulator capture",
       "render": "direct production components at deviceScaleFactor 3, no screenshot intermediate",
-      "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+      "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
       "persona": "Alex Taylor",
       "asOf": "2026-11-17",
       "period": [
@@ -1611,12 +1611,12 @@
       "pack": "core",
       "alt": "Change a planned payment. Review a new amount and date with Penny.",
       "logicalViewport": {
-        "width": 428,
-        "height": 761
+        "width": 400,
+        "height": 811
       },
       "file": "b-android-play-dark-08-schedule.png",
-      "bytes": 167234,
-      "sha256": "4a7b8cbfddf5e0a988f113e84e15df7c03634d42ff76d14d0a45d03949a44bea"
+      "bytes": 213150,
+      "sha256": "8cf0cdd8c34ccb257dc1b1ed80a40540e4da013429f62f8d32a89789f766ad9a"
     }
   ],
   "packs": [
@@ -1635,8 +1635,8 @@
         "a-android-play-light-07-goal.png",
         "a-android-play-light-08-schedule.png"
       ],
-      "bytes": 1104033,
-      "sha256": "291bdead1041d14a77b08ceb0527f0c004fbacd2e163cbcd1981333fe36c48bf"
+      "bytes": 1773482,
+      "sha256": "dd1b8a934ee1f58b4f1a53c43c1b7dbedb1c051f5b67ad39a2e3c7bba177af3b"
     },
     {
       "file": "sorted-a-android-play-dark.zip",
@@ -1653,8 +1653,8 @@
         "a-android-play-dark-07-goal.png",
         "a-android-play-dark-08-schedule.png"
       ],
-      "bytes": 1132630,
-      "sha256": "7407eabc4cba9343a604225e299415274d730c2bdaf0f17421f2d59f952c3e7c"
+      "bytes": 1524488,
+      "sha256": "11888dfa6207c682f7a053c9a3ee7ade3bcf0f45cc381de0ef7f54167b2f16b5"
     },
     {
       "file": "sorted-b-android-play-light.zip",
@@ -1671,8 +1671,8 @@
         "b-android-play-light-07-goal.png",
         "b-android-play-light-08-schedule.png"
       ],
-      "bytes": 1138652,
-      "sha256": "9cc17d83bc57ae37f9116a64a8537cb1125a88b9b71df4c346cfbe42d5ead067"
+      "bytes": 1792894,
+      "sha256": "95d5b1c12a59371936eba6d84dbccd4e33efd07de240b20021a2635c0ea14d16"
     },
     {
       "file": "sorted-b-android-play-dark.zip",
@@ -1689,8 +1689,8 @@
         "b-android-play-dark-07-goal.png",
         "b-android-play-dark-08-schedule.png"
       ],
-      "bytes": 1170782,
-      "sha256": "6b4377f6eda407b90caa4e86cf90afb627f5781f888b810bbcdbf008bc07f05b"
+      "bytes": 1566719,
+      "sha256": "ae97f45a4bc2a8dabb648893654a11059437fa8328d05af0be6be89504d2ef42"
     }
   ],
   "shellGetStubs": [],

@@ -17,7 +17,7 @@ from export_assets import ROOT, OUT, PLAY_FORMAT, LEGACY_FORMATS, catalog, diges
 
 LEGACY_MANIFEST_SHA256 = "946bc4adf9255b17b8ef55fc3a8bc09b808e9e0ee3525725c19efde8a7eaa8cf"
 LEGACY_SOURCE_FINGERPRINT = "4c6099a89b9238c86463290adf2ccdb7447e1319b00d3d81c4940b2b00dce99f"
-BASELINE_SHA256 = "fad5c9eb90b14f9061c0186c870e2b39aaca2365474df193b032631c51394ce2"
+BASELINE_SHA256 = "fd337f95149ed1f5e7223d00bb6e00b69609292e37869454c25a65a96c8a5e4b"
 
 
 def check_manifest(manifest: dict, data: dict, formats: list[str], stories: list[str], *, play: bool, verify_source: bool = False) -> list[dict]:
@@ -90,10 +90,10 @@ def main() -> None:
     args = parser.parse_args()
     data = catalog()
     baseline_path = ROOT / "marketing/c22-phones/retained-asset-hashes.json"
-    assert digest(baseline_path) == BASELINE_SHA256, "Original marketing preservation baseline changed"
+    assert digest(baseline_path) == BASELINE_SHA256, "Pinned marketing preservation baseline changed"
     baseline = json.loads(baseline_path.read_text())
     assert len(baseline["assets"]) == 707
-    assert baseline["authorisedChanges"] == ["frontend/public/design-media/c22/listing-copy.json"]
+    assert baseline["authorisedChanges"] == []
     preserved = {path: sha for path, sha in baseline["assets"].items() if path not in baseline["authorisedChanges"]}
     assert all((ROOT / path).is_file() and digest(ROOT / path) == sha for path, sha in preserved.items()), "Existing marketing artwork changed"
     legacy_path = OUT / "manifest.json"
@@ -126,7 +126,7 @@ def main() -> None:
     if args.current_source:
         (ROOT / "marketing/c22-phones/play-validation.json").write_text(json.dumps(evidence, indent=2) + "\n")
     profile = "current-source" if args.current_source else "manifest-provenance"
-    print(f"C22 phones: 706 original marketing files unchanged; 32 {profile} Play PNGs/4 ordered ZIPs, exact 1080x1920, 24-bit/no alpha, each under 8 MB.")
+    print(f"C22 phones: 707 existing marketing files unchanged; 32 {profile} Play PNGs/4 ordered ZIPs, exact 1080x1920, 24-bit/no alpha, each under 8 MB.")
 
 
 if __name__ == "__main__":

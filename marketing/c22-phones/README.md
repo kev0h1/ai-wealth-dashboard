@@ -6,13 +6,15 @@ with downloadable assets, not permission to publish to either store.
 
 The 30 November revision adds a separate Android Play portrait option at
 1080 × 1920. Its eight core stories have light and dark sets and A/B
-compositions, with four new ZIPs. The product fills the canvas without a
-hardware frame, clock or system status icons. A uses a 440-pixel logical
-product width and B uses 428 pixels, each uniformly scaled into the final
-360 × 640 CSS canvas and captured at 3x. The original four phone formats,
+compositions, with four new ZIPs. The corrected set surrounds the product with
+a complete Pixel 9 Pro XL illustration. The chassis and display keep their native
+proportions inside the 9:16 canvas. A uses a 412-pixel logical product width and
+B uses 400 pixels, uniformly scaled into the display and captured at 3x. The
+camera has a clear safe strip beneath it, with no clock or system status icons. The original four phone formats,
 144 PNGs, 16 ZIPs and earlier films remain byte for byte unchanged.
 
-The store listing copy is revised alongside the screenshots. It leads with
+The earlier 30 November revision updated the store listing copy. That copy
+stays unchanged in this phone-frame correction. It leads with
 the payday promise and read-only boundary, introduces Penny as Sorted's
 assistant, and explains the free Statements plan and current paid tiers.
 Download it from the phone gallery footer. Field counts, entitlement sources
@@ -60,9 +62,11 @@ own production borders and dividers.
 - Retained A, Full phone: a compact headline and the complete handset.
 - Retained B, Close view: a smaller heading and a closer view of the complete handset.
 
-The additional Play format uses A, Full view and B, Close view. Both fill
-the 9:16 canvas with the product; the B composition uses the closer logical
-viewport. Neither introduces a physical-device cutout.
+The additional Play format uses A, Full phone and B, Close view. Both keep
+the complete Pixel handset within the 9:16 canvas. B uses a slightly larger
+handset and a closer logical viewport. The full goal card, all actions and the
+bottom navigation remain visible. Only Play download URLs receive the
+`pixel-frame-2026-11-30` revision query, so cached frameless images are replaced.
 
 Each direction has one ordered set per format and theme. Themes never alternate
 within a set. The eight stories are Left to spend, Upcoming payments, Upcoming
@@ -92,7 +96,7 @@ Unzip the selected pack and upload its eight PNGs in filename order, 01 to 08.
 | iPhone with Dynamic Island, large | 1320 × 2868 | iPhone 16 Pro Max |
 | iPhone with Face ID, large | 1242 × 2688 | iPhone 11 Pro Max |
 | Android phone, 20:9 | 1080 × 2400 | Pixel 9 Pro XL |
-| Android Play portrait, 9:16 | 1080 × 1920 | Frameless production UI |
+| Android Play portrait, 9:16 | 1080 × 1920 | Pixel 9 Pro XL |
 
 The surrounds are coded hardware illustrations with model-specific cutouts and
 proportions. They are not simulator captures or photographs of physical devices.
@@ -204,9 +208,10 @@ its exact sequence and provenance.
 fingerprint. It is not evidence that those earlier images were recaptured from
 today's components. `play-manifest.json` records the new Play exports, the current
 source dependency snapshot and a pinned reference to the preserved manifest.
-`retained-asset-hashes.json` pins the 707 original marketing files before this
-revision. Validation checks that 706 remain unchanged; `listing-copy.json` is
-the one authorised replacement. It also checks every new PNG's IHDR dimensions,
+`retained-asset-hashes.json` pins all 707 existing marketing files outside the
+37 replaced Play outputs. Every pinned file, including `listing-copy.json`,
+stays unchanged. The earlier frameless pixel-equivalence report is retired;
+this correction intentionally changes those 32 images. It also checks every new PNG's IHDR dimensions,
 8-bit RGB colour type, absent alpha, byte size below 8,000,000, embedded source
 metadata and checksum, plus all four ordered ZIPs. The per-file result is
 `play-validation.json`.

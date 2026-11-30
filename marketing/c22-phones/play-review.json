@@ -2,12 +2,12 @@
   "item": "C22",
   "reviewedOn": "2026-11-30",
   "status": "visual-and-scoped-checks-passed",
-  "sourceFingerprint": "9ba3b0f60d3da35904d0b64f4a1a50f12dab1dc1897836ed8a5c0a0564412674",
+  "sourceFingerprint": "647c5c17117f99440a460da908b50bb1a0148acaca3a205e10f592923ffe7e12",
+  "correction": "Restore a complete Pixel 9 Pro XL illustration on every Android Play image. The shorter upload canvas keeps native handset and display proportions.",
   "existingArtworkPreserved": {
-    "files": 706,
-    "authorisedReplacement": [
-      "frontend/public/design-media/c22/listing-copy.json"
-    ],
+    "files": 707,
+    "authorisedReplacements": 37,
+    "storeListingCopyUnchanged": true,
     "oldPhonePNGs": 144,
     "oldPhoneZIPs": 16
   },
@@ -21,7 +21,7 @@
     "alpha": false,
     "bitDepth": 8,
     "colourType": 2,
-    "largestPNGBytes": 187533,
+    "largestPNGBytes": 257496,
     "order": [
       "amount",
       "upcoming",
@@ -32,15 +32,67 @@
       "goal",
       "schedule"
     ],
-    "provenance": "play-manifest.json; strict current-source validation passed"
+    "deviceFrame": "Pixel 9 Pro XL coded illustration, not a native simulator capture",
+    "logicalViewportWidths": {
+      "a": 412,
+      "b": 400
+    },
+    "provenance": "play-manifest.json; strict current-source validation passed",
+    "downloadRevision": "pixel-frame-2026-11-30"
   },
   "layout": {
     "nativeCases": 32,
+    "allPhoneGraphicsComplete": true,
+    "uniformAppScaling": true,
+    "cameraMinPaintedClearancePx": 12.010311030536513,
+    "safeTopPx": 36,
+    "safeBottomPx": 18,
+    "clockAndSystemIconsAbsent": true,
+    "bodyRatio": 0.47051597051597044,
+    "displayRatio": 0.44919786096256686,
     "closedDisclosures": 28,
-    "maxDisclosureImbalancePx": 1.000004747178819,
-    "floatToleranceNote": "The maximum rounds to1px; any excess is floating-point noise.",
-    "goalMinActionClearancePx": 38.078114149305556,
-    "oneOffMinActionClearancePx": 144.95308634440104
+    "identityRows": 16,
+    "maxDisclosureImbalancePx": 1.0000140008960567,
+    "maxIdentityImbalancePx": 1.0000738613847382,
+    "worstIdentityGapsPx": {
+      "top": 13.000049093495244,
+      "bottom": 11.999975232110506
+    },
+    "floatToleranceNote": "Normalised gap difference rounds to 1px; residual below 0.0001px is transform calculation noise. Both phone and desktop galleries were also measured in both themes.",
+    "goalMinActionClearancePx": 64.67188900089606,
+    "oneOffMinActionClearancePx": 174.4218504984319,
+    "frameRegionVerification": {
+      "images": 32,
+      "reference": "Each amount PNG in the same composition and theme",
+      "regions": {
+        "topFrameCameraSafeStrip": [
+          0,
+          0,
+          1080,
+          130
+        ],
+        "bottomFrame": [
+          0,
+          1885,
+          1080,
+          1920
+        ],
+        "leftChassis": [
+          100,
+          150,
+          110,
+          1750
+        ],
+        "rightChassis": [
+          970,
+          150,
+          980,
+          1750
+        ]
+      },
+      "allRegionsPixelIdentical": true,
+      "purpose": "Resolve conflicting portrait-viewer observations using decoded image pixels, including the entire camera strip and top, bottom and side edges."
+    }
   },
   "browser": {
     "retainedGalleryCases": 38,
@@ -61,23 +113,27 @@
     "engine": "Chromium with emulated viewports; no physical-device test claimed"
   },
   "independentReview": {
-    "aDirection": "c22_listing_copy: all16 native images individually read, PASS",
-    "bDirectionAndSource": "c22_play_independent_review: all16 native images individually read and stable source reviewed, PASS",
-    "finalPixels": "play-pixel-equivalence.json proves all32 final decoded images exactly match reviewed images",
-    "pinReview": "Root requests final immutable commit confirmation before session finish"
+    "visual": "c22_fresh_pixel_visual_audit: every32 native PNG opened individually for content; all four direct-byte QA contact sheets independently confirm complete frames on all32. PASS.",
+    "source": "c22_play_independent_review: scoped UI, preservation707, metadata, export acceptance and updated evidence reviewed. No source blocker; exact commit confirmation follows.",
+    "retiredEvidence": "The earlier frameless pixel-equivalence report is deleted. The correction intentionally changes all32 decoded images.",
+    "viewerResolution": "The initial portrait-viewer frame failures were formally retracted after four QA contact sheets and exact decoded top/camera/bottom/side region comparison proved all32 full frames. This was a viewer presentation error, not a native image defect.",
+    "rootReview": "Root independently read all four QA sheets and native A Home/Upcoming plus B Upcoming/goal files; no clipped card or action found.",
+    "pinReview": "Independent immutable commit confirmation required before normal session finish."
   },
   "scopedChecks": {
     "typeScript": 0,
     "eslint": 0,
     "strictAssetValidation": 0,
-    "fixtureReconciliation": 0
+    "fixtureReconciliation": 0,
+    "designIndex": 0,
+    "designStale": 0
   },
   "productionComponentChanges": false,
   "delivery": {
-    "normalFinish": "Required before review publication; recorded separately by the session workflow",
+    "normalFinish": "Required before UAT publication; recorded separately by the session workflow",
     "stateAfterIntegration": "uat",
     "storePublication": false,
     "nativeBinaryBuild": false,
-    "FinexerWording": "Approved fixed wording retained; Kevin confirmation with Finexer remains pending"
+    "FinexerWording": "Current listing copy unchanged; Kevin confirmation with Finexer remains pending"
   }
 }

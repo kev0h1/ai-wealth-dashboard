@@ -4,62 +4,63 @@
   "assets": [
     {
       "file": "a-android-play-light-01-amount.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 440,
-      "productHeight": 782,
+      "visibleScreenRatio": 0.959375,
+      "screenWidth": 275.796875,
+      "frameless": false,
+      "productWidth": 412,
+      "productHeight": 836,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 782,
-      "productClientHeight": 782,
+      "productScrollHeight": 836,
+      "productClientHeight": 836,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "What this estimate counts",
-          "top": 14.000016954210068,
-          "bottom": 14.000016954210068,
-          "height": 48.00001017252604
+          "top": 13.99998628920403,
+          "bottom": 13.99998628920403,
+          "height": 47.999992038892664
         },
         {
           "label": "How we got\n\u00a3312",
-          "top": 13.999979654947916,
-          "bottom": 14.000016954210068,
-          "height": 48.00001017252604
+          "top": 14.000031844429348,
+          "bottom": 14.000031844429348,
+          "height": 48.00003759411798
         }
       ],
       "text": "Good morning, Alex\n\n17 November \u00b7 13 days to payday\n\nESTIMATED LEFT TO SPEND\n\nLooks on track\n\u00a3312\n\nCash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate\n\nBased on your connected current accounts and the bills Sorted knows about.\n\nSPEND FROM\n\nMonzo\n\u00a3272\nStarling\n\u00a3150\n\nShowing your top 2. See them all in Your accounts.\n\nWhat this estimate counts\nHow we got\n\u00a3312\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 62.833805084228516,
-          "right": 360,
-          "bottom": 574.5426063537598
+          "left": 42.09375,
+          "top": 100.44644927978516,
+          "right": 317.890625,
+          "bottom": 555.4047317504883
         },
         "nav": {
-          "left": 0,
-          "top": 581.0880737304688,
-          "right": 360,
-          "bottom": 633.4517211914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 42.09375,
+          "top": 560.7639770507812,
+          "right": 318.09375,
+          "bottom": 603.6377563476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -93,62 +94,63 @@
     },
     {
       "file": "a-android-play-light-02-upcoming.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 440,
-      "productHeight": 782,
+      "visibleScreenRatio": 0.959375,
+      "screenWidth": 275.796875,
+      "frameless": false,
+      "productWidth": 412,
+      "productHeight": 836,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 782,
-      "productClientHeight": 782,
+      "productScrollHeight": 836,
+      "productClientHeight": 836,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "1 covered payment \u00b7 \u00a338\nShow",
-          "top": 11.499996609157986,
-          "bottom": 11.499996609157986,
-          "height": 44
+          "top": 11.499983856643455,
+          "bottom": 11.499961079030797,
+          "height": 43.99999270231827
         },
         {
           "label": "1 covered payment \u00b7 \u00a395\nShow",
-          "top": 11.499996609157986,
-          "bottom": 11.499996609157986,
-          "height": 44
+          "top": 11.500006634256113,
+          "bottom": 11.499961079030797,
+          "height": 43.99996992470562
         }
       ],
       "text": "Upcoming\n\n30 Oct to 29 Nov\n\n\u00a3321 due before payday \u00b7 \u00a3312 left after your plan and buffer\n\nUpcoming\n\nCovered payments stay folded\n\nFri 20 Nov\nNot recurring\n\nEnergy\n\nBills account\n\n\u2212\u00a3188.00\n\n\u00a3120 short\n\nMon 23 Nov\n1 covered payment \u00b7 \u00a338\nShow\nThu 26 Nov\n1 covered payment \u00b7 \u00a395\nShow\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 62.833805084228516,
-          "right": 360,
-          "bottom": 574.5426063537598
+          "left": 42.09375,
+          "top": 100.44644927978516,
+          "right": 317.890625,
+          "bottom": 555.4047317504883
         },
         "nav": {
-          "left": 0,
-          "top": 581.0880737304688,
-          "right": 360,
-          "bottom": 633.4517211914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 42.09375,
+          "top": 560.7639770507812,
+          "right": 318.09375,
+          "bottom": 603.6377563476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -165,70 +167,71 @@
     },
     {
       "file": "a-android-play-light-03-upcoming-accounts.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 440,
-      "productHeight": 782,
+      "visibleScreenRatio": 0.959375,
+      "screenWidth": 275.796875,
+      "frameless": false,
+      "productWidth": 412,
+      "productHeight": 836,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 782,
-      "productClientHeight": 782,
+      "productScrollHeight": 836,
+      "productClientHeight": 836,
       "proofImages": [],
       "balancedRows": [
         {
           "name": "other-account-fold",
-          "top": 15.49998813205295,
-          "bottom": 15.500006781684027
+          "top": 15.500005970830502,
+          "bottom": 15.500005970830502
         },
         {
           "name": "account-c22-everyday",
-          "top": 12.999986436631943,
-          "bottom": 11.999993218315971
+          "top": 13.000003538269928,
+          "bottom": 12.000020787335824
         },
         {
           "name": "account-c22-spending",
-          "top": 13.00000508626302,
-          "bottom": 12.000030517578125
+          "top": 12.999980760657268,
+          "bottom": 11.999975232110506
         },
         {
           "name": "account-c22-bills",
-          "top": 12.999986436631943,
-          "bottom": 11.999993218315971
+          "top": 13.000049093495244,
+          "bottom": 11.999975232110506
         }
       ],
       "disclosures": [],
       "text": "Upcoming\n\n30 Oct to 29 Nov\n\n\u00a3321 due before payday \u00b7 \u00a3312 left after your plan and buffer\n\nBy account\n\nPayments through Sun 29 Nov\n\n3 accounts are fine\nMonzo\nMonzo current account\n\u00a3272\nAvailable to spend\nStarling\nSpending account\n\u00a3150\nAvailable to spend\nBarclays\nBills account\nMove suggested\n\u00a30\nAvailable to spend\n\nPayments can take a day or two to appear, so a very recent one may not be counted yet.\n\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 62.833805084228516,
-          "right": 360,
-          "bottom": 574.5426063537598
+          "left": 42.09375,
+          "top": 100.44644927978516,
+          "right": 317.890625,
+          "bottom": 555.4047317504883
         },
         "nav": {
-          "left": 0,
-          "top": 581.0880737304688,
-          "right": 360,
-          "bottom": 633.4517211914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 42.09375,
+          "top": 560.7639770507812,
+          "right": 318.09375,
+          "bottom": 603.6377563476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -242,19 +245,19 @@
             "id": "c22-everyday",
             "text": "Monzo\nMonzo current account\n\u00a3272\nAvailable to spend",
             "visible": true,
-            "height": 74.99999491373697
+            "height": 75.00000464397928
           },
           {
             "id": "c22-spending",
             "text": "Starling\nSpending account\n\u00a3150\nAvailable to spend",
             "visible": true,
-            "height": 75.00001356336806
+            "height": 74.99995908875395
           },
           {
             "id": "c22-bills",
             "text": "Barclays\nBills account\nMove suggested\n\u00a30\nAvailable to spend",
             "visible": true,
-            "height": 96.9999762641059
+            "height": 97.00001238394474
           }
         ],
         "upcomingPayments": null,
@@ -264,56 +267,57 @@
     },
     {
       "file": "a-android-play-light-04-cover.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 440,
-      "productHeight": 782,
+      "visibleScreenRatio": 0.959375,
+      "screenWidth": 275.796875,
+      "frameless": false,
+      "productWidth": 412,
+      "productHeight": 836,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 782,
-      "productClientHeight": 782,
+      "productScrollHeight": 836,
+      "productClientHeight": 836,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "How \u00a3120 is made up",
-          "top": 13.000023735894096,
-          "bottom": 12.999986436631943,
-          "height": 44
+          "top": 13.000003538269928,
+          "bottom": 13.000003538269928,
+          "height": 44.00001547993093
         }
       ],
       "text": "Good morning, Alex\n\nYour money, in view\n\nCOVER PLAN\n\nA move that would cover this\n\nSuggested move\n\n\u00a3120\n\nPayment due 20 Nov\n\nFROM\n\nMonzo current account\n\nTO\n\nBills account\n\nHow \u00a3120 is made up\n\nEnergy\n\nPayment due 20 Nov\n\n\u00a3188\n\nClears the payment; the source still covers its own bills.\n\nReview the move\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 62.833805084228516,
-          "right": 360,
-          "bottom": 574.5426063537598
+          "left": 42.09375,
+          "top": 100.44644927978516,
+          "right": 317.890625,
+          "bottom": 555.4047317504883
         },
         "nav": {
-          "left": 0,
-          "top": 581.0880737304688,
-          "right": 360,
-          "bottom": 633.4517211914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 42.09375,
+          "top": 560.7639770507812,
+          "right": 318.09375,
+          "bottom": 603.6377563476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -330,56 +334,57 @@
     },
     {
       "file": "a-android-play-light-05-spend.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 440,
-      "productHeight": 782,
+      "visibleScreenRatio": 0.959375,
+      "screenWidth": 275.796875,
+      "frameless": false,
+      "productWidth": 412,
+      "productHeight": 836,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 782,
-      "productClientHeight": 782,
+      "productScrollHeight": 836,
+      "productClientHeight": 836,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "How Out adds up",
-          "top": 14.000016954210068,
-          "bottom": 13.999979654947916,
-          "height": 44
+          "top": 13.99998628920403,
+          "bottom": 14.000031844429348,
+          "height": 44.00001547993093
         }
       ],
       "text": "Spend\n\nDay 19 of 31\n\n30 Oct to 29 Nov\nOUT THIS PAY PERIOD\nAbove usual\n\u00a3860.00\n\nDay 19 of 31\n\n\u00a3120.00 above usual pace by day 19.\n\nUsual: \u00a3740.00.\n\nIN\n\u00a31,800.00\nMOVED SEPARATELY\n\u00a3400.00\nHow Out adds up\nCHANGES\nNEEDS A LOOK\n\u00a3120\nSPENDING\n\u00a3860\nCHARTS\n1 shown\n\nPAY ARRIVED \u00b7 30 OCT\n\n\u00a31,800 recorded coming in\n\nTODAY \u00b7 DAY 19\n\nCompared with a usual month\n\nBy day 19 you usually spend about \u00a3740. We work this out from your last 3 months.\n\nMore than usual on Eating Out\n+\u00a3120.00\nSame as usual on everything else\n\u00a30.00\nMore than usual in total\n+\u00a3120.00\n\nThis is what's left after the categories above.\n\nBIGGEST IMPACT THIS PERIOD\n\nEating Out\n\n4 payments \u00b7 day 19\n\n\u00a3240\n2\u00d7 usual\nusual updating\n\nAbout twice what you usually spend by day 19.\n\nBiggest payments: Brixton Kitchen \u00a392, Canal Caf\u00e9 \u00a358, Market Lunch \u00a348.\n\nSee the 4 payments\n\nIs this a one-off, or will it happen again?\n\nOne-off\nKeep my usual\nIt'll happen again\nUpdate my usual\nThe rest of your spending\n\n4 quieter categories.\n\n\u00a3620\n\nGroceries\n\n5 payments\n\n\u00a3220\n\nBills\n\n2 payments\n\n\u00a3180\n\nTransport\n\n6 payments\n\n\u00a3120\nShow all 4\nMoney moved on a separate route\n\nThis is kept outside Out.\n\nMoney you moved \u00b7 \u00a3400, not counted in spending\n\nYour charts\n\nYour spending pace tracks this period's running total against your usual. Add more charts, drag the handle to reorder, or pin one chart to Home.\n\nSpending pace\n\nDay 19: \u00a3860 so far \u00b7 \u00a3120 more than usual\n\nDay 1\nDay 9\nDay 19\n\u00a30\n\u00a3500\n\u00a31,000\nAdd chart\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 0,
-          "right": 360,
-          "bottom": 574.5426025390625
+          "left": 42.09375,
+          "top": 49,
+          "right": 317.890625,
+          "bottom": 555.4047241210938
         },
         "nav": {
-          "left": 0,
-          "top": 581.0880737304688,
-          "right": 360,
-          "bottom": 633.4517211914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 42.09375,
+          "top": 560.7639770507812,
+          "right": 318.09375,
+          "bottom": 603.6377563476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -401,56 +406,57 @@
           "railPresent": true,
           "railWidth": "1px",
           "railColour": "lab(84.7652 -1.94535 -7.93337)",
-          "railVisibleHeight": 162.71873982747394,
+          "railVisibleHeight": 216.43747655896172,
           "heroText": "OUT THIS PAY PERIOD\nAbove usual\n\u00a3860.00\n\nDay 19 of 31\n\n\u00a3120.00 above usual pace by day 19.\n\nUsual: \u00a3740.00.\n\nIN\n\u00a31,800.00\nMOVED SEPARATELY\n\u00a3400.00\nHow Out adds up"
         }
       }
     },
     {
       "file": "a-android-play-light-06-aside.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 440,
-      "productHeight": 782,
+      "visibleScreenRatio": 0.959375,
+      "screenWidth": 275.796875,
+      "frameless": false,
+      "productWidth": 412,
+      "productHeight": 836,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 782,
-      "productClientHeight": 782,
+      "productScrollHeight": 836,
+      "productClientHeight": 836,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [],
       "text": "Ask Penny\n\nYour money, in view\n\nPlan a \u00a3120 one-off payment for my car service on 12 December. Pay from my Monzo current account.\n\nI can add your Car service payment to the plan.\n\nIt is due on 12 December in your next pay period, from your Monzo current account. No bank payment is made, and this pay period stays unchanged.\n\nPlan a \u00a3120 one-off payment for Car service on 12 December\n\nReduces what's shown as spendable from that date onward.\n\nBefore:\nNo Car service payment planned\n\nAfter:\n\u00a3120 due 12 Dec \u00b7 Monzo current account\n\nConfirm\nCancel\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 62.833805084228516,
-          "right": 360,
-          "bottom": 574.5426063537598
+          "left": 42.09375,
+          "top": 100.44644927978516,
+          "right": 317.890625,
+          "bottom": 555.4047317504883
         },
         "nav": {
-          "left": 0,
-          "top": 581.0880737304688,
-          "right": 360,
-          "bottom": 633.4517211914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 42.09375,
+          "top": 560.7639770507812,
+          "right": 318.09375,
+          "bottom": 603.6377563476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -470,18 +476,18 @@
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 44,
-              "width": 290.000010172526,
-              "clearance": 189.04687160915796
+              "height": 44.00001547993093,
+              "width": 262.00001348965407,
+              "clearance": 198.89065153702444
             },
             {
               "label": "Cancel",
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 44,
-              "width": 76.00000678168402,
-              "clearance": 189.04687160915796
+              "height": 44.00001547993093,
+              "width": 75.99996461730072,
+              "clearance": 198.89065153702444
             }
           ]
         },
@@ -490,56 +496,57 @@
     },
     {
       "file": "a-android-play-light-07-goal.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 440,
-      "productHeight": 782,
+      "visibleScreenRatio": 0.959375,
+      "screenWidth": 275.796875,
+      "frameless": false,
+      "productWidth": 412,
+      "productHeight": 836,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 782,
-      "productClientHeight": 782,
+      "productScrollHeight": 836,
+      "productClientHeight": 836,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "See full schedule",
-          "top": 15.000010172526041,
-          "bottom": 16.000003390842014,
-          "height": 48.00001017252604
+          "top": 15.000014595363451,
+          "bottom": 15.999997346297553,
+          "height": 47.999992038892664
         }
       ],
       "text": "Ask Penny\n\nYour money, in view\n\nCar insurance\n\nGOAL TOTAL\n\n\u00a3600.00\n\nBy 27 Feb 2027\n\n\u00a3200, \u00a3200, \u00a3200, one a pay period from 30 Nov 2026\n\nStarts 30 Nov 2026\n\nThis pay period\n\n30 Oct 2026 to 29 Nov 2026\n\n\u00a30.00\n\nPlanned\n\nSee full schedule\n\nMoney comes from\nMonzo current account\nChange\n\nNothing moves until you move it. Sorted tracks the plan; existing bank transfers carry on as usual.\n\nCreate goal\nCancel\nEdit schedule\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 62.833805084228516,
-          "right": 360,
-          "bottom": 574.5426063537598
+          "left": 42.09375,
+          "top": 100.44644927978516,
+          "right": 317.890625,
+          "bottom": 555.4047317504883
         },
         "nav": {
-          "left": 0,
-          "top": 581.0880737304688,
-          "right": 360,
-          "bottom": 633.4517211914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 42.09375,
+          "top": 560.7639770507812,
+          "right": 318.09375,
+          "bottom": 603.6377563476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -554,27 +561,27 @@
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 44,
-              "width": 290.000010172526,
-              "clearance": 119.42186821831596
+              "height": 44.00001547993093,
+              "width": 262.00001348965407,
+              "clearance": 149.14065551757812
             },
             {
               "label": "Cancel",
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 44,
-              "width": 76.00000678168402,
-              "clearance": 119.42186821831596
+              "height": 44.00001547993093,
+              "width": 75.99996461730072,
+              "clearance": 149.14065551757812
             },
             {
               "label": "Edit schedule",
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 44,
-              "width": 374,
-              "clearance": 59.42190212673611
+              "height": 44.00001547993093,
+              "width": 345.99997678010357,
+              "clearance": 89.14064269134963
             }
           ],
           "text": "Car insurance\n\nGOAL TOTAL\n\n\u00a3600.00\n\nBy 27 Feb 2027\n\n\u00a3200, \u00a3200, \u00a3200, one a pay period from 30 Nov 2026\n\nStarts 30 Nov 2026\n\nThis pay period\n\n30 Oct 2026 to 29 Nov 2026\n\n\u00a30.00\n\nPlanned\n\nSee full schedule\n\nMoney comes from\nMonzo current account\nChange\n\nNothing moves until you move it. Sorted tracks the plan; existing bank transfers carry on as usual.\n\nCreate goal\nCancel\nEdit schedule"
@@ -588,49 +595,50 @@
     },
     {
       "file": "a-android-play-light-08-schedule.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 440,
-      "productHeight": 782,
+      "visibleScreenRatio": 0.959375,
+      "screenWidth": 275.796875,
+      "frameless": false,
+      "productWidth": 412,
+      "productHeight": 836,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 782,
-      "productClientHeight": 782,
+      "productScrollHeight": 836,
+      "productClientHeight": 836,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [],
       "text": "Ask Penny\n\nYour money, in view\n\nChange my Boiler service from \u00a390 on 24 Nov to \u00a395 on 26 Nov.\n\nI can update this planned payment.\n\nThe Boiler service changes from \u00a390 on 24 Nov to \u00a395 on 26 Nov. It updates your plan only, not your bank payment.\n\nChange the Boiler service one-off from \u00a390 to \u00a395 on 26 Nov\n\nAdjusts what's shown as spendable around that date, nothing else changes.\n\nBefore:\n\u00a390 due 24 Nov\n\nAfter:\n\u00a395 due 26 Nov\n\nConfirm\nCancel\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 62.833805084228516,
-          "right": 360,
-          "bottom": 574.5426063537598
+          "left": 42.09375,
+          "top": 100.44644927978516,
+          "right": 317.890625,
+          "bottom": 555.4047317504883
         },
         "nav": {
-          "left": 0,
-          "top": 581.0880737304688,
-          "right": 360,
-          "bottom": 633.4517211914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 42.09375,
+          "top": 560.7639770507812,
+          "right": 318.09375,
+          "bottom": 603.6377563476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -647,62 +655,63 @@
     },
     {
       "file": "b-android-play-light-01-amount.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 428,
-      "productHeight": 761,
+      "visibleScreenRatio": 0.96875,
+      "screenWidth": 278.5,
+      "frameless": false,
+      "productWidth": 400,
+      "productHeight": 811,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 761,
-      "productClientHeight": 761,
+      "productScrollHeight": 811,
+      "productClientHeight": 811,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "What this estimate counts",
-          "top": 13.999993896484375,
-          "bottom": 13.999993896484375,
-          "height": 48.00001017252604
+          "top": 13.999977248543907,
+          "bottom": 13.999977248543907,
+          "height": 47.99997199820788
         },
         {
           "label": "How we got\n\u00a3312",
-          "top": 13.999993896484375,
-          "bottom": 14.000030178493924,
-          "height": 48.00001017252604
+          "top": 14.000021001344086,
+          "bottom": 14.000021001344086,
+          "height": 48.000015751008064
         }
       ],
       "text": "Good morning, Alex\n\n17 November \u00b7 13 days to payday\n\nESTIMATED LEFT TO SPEND\n\nLooks on track\n\u00a3312\n\nCash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate\n\nBased on your connected current accounts and the bills Sorted knows about.\n\nSPEND FROM\n\nMonzo\n\u00a3272\nStarling\n\u00a3150\n\nShowing your top 2. See them all in Your accounts.\n\nWhat this estimate counts\nHow we got\n\u00a3312\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "b",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049980283911674,
+        "displayRatio": 0.4491935483870968,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 428,
+        "logicalWidth": 400,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 64.59550476074219,
-          "right": 360,
-          "bottom": 572.6985931396484
+          "left": 40.734375,
+          "top": 99.5658187866211,
+          "right": 319.234375,
+          "bottom": 556.1994552612305
         },
         "nav": {
-          "left": 0,
-          "top": 579.4275512695312,
-          "right": 360,
-          "bottom": 633.2593383789062,
-          "width": 360,
-          "height": 53.831787109375
+          "left": 40.734375,
+          "top": 561.7794189453125,
+          "right": 319.734375,
+          "bottom": 606.41943359375,
+          "width": 279,
+          "height": 44.6400146484375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.06463195691203,
+          "cameraPaintedBottom": 24.039497307001795,
+          "cameraClearance": 12.025134649910234,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -736,62 +745,63 @@
     },
     {
       "file": "b-android-play-light-02-upcoming.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 428,
-      "productHeight": 761,
+      "visibleScreenRatio": 0.96875,
+      "screenWidth": 278.5,
+      "frameless": false,
+      "productWidth": 400,
+      "productHeight": 811,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 761,
-      "productClientHeight": 761,
+      "productScrollHeight": 811,
+      "productClientHeight": 811,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "1 covered payment \u00b7 \u00a338\nShow",
-          "top": 11.499982028537326,
-          "bottom": 11.499982028537326,
-          "height": 43.999991183810764
+          "top": 11.500029751904123,
+          "bottom": 11.499985999103943,
+          "height": 44.00000350022401
         },
         {
           "label": "1 covered payment \u00b7 \u00a395\nShow",
-          "top": 11.500018310546876,
-          "bottom": 11.499982028537326,
-          "height": 43.999991183810764
+          "top": 11.500029751904123,
+          "bottom": 11.499985999103943,
+          "height": 44.00000350022401
         }
       ],
       "text": "Upcoming\n\n30 Oct to 29 Nov\n\n\u00a3321 due before payday \u00b7 \u00a3312 left after your plan and buffer\n\nUpcoming\n\nCovered payments stay folded\n\nFri 20 Nov\nNot recurring\n\nEnergy\n\nBills account\n\n\u2212\u00a3188.00\n\n\u00a3120 short\n\nMon 23 Nov\n1 covered payment \u00b7 \u00a338\nShow\nThu 26 Nov\n1 covered payment \u00b7 \u00a395\nShow\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "b",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049980283911674,
+        "displayRatio": 0.4491935483870968,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 428,
+        "logicalWidth": 400,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 64.59550476074219,
-          "right": 360,
-          "bottom": 572.6985931396484
+          "left": 40.734375,
+          "top": 99.5658187866211,
+          "right": 319.234375,
+          "bottom": 556.1994552612305
         },
         "nav": {
-          "left": 0,
-          "top": 579.4275512695312,
-          "right": 360,
-          "bottom": 633.2593383789062,
-          "width": 360,
-          "height": 53.831787109375
+          "left": 40.734375,
+          "top": 561.7794189453125,
+          "right": 319.734375,
+          "bottom": 606.41943359375,
+          "width": 279,
+          "height": 44.6400146484375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.06463195691203,
+          "cameraPaintedBottom": 24.039497307001795,
+          "cameraClearance": 12.025134649910234,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -808,70 +818,71 @@
     },
     {
       "file": "b-android-play-light-03-upcoming-accounts.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 428,
-      "productHeight": 761,
+      "visibleScreenRatio": 0.96875,
+      "screenWidth": 278.5,
+      "frameless": false,
+      "productWidth": 400,
+      "productHeight": 811,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 761,
-      "productClientHeight": 761,
+      "productScrollHeight": 811,
+      "productClientHeight": 811,
       "proofImages": [],
       "balancedRows": [
         {
           "name": "other-account-fold",
-          "top": 15.500001017252604,
-          "bottom": 15.500001017252604
+          "top": 15.500020126288081,
+          "bottom": 15.499998249887993
         },
         {
           "name": "account-c22-everyday",
-          "top": 13.00000729031033,
-          "bottom": 12.00000254313151
+          "top": 13.00000700044803,
+          "bottom": 11.99999299955197
         },
         {
           "name": "account-c22-spending",
-          "top": 12.999989149305556,
-          "bottom": 11.999984402126737
+          "top": 12.999985124047939,
+          "bottom": 12.00003675235215
         },
         {
           "name": "account-c22-bills",
-          "top": 12.999989149305556,
-          "bottom": 11.999984402126737
+          "top": 12.99996324764785,
+          "bottom": 12.00003675235215
         }
       ],
       "disclosures": [],
       "text": "Upcoming\n\n30 Oct to 29 Nov\n\n\u00a3321 due before payday \u00b7 \u00a3312 left after your plan and buffer\n\nBy account\n\nPayments through Sun 29 Nov\n\n3 accounts are fine\nMonzo\nMonzo current account\n\u00a3272\nAvailable to spend\nStarling\nSpending account\n\u00a3150\nAvailable to spend\nBarclays\nBills account\nMove suggested\n\u00a30\nAvailable to spend\n\nPayments can take a day or two to appear, so a very recent one may not be counted yet.\n\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "b",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049980283911674,
+        "displayRatio": 0.4491935483870968,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 428,
+        "logicalWidth": 400,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 64.59550476074219,
-          "right": 360,
-          "bottom": 572.6985931396484
+          "left": 40.734375,
+          "top": 99.5658187866211,
+          "right": 319.234375,
+          "bottom": 556.1994552612305
         },
         "nav": {
-          "left": 0,
-          "top": 579.4275512695312,
-          "right": 360,
-          "bottom": 633.2593383789062,
-          "width": 360,
-          "height": 53.831787109375
+          "left": 40.734375,
+          "top": 561.7794189453125,
+          "right": 319.734375,
+          "bottom": 606.41943359375,
+          "width": 279,
+          "height": 44.6400146484375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.06463195691203,
+          "cameraPaintedBottom": 24.039497307001795,
+          "cameraClearance": 12.025134649910234,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -885,19 +896,19 @@
             "id": "c22-everyday",
             "text": "Monzo\nMonzo current account\n\u00a3272\nAvailable to spend",
             "visible": true,
-            "height": 75.00001135932075
+            "height": 75
           },
           {
             "id": "c22-spending",
             "text": "Starling\nSpending account\n\u00a3150\nAvailable to spend",
             "visible": true,
-            "height": 74.99999321831598
+            "height": 75.00002187640008
           },
           {
             "id": "c22-bills",
             "text": "Barclays\nBills account\nMove suggested\n\u00a30\nAvailable to spend",
             "visible": true,
-            "height": 96.99998881022135
+            "height": 97.000001750112
           }
         ],
         "upcomingPayments": null,
@@ -907,56 +918,57 @@
     },
     {
       "file": "b-android-play-light-04-cover.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 428,
-      "productHeight": 761,
+      "visibleScreenRatio": 0.96875,
+      "screenWidth": 278.5,
+      "frameless": false,
+      "productWidth": 400,
+      "productHeight": 811,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 761,
-      "productClientHeight": 761,
+      "productScrollHeight": 811,
+      "productClientHeight": 811,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "How \u00a3120 is made up",
-          "top": 12.999989149305556,
-          "bottom": 12.999989149305556,
-          "height": 43.999991183810764
+          "top": 13.00000700044803,
+          "bottom": 13.00000700044803,
+          "height": 44.00000350022401
         }
       ],
       "text": "Good morning, Alex\n\nYour money, in view\n\nCOVER PLAN\n\nA move that would cover this\n\nSuggested move\n\n\u00a3120\n\nPayment due 20 Nov\n\nFROM\n\nMonzo current account\n\nTO\n\nBills account\n\nHow \u00a3120 is made up\n\nEnergy\n\nPayment due 20 Nov\n\n\u00a3188\n\nClears the payment; the source still covers its own bills.\n\nReview the move\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "b",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049980283911674,
+        "displayRatio": 0.4491935483870968,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 428,
+        "logicalWidth": 400,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 64.59550476074219,
-          "right": 360,
-          "bottom": 572.6985931396484
+          "left": 40.734375,
+          "top": 99.5658187866211,
+          "right": 319.234375,
+          "bottom": 556.1994552612305
         },
         "nav": {
-          "left": 0,
-          "top": 579.4275512695312,
-          "right": 360,
-          "bottom": 633.2593383789062,
-          "width": 360,
-          "height": 53.831787109375
+          "left": 40.734375,
+          "top": 561.7794189453125,
+          "right": 319.734375,
+          "bottom": 606.41943359375,
+          "width": 279,
+          "height": 44.6400146484375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.06463195691203,
+          "cameraPaintedBottom": 24.039497307001795,
+          "cameraClearance": 12.025134649910234,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -973,56 +985,57 @@
     },
     {
       "file": "b-android-play-light-05-spend.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 428,
-      "productHeight": 761,
+      "visibleScreenRatio": 0.96875,
+      "screenWidth": 278.5,
+      "frameless": false,
+      "productWidth": 400,
+      "productHeight": 811,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 761,
-      "productClientHeight": 761,
+      "productScrollHeight": 811,
+      "productClientHeight": 811,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "How Out adds up",
-          "top": 13.999993896484375,
-          "bottom": 13.999993896484375,
-          "height": 43.999991183810764
+          "top": 13.999977248543907,
+          "bottom": 14.000021001344086,
+          "height": 44.00000350022401
         }
       ],
       "text": "Spend\n\nDay 19 of 31\n\n30 Oct to 29 Nov\nOUT THIS PAY PERIOD\nAbove usual\n\u00a3860.00\n\nDay 19 of 31\n\n\u00a3120.00 above usual pace by day 19.\n\nUsual: \u00a3740.00.\n\nIN\n\u00a31,800.00\nMOVED SEPARATELY\n\u00a3400.00\nHow Out adds up\nCHANGES\nNEEDS A LOOK\n\u00a3120\nSPENDING\n\u00a3860\nCHARTS\n1 shown\n\nPAY ARRIVED \u00b7 30 OCT\n\n\u00a31,800 recorded coming in\n\nTODAY \u00b7 DAY 19\n\nCompared with a usual month\n\nBy day 19 you usually spend about \u00a3740. We work this out from your last 3 months.\n\nMore than usual on Eating Out\n+\u00a3120.00\nSame as usual on everything else\n\u00a30.00\nMore than usual in total\n+\u00a3120.00\n\nThis is what's left after the categories above.\n\nBIGGEST IMPACT THIS PERIOD\n\nEating Out\n\n4 payments \u00b7 day 19\n\n\u00a3240\n2\u00d7 usual\nusual updating\n\nAbout twice what you usually spend by day 19.\n\nBiggest payments: Brixton Kitchen \u00a392, Canal Caf\u00e9 \u00a358, Market Lunch \u00a348.\n\nSee the 4 payments\n\nIs this a one-off, or will it happen again?\n\nOne-off\nKeep my usual\nIt'll happen again\nUpdate my usual\nThe rest of your spending\n\n4 quieter categories.\n\n\u00a3620\n\nGroceries\n\n5 payments\n\n\u00a3220\n\nBills\n\n2 payments\n\n\u00a3180\n\nTransport\n\n6 payments\n\n\u00a3120\nShow all 4\nMoney moved on a separate route\n\nThis is kept outside Out.\n\nMoney you moved \u00b7 \u00a3400, not counted in spending\n\nYour charts\n\nYour spending pace tracks this period's running total against your usual. Add more charts, drag the handle to reorder, or pin one chart to Home.\n\nSpending pace\n\nDay 19: \u00a3860 so far \u00b7 \u00a3120 more than usual\n\nDay 1\nDay 9\nDay 19\n\u00a30\n\u00a3500\n\u00a31,000\nAdd chart\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "b",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049980283911674,
+        "displayRatio": 0.4491935483870968,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 428,
+        "logicalWidth": 400,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 0,
-          "right": 360,
-          "bottom": 572.6986083984375
+          "left": 40.734375,
+          "top": 46,
+          "right": 319.234375,
+          "bottom": 556.199462890625
         },
         "nav": {
-          "left": 0,
-          "top": 579.4275512695312,
-          "right": 360,
-          "bottom": 633.2593383789062,
-          "width": 360,
-          "height": 53.831787109375
+          "left": 40.734375,
+          "top": 561.7794189453125,
+          "right": 319.734375,
+          "bottom": 606.41943359375,
+          "width": 279,
+          "height": 44.6400146484375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.06463195691203,
+          "cameraPaintedBottom": 24.039497307001795,
+          "cameraClearance": 12.025134649910234,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -1044,56 +1057,57 @@
           "railPresent": true,
           "railWidth": "1px",
           "railColour": "lab(84.7652 -1.94535 -7.93337)",
-          "railVisibleHeight": 141.37502712673611,
+          "railVisibleHeight": 191.96877975190412,
           "heroText": "OUT THIS PAY PERIOD\nAbove usual\n\u00a3860.00\n\nDay 19 of 31\n\n\u00a3120.00 above usual pace by day 19.\n\nUsual: \u00a3740.00.\n\nIN\n\u00a31,800.00\nMOVED SEPARATELY\n\u00a3400.00\nHow Out adds up"
         }
       }
     },
     {
       "file": "b-android-play-light-06-aside.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 428,
-      "productHeight": 761,
+      "visibleScreenRatio": 0.96875,
+      "screenWidth": 278.5,
+      "frameless": false,
+      "productWidth": 400,
+      "productHeight": 811,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 761,
-      "productClientHeight": 761,
+      "productScrollHeight": 811,
+      "productClientHeight": 811,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [],
       "text": "Ask Penny\n\nYour money, in view\n\nPlan a \u00a3120 one-off payment for my car service on 12 December. Pay from my Monzo current account.\n\nI can add your Car service payment to the plan.\n\nIt is due on 12 December in your next pay period, from your Monzo current account. No bank payment is made, and this pay period stays unchanged.\n\nPlan a \u00a3120 one-off payment for Car service on 12 December\n\nReduces what's shown as spendable from that date onward.\n\nBefore:\nNo Car service payment planned\n\nAfter:\n\u00a3120 due 12 Dec \u00b7 Monzo current account\n\nConfirm\nCancel\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "b",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049980283911674,
+        "displayRatio": 0.4491935483870968,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 428,
+        "logicalWidth": 400,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 64.59550476074219,
-          "right": 360,
-          "bottom": 572.6985931396484
+          "left": 40.734375,
+          "top": 99.5658187866211,
+          "right": 319.234375,
+          "bottom": 556.1994552612305
         },
         "nav": {
-          "left": 0,
-          "top": 579.4275512695312,
-          "right": 360,
-          "bottom": 633.2593383789062,
-          "width": 360,
-          "height": 53.831787109375
+          "left": 40.734375,
+          "top": 561.7794189453125,
+          "right": 319.734375,
+          "bottom": 606.41943359375,
+          "width": 279,
+          "height": 44.6400146484375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.06463195691203,
+          "cameraPaintedBottom": 24.039497307001795,
+          "cameraClearance": 12.025134649910234,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -1113,18 +1127,18 @@
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 44.00002746582032,
-              "width": 277.99999542236327,
-              "clearance": 144.95308634440104
+              "height": 44.00000350022401,
+              "width": 250,
+              "clearance": 174.4218504984319
             },
             {
               "label": "Cancel",
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 44.00002746582032,
-              "width": 75.9999979654948,
-              "clearance": 144.95308634440104
+              "height": 44.00000350022401,
+              "width": 75.99997024809588,
+              "clearance": 174.4218504984319
             }
           ]
         },
@@ -1133,56 +1147,57 @@
     },
     {
       "file": "b-android-play-light-07-goal.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 428,
-      "productHeight": 761,
+      "visibleScreenRatio": 0.96875,
+      "screenWidth": 278.5,
+      "frameless": false,
+      "productWidth": 400,
+      "productHeight": 811,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 761,
-      "productClientHeight": 761,
+      "productScrollHeight": 811,
+      "productClientHeight": 811,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "See full schedule",
-          "top": 14.999998643663195,
-          "bottom": 16.000003390842014,
-          "height": 47.99997389051649
+          "top": 14.999991249439963,
+          "bottom": 16.00000525033602,
+          "height": 48.000015751008064
         }
       ],
       "text": "Ask Penny\n\nYour money, in view\n\nCar insurance\n\nGOAL TOTAL\n\n\u00a3600.00\n\nBy 27 Feb 2027\n\n\u00a3200, \u00a3200, \u00a3200, one a pay period from 30 Nov 2026\n\nStarts 30 Nov 2026\n\nThis pay period\n\n30 Oct 2026 to 29 Nov 2026\n\n\u00a30.00\n\nPlanned\n\nSee full schedule\n\nMoney comes from\nMonzo current account\nChange\n\nNothing moves until you move it. Sorted tracks the plan; existing bank transfers carry on as usual.\n\nCreate goal\nCancel\nEdit schedule\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "b",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049980283911674,
+        "displayRatio": 0.4491935483870968,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 428,
+        "logicalWidth": 400,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 64.59550476074219,
-          "right": 360,
-          "bottom": 572.6985931396484
+          "left": 40.734375,
+          "top": 99.5658187866211,
+          "right": 319.234375,
+          "bottom": 556.1994552612305
         },
         "nav": {
-          "left": 0,
-          "top": 579.4275512695312,
-          "right": 360,
-          "bottom": 633.2593383789062,
-          "width": 360,
-          "height": 53.831787109375
+          "left": 40.734375,
+          "top": 561.7794189453125,
+          "right": 319.734375,
+          "bottom": 606.41943359375,
+          "width": 279,
+          "height": 44.6400146484375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.06463195691203,
+          "cameraPaintedBottom": 24.039497307001795,
+          "cameraClearance": 12.025134649910234,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -1197,27 +1212,27 @@
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 43.999991183810764,
-              "width": 277.99999542236327,
-              "clearance": 98.07810872395834
+              "height": 43.99995974742384,
+              "width": 250,
+              "clearance": 124.67185399865592
             },
             {
               "label": "Cancel",
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 43.999991183810764,
-              "width": 75.9999979654948,
-              "clearance": 98.07810872395834
+              "height": 43.99995974742384,
+              "width": 75.99997024809588,
+              "clearance": 124.67185399865592
             },
             {
               "label": "Edit schedule",
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 43.999991183810764,
-              "width": 361.9999769422743,
-              "clearance": 38.078114149305556
+              "height": 43.99995974742384,
+              "width": 333.99997287326386,
+              "clearance": 64.67188900089606
             }
           ],
           "text": "Car insurance\n\nGOAL TOTAL\n\n\u00a3600.00\n\nBy 27 Feb 2027\n\n\u00a3200, \u00a3200, \u00a3200, one a pay period from 30 Nov 2026\n\nStarts 30 Nov 2026\n\nThis pay period\n\n30 Oct 2026 to 29 Nov 2026\n\n\u00a30.00\n\nPlanned\n\nSee full schedule\n\nMoney comes from\nMonzo current account\nChange\n\nNothing moves until you move it. Sorted tracks the plan; existing bank transfers carry on as usual.\n\nCreate goal\nCancel\nEdit schedule"
@@ -1231,49 +1246,50 @@
     },
     {
       "file": "b-android-play-light-08-schedule.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 428,
-      "productHeight": 761,
+      "visibleScreenRatio": 0.96875,
+      "screenWidth": 278.5,
+      "frameless": false,
+      "productWidth": 400,
+      "productHeight": 811,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 761,
-      "productClientHeight": 761,
+      "productScrollHeight": 811,
+      "productClientHeight": 811,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [],
       "text": "Ask Penny\n\nYour money, in view\n\nChange my Boiler service from \u00a390 on 24 Nov to \u00a395 on 26 Nov.\n\nI can update this planned payment.\n\nThe Boiler service changes from \u00a390 on 24 Nov to \u00a395 on 26 Nov. It updates your plan only, not your bank payment.\n\nChange the Boiler service one-off from \u00a390 to \u00a395 on 26 Nov\n\nAdjusts what's shown as spendable around that date, nothing else changes.\n\nBefore:\n\u00a390 due 24 Nov\n\nAfter:\n\u00a395 due 26 Nov\n\nConfirm\nCancel\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "b",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049980283911674,
+        "displayRatio": 0.4491935483870968,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 428,
+        "logicalWidth": 400,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 64.59550476074219,
-          "right": 360,
-          "bottom": 572.6985931396484
+          "left": 40.734375,
+          "top": 99.5658187866211,
+          "right": 319.234375,
+          "bottom": 556.1994552612305
         },
         "nav": {
-          "left": 0,
-          "top": 579.4275512695312,
-          "right": 360,
-          "bottom": 633.2593383789062,
-          "width": 360,
-          "height": 53.831787109375
+          "left": 40.734375,
+          "top": 561.7794189453125,
+          "right": 319.734375,
+          "bottom": 606.41943359375,
+          "width": 279,
+          "height": 44.6400146484375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.06463195691203,
+          "cameraPaintedBottom": 24.039497307001795,
+          "cameraClearance": 12.025134649910234,
+          "cameraInsideScreen": true,
           "background": "rgb(248, 250, 252)",
           "theme": "light"
         },
@@ -1290,62 +1306,63 @@
     },
     {
       "file": "a-android-play-dark-01-amount.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 440,
-      "productHeight": 782,
+      "visibleScreenRatio": 0.959375,
+      "screenWidth": 275.796875,
+      "frameless": false,
+      "productWidth": 412,
+      "productHeight": 836,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 782,
-      "productClientHeight": 782,
+      "productScrollHeight": 836,
+      "productClientHeight": 836,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "What this estimate counts",
-          "top": 14.000016954210068,
-          "bottom": 14.000016954210068,
-          "height": 48.00001017252604
+          "top": 13.99998628920403,
+          "bottom": 13.99998628920403,
+          "height": 47.999992038892664
         },
         {
           "label": "How we got\n\u00a3312",
-          "top": 13.999979654947916,
-          "bottom": 14.000016954210068,
-          "height": 48.00001017252604
+          "top": 14.000031844429348,
+          "bottom": 14.000031844429348,
+          "height": 48.00003759411798
         }
       ],
       "text": "Good morning, Alex\n\n17 November \u00b7 13 days to payday\n\nESTIMATED LEFT TO SPEND\n\nLooks on track\n\u00a3312\n\nCash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate\n\nBased on your connected current accounts and the bills Sorted knows about.\n\nSPEND FROM\n\nMonzo\n\u00a3272\nStarling\n\u00a3150\n\nShowing your top 2. See them all in Your accounts.\n\nWhat this estimate counts\nHow we got\n\u00a3312\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 62.833805084228516,
-          "right": 360,
-          "bottom": 574.5426063537598
+          "left": 42.09375,
+          "top": 100.44644927978516,
+          "right": 317.890625,
+          "bottom": 555.4047317504883
         },
         "nav": {
-          "left": 0,
-          "top": 581.0880737304688,
-          "right": 360,
-          "bottom": 633.4517211914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 42.09375,
+          "top": 560.7639770507812,
+          "right": 318.09375,
+          "bottom": 603.6377563476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
@@ -1379,62 +1396,63 @@
     },
     {
       "file": "a-android-play-dark-02-upcoming.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 440,
-      "productHeight": 782,
+      "visibleScreenRatio": 0.959375,
+      "screenWidth": 275.796875,
+      "frameless": false,
+      "productWidth": 412,
+      "productHeight": 836,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 782,
-      "productClientHeight": 782,
+      "productScrollHeight": 836,
+      "productClientHeight": 836,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "1 covered payment \u00b7 \u00a338\nShow",
-          "top": 11.499996609157986,
-          "bottom": 11.499996609157986,
-          "height": 44
+          "top": 11.499983856643455,
+          "bottom": 11.499961079030797,
+          "height": 43.99999270231827
         },
         {
           "label": "1 covered payment \u00b7 \u00a395\nShow",
-          "top": 11.499996609157986,
-          "bottom": 11.499996609157986,
-          "height": 44
+          "top": 11.500006634256113,
+          "bottom": 11.499961079030797,
+          "height": 43.99996992470562
         }
       ],
       "text": "Upcoming\n\n30 Oct to 29 Nov\n\n\u00a3321 due before payday \u00b7 \u00a3312 left after your plan and buffer\n\nUpcoming\n\nCovered payments stay folded\n\nFri 20 Nov\nNot recurring\n\nEnergy\n\nBills account\n\n\u2212\u00a3188.00\n\n\u00a3120 short\n\nMon 23 Nov\n1 covered payment \u00b7 \u00a338\nShow\nThu 26 Nov\n1 covered payment \u00b7 \u00a395\nShow\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 62.833805084228516,
-          "right": 360,
-          "bottom": 574.5426063537598
+          "left": 42.09375,
+          "top": 100.44644927978516,
+          "right": 317.890625,
+          "bottom": 555.4047317504883
         },
         "nav": {
-          "left": 0,
-          "top": 581.0880737304688,
-          "right": 360,
-          "bottom": 633.4517211914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 42.09375,
+          "top": 560.7639770507812,
+          "right": 318.09375,
+          "bottom": 603.6377563476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
@@ -1451,70 +1469,71 @@
     },
     {
       "file": "a-android-play-dark-03-upcoming-accounts.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 440,
-      "productHeight": 782,
+      "visibleScreenRatio": 0.959375,
+      "screenWidth": 275.796875,
+      "frameless": false,
+      "productWidth": 412,
+      "productHeight": 836,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 782,
-      "productClientHeight": 782,
+      "productScrollHeight": 836,
+      "productClientHeight": 836,
       "proofImages": [],
       "balancedRows": [
         {
           "name": "other-account-fold",
-          "top": 15.49998813205295,
-          "bottom": 15.500006781684027
+          "top": 15.500005970830502,
+          "bottom": 15.500005970830502
         },
         {
           "name": "account-c22-everyday",
-          "top": 12.999986436631943,
-          "bottom": 11.999993218315971
+          "top": 13.000003538269928,
+          "bottom": 12.000020787335824
         },
         {
           "name": "account-c22-spending",
-          "top": 13.00000508626302,
-          "bottom": 12.000030517578125
+          "top": 12.999980760657268,
+          "bottom": 11.999975232110506
         },
         {
           "name": "account-c22-bills",
-          "top": 12.999986436631943,
-          "bottom": 11.999993218315971
+          "top": 13.000049093495244,
+          "bottom": 11.999975232110506
         }
       ],
       "disclosures": [],
       "text": "Upcoming\n\n30 Oct to 29 Nov\n\n\u00a3321 due before payday \u00b7 \u00a3312 left after your plan and buffer\n\nBy account\n\nPayments through Sun 29 Nov\n\n3 accounts are fine\nMonzo\nMonzo current account\n\u00a3272\nAvailable to spend\nStarling\nSpending account\n\u00a3150\nAvailable to spend\nBarclays\nBills account\nMove suggested\n\u00a30\nAvailable to spend\n\nPayments can take a day or two to appear, so a very recent one may not be counted yet.\n\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 62.833805084228516,
-          "right": 360,
-          "bottom": 574.5426063537598
+          "left": 42.09375,
+          "top": 100.44644927978516,
+          "right": 317.890625,
+          "bottom": 555.4047317504883
         },
         "nav": {
-          "left": 0,
-          "top": 581.0880737304688,
-          "right": 360,
-          "bottom": 633.4517211914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 42.09375,
+          "top": 560.7639770507812,
+          "right": 318.09375,
+          "bottom": 603.6377563476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
@@ -1528,19 +1547,19 @@
             "id": "c22-everyday",
             "text": "Monzo\nMonzo current account\n\u00a3272\nAvailable to spend",
             "visible": true,
-            "height": 74.99999491373697
+            "height": 75.00000464397928
           },
           {
             "id": "c22-spending",
             "text": "Starling\nSpending account\n\u00a3150\nAvailable to spend",
             "visible": true,
-            "height": 75.00001356336806
+            "height": 74.99995908875395
           },
           {
             "id": "c22-bills",
             "text": "Barclays\nBills account\nMove suggested\n\u00a30\nAvailable to spend",
             "visible": true,
-            "height": 96.9999762641059
+            "height": 97.00001238394474
           }
         ],
         "upcomingPayments": null,
@@ -1550,56 +1569,57 @@
     },
     {
       "file": "a-android-play-dark-04-cover.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 440,
-      "productHeight": 782,
+      "visibleScreenRatio": 0.959375,
+      "screenWidth": 275.796875,
+      "frameless": false,
+      "productWidth": 412,
+      "productHeight": 836,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 782,
-      "productClientHeight": 782,
+      "productScrollHeight": 836,
+      "productClientHeight": 836,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "How \u00a3120 is made up",
-          "top": 13.000023735894096,
-          "bottom": 12.999986436631943,
-          "height": 44
+          "top": 13.000003538269928,
+          "bottom": 13.000003538269928,
+          "height": 44.00001547993093
         }
       ],
       "text": "Good morning, Alex\n\nYour money, in view\n\nCOVER PLAN\n\nA move that would cover this\n\nSuggested move\n\n\u00a3120\n\nPayment due 20 Nov\n\nFROM\n\nMonzo current account\n\nTO\n\nBills account\n\nHow \u00a3120 is made up\n\nEnergy\n\nPayment due 20 Nov\n\n\u00a3188\n\nClears the payment; the source still covers its own bills.\n\nReview the move\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 62.833805084228516,
-          "right": 360,
-          "bottom": 574.5426063537598
+          "left": 42.09375,
+          "top": 100.44644927978516,
+          "right": 317.890625,
+          "bottom": 555.4047317504883
         },
         "nav": {
-          "left": 0,
-          "top": 581.0880737304688,
-          "right": 360,
-          "bottom": 633.4517211914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 42.09375,
+          "top": 560.7639770507812,
+          "right": 318.09375,
+          "bottom": 603.6377563476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
@@ -1616,56 +1636,57 @@
     },
     {
       "file": "a-android-play-dark-05-spend.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 440,
-      "productHeight": 782,
+      "visibleScreenRatio": 0.959375,
+      "screenWidth": 275.796875,
+      "frameless": false,
+      "productWidth": 412,
+      "productHeight": 836,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 782,
-      "productClientHeight": 782,
+      "productScrollHeight": 836,
+      "productClientHeight": 836,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "How Out adds up",
-          "top": 14.000016954210068,
-          "bottom": 13.999979654947916,
-          "height": 44
+          "top": 13.99998628920403,
+          "bottom": 14.000031844429348,
+          "height": 44.00001547993093
         }
       ],
       "text": "Spend\n\nDay 19 of 31\n\n30 Oct to 29 Nov\nOUT THIS PAY PERIOD\nAbove usual\n\u00a3860.00\n\nDay 19 of 31\n\n\u00a3120.00 above usual pace by day 19.\n\nUsual: \u00a3740.00.\n\nIN\n\u00a31,800.00\nMOVED SEPARATELY\n\u00a3400.00\nHow Out adds up\nCHANGES\nNEEDS A LOOK\n\u00a3120\nSPENDING\n\u00a3860\nCHARTS\n1 shown\n\nPAY ARRIVED \u00b7 30 OCT\n\n\u00a31,800 recorded coming in\n\nTODAY \u00b7 DAY 19\n\nCompared with a usual month\n\nBy day 19 you usually spend about \u00a3740. We work this out from your last 3 months.\n\nMore than usual on Eating Out\n+\u00a3120.00\nSame as usual on everything else\n\u00a30.00\nMore than usual in total\n+\u00a3120.00\n\nThis is what's left after the categories above.\n\nBIGGEST IMPACT THIS PERIOD\n\nEating Out\n\n4 payments \u00b7 day 19\n\n\u00a3240\n2\u00d7 usual\nusual updating\n\nAbout twice what you usually spend by day 19.\n\nBiggest payments: Brixton Kitchen \u00a392, Canal Caf\u00e9 \u00a358, Market Lunch \u00a348.\n\nSee the 4 payments\n\nIs this a one-off, or will it happen again?\n\nOne-off\nKeep my usual\nIt'll happen again\nUpdate my usual\nThe rest of your spending\n\n4 quieter categories.\n\n\u00a3620\n\nGroceries\n\n5 payments\n\n\u00a3220\n\nBills\n\n2 payments\n\n\u00a3180\n\nTransport\n\n6 payments\n\n\u00a3120\nShow all 4\nMoney moved on a separate route\n\nThis is kept outside Out.\n\nMoney you moved \u00b7 \u00a3400, not counted in spending\n\nYour charts\n\nYour spending pace tracks this period's running total against your usual. Add more charts, drag the handle to reorder, or pin one chart to Home.\n\nSpending pace\n\nDay 19: \u00a3860 so far \u00b7 \u00a3120 more than usual\n\nDay 1\nDay 9\nDay 19\n\u00a30\n\u00a3500\n\u00a31,000\nAdd chart\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 0,
-          "right": 360,
-          "bottom": 574.5426025390625
+          "left": 42.09375,
+          "top": 49,
+          "right": 317.890625,
+          "bottom": 555.4047241210938
         },
         "nav": {
-          "left": 0,
-          "top": 581.0880737304688,
-          "right": 360,
-          "bottom": 633.4517211914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 42.09375,
+          "top": 560.7639770507812,
+          "right": 318.09375,
+          "bottom": 603.6377563476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
@@ -1687,56 +1708,57 @@
           "railPresent": true,
           "railWidth": "1px",
           "railColour": "lab(35.5623 -1.74978 -15.4316)",
-          "railVisibleHeight": 162.71873982747394,
+          "railVisibleHeight": 216.43747655896172,
           "heroText": "OUT THIS PAY PERIOD\nAbove usual\n\u00a3860.00\n\nDay 19 of 31\n\n\u00a3120.00 above usual pace by day 19.\n\nUsual: \u00a3740.00.\n\nIN\n\u00a31,800.00\nMOVED SEPARATELY\n\u00a3400.00\nHow Out adds up"
         }
       }
     },
     {
       "file": "a-android-play-dark-06-aside.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 440,
-      "productHeight": 782,
+      "visibleScreenRatio": 0.959375,
+      "screenWidth": 275.796875,
+      "frameless": false,
+      "productWidth": 412,
+      "productHeight": 836,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 782,
-      "productClientHeight": 782,
+      "productScrollHeight": 836,
+      "productClientHeight": 836,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [],
       "text": "Ask Penny\n\nYour money, in view\n\nPlan a \u00a3120 one-off payment for my car service on 12 December. Pay from my Monzo current account.\n\nI can add your Car service payment to the plan.\n\nIt is due on 12 December in your next pay period, from your Monzo current account. No bank payment is made, and this pay period stays unchanged.\n\nPlan a \u00a3120 one-off payment for Car service on 12 December\n\nReduces what's shown as spendable from that date onward.\n\nBefore:\nNo Car service payment planned\n\nAfter:\n\u00a3120 due 12 Dec \u00b7 Monzo current account\n\nConfirm\nCancel\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 62.833805084228516,
-          "right": 360,
-          "bottom": 574.5426063537598
+          "left": 42.09375,
+          "top": 100.44644927978516,
+          "right": 317.890625,
+          "bottom": 555.4047317504883
         },
         "nav": {
-          "left": 0,
-          "top": 581.0880737304688,
-          "right": 360,
-          "bottom": 633.4517211914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 42.09375,
+          "top": 560.7639770507812,
+          "right": 318.09375,
+          "bottom": 603.6377563476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
@@ -1756,18 +1778,18 @@
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 44,
-              "width": 290.000010172526,
-              "clearance": 189.04687160915796
+              "height": 44.00001547993093,
+              "width": 262.00001348965407,
+              "clearance": 198.89065153702444
             },
             {
               "label": "Cancel",
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 44,
-              "width": 76.00000678168402,
-              "clearance": 189.04687160915796
+              "height": 44.00001547993093,
+              "width": 75.99996461730072,
+              "clearance": 198.89065153702444
             }
           ]
         },
@@ -1776,56 +1798,57 @@
     },
     {
       "file": "a-android-play-dark-07-goal.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 440,
-      "productHeight": 782,
+      "visibleScreenRatio": 0.959375,
+      "screenWidth": 275.796875,
+      "frameless": false,
+      "productWidth": 412,
+      "productHeight": 836,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 782,
-      "productClientHeight": 782,
+      "productScrollHeight": 836,
+      "productClientHeight": 836,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "See full schedule",
-          "top": 15.000010172526041,
-          "bottom": 16.000003390842014,
-          "height": 48.00001017252604
+          "top": 15.000014595363451,
+          "bottom": 15.999997346297553,
+          "height": 47.999992038892664
         }
       ],
       "text": "Ask Penny\n\nYour money, in view\n\nCar insurance\n\nGOAL TOTAL\n\n\u00a3600.00\n\nBy 27 Feb 2027\n\n\u00a3200, \u00a3200, \u00a3200, one a pay period from 30 Nov 2026\n\nStarts 30 Nov 2026\n\nThis pay period\n\n30 Oct 2026 to 29 Nov 2026\n\n\u00a30.00\n\nPlanned\n\nSee full schedule\n\nMoney comes from\nMonzo current account\nChange\n\nNothing moves until you move it. Sorted tracks the plan; existing bank transfers carry on as usual.\n\nCreate goal\nCancel\nEdit schedule\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 62.833805084228516,
-          "right": 360,
-          "bottom": 574.5426063537598
+          "left": 42.09375,
+          "top": 100.44644927978516,
+          "right": 317.890625,
+          "bottom": 555.4047317504883
         },
         "nav": {
-          "left": 0,
-          "top": 581.0880737304688,
-          "right": 360,
-          "bottom": 633.4517211914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 42.09375,
+          "top": 560.7639770507812,
+          "right": 318.09375,
+          "bottom": 603.6377563476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
@@ -1840,27 +1863,27 @@
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 44,
-              "width": 290.000010172526,
-              "clearance": 119.42186821831596
+              "height": 44.00001547993093,
+              "width": 262.00001348965407,
+              "clearance": 149.14065551757812
             },
             {
               "label": "Cancel",
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 44,
-              "width": 76.00000678168402,
-              "clearance": 119.42186821831596
+              "height": 44.00001547993093,
+              "width": 75.99996461730072,
+              "clearance": 149.14065551757812
             },
             {
               "label": "Edit schedule",
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 44,
-              "width": 374,
-              "clearance": 59.42190212673611
+              "height": 44.00001547993093,
+              "width": 345.99997678010357,
+              "clearance": 89.14064269134963
             }
           ],
           "text": "Car insurance\n\nGOAL TOTAL\n\n\u00a3600.00\n\nBy 27 Feb 2027\n\n\u00a3200, \u00a3200, \u00a3200, one a pay period from 30 Nov 2026\n\nStarts 30 Nov 2026\n\nThis pay period\n\n30 Oct 2026 to 29 Nov 2026\n\n\u00a30.00\n\nPlanned\n\nSee full schedule\n\nMoney comes from\nMonzo current account\nChange\n\nNothing moves until you move it. Sorted tracks the plan; existing bank transfers carry on as usual.\n\nCreate goal\nCancel\nEdit schedule"
@@ -1874,49 +1897,50 @@
     },
     {
       "file": "a-android-play-dark-08-schedule.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 440,
-      "productHeight": 782,
+      "visibleScreenRatio": 0.959375,
+      "screenWidth": 275.796875,
+      "frameless": false,
+      "productWidth": 412,
+      "productHeight": 836,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 782,
-      "productClientHeight": 782,
+      "productScrollHeight": 836,
+      "productClientHeight": 836,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [],
       "text": "Ask Penny\n\nYour money, in view\n\nChange my Boiler service from \u00a390 on 24 Nov to \u00a395 on 26 Nov.\n\nI can update this planned payment.\n\nThe Boiler service changes from \u00a390 on 24 Nov to \u00a395 on 26 Nov. It updates your plan only, not your bank payment.\n\nChange the Boiler service one-off from \u00a390 to \u00a395 on 26 Nov\n\nAdjusts what's shown as spendable around that date, nothing else changes.\n\nBefore:\n\u00a390 due 24 Nov\n\nAfter:\n\u00a395 due 26 Nov\n\nConfirm\nCancel\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "a",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049164012738853,
+        "displayRatio": 0.44918057817589574,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 440,
+        "logicalWidth": 412,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 62.833805084228516,
-          "right": 360,
-          "bottom": 574.5426063537598
+          "left": 42.09375,
+          "top": 100.44644927978516,
+          "right": 317.890625,
+          "bottom": 555.4047317504883
         },
         "nav": {
-          "left": 0,
-          "top": 581.0880737304688,
-          "right": 360,
-          "bottom": 633.4517211914062,
-          "width": 360,
-          "height": 52.3636474609375
+          "left": 42.09375,
+          "top": 560.7639770507812,
+          "right": 318.09375,
+          "bottom": 603.6377563476562,
+          "width": 276,
+          "height": 42.873779296875
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.02651407852246,
+          "cameraPaintedBottom": 24.01620304798595,
+          "cameraClearance": 12.010311030536513,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
@@ -1933,62 +1957,63 @@
     },
     {
       "file": "b-android-play-dark-01-amount.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 428,
-      "productHeight": 761,
+      "visibleScreenRatio": 0.96875,
+      "screenWidth": 278.5,
+      "frameless": false,
+      "productWidth": 400,
+      "productHeight": 811,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 761,
-      "productClientHeight": 761,
+      "productScrollHeight": 811,
+      "productClientHeight": 811,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "What this estimate counts",
-          "top": 13.999993896484375,
-          "bottom": 13.999993896484375,
-          "height": 48.00001017252604
+          "top": 13.999977248543907,
+          "bottom": 13.999977248543907,
+          "height": 47.99997199820788
         },
         {
           "label": "How we got\n\u00a3312",
-          "top": 13.999993896484375,
-          "bottom": 14.000030178493924,
-          "height": 48.00001017252604
+          "top": 14.000021001344086,
+          "bottom": 14.000021001344086,
+          "height": 48.000015751008064
         }
       ],
       "text": "Good morning, Alex\n\n17 November \u00b7 13 days to payday\n\nESTIMATED LEFT TO SPEND\n\nLooks on track\n\u00a3312\n\nCash left until Mon 30 Nov, after upcoming bills, set-asides and your buffer \u00b7 early estimate\n\nBased on your connected current accounts and the bills Sorted knows about.\n\nSPEND FROM\n\nMonzo\n\u00a3272\nStarling\n\u00a3150\n\nShowing your top 2. See them all in Your accounts.\n\nWhat this estimate counts\nHow we got\n\u00a3312\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "b",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049980283911674,
+        "displayRatio": 0.4491935483870968,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 428,
+        "logicalWidth": 400,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 64.59550476074219,
-          "right": 360,
-          "bottom": 572.6985931396484
+          "left": 40.734375,
+          "top": 99.5658187866211,
+          "right": 319.234375,
+          "bottom": 556.1994552612305
         },
         "nav": {
-          "left": 0,
-          "top": 579.4275512695312,
-          "right": 360,
-          "bottom": 633.2593383789062,
-          "width": 360,
-          "height": 53.831787109375
+          "left": 40.734375,
+          "top": 561.7794189453125,
+          "right": 319.734375,
+          "bottom": 606.41943359375,
+          "width": 279,
+          "height": 44.6400146484375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.06463195691203,
+          "cameraPaintedBottom": 24.039497307001795,
+          "cameraClearance": 12.025134649910234,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
@@ -2022,62 +2047,63 @@
     },
     {
       "file": "b-android-play-dark-02-upcoming.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 428,
-      "productHeight": 761,
+      "visibleScreenRatio": 0.96875,
+      "screenWidth": 278.5,
+      "frameless": false,
+      "productWidth": 400,
+      "productHeight": 811,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 761,
-      "productClientHeight": 761,
+      "productScrollHeight": 811,
+      "productClientHeight": 811,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "1 covered payment \u00b7 \u00a338\nShow",
-          "top": 11.499982028537326,
-          "bottom": 11.499982028537326,
-          "height": 43.999991183810764
+          "top": 11.500029751904123,
+          "bottom": 11.499985999103943,
+          "height": 44.00000350022401
         },
         {
           "label": "1 covered payment \u00b7 \u00a395\nShow",
-          "top": 11.500018310546876,
-          "bottom": 11.499982028537326,
-          "height": 43.999991183810764
+          "top": 11.500029751904123,
+          "bottom": 11.499985999103943,
+          "height": 44.00000350022401
         }
       ],
       "text": "Upcoming\n\n30 Oct to 29 Nov\n\n\u00a3321 due before payday \u00b7 \u00a3312 left after your plan and buffer\n\nUpcoming\n\nCovered payments stay folded\n\nFri 20 Nov\nNot recurring\n\nEnergy\n\nBills account\n\n\u2212\u00a3188.00\n\n\u00a3120 short\n\nMon 23 Nov\n1 covered payment \u00b7 \u00a338\nShow\nThu 26 Nov\n1 covered payment \u00b7 \u00a395\nShow\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "b",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049980283911674,
+        "displayRatio": 0.4491935483870968,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 428,
+        "logicalWidth": 400,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 64.59550476074219,
-          "right": 360,
-          "bottom": 572.6985931396484
+          "left": 40.734375,
+          "top": 99.5658187866211,
+          "right": 319.234375,
+          "bottom": 556.1994552612305
         },
         "nav": {
-          "left": 0,
-          "top": 579.4275512695312,
-          "right": 360,
-          "bottom": 633.2593383789062,
-          "width": 360,
-          "height": 53.831787109375
+          "left": 40.734375,
+          "top": 561.7794189453125,
+          "right": 319.734375,
+          "bottom": 606.41943359375,
+          "width": 279,
+          "height": 44.6400146484375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.06463195691203,
+          "cameraPaintedBottom": 24.039497307001795,
+          "cameraClearance": 12.025134649910234,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
@@ -2094,70 +2120,71 @@
     },
     {
       "file": "b-android-play-dark-03-upcoming-accounts.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 428,
-      "productHeight": 761,
+      "visibleScreenRatio": 0.96875,
+      "screenWidth": 278.5,
+      "frameless": false,
+      "productWidth": 400,
+      "productHeight": 811,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 761,
-      "productClientHeight": 761,
+      "productScrollHeight": 811,
+      "productClientHeight": 811,
       "proofImages": [],
       "balancedRows": [
         {
           "name": "other-account-fold",
-          "top": 15.500001017252604,
-          "bottom": 15.500001017252604
+          "top": 15.500020126288081,
+          "bottom": 15.499998249887993
         },
         {
           "name": "account-c22-everyday",
-          "top": 13.00000729031033,
-          "bottom": 12.00000254313151
+          "top": 13.00000700044803,
+          "bottom": 11.99999299955197
         },
         {
           "name": "account-c22-spending",
-          "top": 12.999989149305556,
-          "bottom": 11.999984402126737
+          "top": 12.999985124047939,
+          "bottom": 12.00003675235215
         },
         {
           "name": "account-c22-bills",
-          "top": 12.999989149305556,
-          "bottom": 11.999984402126737
+          "top": 12.99996324764785,
+          "bottom": 12.00003675235215
         }
       ],
       "disclosures": [],
       "text": "Upcoming\n\n30 Oct to 29 Nov\n\n\u00a3321 due before payday \u00b7 \u00a3312 left after your plan and buffer\n\nBy account\n\nPayments through Sun 29 Nov\n\n3 accounts are fine\nMonzo\nMonzo current account\n\u00a3272\nAvailable to spend\nStarling\nSpending account\n\u00a3150\nAvailable to spend\nBarclays\nBills account\nMove suggested\n\u00a30\nAvailable to spend\n\nPayments can take a day or two to appear, so a very recent one may not be counted yet.\n\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "b",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049980283911674,
+        "displayRatio": 0.4491935483870968,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 428,
+        "logicalWidth": 400,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 64.59550476074219,
-          "right": 360,
-          "bottom": 572.6985931396484
+          "left": 40.734375,
+          "top": 99.5658187866211,
+          "right": 319.234375,
+          "bottom": 556.1994552612305
         },
         "nav": {
-          "left": 0,
-          "top": 579.4275512695312,
-          "right": 360,
-          "bottom": 633.2593383789062,
-          "width": 360,
-          "height": 53.831787109375
+          "left": 40.734375,
+          "top": 561.7794189453125,
+          "right": 319.734375,
+          "bottom": 606.41943359375,
+          "width": 279,
+          "height": 44.6400146484375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.06463195691203,
+          "cameraPaintedBottom": 24.039497307001795,
+          "cameraClearance": 12.025134649910234,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
@@ -2171,19 +2198,19 @@
             "id": "c22-everyday",
             "text": "Monzo\nMonzo current account\n\u00a3272\nAvailable to spend",
             "visible": true,
-            "height": 75.00001135932075
+            "height": 75
           },
           {
             "id": "c22-spending",
             "text": "Starling\nSpending account\n\u00a3150\nAvailable to spend",
             "visible": true,
-            "height": 74.99999321831598
+            "height": 75.00002187640008
           },
           {
             "id": "c22-bills",
             "text": "Barclays\nBills account\nMove suggested\n\u00a30\nAvailable to spend",
             "visible": true,
-            "height": 96.99998881022135
+            "height": 97.000001750112
           }
         ],
         "upcomingPayments": null,
@@ -2193,56 +2220,57 @@
     },
     {
       "file": "b-android-play-dark-04-cover.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 428,
-      "productHeight": 761,
+      "visibleScreenRatio": 0.96875,
+      "screenWidth": 278.5,
+      "frameless": false,
+      "productWidth": 400,
+      "productHeight": 811,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 761,
-      "productClientHeight": 761,
+      "productScrollHeight": 811,
+      "productClientHeight": 811,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "How \u00a3120 is made up",
-          "top": 12.999989149305556,
-          "bottom": 12.999989149305556,
-          "height": 43.999991183810764
+          "top": 13.00000700044803,
+          "bottom": 13.00000700044803,
+          "height": 44.00000350022401
         }
       ],
       "text": "Good morning, Alex\n\nYour money, in view\n\nCOVER PLAN\n\nA move that would cover this\n\nSuggested move\n\n\u00a3120\n\nPayment due 20 Nov\n\nFROM\n\nMonzo current account\n\nTO\n\nBills account\n\nHow \u00a3120 is made up\n\nEnergy\n\nPayment due 20 Nov\n\n\u00a3188\n\nClears the payment; the source still covers its own bills.\n\nReview the move\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "b",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049980283911674,
+        "displayRatio": 0.4491935483870968,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 428,
+        "logicalWidth": 400,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 64.59550476074219,
-          "right": 360,
-          "bottom": 572.6985931396484
+          "left": 40.734375,
+          "top": 99.5658187866211,
+          "right": 319.234375,
+          "bottom": 556.1994552612305
         },
         "nav": {
-          "left": 0,
-          "top": 579.4275512695312,
-          "right": 360,
-          "bottom": 633.2593383789062,
-          "width": 360,
-          "height": 53.831787109375
+          "left": 40.734375,
+          "top": 561.7794189453125,
+          "right": 319.734375,
+          "bottom": 606.41943359375,
+          "width": 279,
+          "height": 44.6400146484375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.06463195691203,
+          "cameraPaintedBottom": 24.039497307001795,
+          "cameraClearance": 12.025134649910234,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
@@ -2259,56 +2287,57 @@
     },
     {
       "file": "b-android-play-dark-05-spend.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 428,
-      "productHeight": 761,
+      "visibleScreenRatio": 0.96875,
+      "screenWidth": 278.5,
+      "frameless": false,
+      "productWidth": 400,
+      "productHeight": 811,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 761,
-      "productClientHeight": 761,
+      "productScrollHeight": 811,
+      "productClientHeight": 811,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "How Out adds up",
-          "top": 13.999993896484375,
-          "bottom": 13.999993896484375,
-          "height": 43.999991183810764
+          "top": 13.999977248543907,
+          "bottom": 14.000021001344086,
+          "height": 44.00000350022401
         }
       ],
       "text": "Spend\n\nDay 19 of 31\n\n30 Oct to 29 Nov\nOUT THIS PAY PERIOD\nAbove usual\n\u00a3860.00\n\nDay 19 of 31\n\n\u00a3120.00 above usual pace by day 19.\n\nUsual: \u00a3740.00.\n\nIN\n\u00a31,800.00\nMOVED SEPARATELY\n\u00a3400.00\nHow Out adds up\nCHANGES\nNEEDS A LOOK\n\u00a3120\nSPENDING\n\u00a3860\nCHARTS\n1 shown\n\nPAY ARRIVED \u00b7 30 OCT\n\n\u00a31,800 recorded coming in\n\nTODAY \u00b7 DAY 19\n\nCompared with a usual month\n\nBy day 19 you usually spend about \u00a3740. We work this out from your last 3 months.\n\nMore than usual on Eating Out\n+\u00a3120.00\nSame as usual on everything else\n\u00a30.00\nMore than usual in total\n+\u00a3120.00\n\nThis is what's left after the categories above.\n\nBIGGEST IMPACT THIS PERIOD\n\nEating Out\n\n4 payments \u00b7 day 19\n\n\u00a3240\n2\u00d7 usual\nusual updating\n\nAbout twice what you usually spend by day 19.\n\nBiggest payments: Brixton Kitchen \u00a392, Canal Caf\u00e9 \u00a358, Market Lunch \u00a348.\n\nSee the 4 payments\n\nIs this a one-off, or will it happen again?\n\nOne-off\nKeep my usual\nIt'll happen again\nUpdate my usual\nThe rest of your spending\n\n4 quieter categories.\n\n\u00a3620\n\nGroceries\n\n5 payments\n\n\u00a3220\n\nBills\n\n2 payments\n\n\u00a3180\n\nTransport\n\n6 payments\n\n\u00a3120\nShow all 4\nMoney moved on a separate route\n\nThis is kept outside Out.\n\nMoney you moved \u00b7 \u00a3400, not counted in spending\n\nYour charts\n\nYour spending pace tracks this period's running total against your usual. Add more charts, drag the handle to reorder, or pin one chart to Home.\n\nSpending pace\n\nDay 19: \u00a3860 so far \u00b7 \u00a3120 more than usual\n\nDay 1\nDay 9\nDay 19\n\u00a30\n\u00a3500\n\u00a31,000\nAdd chart\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "b",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049980283911674,
+        "displayRatio": 0.4491935483870968,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 428,
+        "logicalWidth": 400,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 0,
-          "right": 360,
-          "bottom": 572.6986083984375
+          "left": 40.734375,
+          "top": 46,
+          "right": 319.234375,
+          "bottom": 556.199462890625
         },
         "nav": {
-          "left": 0,
-          "top": 579.4275512695312,
-          "right": 360,
-          "bottom": 633.2593383789062,
-          "width": 360,
-          "height": 53.831787109375
+          "left": 40.734375,
+          "top": 561.7794189453125,
+          "right": 319.734375,
+          "bottom": 606.41943359375,
+          "width": 279,
+          "height": 44.6400146484375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.06463195691203,
+          "cameraPaintedBottom": 24.039497307001795,
+          "cameraClearance": 12.025134649910234,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
@@ -2330,56 +2359,57 @@
           "railPresent": true,
           "railWidth": "1px",
           "railColour": "lab(35.5623 -1.74978 -15.4316)",
-          "railVisibleHeight": 141.37502712673611,
+          "railVisibleHeight": 191.96877975190412,
           "heroText": "OUT THIS PAY PERIOD\nAbove usual\n\u00a3860.00\n\nDay 19 of 31\n\n\u00a3120.00 above usual pace by day 19.\n\nUsual: \u00a3740.00.\n\nIN\n\u00a31,800.00\nMOVED SEPARATELY\n\u00a3400.00\nHow Out adds up"
         }
       }
     },
     {
       "file": "b-android-play-dark-06-aside.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 428,
-      "productHeight": 761,
+      "visibleScreenRatio": 0.96875,
+      "screenWidth": 278.5,
+      "frameless": false,
+      "productWidth": 400,
+      "productHeight": 811,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 761,
-      "productClientHeight": 761,
+      "productScrollHeight": 811,
+      "productClientHeight": 811,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [],
       "text": "Ask Penny\n\nYour money, in view\n\nPlan a \u00a3120 one-off payment for my car service on 12 December. Pay from my Monzo current account.\n\nI can add your Car service payment to the plan.\n\nIt is due on 12 December in your next pay period, from your Monzo current account. No bank payment is made, and this pay period stays unchanged.\n\nPlan a \u00a3120 one-off payment for Car service on 12 December\n\nReduces what's shown as spendable from that date onward.\n\nBefore:\nNo Car service payment planned\n\nAfter:\n\u00a3120 due 12 Dec \u00b7 Monzo current account\n\nConfirm\nCancel\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "b",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049980283911674,
+        "displayRatio": 0.4491935483870968,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 428,
+        "logicalWidth": 400,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 64.59550476074219,
-          "right": 360,
-          "bottom": 572.6985931396484
+          "left": 40.734375,
+          "top": 99.5658187866211,
+          "right": 319.234375,
+          "bottom": 556.1994552612305
         },
         "nav": {
-          "left": 0,
-          "top": 579.4275512695312,
-          "right": 360,
-          "bottom": 633.2593383789062,
-          "width": 360,
-          "height": 53.831787109375
+          "left": 40.734375,
+          "top": 561.7794189453125,
+          "right": 319.734375,
+          "bottom": 606.41943359375,
+          "width": 279,
+          "height": 44.6400146484375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.06463195691203,
+          "cameraPaintedBottom": 24.039497307001795,
+          "cameraClearance": 12.025134649910234,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
@@ -2399,18 +2429,18 @@
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 44.00002746582032,
-              "width": 277.99999542236327,
-              "clearance": 144.95308634440104
+              "height": 44.00000350022401,
+              "width": 250,
+              "clearance": 174.4218504984319
             },
             {
               "label": "Cancel",
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 44.00002746582032,
-              "width": 75.9999979654948,
-              "clearance": 144.95308634440104
+              "height": 44.00000350022401,
+              "width": 75.99997024809588,
+              "clearance": 174.4218504984319
             }
           ]
         },
@@ -2419,56 +2449,57 @@
     },
     {
       "file": "b-android-play-dark-07-goal.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 428,
-      "productHeight": 761,
+      "visibleScreenRatio": 0.96875,
+      "screenWidth": 278.5,
+      "frameless": false,
+      "productWidth": 400,
+      "productHeight": 811,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 761,
-      "productClientHeight": 761,
+      "productScrollHeight": 811,
+      "productClientHeight": 811,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [
         {
           "label": "See full schedule",
-          "top": 14.999998643663195,
-          "bottom": 16.000003390842014,
-          "height": 47.99997389051649
+          "top": 14.999991249439963,
+          "bottom": 16.00000525033602,
+          "height": 48.000015751008064
         }
       ],
       "text": "Ask Penny\n\nYour money, in view\n\nCar insurance\n\nGOAL TOTAL\n\n\u00a3600.00\n\nBy 27 Feb 2027\n\n\u00a3200, \u00a3200, \u00a3200, one a pay period from 30 Nov 2026\n\nStarts 30 Nov 2026\n\nThis pay period\n\n30 Oct 2026 to 29 Nov 2026\n\n\u00a30.00\n\nPlanned\n\nSee full schedule\n\nMoney comes from\nMonzo current account\nChange\n\nNothing moves until you move it. Sorted tracks the plan; existing bank transfers carry on as usual.\n\nCreate goal\nCancel\nEdit schedule\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "b",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049980283911674,
+        "displayRatio": 0.4491935483870968,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 428,
+        "logicalWidth": 400,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 64.59550476074219,
-          "right": 360,
-          "bottom": 572.6985931396484
+          "left": 40.734375,
+          "top": 99.5658187866211,
+          "right": 319.234375,
+          "bottom": 556.1994552612305
         },
         "nav": {
-          "left": 0,
-          "top": 579.4275512695312,
-          "right": 360,
-          "bottom": 633.2593383789062,
-          "width": 360,
-          "height": 53.831787109375
+          "left": 40.734375,
+          "top": 561.7794189453125,
+          "right": 319.734375,
+          "bottom": 606.41943359375,
+          "width": 279,
+          "height": 44.6400146484375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.06463195691203,
+          "cameraPaintedBottom": 24.039497307001795,
+          "cameraClearance": 12.025134649910234,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
@@ -2483,27 +2514,27 @@
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 43.999991183810764,
-              "width": 277.99999542236327,
-              "clearance": 98.07810872395834
+              "height": 43.99995974742384,
+              "width": 250,
+              "clearance": 124.67185399865592
             },
             {
               "label": "Cancel",
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 43.999991183810764,
-              "width": 75.9999979654948,
-              "clearance": 98.07810872395834
+              "height": 43.99995974742384,
+              "width": 75.99997024809588,
+              "clearance": 124.67185399865592
             },
             {
               "label": "Edit schedule",
               "fullyVisible": true,
               "textVisible": true,
               "textInsideButton": true,
-              "height": 43.999991183810764,
-              "width": 361.9999769422743,
-              "clearance": 38.078114149305556
+              "height": 43.99995974742384,
+              "width": 333.99997287326386,
+              "clearance": 64.67188900089606
             }
           ],
           "text": "Car insurance\n\nGOAL TOTAL\n\n\u00a3600.00\n\nBy 27 Feb 2027\n\n\u00a3200, \u00a3200, \u00a3200, one a pay period from 30 Nov 2026\n\nStarts 30 Nov 2026\n\nThis pay period\n\n30 Oct 2026 to 29 Nov 2026\n\n\u00a30.00\n\nPlanned\n\nSee full schedule\n\nMoney comes from\nMonzo current account\nChange\n\nNothing moves until you move it. Sorted tracks the plan; existing bank transfers carry on as usual.\n\nCreate goal\nCancel\nEdit schedule"
@@ -2517,49 +2548,50 @@
     },
     {
       "file": "b-android-play-dark-08-schedule.png",
-      "visibleScreenRatio": 1,
-      "screenWidth": 360,
-      "frameless": true,
-      "productWidth": 428,
-      "productHeight": 761,
+      "visibleScreenRatio": 0.96875,
+      "screenWidth": 278.5,
+      "frameless": false,
+      "productWidth": 400,
+      "productHeight": 811,
       "copyGap": null,
       "fullPhoneContained": true,
-      "productScrollHeight": 761,
-      "productClientHeight": 761,
+      "productScrollHeight": 811,
+      "productClientHeight": 811,
       "proofImages": [],
       "balancedRows": [],
       "disclosures": [],
       "text": "Ask Penny\n\nYour money, in view\n\nChange my Boiler service from \u00a390 on 24 Nov to \u00a395 on 26 Nov.\n\nI can update this planned payment.\n\nThe Boiler service changes from \u00a390 on 24 Nov to \u00a395 on 26 Nov. It updates your plan only, not your bank payment.\n\nChange the Boiler service one-off from \u00a390 to \u00a395 on 26 Nov\n\nAdjusts what's shown as spendable around that date, nothing else changes.\n\nBefore:\n\u00a390 due 24 Nov\n\nAfter:\n\u00a395 due 26 Nov\n\nConfirm\nCancel\nHome\nSpend\nUpcoming\nPlanning",
       "fidelity": {
-        "frameless": true,
+        "frameless": false,
         "variant": "b",
-        "bodyRatio": 0.5625,
-        "displayRatio": 0.5625,
+        "phoneContained": true,
+        "bodyRatio": 0.47049980283911674,
+        "displayRatio": 0.4491935483870968,
         "screenInsidePhone": true,
         "uniformScale": true,
-        "logicalWidth": 428,
+        "logicalWidth": 400,
         "contentScrollTop": 0,
         "clip": {
-          "left": 0,
-          "top": 64.59550476074219,
-          "right": 360,
-          "bottom": 572.6985931396484
+          "left": 40.734375,
+          "top": 99.5658187866211,
+          "right": 319.234375,
+          "bottom": 556.1994552612305
         },
         "nav": {
-          "left": 0,
-          "top": 579.4275512695312,
-          "right": 360,
-          "bottom": 633.2593383789062,
-          "width": 360,
-          "height": 53.831787109375
+          "left": 40.734375,
+          "top": 561.7794189453125,
+          "right": 319.734375,
+          "bottom": 606.41943359375,
+          "width": 279,
+          "height": 44.6400146484375
         },
         "safeArea": {
-          "paddingTop": 0,
-          "paddingBottom": 0,
-          "productTop": 0,
-          "cameraPaintedBottom": null,
-          "cameraClearance": null,
-          "cameraInsideScreen": null,
+          "paddingTop": 36,
+          "paddingBottom": 18,
+          "productTop": 36.06463195691203,
+          "cameraPaintedBottom": 24.039497307001795,
+          "cameraClearance": 12.025134649910234,
+          "cameraInsideScreen": true,
           "background": "rgb(15, 23, 42)",
           "theme": "dark"
         },
