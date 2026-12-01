@@ -1393,7 +1393,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
   - note (2026-12-01, claude): Frames 01 and 02 recaptured 2026-12-01 from current components (F32 line, F30 Claude/ChatGPT list), README updated, fixture deleted. Audit passed.
   - note (2026-12-01, claude): Kevin 2026-12-01: wants the up-to-date consent screen in the Finexer pack, raised to p2. Replace frames 01 and 02 in place (same filenames) so the pack README links stay valid.
 - [ ] **F35. Reword the consent screen's 'Before you share' provider warning and the matching Privacy and Terms lines so they no longer say the assistant 'has not been assessed by Sorted': Sorted checks which assistants can connect but does not control their data practices, and Finexer has not assessed them; then recapture pack frame 01** [owner: claude] [priority: p2]
-- [ ] **F36. Add Perplexity to the MCP allowlist once a real UAT test registration confirms its redirect URI, with a full review record, and name it in the Privacy, Terms and Settings assistant lists (Kevin 2026-12-01)** [owner: claude]
+- [ ] **F36. Add Perplexity to the MCP allowlist once a real UAT test registration confirms its redirect URI, with a full review record, and name it in the Privacy, Terms and Settings assistant lists (Kevin 2026-12-01)** [owner: claude] [priority: p2]
 
 ## G. Design and copy follow-ups
 
