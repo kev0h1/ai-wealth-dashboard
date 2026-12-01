@@ -1403,6 +1403,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
 - [ ] **F37. Stop accepting a user's own session bearer at /mcp so only assistant OAuth access tokens reach the connector (F26-I3), required before the connector is enabled in production** [owner: claude] [priority: p2] [state: review: feature-F37-stop-accepting-a-user]
   - note (2026-12-01, claude): Kevin 2026-12-01. F26's retest (docs/security/pentest-runs/F26-2026-11-26/report-for-finexer.md, I3) found a user's own session bearer is accepted at /mcp with all three v1 scopes. Remove that path, keep per-user limits, and make sure F24's allowlist and the activity log apply to every /mcp request. If support or testing needs direct access, use the owner-only inspection from H164 instead. Tests: a session bearer gets 401 at /mcp; OAuth tokens from allowlisted clients still work. Update SECURITY.md section 3b and the F29 evidence. Related: F26, F24, F29, H164.
   - note (2026-12-01, claude): Shipped: /mcp takes only allowlisted OAuth access tokens; session, demo, bot, docs tokens get a bare 401 on every method (middleware plus resolve_mcp_principal); F22/F24/F31 and activity log intact; tests in test_f37_mcp_oauth_only.py. SECURITY.md 1.21 and F26 report (F29 evidence) updated, PDFs regenerated. Audit passed.
+  - note (2026-12-01, claude): Conflict fixed: merged origin/main (F35), PDFs and manifest regenerated, SECURITY.md 1.21 kept. finish passed (g474 flake rerun once). Back in review.
 
 ## G. Design and copy follow-ups
 
