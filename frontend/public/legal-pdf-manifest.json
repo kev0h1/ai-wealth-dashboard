@@ -36,7 +36,7 @@
     {
       "pdf": "SECURITY.pdf",
       "source": "SECURITY.md",
-      "source_sha256": "d8e96fefeabc25a28cc351a1a81405f679964e81a3102b7df32e673a7b4be285",
+      "source_sha256": "b98723a2f322c7c4e0887d3894ef3e2b8903fca34b2ef2aff7548bcfd4665972",
       "exported": "2026-12-01",
       "pages": 17,
       "mcp_connector": "full-text"

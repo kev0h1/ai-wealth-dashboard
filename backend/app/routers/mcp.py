@@ -17,8 +17,12 @@ one JSON-RPC 2.0 request or a batch (a JSON array of them); `GET /mcp` is
 405 (v1 never opens a server-initiated stream); `DELETE /mcp` is 204 (this
 server is stateless, no `Mcp-Session-Id` to tear down).
 
-Auth: the SAME bearer the rest of the app uses (`app.core.auth.current_user`,
-a real session token), resolved once per request by `resolve_mcp_principal`.
+Auth: F37 (F26-I3): ONLY an OAuth access token (`sorted_at_...`) minted
+for an allowlisted assistant (F24) reaches `/mcp`, resolved once per request
+by `resolve_mcp_principal`. A user's own session bearer, a demo/bot token or
+a docs-scoped token gets a bare 401 that does not say why. Direct access for
+support or testing is the owner-only inspection (H164), never this endpoint.
+(`/mcp/audit` below is a separate route and still takes the user's session.)
 A28 (2026-09-14): a bot/service credential (`app.core.bot_credentials`) can
 never reach `/mcp` or `/mcp/audit` — neither is in `ROUTE_SCOPES`, since
 both act as "the caller's own account" (tool calls attributed to `uid`,
@@ -28,8 +32,7 @@ before this router's body ever runs. F2 (OAuth 2.1 authorisation server, not sta
 will swap in real per-token scopes from a different principal source; every
 other function in this module already takes a `principal` dict rather than
 re-deriving it, so that swap should not have to touch anything below
-`resolve_mcp_principal` itself. A v1 session-bearer principal is granted all
-three scopes and reports `client: "session"`.
+`resolve_mcp_principal` itself.
 """
 import base64
 import hashlib
@@ -192,9 +195,9 @@ _daily_local_hits: dict[str, int] = defaultdict(int)
 def _mcp_principal_key(principal: dict) -> str:
     """Rate-limit bucket key for a principal. F31 (F26-I2): an OAuth
     principal is keyed by client_id AND uid together, so users who share one
-    assistant (one client_id) each get their own allowance; a session
-    principal is keyed by uid alone. client_ids are urlsafe base64, which
-    never contains ":", so the two shapes cannot collide."""
+    assistant (one client_id) each get their own allowance. F37: every
+    principal is an OAuth one now; the fallbacks only keep a malformed
+    principal from raising."""
     uid = principal.get("uid")
     client_id = principal.get("client_id")
     if client_id and uid:
@@ -326,18 +329,15 @@ class McpError(Exception):
 
 
 async def resolve_mcp_principal(request: Request) -> dict:
-    """F2: a `sorted_at_...` bearer is an OAuth access token minted by
-    `app.routers.oauth`'s token endpoint — looked up by its SHA-256 hash
-    (tokens are never stored raw), checked for kind/revocation/expiry, and
-    resolved to the real per-token client and its token-scoped subset of
-    `V1_SCOPES`. Anything else falls back to the original v1 path: the same
-    session bearer every other route validates via `current_user`, granted
-    all three scopes and reporting `client: "session"` (the F3 stopgap for
-    a connector with no OAuth flow yet — DEPLOY.md's "MCP connector"
-    section covers that path). Both branches raise on failure exactly the
-    way `current_user` used to: as an `HTTPException` that FastAPI turns
-    into the response before this router's body runs further, so callers
-    of this function never need their own try/except around it.
+    """F2/F37: the only accepted credential is a `sorted_at_...` bearer, an
+    OAuth access token minted by `app.routers.oauth`'s token endpoint —
+    looked up by its SHA-256 hash (tokens are never stored raw), checked for
+    kind/revocation/expiry and the F24 client allowlist, and resolved to the
+    real per-token client and its token-scoped subset of `V1_SCOPES`.
+    Anything else (a session bearer, demo, bot or docs token, no header) is
+    a bare 401 with the same body as the middleware's, so the response does
+    not reveal that a credential was otherwise valid (F37). Failures raise
+    `HTTPException`, so callers never need their own try/except.
 
     A84 rework: an OAuth access token's own `revoked_at` only ever gets
     set by the OAuth flows themselves (rotation, /revoke, connection
@@ -352,50 +352,50 @@ async def resolve_mcp_principal(request: Request) -> dict:
     auth = request.headers.get("Authorization", "")
     token = auth[7:] if auth.startswith("Bearer ") else ""
 
-    if token.startswith("sorted_at_"):
-        token_hash = hashlib.sha256(token.encode()).hexdigest()
-        doc = await oauth_tokens_col.find_one({"_id": token_hash})
-        now = datetime.now(timezone.utc)
-        if (
-            not doc or doc.get("kind") != "access" or doc.get("revoked_at")
-            or as_utc(doc.get("expires_at")) is None or as_utc(doc["expires_at"]) <= now
-        ):
-            raise HTTPException(
-                401, "Invalid, revoked or expired access token",
-                headers={"WWW-Authenticate": MCP_WWW_AUTHENTICATE},
-            )
-        try:
-            # E12: an owner-revoked allow-list entry also ends MCP access.
-            revoked = await is_revoked(doc["uid"], doc["created_at"]) or await is_access_revoked(doc["uid"])
-        except Exception:
-            raise HTTPException(503, "Session check unavailable")
-        if revoked:
-            raise HTTPException(
-                401, "Invalid, revoked or expired access token",
-                headers={"WWW-Authenticate": MCP_WWW_AUTHENTICATE},
-            )
-        # F24: a token minted for a client that is no longer on the allowlist
-        # (or never was, if it predates F24) stops working at once.
-        if not await verified_client_for_id(doc["client_id"]):
-            raise HTTPException(
-                401, "This assistant is not on Sorted's list of assessed assistants",
-                headers={"WWW-Authenticate": MCP_WWW_AUTHENTICATE},
-            )
-        # Best-effort freshness stamp for the connections list's
-        # "last used" column — never allowed to fail the actual call.
-        try:
-            await oauth_tokens_col.update_one({"_id": token_hash}, {"$set": {"last_used_at": now}})
-        except Exception:
-            logger.exception("mcp: failed to stamp last_used_at for an OAuth access token")
-        return {
-            "uid": doc["uid"],
-            "client": doc.get("client_name") or doc["client_id"],
-            "scopes": set(doc.get("scopes") or []),
-            "client_id": doc["client_id"],
-        }
+    if not token.startswith("sorted_at_"):
+        raise HTTPException(401, "Not authenticated", headers={"WWW-Authenticate": MCP_WWW_AUTHENTICATE})
 
-    user = await current_user(request)
-    return {"uid": user.get("email"), "client": "session", "scopes": set(V1_SCOPES)}
+    token_hash = hashlib.sha256(token.encode()).hexdigest()
+    doc = await oauth_tokens_col.find_one({"_id": token_hash})
+    now = datetime.now(timezone.utc)
+    if (
+        not doc or doc.get("kind") != "access" or doc.get("revoked_at")
+        or as_utc(doc.get("expires_at")) is None or as_utc(doc["expires_at"]) <= now
+    ):
+        raise HTTPException(
+            401, "Invalid, revoked or expired access token",
+            headers={"WWW-Authenticate": MCP_WWW_AUTHENTICATE},
+        )
+    try:
+        # E12: an owner-revoked allow-list entry also ends MCP access.
+        revoked = await is_revoked(doc["uid"], doc["created_at"]) or await is_access_revoked(doc["uid"])
+    except Exception:
+        raise HTTPException(503, "Session check unavailable")
+    if revoked:
+        raise HTTPException(
+            401, "Invalid, revoked or expired access token",
+            headers={"WWW-Authenticate": MCP_WWW_AUTHENTICATE},
+        )
+    # F24: a token minted for a client that is no longer on the allowlist
+    # (or never was, if it predates F24) stops working at once.
+    if not await verified_client_for_id(doc["client_id"]):
+        raise HTTPException(
+            401, "This assistant is not on Sorted's list of assessed assistants",
+            headers={"WWW-Authenticate": MCP_WWW_AUTHENTICATE},
+        )
+    # Best-effort freshness stamp for the connections list's
+    # "last used" column — never allowed to fail the actual call.
+    try:
+        await oauth_tokens_col.update_one({"_id": token_hash}, {"$set": {"last_used_at": now}})
+    except Exception:
+        logger.exception("mcp: failed to stamp last_used_at for an OAuth access token")
+    return {
+        "uid": doc["uid"],
+        "client": doc.get("client_name") or doc["client_id"],
+        "scopes": set(doc.get("scopes") or []),
+        "client_id": doc["client_id"],
+    }
+
 
 
 def _mcp_tool_list(scopes=None) -> list[dict]:
@@ -489,10 +489,8 @@ async def _write_audit(
     try:
         await mcp_calls_col.insert_one({
             "user_id": principal.get("uid"),
-            "client": principal.get("client", "session"),
-            # F2: the OAuth client_id behind `client`'s display name, None
-            # for the F3 session-bearer stopgap (there is no client to
-            # attribute). Lets a future audit view group calls by actual
+            "client": principal.get("client", "unknown"),
+            # F2: the OAuth client_id behind `client`'s display name. Lets a future audit view group calls by actual
             # connector even if two connectors share a display name.
             "client_id": principal.get("client_id"),
             "tool": tool,
@@ -728,14 +726,19 @@ async def mcp_post(request: Request):
     return JSONResponse(responses[0])
 
 
-@router.get("/mcp")
+async def _require_mcp_principal(request: Request) -> dict:
+    """F37: GET/DELETE /mcp run the same credential and allowlist check as POST."""
+    return await resolve_mcp_principal(request)
+
+
+@router.get("/mcp", dependencies=[Depends(_require_mcp_principal)])
 async def mcp_get():
     """No server-initiated stream in v1. Streamable HTTP callers that GET
     to open one get a plain 405 rather than a hung connection."""
     return Response(status_code=405)
 
 
-@router.delete("/mcp")
+@router.delete("/mcp", dependencies=[Depends(_require_mcp_principal)])
 async def mcp_delete():
     """Stateless server: there is no `Mcp-Session-Id` to tear down, so a
     DELETE always succeeds with no body."""
@@ -804,7 +807,7 @@ async def get_mcp_audit(
     page, or `null` once the caller has reached the oldest row for the
     current filter scope. `client` (optional) narrows to audit rows whose
     stored `client` field (see `_write_audit`; the connector's display name,
-    or "session" for the F3 session-bearer stopgap) exactly matches.
+    or "session" on rows written before F37 removed the session-bearer path) exactly matches.
 
     `clients`: the distinct `client` values across this user's whole audit
     log (not narrowed by `month` or `client` themselves, so the full-log
@@ -814,10 +817,8 @@ async def get_mcp_audit(
 
     F7: also returns a `limits` block (burst/minute, daily soft cap, and the
     monthly allowance with used counts) so F9 can surface the caps
-    themselves, not just the call log. This is always the session-bearer's
-    own view (`current_user`), so the daily-cap peek is keyed by uid, same
-    as `check_mcp_principal_limit` would key it for a session-bearer
-    principal (no client_id to prefer)."""
+    themselves, not just the call log. This is the signed-in user's own view
+    (`current_user`), so the daily-cap peek is keyed by uid."""
     uid = user.get("email")
 
     query: dict = {"user_id": uid}

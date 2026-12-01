@@ -28,7 +28,7 @@ const PAGE_SIZE = 20;
 type LoadState = "loading" | "ready" | "error";
 
 // F20: `client: "session"` is backend/app/routers/mcp.py's F3 session-bearer
-// stopgap — Kevin's own signed-in app reading his data through the same
+// stopgap, removed by F37 (2026-12-01); only rows written before then carry it — Kevin's own signed-in app reading his data through the same
 // tool dispatch a real MCP client uses (see resolve_mcp_principal's own
 // comment). It is a real, read-only access and stays in the log (an audit
 // log that quietly dropped some of its own reads would be worse than one
