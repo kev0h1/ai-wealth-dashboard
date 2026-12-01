@@ -1406,6 +1406,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
   - note (2026-12-01, claude): Conflict fixed: merged origin/main (F35), PDFs and manifest regenerated, SECURITY.md 1.21 kept. finish passed (g474 flake rerun once). Back in review.
 - [ ] **F38. Update the F26 retest report for Finexer with the fix status of F26-L1 and F26-I2 (F31) and F26-I1 (F32), as F37 did for I3, and export it as report-for-finexer.pdf beside the markdown** [owner: claude] [priority: p1] [state: in-progress] [branch: feature-F38-update-the-f26-retest] [unblocks: Q4]
   - note (2026-12-01, claude): Kevin 2026-12-01: attaching the report to the Finexer Q4 reply as a PDF. docs/security/pentest-runs/F26-2026-11-26/report-for-finexer.md section 5 still says L1 'Not fixed in this item' and gives I1/I2 as suggestions; append a dated 'Fixed' line to each, citing F31 (merged 2026-11-29) and F32 (merged 2026-11-27) and the tests that cover them, in the same style as the I3 line added by F37, and update the summary paragraph so it no longer implies L1 is open. Do not alter the original test results. Export a clean A4 PDF (report-for-finexer.pdf, same folder) with readable tables, check it renders, and commit both. No em dashes, British English. Related: F26, F29, F31, F32, F37.
+- [ ] **F39. Add Kevin's real Claude captures to the Finexer MCP pack (frames/real/): A with his email cropped, B as captured, and C (two screens) with every money figure blurred, then update the pack README** [owner: claude]
 
 ## G. Design and copy follow-ups
 
