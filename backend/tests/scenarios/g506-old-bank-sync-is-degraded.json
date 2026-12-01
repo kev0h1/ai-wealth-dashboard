@@ -1,0 +1,56 @@
+{
+ "name": "A fresh balance read over a bank sync 14 hours old makes Left to spend degraded (G506)",
+ "today": "2026-12-01",
+ "pay_period_config": {
+  "type": "last_friday"
+ },
+ "confirmed_income_streams": [],
+ "accounts": [
+  {
+   "_id": "acc-a",
+   "name": "Starling Current",
+   "provider": "x",
+   "type": "BANK",
+   "subtype": "TRANSACTION",
+   "balance": 400.0,
+   "currency": "GBP",
+   "status": "connected",
+   "include_in_safe_to_spend": true,
+   "balance_as_of": "2026-12-01T08:30:00Z",
+   "bank_synced_to": "2026-11-30T19:00:00Z"
+  }
+ ],
+ "manual_accounts": [],
+ "cashflow_cache": {
+  "recurring_spend": [
+   {
+    "key": "ELECTRIC",
+    "avg_amount": 50.0,
+    "avg_interval": 30,
+    "next_date": "2026-12-03",
+    "account_id": "acc-a",
+    "account_name": "Starling Current",
+    "account_bank": "x",
+    "account_balance": 400.0,
+    "is_credit_card": false,
+    "category": "Bills"
+   }
+  ],
+  "recurring_income": [],
+  "bnpl_commitments": [],
+  "avg_daily_spend": 0
+ },
+ "transactions": [],
+ "commitments": [],
+ "allocations": [],
+ "card_terms": [],
+ "expected": {
+  "left_to_spend": 0.0,
+  "calculation_status": "degraded",
+  "stale_accounts": {
+   "acc-a": "bank_sync_old"
+  },
+  "at_risk_count": 0,
+  "notes": "G506: balance_as_of is only 30 minutes old but bank_synced_to is 19:00 UTC on 30 Nov, 14 hours before 09:00 UTC on 1 Dec. The older timestamp wins, so the account is stale (reason bank_sync_old): a fresh read cannot hide a bank that has not refreshed. Today is Tue 1 Dec 2026 at 09:00 London. The only account holds 400 and one electricity bill of 50 falls on Thu 3 Dec, before payday, so the pooled low point is 400 - 50 = 350 and nothing else is reserved (no buffer, plans or set-asides). Degraded clamps 350 to min(350, 0) = 0."
+ }
+}

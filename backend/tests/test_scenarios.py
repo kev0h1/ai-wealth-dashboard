@@ -229,6 +229,8 @@ async def _seed(spec: dict, uid: str) -> None:
     for acc in spec.get("accounts", []):
         if isinstance(acc.get("looks_paid", {}).get("detected_at"), str):  # G504: ISO instant in the fixture
             acc = {**acc, "looks_paid": {**acc["looks_paid"], "detected_at": datetime.fromisoformat(acc["looks_paid"]["detected_at"])}}
+        # G506: ISO instants in the fixture become stored datetimes (naive UTC, as Mongo hands them back).
+        acc = {**acc, **{k: datetime.fromisoformat(acc[k].replace("Z", "")) for k in ("balance_as_of", "bank_synced_to") if isinstance(acc.get(k), str)}}
         await col.accounts_col.insert_one({"user_id": uid, **acc})
     for acc in spec.get("manual_accounts", []):
         await col.manual_accounts_col.insert_one({"user_id": uid, **acc})
@@ -278,11 +280,15 @@ async def _compute(spec: dict, uid: str) -> dict:
         "today": today_d.isoformat(),
         "days_to_payday": (next_pay - today_d).days,
         "period": {"start": pstart.isoformat(), "end": pend.isoformat()},
-        "safe_to_spend": {k: sts.get(k) for k in (
-            "safe_to_spend", "safe_to_spend_cash",
-            "commitments_reserved", "allocations_reserved", "calculation_status",
-            "lowest_projected_balance", "left_to_spend_lines",
-        )},
+        "safe_to_spend": {
+            **{k: sts.get(k) for k in (
+                "safe_to_spend", "safe_to_spend_cash",
+                "commitments_reserved", "allocations_reserved", "calculation_status",
+                "lowest_projected_balance", "left_to_spend_lines",
+            )},
+            # G506: only when present, so every other snapshot stays byte for byte as it was.
+            **{k: sts[k] for k in ("unavailable_components", "stale_accounts") if sts.get(k)},
+        },
         "at_risk_count": at_risk["count"],
         "cashflow": {
             **{k: resp.get(k, []) for k in (
@@ -406,6 +412,12 @@ def _check_expected(snap: dict, spec: dict) -> None:
     chk = _Checker(spec)
     chk.check("left_to_spend", _r2(snap["safe_to_spend"]["safe_to_spend"]), _r2(exp["left_to_spend"]))
     assert snap["at_risk_count"] == exp["at_risk_count"], f"{where} at_risk_count"
+    # G506: the calculation status and the stale accounts, only when the fixture states them.
+    if "calculation_status" in exp:
+        assert snap["safe_to_spend"]["calculation_status"] == exp["calculation_status"], f"{where} calculation_status"
+    if "stale_accounts" in exp:
+        got = {a["id"]: a["reason"] for a in snap["safe_to_spend"].get("stale_accounts", [])}
+        assert got == exp["stale_accounts"], f"{where} stale_accounts {got}"
     if "spendable_balance" in exp:
         chk.check("spendable_balance", _r2(snap["cashflow"]["spendable_balance"]), _r2(exp["spendable_balance"]))
     if "plans_reserved" in exp:

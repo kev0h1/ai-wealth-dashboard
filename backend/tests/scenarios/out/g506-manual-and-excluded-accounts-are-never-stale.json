@@ -1,0 +1,171 @@
+{
+  "account_eligibility": {
+    "acc-a": {
+      "after_payments": 350.0,
+      "after_payments_and_money_in": 350.0,
+      "after_payments_and_plans": 350.0,
+      "estimated": false,
+      "headroom": 340.0,
+      "is_current_account": true,
+      "low_point": 350.0,
+      "low_point_and_plans": 350.0,
+      "plans_reserved": 0.0,
+      "short": false,
+      "spend_from_headroom": 350.0,
+      "uncertain": false
+    },
+    "acc-b": {
+      "after_payments": 250.0,
+      "after_payments_and_money_in": 250.0,
+      "after_payments_and_plans": 250.0,
+      "estimated": false,
+      "headroom": 240.0,
+      "is_current_account": true,
+      "low_point": 250.0,
+      "low_point_and_plans": 250.0,
+      "plans_reserved": 0.0,
+      "short": false,
+      "spend_from_headroom": 250.0,
+      "uncertain": false
+    }
+  },
+  "account_plans": [],
+  "accounts": [
+    {
+      "balance": 400.0,
+      "balance_as_of": "2026-12-01 07:00:00",
+      "currency": "GBP",
+      "id": "acc-a",
+      "include_in_safe_to_spend": true,
+      "name": "Starling Current",
+      "provider": "x",
+      "status": "connected",
+      "subtype": "TRANSACTION",
+      "type": "BANK"
+    },
+    {
+      "balance": 250.0,
+      "currency": "GBP",
+      "id": "acc-b",
+      "include_in_safe_to_spend": true,
+      "manual": true,
+      "name": "Cash Pot",
+      "provider": "Offline",
+      "status": "connected",
+      "subtype": "TRANSACTION",
+      "type": "BANK"
+    },
+    {
+      "balance": 700.0,
+      "balance_as_of": "2026-11-25 07:00:00",
+      "bank_synced_to": "2026-11-25 07:00:00",
+      "currency": "GBP",
+      "id": "acc-c",
+      "include_in_safe_to_spend": false,
+      "name": "Old Account",
+      "provider": "x",
+      "status": "connected",
+      "subtype": "TRANSACTION",
+      "type": "BANK"
+    }
+  ],
+  "at_risk_count": 0,
+  "cashflow": {
+    "internal_inflows": [],
+    "next_payday": "2026-12-25",
+    "observed_pending_bills": [],
+    "period": {
+      "day_number": 5,
+      "end": "2026-12-24",
+      "label": "27 Nov to 24 Dec",
+      "length_days": 28,
+      "payday": "2026-12-25",
+      "payday_observed": null,
+      "start": "2026-11-27",
+      "type": "last_friday"
+    },
+    "spendable_balance": 650.0,
+    "upcoming_bills": [
+      {
+        "account_balance": 400.0,
+        "account_bank": "X",
+        "account_id": "acc-a",
+        "account_name": "Starling Current",
+        "amount": 50.0,
+        "amount_basis": null,
+        "card_dest_account_bank": null,
+        "card_dest_account_id": null,
+        "card_dest_account_name": null,
+        "category": "Bills",
+        "days_away": 2,
+        "days_past_due": 0,
+        "dest_account_bank": null,
+        "dest_account_id": null,
+        "dest_account_name": null,
+        "dest_account_spendable": null,
+        "edited": false,
+        "expected_date": "2026-12-03",
+        "is_card_repayment": false,
+        "is_credit_card": false,
+        "kind": "commitment",
+        "name": "ELECTRIC",
+        "observed_pending": false,
+        "occurrence_id": "2026-12-03",
+        "original_date": null,
+        "pending": false,
+        "rule_label": null
+      },
+      {
+        "account_balance": 400.0,
+        "account_bank": "X",
+        "account_id": "acc-a",
+        "account_name": "Starling Current",
+        "amount": 50.0,
+        "amount_basis": null,
+        "card_dest_account_bank": null,
+        "card_dest_account_id": null,
+        "card_dest_account_name": null,
+        "category": "Bills",
+        "days_away": 34,
+        "days_past_due": 0,
+        "dest_account_bank": null,
+        "dest_account_id": null,
+        "dest_account_name": null,
+        "dest_account_spendable": null,
+        "edited": false,
+        "expected_date": "2027-01-04",
+        "is_card_repayment": false,
+        "is_credit_card": false,
+        "kind": "commitment",
+        "name": "ELECTRIC",
+        "observed_pending": false,
+        "occurrence_id": "2027-01-03",
+        "original_date": "2027-01-03",
+        "pending": false,
+        "rule_label": null
+      }
+    ],
+    "upcoming_income": []
+  },
+  "days_to_payday": 24,
+  "items": [],
+  "name": "An offline account with no bank timestamps and an account the user turned off are never flagged stale (G506)",
+  "period": {
+    "end": "2026-12-24",
+    "start": "2026-11-27"
+  },
+  "safe_to_spend": {
+    "allocations_reserved": 0.0,
+    "calculation_status": "complete",
+    "commitments_reserved": 0,
+    "left_to_spend_lines": {
+      "accounts_total": 600.0,
+      "buffer": 0.0,
+      "plans_total": 0
+    },
+    "lowest_projected_balance": 600.0,
+    "safe_to_spend": 600.0,
+    "safe_to_spend_cash": 600.0
+  },
+  "today": "2026-12-01"
+}

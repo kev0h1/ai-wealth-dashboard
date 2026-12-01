@@ -882,6 +882,10 @@ RECONCILE_SPREAD_MINUTES  = int(os.getenv("RECONCILE_SPREAD_MINUTES", "210"))
 # sums above (10,000 connections / 240 minutes ≈ 42/min; 40 gives a little
 # headroom under that).
 RECONCILE_MAX_PER_MINUTE  = int(os.getenv("RECONCILE_MAX_PER_MINUTE", "40"))
+# G506: an account whose stored balance (balance_as_of) or bank sync
+# (bank_synced_to) is older than this many hours makes Left to spend degraded.
+# Paid tiers sync every 4h; 12h is Kevin's suggested default and can be changed here.
+STALE_BALANCE_HOURS = float(os.getenv("STALE_BALANCE_HOURS", "12"))
 # RECONCILE_MIN_GAP_SECONDS: floor on the gap between any two consecutive
 # jobs, independent of the per-minute ceiling above (matters once
 # RECONCILE_MAX_PER_MINUTE is raised very high — a floor still keeps jobs

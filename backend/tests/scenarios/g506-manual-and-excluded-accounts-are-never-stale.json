@@ -1,0 +1,78 @@
+{
+ "name": "An offline account with no bank timestamps and an account the user turned off are never flagged stale (G506)",
+ "today": "2026-12-01",
+ "pay_period_config": {
+  "type": "last_friday"
+ },
+ "confirmed_income_streams": [],
+ "accounts": [
+  {
+   "_id": "acc-a",
+   "name": "Starling Current",
+   "provider": "x",
+   "type": "BANK",
+   "subtype": "TRANSACTION",
+   "balance": 400.0,
+   "currency": "GBP",
+   "status": "connected",
+   "include_in_safe_to_spend": true,
+   "balance_as_of": "2026-12-01T07:00:00Z"
+  },
+  {
+   "_id": "acc-b",
+   "name": "Cash Pot",
+   "provider": "Offline",
+   "type": "BANK",
+   "subtype": "TRANSACTION",
+   "balance": 250.0,
+   "currency": "GBP",
+   "status": "connected",
+   "include_in_safe_to_spend": true,
+   "manual": true
+  },
+  {
+   "_id": "acc-c",
+   "name": "Old Account",
+   "provider": "x",
+   "type": "BANK",
+   "subtype": "TRANSACTION",
+   "balance": 700.0,
+   "currency": "GBP",
+   "status": "connected",
+   "include_in_safe_to_spend": false,
+   "balance_as_of": "2026-11-25T07:00:00Z",
+   "bank_synced_to": "2026-11-25T07:00:00Z"
+  }
+ ],
+ "manual_accounts": [],
+ "cashflow_cache": {
+  "recurring_spend": [
+   {
+    "key": "ELECTRIC",
+    "avg_amount": 50.0,
+    "avg_interval": 30,
+    "next_date": "2026-12-03",
+    "account_id": "acc-a",
+    "account_name": "Starling Current",
+    "account_bank": "x",
+    "account_balance": 400.0,
+    "is_credit_card": false,
+    "category": "Bills"
+   }
+  ],
+  "recurring_income": [],
+  "bnpl_commitments": [],
+  "avg_daily_spend": 0
+ },
+ "transactions": [],
+ "commitments": [],
+ "allocations": [],
+ "card_terms": [],
+ "expected": {
+  "left_to_spend": 600.0,
+  "calculation_status": "complete",
+  "stale_accounts": {},
+  "at_risk_count": 0,
+  "notes": "G506: Cash Pot is an offline account (provider Offline, manual) with no balance_as_of or bank_synced_to, so it is never flagged however long ago it was typed in. Old Account was turned off by the user and holds a 6 day old balance, but a user-excluded account is never flagged. Only Starling is judged and it is fresh (2 hours), so the calculation is complete. Today is Tue 1 Dec 2026 at 09:00 London. The only account holds 400 and one electricity bill of 50 falls on Thu 3 Dec, before payday, so the pooled low point is 400 - 50 = 350 and nothing else is reserved (no buffer, plans or set-asides). The offline account adds its 250 to the pool (400 + 250 = 650, less the 50 bill = 600) while the excluded 700 is in no pool, so Left to spend is 600."
+ }
+}
