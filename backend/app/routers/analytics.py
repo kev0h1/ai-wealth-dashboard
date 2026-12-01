@@ -5587,8 +5587,12 @@ async def compute_safe_to_spend(uid: str) -> dict:
     # along so the screen can name the account.
     stale_accounts_list: list[dict] = []
     try:
+        from app.core.subscription import open_banking_paused
         from app.services.stale_balances import stale_accounts
-        stale_accounts_list = stale_accounts(all_accs_raw)
+        # A plan without open banking skips every sync, so its retained bank
+        # accounts would read as stale for good: nothing to flag, nothing to fix.
+        if not await open_banking_paused(uid):
+            stale_accounts_list = stale_accounts(all_accs_raw)
         if stale_accounts_list:
             unavailable_components.append("stale_balances")
     except Exception:

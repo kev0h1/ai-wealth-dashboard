@@ -81,3 +81,11 @@ def test_safe_to_spend_projection_carries_the_timestamps():
     src = inspect.getsource(analytics._safe_to_spend_accounts)
     for key in ("balance_as_of", "bank_synced_to", "provider", "manual"):
         assert f'"{key}"' in src
+
+
+def test_plan_without_open_banking_is_not_flagged_for_good():
+    """A paused plan skips every sync, so its retained accounts must not read as stale forever."""
+    import inspect
+    from app.routers import analytics
+    src = inspect.getsource(analytics.compute_safe_to_spend)
+    assert "open_banking_paused(uid)" in src and src.index("open_banking_paused(uid)") < src.index("stale_accounts(all_accs_raw)")
