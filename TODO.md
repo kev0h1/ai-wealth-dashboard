@@ -4272,6 +4272,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
 - [ ] **G505. Upcoming and the account sheet show a 'looks paid' payment with a hedged line ('Looks paid, the bank hasn't listed it yet') and no longer count it as due** [owner: codex] [priority: p2]
   - note (2026-12-01, claude): Frontend half of G504; merge after it. Read the state from the server only. Copy rules: hedged (never 'paid'), no em dashes, British English. No design round; independent reviewer checks against DESIGN.md.
 - [ ] **G506. Left to spend flags stale balances: an account whose balance or last bank sync is older than 12 hours, or whose consent has expired, is marked degraded in the engine and says so on screen, reusing the fail-closed degraded mode** [owner: claude] [priority: p2]
+  - note (2026-12-01, claude): Kevin 2026-12-01 (12 hours is the planner's suggested default; Kevin can change it). balance_as_of (finexer_sync.py ~2103) and bank_synced_to are stored but ignored by window_inputs.py ~100-137 and account_walk.py ~289. Finexer returns the last synced balance silently when consent is expired or overdue. Keep it per account; surface through existing degraded states. Related: G504.
 
 ## H. Repo hygiene
 
