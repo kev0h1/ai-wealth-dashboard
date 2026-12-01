@@ -2127,7 +2127,7 @@ def _overlay_live_account_balances(resp: dict, accs: list[dict]) -> None:
     figure to prefer, and dropping it would change the walk's inputs.
     """
     live = {str(a["_id"]): float(a.get("balance") or 0) for a in accs if a.get("_id") is not None}
-    for key in ("upcoming_bills", "upcoming_income", "observed_pending_bills"):
+    for key in ("upcoming_bills", "upcoming_income", "observed_pending_bills", "looks_paid_bills"):
         for item in resp.get(key) or []:
             aid = item.get("account_id")
             if aid is not None and str(aid) in live:
@@ -4965,6 +4965,15 @@ async def _build_cashflow_response(cached: dict, uid: str | None = None, prefs: 
         except Exception:
             logger.exception("card repayment plans could not be checked for %s", mask_email(uid))
 
+    # G504: bills the live balance already reflects although no transaction is stored.
+    raw_looks_paid_bills: list = []
+    if uid:
+        try:
+            from app.services import looks_paid as _looks_paid
+            raw_bills, raw_looks_paid_bills = await _looks_paid.apply_looks_paid(uid, raw_bills, _bill_occ_dates)
+        except Exception:
+            logger.exception("looks-paid check failed for %s", mask_email(uid))
+    looks_paid_bills = sorted(raw_looks_paid_bills, key=lambda x: (x["days_away"], -x["amount"]))
     upcoming_bills = sorted(raw_bills, key=lambda x: (x["days_away"], -x["amount"]))
     internal_inflows = sorted(raw_internal_inflows, key=lambda x: x["days_away"])
     observed_pending_bills = sorted(raw_observed_pending_bills, key=lambda x: (x["days_away"], -x["amount"]))
@@ -5064,6 +5073,9 @@ async def _build_cashflow_response(cached: dict, uid: str | None = None, prefs: 
         # that consumes it); consumers wanting to show "left earlier today,
         # still settling" copy read this list separately.
         "observed_pending_bills": observed_pending_bills,
+        # G504: occurrences the live balance already reflects although the bank has
+        # not listed them (DISPLAY ONLY, excluded from `upcoming_bills` and every walk).
+        "looks_paid_bills": looks_paid_bills,
         # G362: income occurrences whose credit has already landed (the live
         # balance contains it). DISPLAY ONLY, never read by any walk.
         "observed_income":   observed_income,

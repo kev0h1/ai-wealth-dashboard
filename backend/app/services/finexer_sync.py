@@ -28,6 +28,7 @@ from app.db.collections import (
     accounts_col, transactions_col,
 )
 from app.services.categorisation import rule_categorise_directed, user_identity, is_own_transfer, canonical_merchant_key
+from app.services import looks_paid
 from app.services.notifications import notify_after_sync
 from app.services.pending_transactions import (
     drop_handed_over, remove_handed_over_pending, replace_pending_for_account,
@@ -2246,6 +2247,14 @@ async def sync_finexer_consent(
                     await remove_handed_over_pending(booked["new"], account_id, user_id, provider="Finexer")
                 except Exception:
                     logger.exception("Finexer pending handover failed for an account; continuing")
+
+            # G504: a balance newer than the stored transactions means a bill may
+            # already have left the account. Current and savings accounts only.
+            if balance_seen and not fetch_failed and kind_info["kind"] in ("current", "savings"):
+                await looks_paid.refresh_account(
+                    account_id, user_id, balance=balance,
+                    prev_balance=(local_doc or {}).get("balance"), new_booked=booked["new"],
+                )
 
             # A176 (F1): in EVERY sync path, read the sync object once after the
             # walk (a GET, no documented hourly limit) so bank_synced_to tracks
