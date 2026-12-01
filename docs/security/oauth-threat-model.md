@@ -246,10 +246,11 @@ in-process fallback), keyed by a random 16-byte id, 10-minute TTL.
 
 ### T8 — `/mcp`'s own bearer handling
 
-Two bearer shapes reach `/mcp`: a `sorted_at_...` OAuth access token
-(scoped per the grant that produced it) and, for the F3 stopgap, a plain
-session bearer (granted all of `V1_SCOPES`, `client: "session"`). Reviewed
-for cross-contamination between the two:
+Only a `sorted_at_...` OAuth access token (scoped per the grant that
+produced it) reaches `/mcp`. Until F37 (2026-12-01) the F3 stopgap also let a
+plain session bearer through with all of `V1_SCOPES`; that path is removed and
+a session, demo, bot or docs token now gets a bare 401. The cross-contamination
+review below was written for the two-shape period:
 
 - `auth_middleware` only lets a `sorted_at_` token through to `/mcp`
   itself, not to any other route — a connector's access token can't be used

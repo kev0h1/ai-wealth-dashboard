@@ -261,6 +261,12 @@ async def auth_middleware(request: Request, call_next):
     if not auth.startswith("Bearer "):
         return JSONResponse(status_code=401, content={"detail": "Not authenticated"}, headers=mcp_headers)
     token = auth[7:]
+    if MCP_CONNECTOR_ENABLED and path == "/mcp" and not token.startswith("sorted_at_"):
+        # F37 (F26-I3): only an OAuth access token reaches /mcp. A session,
+        # demo, bot or docs token gets the same bare 401 as no credential,
+        # so the response does not say the credential was otherwise valid.
+        # (/mcp/audit is a separate route and keeps session auth.)
+        return JSONResponse(status_code=401, content={"detail": "Not authenticated"}, headers=mcp_headers)
     if token.startswith(bot_credentials.TOKEN_PREFIX):
         # A28: validated here too (not just in `current_user`) so a bot
         # credential is refused at the front door for any route this
