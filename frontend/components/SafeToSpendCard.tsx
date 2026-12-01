@@ -362,12 +362,12 @@ export default function SafeToSpendCard({ data, loading, error, onRetry, spendFr
     );
   }
 
+  // G506: say which account when the cause is a stale balance or an expired
+  // consent. Calm and hedged, never red; the figure stays withheld.
+  const stale = data.unavailable_components?.includes("stale_balances") ? (data.stale_accounts ?? []) : [];
+  const staleNames = listPhrase(stale.map((a) => a.name));
+  const allExpired = stale.length > 0 && stale.every((a) => a.reason === "consent_expired");
   if (data.calculation_status === "degraded") {
-    // G506: say which account when the cause is a stale balance or an expired
-    // consent. Calm and hedged, never red; the figure stays withheld.
-    const stale = data.unavailable_components?.includes("stale_balances") ? (data.stale_accounts ?? []) : [];
-    const staleNames = listPhrase(stale.map((a) => a.name));
-    const allExpired = stale.length > 0 && stale.every((a) => a.reason === "consent_expired");
     return (
       <section className="rounded-2xl p-5 glass-hero" role="alert" aria-labelledby="safe-to-spend-incomplete">
         <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400">Estimated left to spend</p>
