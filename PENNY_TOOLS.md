@@ -1042,9 +1042,8 @@ every connector is a public client, no secret is ever issued), a consent
 page at `/oauth/consent` that reuses Google/Apple sign-in, and revocable
 opaque access/refresh tokens (1h / 30d with rotation). A `sorted_at_...`
 bearer resolves to that token's own client and scopes; a plain session
-bearer still works exactly as it did under F3 (all three scopes,
-`client: "session"`), for anyone who hasn't gone through the OAuth flow
-yet. Nothing about the tool catalogue, `TOOL_SCOPES`, or the masking rules
+bearer worked as it did under F3 until F37 (2026-12-01) removed that path:
+only OAuth access tokens reach `/mcp` now, and anything else gets a bare 401. Nothing about the tool catalogue, `TOOL_SCOPES`, or the masking rules
 above changed.
 
 **Update, 2026-09-08 (A17):** all of the above is now gated behind
