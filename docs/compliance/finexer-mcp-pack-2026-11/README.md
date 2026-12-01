@@ -1,6 +1,6 @@
 # MCP connector evidence pack for Finexer (F27, Finexer Q5)
 
-Prepared 2026-11-26. This pack shows the journey a Sorted customer follows to connect an AI assistant, in order, and says which frames are captured here and which still need Kevin's phone captures. Companion documents:
+Prepared 2026-11-26. Frames 1 and 2 recaptured 2026-12-01 (F34), see below. This pack shows the journey a Sorted customer follows to connect an AI assistant, in order, and says which frames are captured here and which still need Kevin's phone captures. Companion documents:
 
 - Proposed Privacy Policy and Terms wording (F25): [finexer-mcp-policy-wording-2026-11.md](../finexer-mcp-policy-wording-2026-11.md)
 - Security retest report (F26): [report-for-finexer.md](../../security/pentest-runs/F26-2026-11-26/report-for-finexer.md)
@@ -11,6 +11,14 @@ Prepared 2026-11-26. This pack shows the journey a Sorted customer follows to co
 - Frames 1 to 4 are the real production components (`OAuthConsentCard`, `ConnectedAssistantsCard`, `McpActivityPage`) rendered from a throwaway fixture page with fictional data (assistants Claude and ChatGPT, fictional dates and tool calls). No user was signed in, no token was minted, no real API was called, and no real data is shown. Real screens will list the real tool names and dates.
 - Frames 5 and 6 are the real Privacy and Terms pages rendered from this branch's build with the connector flag on. They are builds of the branch, not production renders.
 - All frames: 390 px wide phone viewport, 2x pixel density, headless Chrome. The fixture page and capture script are kept in `capture/` as `.txt` files so the method can be repeated (the fixture was deleted from the code base after capture).
+
+## Recapture 2026-12-01 (F34)
+
+Frames 1 and 2 were first captured 2026-11-26, before F30 and F32 merged. They were re-rendered on 2026-12-01 from the current production components (`OAuthConsentCard`, `ConnectedAssistantsCard`) with fictional data, using the same method (390 px, 2x, headless Chrome, throwaway fixture page deleted afterwards). What changed:
+
+- Frame 1 (consent card) now shows F32's line above the buttons: "Only continue if you started this connection from your assistant."
+- Frame 2 (Settings, Connected assistants) now shows F30's named list from the allowlist: "Claude and ChatGPT can connect to Sorted. Other assistants cannot connect."
+- Frames 3 to 6 are unchanged from 2026-11-26. `frames/real/` is Kevin's and was not touched.
 
 ## The journey, in order
 
