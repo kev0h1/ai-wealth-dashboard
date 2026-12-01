@@ -2,6 +2,8 @@
 
 Prepared 2026-11-26 for Finexer review before the connector is enabled. This is the wording as it stands in `PRIVACY.md` and `TERMS.md` (and the published copies in `frontend/content/`). The connector sections stay hidden in production while `MCP_CONNECTOR_ENABLED` and `NEXT_PUBLIC_MCP_CONNECTOR` are unset, so none of this is live. Legal version numbers and last-updated dates are unchanged; Kevin decides whether to bump them at launch.
 
+Update 2026-12-01 (F35): the provider warning no longer says the assistant "has not been assessed by Sorted". Wording is now: Sorted checks which assistants can connect, but does not control how the provider keeps or uses your data; its retention, training and international processing rules are its own, and Finexer has not assessed it; data shared cannot be recalled. The consent card, Privacy Section 6 and Terms use the same statement.
+
 Note on assistants: the allowlist (`backend/app/data/mcp_client_allowlist.json`) contains Claude and ChatGPT only. Perplexity is not named because it is not on the allowlist (it publishes no redirect URI); the wording says other assistants are refused and may be added after review, so adding Perplexity later needs no wording change beyond naming it.
 
 ## Privacy Policy, Section 6 (and the related notes in Sections 7 and 9)
@@ -10,7 +12,7 @@ Note on assistants: the allowlist (`backend/app/data/mcp_client_allowlist.json`)
 
 You can also connect your own AI assistant to read your Sorted data through a connector. This is separate from the in-app Penny assistant described in Section 5, and only happens on your instruction.
 
-- **Which assistants can connect.** Only assistants that Sorted has reviewed can connect. At present these are Claude (from Anthropic) and ChatGPT (from OpenAI). Any other assistant is refused, even if you try to connect it. We add an assistant only after reviewing its published privacy and data terms, and we may add or remove assistants over time. Our review is of the assistant's published terms; it is not an audit of how its provider handles data, and neither Sorted nor Finexer has assessed that.
+- **Which assistants can connect.** Only assistants that Sorted has reviewed can connect. At present these are Claude (from Anthropic) and ChatGPT (from OpenAI). Any other assistant is refused, even if you try to connect it. We add an assistant only after reviewing its published privacy and data terms, and we may add or remove assistants over time. Sorted checks which assistants can connect, but does not control how an assistant's provider keeps or uses your data, and Finexer has not assessed any assistant provider.
 - **Where the data comes from.** The data is what Sorted already holds from the bank accounts you have connected through Finexer LTD, our regulated account information provider (see Section 7). The assistant never connects to your bank and never receives your bank sign-in details.
 - **You choose what it can read.** When you connect an assistant, Sorted shows you its verified name and the web host it will return to, and lists what it asks to read in up to three groups: balances and account names; bills, plans, goals and your tax position figures; and spending verdicts and insights. You can tick only some of them, and the assistant is given only the groups you tick. If you deny the request, nothing is shared.
 - **What it cannot read.** It cannot read your individual transactions, account numbers, sort codes, IBANs, card numbers or bank consent identifiers. These are removed before anything leaves Sorted.
@@ -33,7 +35,7 @@ Section 9 table row (unchanged): "Connector audit log (Section 6) | 90 days".
 
 You may connect your own AI assistant to read your Sorted data through our connector. Only assistants that Sorted has reviewed can connect: at present Claude (from Anthropic) and ChatGPT (from OpenAI). Any other assistant is refused, and we may add or remove assistants over time. The assistant acts on your instructions, and you are responsible for the assistant you choose, for its provider's own terms, and for anything you do on the basis of what it tells you.
 
-The data is what Sorted already holds from the bank accounts you have connected through Finexer LTD. When you connect an assistant you choose which groups of information it may read, and it is given only those. Neither Sorted nor Finexer has assessed how an assistant's provider handles data: its retention, training and international processing rules may differ from ours and are outside our control. Information an assistant has received cannot be recalled, although you can stop further access at any time in Settings under Connected assistants.
+The data is what Sorted already holds from the bank accounts you have connected through Finexer LTD. When you connect an assistant you choose which groups of information it may read, and it is given only those. Sorted checks which assistants can connect, but does not control how an assistant's provider keeps or uses your data, and Finexer has not assessed any assistant provider. Its retention, training and international processing rules are its own and may differ from ours. Information an assistant has received cannot be recalled, although you can stop further access at any time in Settings under Connected assistants.
 
 We provide the connector with only your own data and our own deterministic figures, on a read-only basis; it cannot move money, change your settings, or make any changes in Sorted. Connector use counts against your plan's monthly allowance and is available on the plans that include it. We may suspend a connection that breaches Section 8.
 
@@ -48,6 +50,6 @@ AI assistants can make mistakes. The disclaimer in Section 6 (information, not f
 | Verified name and address shown at consent | `backend/app/routers/oauth.py` `get_oauth_request_details`; `frontend/app/oauth/consent/OAuthConsentCard.tsx` |
 | Choose groups of information, only those granted | `POST /oauth/decision` `granted_scopes`; `SCOPE_DESCRIPTIONS` in `oauth.py`; `_mcp_tool_list` in `mcp.py` |
 | Read-only, no raw transactions | `V1_SCOPES`, `_EXCLUDED_TOOLS` in `mcp.py` |
-| Provider not assessed, rules outside our control, cannot be recalled | consent card "Before you share" text in `OAuthConsentCard.tsx` |
+| Sorted checks which assistants can connect (allowlist) but does not control the provider's data practices; Finexer has not assessed the provider; cannot be recalled | consent card "Before you share" text in `OAuthConsentCard.tsx` (uses the allowlist name from `get_oauth_request_details`), with the allowlist rows above |
 | Activity log, 90 days | `_write_audit` in `mcp.py`; `MCP_AUDIT_TTL_DAYS` in `backend/app/core/config.py`; TTL index in `backend/app/main.py` |
 | Disconnect in Settings ends access | `DELETE /oauth/connections/{client_id}` in `oauth.py`; Settings "Connected assistants" card |

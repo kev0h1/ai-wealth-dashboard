@@ -119,7 +119,7 @@ export default function OAuthConsentCard({
               Before you share
             </h2>
             <p className="mt-1.5 text-sm leading-5 text-slate-700 dark:text-slate-200">
-              This assistant provider has not been assessed by Sorted or Finexer. Its retention, training and international processing rules are its own. Data shared with it cannot be recalled.
+              Sorted checks which assistants can connect, but does not control how {clientName} keeps or uses your data. Its retention, training and international processing rules are its own, and Finexer has not assessed it. Data shared with it cannot be recalled.
             </p>
           </section>
 

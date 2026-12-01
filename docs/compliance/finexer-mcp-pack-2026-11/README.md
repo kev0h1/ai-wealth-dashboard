@@ -20,6 +20,10 @@ Frames 1 and 2 were first captured 2026-11-26, before F30 and F32 merged. They w
 - Frame 2 (Settings, Connected assistants) now shows F30's named list from the allowlist: "Claude and ChatGPT can connect to Sorted. Other assistants cannot connect."
 - Frames 3 to 6 are unchanged from 2026-11-26. `frames/real/` is Kevin's and was not touched.
 
+## Recapture 2026-12-01 (F35)
+
+Frames 1, 5 and 6 were re-rendered the same day (390 px, 2x, headless Chrome, fictional data, fixture deleted afterwards) after the provider warning was reworded: Sorted checks which assistants can connect, but does not control how the assistant's provider keeps or uses your data; its retention, training and international processing rules are its own, and Finexer has not assessed it; data shared cannot be recalled. Frame 1 names the verified assistant (Claude); Privacy and Terms use the same statement. Frames 2 to 4 are unchanged.
+
 ## The journey, in order
 
 | # | Step | Frame | Status |
