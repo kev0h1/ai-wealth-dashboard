@@ -43,7 +43,7 @@ function FoldedRows({ rows, label, renderRow }: {
 export default function UpcomingAttentionDay({ dayKeyIso, heading, rows, onOpen, onDismiss }: Props) {
   const groups = {
     open: [] as UpcomingRowModel[], covered: [] as UpcomingRowModel[],
-    future: [] as UpcomingRowModel[], card: [] as UpcomingRowModel[], settling: [] as UpcomingRowModel[],
+    future: [] as UpcomingRowModel[], card: [] as UpcomingRowModel[], settling: [] as UpcomingRowModel[], looksPaid: [] as UpcomingRowModel[],
   };
   for (const row of rows) {
     const status = getUpcomingStatus(row);
@@ -60,5 +60,5 @@ export default function UpcomingAttentionDay({ dayKeyIso, heading, rows, onOpen,
   if (groups.card.length) activeRows.push(<FoldedRows key="card" rows={groups.card} label={`card ${groups.card.length === 1 ? "charge" : "charges"}`} renderRow={renderRow} />);
   if (groups.future.length) activeRows.push(<FoldedRows key="future" rows={groups.future} label={`later ${groups.future.length === 1 ? "payment" : "payments"}`} renderRow={renderRow} />);
 
-  return <UpcomingDayCard dayKeyIso={dayKeyIso} heading={heading} activeRows={activeRows} settlingRows={groups.settling.map(renderRow)} />;
+  return <UpcomingDayCard dayKeyIso={dayKeyIso} heading={heading} activeRows={activeRows} settlingRows={[...groups.settling, ...groups.looksPaid].map(renderRow)} />;
 }

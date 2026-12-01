@@ -7,6 +7,7 @@ import { useBalancesHidden, maskMoneyText } from "@/lib/balancesHidden";
 import { getUpcomingStatus, upcomingMoney, upcomingStatusText } from "@/lib/upcomingAttention";
 import { accountSummaryMoney } from "@/lib/upcomingAccountPresentation";
 import UpcomingCategoryIcon from "./UpcomingCategoryIcon";
+import { LOOKS_PAID_COPY, LOOKS_PAID_LABEL } from "@/lib/looksPaid";
 
 /**
  * G176 row boundary. The default `current` treatment preserves the shipped
@@ -24,7 +25,7 @@ export type UpcomingRowTreatment =
 
 export type UpcomingRowAfter =
   | { kind: "balance"; value: number }
-  | { kind: "settling" | "pooled-transfer" | "credit-card" };
+  | { kind: "settling" | "looks-paid" | "pooled-transfer" | "credit-card" };
 
 export type UpcomingRowModel = {
   rowKey: string;
@@ -43,6 +44,7 @@ export type UpcomingRowModel = {
   isMovement?: boolean;
   isCreditCard?: boolean;
   isSettling?: boolean;
+  isLooksPaid?: boolean;
   pending?: boolean;
   daysPastDue?: number;
   amountBasis?: "balance_estimate" | "statement_estimate" | "statement_unknown" | "user_entered" | "fixed_payment" | null;
@@ -106,7 +108,7 @@ function StatusIcon({ model, categoryOnly = false }: { model: UpcomingRowModel; 
       </span>
     );
   }
-  if (model.isSettling && !categoryOnly) {
+  if ((model.isSettling || model.isLooksPaid) && !categoryOnly) {
     return (
       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-400 dark:bg-slate-800 dark:text-slate-500" aria-hidden="true">
         <Clock size={14} />
@@ -147,6 +149,8 @@ function CurrentSupportingCopy({
   const hasAccount = Boolean(model.accountLabel);
   const culprit = model.why?.culprit;
   const bankBalance = typeof model.accountBalance === "number" && Number.isFinite(model.accountBalance) ? Math.round(model.accountBalance * 100) : null;
+
+  if (model.isLooksPaid) return <p className="text-xs leading-5 text-slate-600 dark:text-slate-400">{LOOKS_PAID_COPY}</p>;
 
   return (
     <>
@@ -281,6 +285,8 @@ function AfterCopy({ model, compact = false }: { model: UpcomingRowModel; compac
   const hidden = useBalancesHidden();
   if (compact) return null;
   switch (model.after.kind) {
+    case "looks-paid":
+      return <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{LOOKS_PAID_LABEL}</p>;
     case "settling":
       return <p className="text-xs font-medium text-slate-400 dark:text-slate-500">Settling</p>;
     case "pooled-transfer":
@@ -363,7 +369,7 @@ export default function UpcomingRow({
         className="absolute inset-0 z-0 cursor-pointer transition-colors hover:bg-slate-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 active:bg-slate-100 dark:hover:bg-slate-700/40 dark:active:bg-slate-700/60"
       />
       <div className={`pointer-events-none relative z-[1] flex gap-3 px-4 ${compact ? "items-start py-2.5" : "items-center py-3"} ${!isCurrent ? "max-[350px]:grid max-[350px]:grid-cols-[2rem_minmax(0,1fr)] max-[350px]:items-start max-[350px]:gap-y-0" : ""}`}>
-        <StatusIcon model={model} categoryOnly={isAccountCoverage && !model.isSettling} />
+        <StatusIcon model={model} categoryOnly={isAccountCoverage && !model.isSettling && !model.isLooksPaid} />
 
         <div className={`min-w-0 flex-1 ${!isCurrent ? "max-[350px]:col-start-2 max-[350px]:row-start-1" : ""}`}>
           {isCurrent ? (
@@ -382,6 +388,7 @@ export default function UpcomingRow({
                   )}
                 </div>
               )}
+              {model.isLooksPaid && <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-400">{LOOKS_PAID_COPY}</p>}
             </>
           )}
 
@@ -396,7 +403,7 @@ export default function UpcomingRow({
 
         <div className={`shrink-0 text-right ${!isCurrent ? "max-[350px]:col-start-2 max-[350px]:row-start-2 max-[350px]:justify-self-end max-[350px]:pt-1" : ""}`}>
           <p className={`font-mono text-base tabular-nums ${
-            isAttention && model.isSettling
+            isAttention && (model.isSettling || model.isLooksPaid)
               ? "font-semibold text-slate-600 dark:text-slate-400"
               : isAccountCoverage
               ? "font-bold text-slate-800 dark:text-slate-100"
@@ -404,7 +411,7 @@ export default function UpcomingRow({
               ? "font-bold text-emerald-500"
               : model.flagged
                 ? "font-bold text-rose-600 dark:text-rose-400"
-                : model.isSettling
+                : model.isSettling || model.isLooksPaid
                   ? "font-semibold text-slate-500 dark:text-slate-400"
                   : "font-bold text-slate-800 dark:text-slate-100"
           }`}>
@@ -422,7 +429,7 @@ export default function UpcomingRow({
     </div>
   );
 
-  if (!isCurrent && !isAttention) return content;
+  if (model.isLooksPaid || (!isCurrent && !isAttention)) return content;
 
   return (
     <SwipeDismissRow onDismiss={onDismiss} label={dismissLabel}>

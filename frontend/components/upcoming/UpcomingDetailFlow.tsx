@@ -62,9 +62,10 @@ function ReturnToAccount({ navigation }: { navigation: UpcomingFlowNavigation<Up
 }
 const actionsInFooter = (actions: ReactNode) => <UpcomingFlowFooter>{actions}</UpcomingFlowFooter>;
 
-function PaymentActions({ payment, navigation }: { payment: PaymentDetail; navigation: UpcomingFlowNavigation<UpcomingDetailView> }) {
+export function PaymentActions({ payment, navigation }: { payment: PaymentDetail; navigation: UpcomingFlowNavigation<UpcomingDetailView> }) {
   const request = useEditorRequest();
   const { busy, error } = request;
+  if (payment.model.isLooksPaid) return <button type="button" className={flowPrimary} onClick={navigation.close}>Done</button>;
   async function skip() {
     if (payment.skip) await request.run(payment.skip, leavePayment(navigation, navigation.close), "We could not dismiss this occurrence. Please try again.");
   }
@@ -110,7 +111,7 @@ export default function UpcomingDetailFlow(props: UpcomingDetailFlowProps) {
     if (view.kind === "payment" || view.kind === "edit-payment") {
       const payment = payments.find((item) => item.id === view.id);
       if (!payment) return { ...absent, body: <ReturnToAccount navigation={navigation} /> };
-      if (view.kind === "payment") return {
+      if (view.kind === "payment" || payment.model.isLooksPaid) return {
         title: payment.model.name, subtitle: `${payment.model.accountLabel ?? "Account not confirmed"} · ${payment.model.isCreditCard ? "Card charge" : payment.model.type === "income" ? "Income" : "Payment"}`,
         leading: <CategoryIcon Icon={payment.model.CategoryIcon} colour={payment.model.categoryColour} />,
         body: <UpcomingRowDetails model={payment.model} ruleLabel={payment.editor.rule_label} />,

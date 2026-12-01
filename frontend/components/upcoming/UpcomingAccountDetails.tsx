@@ -17,6 +17,7 @@ import MoneyText from "@/components/MoneyText";
 import CoverNote from "@/components/CoverNote";
 import AccountAvailabilityDetail from "@/components/AccountAvailabilityDetail";
 import UpcomingCategoryIcon, { upcomingCategoryAppearance } from "./UpcomingCategoryIcon";
+import { LOOKS_PAID_COPY } from "@/lib/looksPaid";
 
 export interface UpcomingAccountDetailsProps {
   account: UpcomingAccountSummary;
@@ -41,8 +42,8 @@ function EventLine({ event, onEvent, align }: { event: UpcomingAccountEvent; onE
   const incoming = event.kind === "income" || event.kind === "inflow";
   const category = event.category || (event.kind === "movement" || event.kind === "inflow" ? "Transfer" : undefined);
   const appearance = upcomingCategoryAppearance(category, incoming ? "income" : "bill", colours, icons);
-  const content = <><UpcomingCategoryIcon {...appearance} /><span className={styles.eventIdentity}><strong>{event.name}</strong><small>{activityDate(event.date)}{uncounted ? " · Not counted until it is confirmed." : ""}</small></span><span data-uncredited-income={uncounted ? "true" : undefined} className={styles.eventAmount}><AccountMoney pence={Math.round(event.amount * 100)} exact positive={incoming} /></span>{onEvent && <ChevronRight size={14} className={styles.muted} aria-hidden="true" />}</>;
-  return <li>{onEvent ? <button type="button" data-flow-focus={`event-${event.id}`} aria-label={maskMoneyText(`${event.name}, ${activityDate(event.date)}, ${money(Math.round(event.amount * 100), incoming)}. Open details`, hidden)} onClick={() => onEvent(event.id)} className={`${styles.eventRow} ${styles.eventEditable} min-h-11`}>{content}</button> : <div className={`${styles.eventRow} ${align ? styles.eventEditable : ""}`}>{content}</div>}</li>;
+  const content = <><UpcomingCategoryIcon {...appearance} /><span className={styles.eventIdentity}><strong>{event.name}</strong><small>{activityDate(event.date)}{uncounted ? " · Not counted until it is confirmed." : ""}</small>{event.looksPaid && <small>{LOOKS_PAID_COPY}</small>}</span><span data-uncredited-income={uncounted ? "true" : undefined} className={styles.eventAmount}><AccountMoney pence={Math.round(event.amount * 100)} exact positive={incoming} /></span>{onEvent && <ChevronRight size={14} className={styles.muted} aria-hidden="true" />}</>;
+  return <li data-looks-paid={event.looksPaid || undefined}>{onEvent ? <button type="button" data-flow-focus={`event-${event.id}`} aria-label={maskMoneyText(`${event.name}, ${activityDate(event.date)}, ${money(Math.round(event.amount * 100), incoming)}${event.looksPaid ? `. ${LOOKS_PAID_COPY}` : ""}. Open details`, hidden)} onClick={() => onEvent(event.id)} className={`${styles.eventRow} ${styles.eventEditable} min-h-11`}>{content}</button> : <div className={`${styles.eventRow} ${align ? styles.eventEditable : ""}`}>{content}</div>}</li>;
 }
 
 function SuggestedContent({ move }: { move: UpcomingSuggestedMove }) {

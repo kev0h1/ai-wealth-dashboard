@@ -261,6 +261,10 @@ export type UpcomingBill = {
    * backend/app/services/pending_transactions.py.
    */
   observed_pending?: boolean;
+  /** G504: the server matched this occurrence to an unexplained balance drop.
+   * This is a provisional, display-only state, never confirmation of payment.
+   * Expiry and reversion are decided by the server, not by a client timer. */
+  looks_paid?: boolean;
 };
 
 export type PlannedExpense = { id: string; name: string; amount: number; date: string; account_id?: string | null; created_at?: string };
@@ -375,6 +379,9 @@ export type CashflowData = {
    * cached responses.
    */
   observed_pending_bills?: UpcomingBill[];
+  /** G504: provisional payments already reflected in the balance, kept out of
+   * upcoming_bills and every engine calculation. Optional for older caches. */
+  looks_paid_bills?: (UpcomingBill & { looks_paid: true })[];
   /** Same enriched shape as GET /allocations. Optional — absent on caches
    * computed before allocations existed; callers must treat a missing value
    * as "no allocations to subtract", never as an error. */
