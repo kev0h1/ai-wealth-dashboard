@@ -28,9 +28,9 @@ Frames 1, 5 and 6 were re-rendered the same day (390 px, 2x, headless Chrome, fi
 
 | # | Step | Frame | Status |
 |---|------|-------|--------|
-| A | Customer adds Sorted as a connector in Claude or ChatGPT (pastes the Sorted connector address) | none | Kevin must capture |
-| B | The assistant opens Sorted's consent screen. Sorted shows the verified redirect host and assistant name, a per-scope list the customer can untick, the provider warning, and Allow selected data / Deny | [frames/01-consent-card.png](frames/01-consent-card.png) (fixture render) | Captured as fixture; real capture also needed |
-| C | The assistant is connected and answers a question using Sorted data | none | Kevin must capture |
+| A | Customer adds Sorted as a connector in Claude or ChatGPT (pastes the Sorted connector address) | [frames/real/A-add-in-claude.png](frames/real/A-add-in-claude.png) (Claude, captured 2026-12-01, email cropped out) | Claude captured; ChatGPT still to come |
+| B | The assistant opens Sorted's consent screen. Sorted shows the verified redirect host and assistant name, a per-scope list the customer can untick, the provider warning, and Allow selected data / Deny | [frames/01-consent-card.png](frames/01-consent-card.png) (fixture render); real Claude capture: [frames/real/B-consent-real.png](frames/real/B-consent-real.png) (captured 2026-12-01, as captured) | Captured as fixture; real Claude capture added; ChatGPT still to come |
+| C | The assistant is connected and answers a question using Sorted data | [frames/real/C-connected-answering-claude-1.png](frames/real/C-connected-answering-claude-1.png), [-2](frames/real/C-connected-answering-claude-2.png) (Claude, captured 2026-12-01, money figures covered) | Claude captured; ChatGPT still to come |
 | D | Settings, Connected assistants: each assistant listed with what it can read, last used, connected date, and Disconnect | [frames/02-settings-connected-assistants.png](frames/02-settings-connected-assistants.png) (fixture render) | Captured as fixture; real capture also needed |
 | E | Disconnect confirmation: "It will lose access straight away" | [frames/03-settings-disconnect-confirm.png](frames/03-settings-disconnect-confirm.png) (fixture render) | Captured as fixture |
 | F | Activity log (View full log): every request, which assistant, when, read-only; kept 90 days | [frames/04-activity-log.png](frames/04-activity-log.png) (fixture render) | Captured as fixture; real capture also needed |
