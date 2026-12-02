@@ -1,0 +1,114 @@
+{
+  "account_eligibility": {
+    "acc-bc": {
+      "after_payments": 400.0,
+      "after_payments_and_money_in": 400.0,
+      "after_payments_and_plans": 400.0,
+      "estimated": false,
+      "headroom": 390.0,
+      "is_current_account": true,
+      "low_point": 400.0,
+      "low_point_and_plans": 400.0,
+      "plans_reserved": 0.0,
+      "short": false,
+      "spend_from_headroom": 400.0,
+      "uncertain": false
+    }
+  },
+  "account_plans": [],
+  "accounts": [
+    {
+      "balance": 400.0,
+      "currency": "GBP",
+      "id": "acc-bc",
+      "include_in_safe_to_spend": true,
+      "looks_paid": {
+        "balance": 400.0,
+        "detected_at": "2026-12-01 08:00:00",
+        "drop": 50.0,
+        "items": [
+          {
+            "amount": 50.0,
+            "key": "EXAMPLE GYM",
+            "occurrence_id": "2026-12-01"
+          }
+        ]
+      },
+      "name": "Example Current",
+      "provider": "barclays",
+      "status": "connected",
+      "subtype": "TRANSACTION",
+      "type": "BANK"
+    }
+  ],
+  "at_risk_count": 0,
+  "cashflow": {
+    "internal_inflows": [],
+    "next_payday": "2026-12-25",
+    "observed_pending_bills": [],
+    "period": {
+      "day_number": 5,
+      "end": "2026-12-24",
+      "label": "27 Nov to 24 Dec",
+      "length_days": 28,
+      "payday": "2026-12-25",
+      "payday_observed": null,
+      "start": "2026-11-27",
+      "type": "last_friday"
+    },
+    "spendable_balance": 400.0,
+    "upcoming_bills": [
+      {
+        "account_balance": 400.0,
+        "account_bank": "Barclays",
+        "account_id": "acc-bc",
+        "account_name": "Example Current",
+        "amount": 50.0,
+        "amount_basis": null,
+        "card_dest_account_bank": null,
+        "card_dest_account_id": null,
+        "card_dest_account_name": null,
+        "category": "Bills",
+        "days_away": 34,
+        "days_past_due": 0,
+        "dest_account_bank": null,
+        "dest_account_id": null,
+        "dest_account_name": null,
+        "dest_account_spendable": null,
+        "edited": false,
+        "expected_date": "2027-01-04",
+        "is_card_repayment": false,
+        "is_credit_card": false,
+        "kind": "commitment",
+        "name": "EXAMPLE GYM",
+        "observed_pending": false,
+        "occurrence_id": "2027-01-01",
+        "original_date": "2027-01-01",
+        "pending": false,
+        "rule_label": null
+      }
+    ],
+    "upcoming_income": []
+  },
+  "days_to_payday": 24,
+  "items": [],
+  "name": "G504 a bill the balance already reflects looks paid and is left out",
+  "period": {
+    "end": "2026-12-24",
+    "start": "2026-11-27"
+  },
+  "safe_to_spend": {
+    "allocations_reserved": 0.0,
+    "calculation_status": "complete",
+    "commitments_reserved": 0,
+    "left_to_spend_lines": {
+      "accounts_total": 400.0,
+      "buffer": 0.0,
+      "plans_total": 0
+    },
+    "lowest_projected_balance": 400.0,
+    "safe_to_spend": 400.0,
+    "safe_to_spend_cash": 400.0
+  },
+  "today": "2026-12-01"
+}

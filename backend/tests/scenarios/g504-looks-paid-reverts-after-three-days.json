@@ -1,0 +1,69 @@
+{
+  "name": "G504 a looks-paid mark older than 3 days reverts and the bill counts again",
+  "today": "2026-12-01",
+  "pay_period_config": {
+    "type": "last_friday"
+  },
+  "confirmed_income_streams": [],
+  "accounts": [
+    {
+      "_id": "acc-bc",
+      "name": "Example Current",
+      "provider": "barclays",
+      "type": "BANK",
+      "subtype": "TRANSACTION",
+      "balance": 400.0,
+      "currency": "GBP",
+      "status": "connected",
+      "include_in_safe_to_spend": true,
+      "looks_paid": {
+        "drop": 50.0,
+        "balance": 400.0,
+        "detected_at": "2026-11-27T08:00:00",
+        "items": null
+      }
+    }
+  ],
+  "manual_accounts": [],
+  "cashflow_cache": {
+    "recurring_spend": [
+      {
+        "key": "EXAMPLE GYM",
+        "avg_amount": 50.0,
+        "avg_interval": 30,
+        "next_date": "2026-12-01",
+        "account_id": "acc-bc",
+        "account_name": "Example Current",
+        "account_bank": "barclays",
+        "account_balance": 400.0,
+        "is_credit_card": false,
+        "category": "Bills"
+      }
+    ],
+    "recurring_income": [],
+    "bnpl_commitments": [],
+    "avg_daily_spend": 0
+  },
+  "transactions": [],
+  "commitments": [],
+  "allocations": [],
+  "card_terms": [],
+  "expected": {
+    "left_to_spend": 350.0,
+    "accounts": {
+      "acc-bc": {
+        "spend_from": 350.0,
+        "after_payments": 350.0,
+        "low_point": 350.0,
+        "verdict": "covered"
+      }
+    },
+    "cover_plan": {
+      "moves_total": 0,
+      "moves": []
+    },
+    "payday_plan": null,
+    "at_risk_count": 0,
+    "notes": "The same drop was detected 4 days ago, past the 72 hour limit, so nothing is marked. The 50 payment due today counts: spend_from = 400 - max(0, 50 - 0) = 350. Left to spend 350, covered, at risk 0."
+  }
+}

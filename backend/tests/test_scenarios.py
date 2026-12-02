@@ -227,6 +227,8 @@ async def _seed(spec: dict, uid: str) -> None:
         "income_streams": spec.get("confirmed_income_streams") or [],
     })
     for acc in spec.get("accounts", []):
+        if isinstance(acc.get("looks_paid", {}).get("detected_at"), str):  # G504: ISO instant in the fixture
+            acc = {**acc, "looks_paid": {**acc["looks_paid"], "detected_at": datetime.fromisoformat(acc["looks_paid"]["detected_at"])}}
         await col.accounts_col.insert_one({"user_id": uid, **acc})
     for acc in spec.get("manual_accounts", []):
         await col.manual_accounts_col.insert_one({"user_id": uid, **acc})
