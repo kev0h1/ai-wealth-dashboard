@@ -19,7 +19,7 @@
   "accounts": [
     {
       "balance": 400.0,
-      "balance_as_of": "2026-12-01 07:00:00",
+      "connection_id": "con-a",
       "currency": "GBP",
       "id": "acc-a",
       "include_in_safe_to_spend": true,
@@ -31,7 +31,7 @@
     },
     {
       "balance": 900.0,
-      "balance_as_of": "2026-12-01 07:00:00",
+      "connection_id": "con-b",
       "currency": "GBP",
       "id": "acc-b",
       "include_in_safe_to_spend": true,
@@ -122,7 +122,7 @@
   },
   "days_to_payday": 24,
   "items": [],
-  "name": "A current account whose consent has expired makes Left to spend degraded even though the balance was read recently (G506)",
+  "name": "A current account whose consent has expired makes Left to spend degraded even with a recent sync (G506)",
   "period": {
     "end": "2026-12-24",
     "start": "2026-11-27"
@@ -141,7 +141,7 @@
     "safe_to_spend_cash": 350.0,
     "stale_accounts": [
       {
-        "as_of": null,
+        "as_of": "2026-12-01T07:00:00Z",
         "id": "acc-b",
         "name": "Halifax Current",
         "reason": "consent_expired"

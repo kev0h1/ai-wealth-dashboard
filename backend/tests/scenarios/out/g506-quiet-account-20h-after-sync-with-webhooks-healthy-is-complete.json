@@ -19,8 +19,7 @@
   "accounts": [
     {
       "balance": 400.0,
-      "balance_as_of": "2026-11-30 20:00:00",
-      "bank_synced_to": "2026-12-01 06:00:00",
+      "connection_id": "con-a",
       "currency": "GBP",
       "id": "acc-a",
       "include_in_safe_to_spend": true,
@@ -111,14 +110,14 @@
   },
   "days_to_payday": 24,
   "items": [],
-  "name": "A bank balance last read 13 hours ago makes Left to spend degraded and clamps the figure (G506)",
+  "name": "A quiet account 20 hours after its last sync, webhooks healthy, is not flagged (G506)",
   "period": {
     "end": "2026-12-24",
     "start": "2026-11-27"
   },
   "safe_to_spend": {
     "allocations_reserved": 0.0,
-    "calculation_status": "degraded",
+    "calculation_status": "complete",
     "commitments_reserved": 0,
     "left_to_spend_lines": {
       "accounts_total": 350.0,
@@ -126,19 +125,8 @@
       "plans_total": 0
     },
     "lowest_projected_balance": 350.0,
-    "safe_to_spend": 0.0,
-    "safe_to_spend_cash": 350.0,
-    "stale_accounts": [
-      {
-        "as_of": "2026-11-30T20:00:00+00:00",
-        "id": "acc-a",
-        "name": "Starling Current",
-        "reason": "balance_old"
-      }
-    ],
-    "unavailable_components": [
-      "stale_balances"
-    ]
+    "safe_to_spend": 350.0,
+    "safe_to_spend_cash": 350.0
   },
   "today": "2026-12-01"
 }

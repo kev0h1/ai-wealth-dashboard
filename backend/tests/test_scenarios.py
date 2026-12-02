@@ -219,7 +219,7 @@ async def _seed(spec: dict, uid: str) -> None:
     # account ids are plain strings, so empty the seeded collections first.
     # `_rebind_collections` has already asserted this is a wealth_test_* database.
     for c in (col.preferences_col, col.accounts_col, col.manual_accounts_col, col.cashflow_cache_col,
-              col.transactions_col, col.commitments_col, col.allocations_col, col.card_terms_col, col.upcoming_overrides_col):
+              col.transactions_col, col.commitments_col, col.allocations_col, col.card_terms_col, col.upcoming_overrides_col, col.finexer_consents_col):
         await c.delete_many({})
     await col.preferences_col.insert_one({
         "user_id": uid,
@@ -229,9 +229,12 @@ async def _seed(spec: dict, uid: str) -> None:
     for acc in spec.get("accounts", []):
         if isinstance(acc.get("looks_paid", {}).get("detected_at"), str):  # G504: ISO instant in the fixture
             acc = {**acc, "looks_paid": {**acc["looks_paid"], "detected_at": datetime.fromisoformat(acc["looks_paid"]["detected_at"])}}
-        # G506: ISO instants in the fixture become stored datetimes (naive UTC, as Mongo hands them back).
-        acc = {**acc, **{k: datetime.fromisoformat(acc[k].replace("Z", "")) for k in ("balance_as_of", "bank_synced_to") if isinstance(acc.get(k), str)}}
         await col.accounts_col.insert_one({"user_id": uid, **acc})
+    # G506: consent docs; ISO instants become stored naive-UTC datetimes.
+    for fc in spec.get("finexer_consents", []):
+        await col.finexer_consents_col.insert_one({"user_id": uid, **{
+            k: (datetime.fromisoformat(v.replace("Z", "")) if k in ("last_synced", "last_webhook_at", "last_sync_error_at") and isinstance(v, str) else v)
+            for k, v in fc.items()}})
     for acc in spec.get("manual_accounts", []):
         await col.manual_accounts_col.insert_one({"user_id": uid, **acc})
     cache = {"_id": uid, "patterns_version": PATTERNS_VERSION, "bnpl_commitments": [],

@@ -1,4 +1,5 @@
-"""G506: stale balances and expired consents make Left to spend degraded."""
+"""G506 (Kevin 2026-12-01): an account is flagged only when its connection's scheduled
+sync is overdue by a margin, its last sync failed, or its consent has expired."""
 from datetime import datetime, timedelta, timezone
 
 import pytest
@@ -16,7 +17,7 @@ def _clock(monkeypatch):
 
 def _acc(aid="a", **kw):
     doc = {"_id": aid, "name": f"Acc {aid}", "type": "BANK", "subtype": "TRANSACTION", "provider": "x",
-           "currency": "GBP", "status": "connected", "balance": 100.0}
+           "currency": "GBP", "status": "connected", "balance": 100.0, "connection_id": "c"}
     doc.update(kw)
     return doc
 
@@ -25,67 +26,74 @@ def _ago(hours):
     return (NOW - timedelta(hours=hours)).astimezone(timezone.utc).replace(tzinfo=None)
 
 
-def _reasons(accs, **kw):
-    return {s["id"]: s["reason"] for s in sb.stale_accounts(accs, **kw)}
+def _r(acc, conn, **kw):
+    return {s["id"]: s["reason"] for s in sb.stale_accounts(acc, {"c": conn} if conn is not None else {}, **kw)}
 
 
-def test_fresh_is_not_stale():
-    assert _reasons([_acc(balance_as_of=_ago(2), bank_synced_to=_ago(3))]) == {}
+def test_quiet_day_with_healthy_webhooks_is_never_flagged():
+    # Re-synced about every 23.5h, so any age up to that plus a margin is normal.
+    for h in (1, 12, 20, 23.5, 29):
+        assert _r([_acc()], {"last_synced": _ago(h), "last_webhook_at": _ago(h)}) == {}, h
 
 
-def test_twelve_hour_boundary():
-    assert _reasons([_acc(balance_as_of=_ago(11.9))]) == {}
-    assert _reasons([_acc(balance_as_of=_ago(12.1))]) == {"a": "balance_old"}
+def test_overdue_past_the_real_cadence_plus_margin():
+    assert _r([_acc()], {"last_synced": _ago(31), "last_webhook_at": _ago(2)}) == {"a": "sync_overdue"}
 
 
-def test_older_timestamp_wins():
-    assert _reasons([_acc(balance_as_of=_ago(1), bank_synced_to=_ago(14))]) == {"a": "bank_sync_old"}
-    assert _reasons([_acc(balance_as_of=_ago(13), bank_synced_to=_ago(1))]) == {"a": "balance_old"}
+def test_no_webhooks_falls_back_to_the_tier_window():
+    assert _r([_acc()], {"last_synced": _ago(8)}) == {}
+    assert _r([_acc()], {"last_synced": _ago(11)}) == {"a": "sync_overdue"}
 
 
-def test_expired_consent_flagged_even_with_fresh_timestamps():
-    assert _reasons([_acc(status="expired", balance_as_of=_ago(1))]) == {"a": "consent_expired"}
+def test_margin_is_configurable():
+    assert _r([_acc()], {"last_synced": _ago(8)}, margin_hours=2) == {"a": "sync_overdue"}
+    assert _r([_acc()], {"last_synced": _ago(40)}, margin_hours=48) == {}
 
 
-def test_missing_timestamps_never_flagged():
-    assert _reasons([_acc()]) == {}
+def test_failed_last_sync_flags_even_when_recent():
+    assert _r([_acc()], {"last_synced": _ago(1), "last_sync_error_at": _ago(0.5)}) == {"a": "sync_failed"}
+
+
+def test_expired_consent_flags_whatever_the_sync_says():
+    assert _r([_acc(status="expired")], {"last_synced": _ago(1)}) == {"a": "consent_expired"}
+    assert _r([_acc(status="expired")], None) == {"a": "consent_expired"}
+
+
+def test_never_synced_or_missing_connection_is_not_judged():
+    assert _r([_acc()], {}) == {}
+    assert _r([_acc()], None) == {}
+    assert _r([_acc(connection_id=None)], {"last_synced": _ago(500)}) == {}
 
 
 def test_offline_manual_excluded_cards_savings_never_flagged():
-    old = _ago(500)
-    assert _reasons([
-        _acc("off", provider="Offline", balance_as_of=old),
-        _acc("man", manual=True, balance_as_of=old),
+    bad = {"last_synced": _ago(500), "last_sync_error_at": _ago(1)}
+    assert _r([
+        _acc("off", provider="Offline"),
+        _acc("man", manual=True),
         _acc("off2", provider="Offline", status="expired"),
-        _acc("ex", include_in_safe_to_spend=False, balance_as_of=old),
+        _acc("ex", include_in_safe_to_spend=False),
         _acc("ex2", include_in_safe_to_spend=False, status="expired"),
-        _acc("card", type="credit", subtype="CREDIT_CARD", balance_as_of=old),
-        _acc("sav", subtype="SAVINGS", balance_as_of=old),
-        _acc("usd", currency="USD", balance_as_of=old),
-    ]) == {}
+        _acc("card", type="credit", subtype="CREDIT_CARD"),
+        _acc("sav", subtype="SAVINGS"),
+        _acc("usd", currency="USD"),
+    ], bad) == {}
 
 
-def test_limit_is_configurable():
-    assert _reasons([_acc(balance_as_of=_ago(5))], limit_hours=4) == {"a": "balance_old"}
-    assert _reasons([_acc(balance_as_of=_ago(30))], limit_hours=48) == {}
+def test_config_default_margin_is_six_hours():
+    from app.core.config import STALE_SYNC_MARGIN_HOURS
+    assert STALE_SYNC_MARGIN_HOURS == 6.0
 
 
-def test_config_default_is_twelve_hours():
-    from app.core.config import STALE_BALANCE_HOURS
-    assert STALE_BALANCE_HOURS == 12.0
-
-
-def test_safe_to_spend_projection_carries_the_timestamps():
+def test_projection_carries_the_connection():
     import inspect
     from app.routers import analytics
     src = inspect.getsource(analytics._safe_to_spend_accounts)
-    for key in ("balance_as_of", "bank_synced_to", "provider", "manual"):
+    for key in ("connection_id", "provider", "manual"):
         assert f'"{key}"' in src
 
 
 def test_plan_without_open_banking_is_not_flagged_for_good():
-    """A paused plan skips every sync, so its retained accounts must not read as stale forever."""
     import inspect
     from app.routers import analytics
     src = inspect.getsource(analytics.compute_safe_to_spend)
-    assert "open_banking_paused(uid)" in src and src.index("open_banking_paused(uid)") < src.index("stale_accounts(all_accs_raw)")
+    assert "open_banking_paused(uid)" in src and src.index("open_banking_paused(uid)") < src.index("stale_accounts_for(uid")

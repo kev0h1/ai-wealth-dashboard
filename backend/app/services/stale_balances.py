@@ -3,16 +3,22 @@
 Finexer hands back the last synced balance without complaint when a consent is
 expired or the bank has not refreshed, so the engine has to ask. Per account,
 counted current accounts only (GBP, not a card, not savings, not turned off by
-the user). Bank-linked accounts only: offline, manual and statement accounts
-carry no bank timestamps and are never flagged.
+the user), bank-linked only (offline, manual and statement accounts have no
+connection and are never flagged).
 
-An account is stale when:
-  - consent_expired: its status is "expired" (the one test `connection_ended`
-    uses; sync, the consent webhooks and the A189 sweep set it), or
-  - balance_old: `balance_as_of` (our own read time) is older than the limit, or
-  - bank_sync_old: `bank_synced_to` (the bank's own as-of) is older than the limit.
-The older timestamp wins, so a fresh read cannot hide an old bank sync. A missing
-timestamp is ignored, so a legacy row is never flagged forever.
+Kevin 2026-12-01: a fixed 12h rule would flag quiet accounts every day, because
+with webhooks healthy a quiet consent is re-synced only about every 23.5h. So an
+account is flagged only when:
+  - consent_expired: its status is "expired" (set by sync, the consent webhooks
+    and the A189 sweep), or
+  - sync_failed: its connection carries `last_sync_error_at`, which both sync
+    paths stamp on a failed sync and clear on the next success, or
+  - sync_overdue: its connection's own scheduled sync is overdue by more than
+    STALE_SYNC_MARGIN_HOURS. "Overdue" is `finexer_poll_due` itself, asked at
+    (now - margin): a connection that was already due that long ago and has still
+    not synced. That is the real cadence (24h poll while webhooks are healthy,
+    the tier window otherwise), not a constant, so a normal quiet day never trips it.
+A connection that has never synced, or that cannot be found, is not judged.
 """
 from __future__ import annotations
 
@@ -20,6 +26,10 @@ from datetime import datetime, timedelta
 from typing import Any
 
 from app.core import timeutil
+from app.services.finexer_webhooks import finexer_poll_due
+
+# The tier window every paid tier uses (sync_worker._DEFAULT_REFRESH_WINDOW).
+TIER_WINDOW = timedelta(hours=3, minutes=30)
 
 
 def _is_bank_linked(acc: dict) -> bool:
@@ -39,36 +49,67 @@ def _counted_current(acc: dict) -> bool:
     return _account_pool_kind({**acc, "status": "connected"}) == "spendable"
 
 
-def stale_accounts(accounts: list[dict], limit_hours: float | None = None) -> list[dict]:
-    """`[{id, name, reason, as_of}]` for each stale counted account, in input order."""
-    if limit_hours is None:
-        from app.core.config import STALE_BALANCE_HOURS
-        limit_hours = STALE_BALANCE_HOURS
-    now = timeutil.user_now()
-    cutoff = now - timedelta(hours=limit_hours)
+def _naive_utc(dt: Any) -> datetime | None:
+    if not isinstance(dt, datetime):
+        return None
+    a = timeutil.as_utc(dt)
+    return a.replace(tzinfo=None)
+
+
+def connection_state(conn: dict | None, now: datetime, margin_hours: float) -> str | None:
+    """"sync_failed", "sync_overdue" or None for one connection doc (naive-UTC `now`)."""
+    if not conn:
+        return None
+    if conn.get("last_sync_error_at") is not None:
+        return "sync_failed"
+    last_synced = _naive_utc(conn.get("last_synced"))
+    if last_synced is None:
+        return None
+    fx = {"last_synced": last_synced, "last_webhook_at": _naive_utc(conn.get("last_webhook_at"))}
+    if finexer_poll_due(fx, now - timedelta(hours=margin_hours), TIER_WINDOW):
+        return "sync_overdue"
+    return None
+
+
+def stale_accounts(accounts: list[dict], connections: dict[str, dict] | None = None,
+                   margin_hours: float | None = None) -> list[dict]:
+    """`[{id, name, reason, as_of}]` for each stale counted account, in input order.
+    `connections` maps a connection id to its consent or connection doc."""
+    if margin_hours is None:
+        from app.core.config import STALE_SYNC_MARGIN_HOURS
+        margin_hours = STALE_SYNC_MARGIN_HOURS
+    connections = connections or {}
+    now = timeutil.as_utc(timeutil.user_now()).replace(tzinfo=None)
     out: list[dict] = []
     for acc in accounts:
         if acc.get("_id") is None or not _is_bank_linked(acc) or not _counted_current(acc):
             continue
         reason: str | None = None
-        as_of: Any = None
+        conn = connections.get(str(acc.get("connection_id") or ""))
         if acc.get("status") == "expired":
             reason = "consent_expired"
         else:
-            candidates = []
-            for key, why in (("balance_as_of", "balance_old"), ("bank_synced_to", "bank_sync_old")):
-                v = acc.get(key)
-                if isinstance(v, datetime):
-                    candidates.append((timeutil.as_utc(v), why))
-            if candidates:
-                oldest, why = min(candidates, key=lambda c: c[0])
-                if oldest < cutoff:
-                    reason, as_of = why, oldest
+            reason = connection_state(conn, now, margin_hours)
         if reason:
+            ls = _naive_utc((conn or {}).get("last_synced"))
             out.append({
                 "id": str(acc["_id"]),
                 "name": acc.get("name") or "Account",
                 "reason": reason,
-                "as_of": as_of.isoformat() if as_of else None,
+                "as_of": ls.isoformat() + "Z" if ls else None,
             })
     return out
+
+
+async def stale_accounts_for(uid: str, accounts: list[dict]) -> list[dict]:
+    """As `stale_accounts`, reading the connection docs of the accounts once."""
+    from app.db.collections import connections_col, finexer_consents_col
+
+    ids = sorted({str(a["connection_id"]) for a in accounts if a.get("connection_id")})
+    conns: dict[str, dict] = {}
+    if ids:
+        proj = {"last_synced": 1, "last_webhook_at": 1, "last_sync_error_at": 1}
+        for col in (finexer_consents_col, connections_col):
+            async for d in col.find({"_id": {"$in": ids}, "user_id": uid}, proj):
+                conns.setdefault(str(d["_id"]), d)
+    return stale_accounts(accounts, conns)

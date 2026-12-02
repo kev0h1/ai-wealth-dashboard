@@ -1,5 +1,5 @@
 {
- "name": "A current account whose consent has expired makes Left to spend degraded even though the balance was read recently (G506)",
+ "name": "A current account whose consent has expired makes Left to spend degraded even with a recent sync (G506)",
  "today": "2026-12-01",
  "pay_period_config": {
   "type": "last_friday"
@@ -16,7 +16,7 @@
    "currency": "GBP",
    "status": "connected",
    "include_in_safe_to_spend": true,
-   "balance_as_of": "2026-12-01T07:00:00Z"
+   "connection_id": "con-a"
   },
   {
    "_id": "acc-b",
@@ -28,10 +28,22 @@
    "currency": "GBP",
    "status": "expired",
    "include_in_safe_to_spend": true,
-   "balance_as_of": "2026-12-01T07:00:00Z"
+   "connection_id": "con-b"
   }
  ],
  "manual_accounts": [],
+ "finexer_consents": [
+  {
+   "_id": "con-a",
+   "status": "authorized",
+   "last_synced": "2026-12-01T07:00:00Z"
+  },
+  {
+   "_id": "con-b",
+   "status": "expired",
+   "last_synced": "2026-12-01T07:00:00Z"
+  }
+ ],
  "cashflow_cache": {
   "recurring_spend": [
    {
@@ -62,6 +74,6 @@
    "acc-b": "consent_expired"
   },
   "at_risk_count": 0,
-  "notes": "G506: Halifax Current has status expired, the stored marker for a consent that is no longer authorised, so it is flagged consent_expired whatever its timestamps. A192 already leaves its 900 out of the pool (the pool is Starling's 400 alone); the calculation is nonetheless degraded because the figure is silently missing an account. Today is Tue 1 Dec 2026 at 09:00 London. The only account holds 400 and one electricity bill of 50 falls on Thu 3 Dec, before payday, so the pooled low point is 400 - 50 = 350 and nothing else is reserved (no buffer, plans or set-asides). Degraded clamps 350 to min(350, 0) = 0."
+  "notes": "G506: Halifax Current has status expired, the stored marker for a consent that is no longer authorised, so it is flagged consent_expired whatever its sync times. A192 already leaves its 900 out of the pool (the pool is Starling's 400 alone); the calculation is nonetheless degraded because the figure is silently missing an account. Starling is fresh (2 hours). Today is Tue 1 Dec 2026 at 09:00 London (09:00 UTC). The account holds 400 and one electricity bill of 50 falls on Thu 3 Dec, before payday, so the pooled low point is 400 - 50 = 350 with no buffer, plans or set-asides. The result is degraded and fails closed: the unclamped 350 becomes min(350, 0) = 0."
  }
 }

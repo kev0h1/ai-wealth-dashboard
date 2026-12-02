@@ -19,8 +19,7 @@
   "accounts": [
     {
       "balance": 400.0,
-      "balance_as_of": "2026-12-01 07:00:00",
-      "bank_synced_to": "2026-12-01 06:00:00",
+      "connection_id": "con-a",
       "currency": "GBP",
       "id": "acc-a",
       "include_in_safe_to_spend": true,
@@ -111,14 +110,14 @@
   },
   "days_to_payday": 24,
   "items": [],
-  "name": "A bank balance read 2 hours ago and a bank sync 3 hours old leave Left to spend complete (G506)",
+  "name": "A connection whose last sync failed makes Left to spend degraded even when the sync is recent (G506)",
   "period": {
     "end": "2026-12-24",
     "start": "2026-11-27"
   },
   "safe_to_spend": {
     "allocations_reserved": 0.0,
-    "calculation_status": "complete",
+    "calculation_status": "degraded",
     "commitments_reserved": 0,
     "left_to_spend_lines": {
       "accounts_total": 350.0,
@@ -126,8 +125,19 @@
       "plans_total": 0
     },
     "lowest_projected_balance": 350.0,
-    "safe_to_spend": 350.0,
-    "safe_to_spend_cash": 350.0
+    "safe_to_spend": 0.0,
+    "safe_to_spend_cash": 350.0,
+    "stale_accounts": [
+      {
+        "as_of": "2026-12-01T05:00:00Z",
+        "id": "acc-a",
+        "name": "Starling Current",
+        "reason": "sync_failed"
+      }
+    ],
+    "unavailable_components": [
+      "stale_balances"
+    ]
   },
   "today": "2026-12-01"
 }

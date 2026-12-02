@@ -2226,7 +2226,7 @@ async def _safe_to_spend_accounts(uid: str) -> list[dict]:
     """
     projection = {"balance": 1, "type": 1, "subtype": 1, "currency": 1, "name": 1,
                   "include_in_safe_to_spend": 1, "status": 1,
-                  "provider": 1, "manual": 1, "balance_as_of": 1, "bank_synced_to": 1}
+                  "provider": 1, "manual": 1, "connection_id": 1}
     native_task = accounts_col.find({"user_id": uid}, projection).to_list(None)
     active_consents_task = yapily_consents_col.find(
         {"user_id": uid, "status": "AUTHORIZED"}, {"_id": 1}
@@ -5581,18 +5581,18 @@ async def compute_safe_to_spend(uid: str) -> dict:
         unavailable_components.append("account_positions")
 
     # ── 6b-4. Stale balances (G506) ───────────────────────────────────────────
-    # An account whose balance or bank sync is older than STALE_BALANCE_HOURS, or
-    # whose consent has expired, may be showing money that is no longer there.
+    # An account whose scheduled sync is overdue (by STALE_SYNC_MARGIN_HOURS), whose last
+    # sync failed, or whose consent has expired, may be showing money that is no longer there.
     # Fail closed through the existing degraded mode; the per-account detail rides
     # along so the screen can name the account.
     stale_accounts_list: list[dict] = []
     try:
         from app.core.subscription import open_banking_paused
-        from app.services.stale_balances import stale_accounts
+        from app.services.stale_balances import stale_accounts_for
         # A plan without open banking skips every sync, so its retained bank
         # accounts would read as stale for good: nothing to flag, nothing to fix.
         if not await open_banking_paused(uid):
-            stale_accounts_list = stale_accounts(all_accs_raw)
+            stale_accounts_list = await stale_accounts_for(uid, all_accs_raw)
         if stale_accounts_list:
             unavailable_components.append("stale_balances")
     except Exception:
