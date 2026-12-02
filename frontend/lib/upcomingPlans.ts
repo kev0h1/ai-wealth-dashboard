@@ -1,5 +1,6 @@
 import type { Account, AccountPlanData, CashflowData, PlanFulfilment } from "./api";
 import type { UpcomingAccountSummary } from "./upcomingAccounts";
+import { upcomingPaymentLists } from "./looksPaid";
 
 /** Account-only planning overlay. Never an input to the payday hero or bill walk. */
 export type Plan = {
@@ -93,14 +94,15 @@ function isCardRepayment(bill: CashflowData["upcoming_bills"][number], accounts:
  * of the plan's destinations, or have an unknown destination while not being a card repayment and
  * sitting within PLAN_OVERLAP_TOLERANCE (15%) of the plan's remaining slice. Anything else
  * (card repayments, unrelated amounts) is unrelated and never blanks the figure. */
-export function assessPlanOverlap(plans: Plan[], cashflow: Pick<CashflowData, "upcoming_bills">, endMs: number, accounts: OverlapAccount[] = []): Plan[] {
+export function assessPlanOverlap(plans: Plan[], cashflow: Pick<CashflowData, "upcoming_bills" | "looks_paid_bills">, endMs: number, accounts: OverlapAccount[] = []): Plan[] {
+  const { dueBills } = upcomingPaymentLists(cashflow);
   return plans.map((plan) => {
     if (!plan.active || remaining(plan) === 0 || !hasPlanSource(plan)) return plan;
     const shared = plans.some((other) => other.id !== plan.id && other.active && remaining(other) > 0
       && other.sourceId === plan.sourceId && hasPlanSource(other)
       && other.destinationIds?.some((id) => plan.destinationIds?.includes(id)));
     const slice = remaining(plan) / 100;
-    const move = cashflow.upcoming_bills.some((bill) => bill.kind === "movement"
+    const move = dueBills.some((bill) => bill.kind === "movement"
       && bill.account_id === plan.sourceId && !bill.is_credit_card && !bill.observed_pending
       && Number.isFinite(Date.parse(bill.expected_date)) && Date.parse(bill.expected_date) <= endMs
       && (bill.dest_account_id

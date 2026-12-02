@@ -16,6 +16,8 @@ export type UpcomingAccountEvent = {
   after: number | null;
   /** G372: false for a predicted income the server does not credit (no credit_basis). It shows on the sheet but moves no balance. */
   credited?: false;
+  /** G504: display only. Its signed amount does not debit the account again. */
+  looksPaid?: boolean;
   /** The originating cashflow item (same reference as the list row), so a row can be matched to its editor. Never serialised. */
   source?: object;
 };
@@ -99,7 +101,7 @@ export function upcomingAccountWindow(periodEndMs: number, _nowMs?: number, _day
 
 /** Convenience for consumers needing only the card; no second calculation. */
 export function buildUpcomingAccountSummaries(
-  cashflow: Pick<CashflowData, "upcoming_bills" | "upcoming_income" | "internal_inflows">,
+  cashflow: Pick<CashflowData, "upcoming_bills" | "upcoming_income" | "internal_inflows" | "looks_paid_bills">,
   endMs: number,
 ): UpcomingAccountSummary[] {
   return walkUpcomingAccounts(cashflow, endMs).accounts;

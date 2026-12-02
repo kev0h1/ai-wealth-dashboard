@@ -40,7 +40,7 @@ const main = page.slice(mainAt);
 const order = ["<UpcomingAccountsCard", "<PaymentsLagNote />", "<UpcomingPlansCard", 'data-tutorial-id="tutorial-planning-upcoming"'].map(needle => { const at=main.indexOf(needle); assert.ok(at>=0, `${needle} is in the populated branch`); return at; });
 assert.deepEqual(order,[...order].sort((a,b)=>a-b));
 assert.match(page.slice(mainAt-100,mainAt),/return\s*\(\s*<div[^>]*>\s*$/,"By account leads the body");
-const emptyAt=page.indexOf("if (rawItems.length === 0)");
+const emptyAt=page.indexOf("if (rawItems.length === 0 && displayOnlyBills.length === 0)");
 const empty=page.slice(emptyAt,page.indexOf('// "Spendable everywhere"',emptyAt));
 const emptyOrder=["<UpcomingAccountsCard","<PaymentsLagNote />","<UpcomingPlansCard"].map(needle=>{const at=empty.indexOf(needle);assert.ok(at>=0,`empty branch has ${needle}`);return at;});
 assert.deepEqual(emptyOrder,[...emptyOrder].sort((a,b)=>a-b));

@@ -1,7 +1,8 @@
 import type { UpcomingRowModel } from "../components/upcoming/UpcomingRow";
+import { LOOKS_PAID_LABEL } from "./looksPaid";
 
 export type UpcomingStatus = {
-  kind: "issue" | "covered" | "income" | "future" | "card" | "settling";
+  kind: "issue" | "covered" | "income" | "future" | "card" | "settling" | "looksPaid";
   label: string;
   tone: "risk" | "caution" | "neutral";
   shortfall?: number;
@@ -17,6 +18,7 @@ export function upcomingMoney(amount: number, decimals = false) {
 // Presentation only. Coverage comes from the existing account walk, never
 // from a second forecast or from the absence of a red flag.
 export function getUpcomingStatus(model: UpcomingRowModel): UpcomingStatus {
+  if (model.isLooksPaid) return { kind: "looksPaid", label: LOOKS_PAID_LABEL, tone: "neutral" };
   if (model.isSettling) return { kind: "settling", label: "Settling", tone: "neutral" };
   if (model.type === "income") {
     return model.pending
@@ -54,7 +56,7 @@ export function upcomingStatusText(status: UpcomingStatus) {
 }
 
 export function canDismissUpcomingOccurrence(model: UpcomingRowModel) {
-  if (model.type !== "bill" || model.isSettling) return false;
+  if (model.type !== "bill" || model.isSettling || model.isLooksPaid) return false;
   return Boolean(model.pending) && (
     (model.isMovement && (model.coverage?.shortfall ?? 0) > 0) ||
     (model.daysPastDue ?? 0) >= 5

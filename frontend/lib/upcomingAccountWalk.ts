@@ -4,6 +4,7 @@ import type { UpcomingAccountEvent, UpcomingAccountSummary } from "./upcomingAcc
 import type { UpcomingRowModel } from "../components/upcoming/UpcomingRow";
 import { upcomingDisplayName } from "./upcomingDisplayName";
 import { isCardRepayment, isOwnAccountMove, repaymentLabel } from "./cardRepayment";
+import { upcomingPaymentLists } from "./looksPaid";
 
 export type AccountCoverage = { before: number; after: number; shortfall: number };
 type Movement = { name: string; amount: number; expected_date: string };
@@ -34,7 +35,7 @@ export function compareUpcomingEvents(
  * proof of a credit card. All arithmetic is in pence, with credits first.
  */
 export function walkUpcomingAccounts(
-  cashflow: Pick<CashflowData, "upcoming_bills" | "upcoming_income" | "internal_inflows">,
+  cashflow: Pick<CashflowData, "upcoming_bills" | "upcoming_income" | "internal_inflows" | "looks_paid_bills">,
   endMs: number,
   planSources: { id: string; bank: string; name: string; balance: number | null }[] = [],
   // G231: accounts the user does not count towards Safe to Spend. The server
@@ -43,7 +44,9 @@ export function walkUpcomingAccounts(
 ): UpcomingAccountWalk {
   const inWindow = (date: string) => Number.isFinite(Date.parse(date)) && Date.parse(date) <= endMs;
   const counted = (accountId: string | null | undefined) => !accountId || !excludedAccountIds.has(accountId);
-  const bills = cashflow.upcoming_bills.filter((bill) => inWindow(bill.expected_date) && !bill.is_credit_card && !bill.observed_pending && counted(bill.account_id));
+  const { dueBills, looksPaidBills } = upcomingPaymentLists(cashflow);
+  const bills = dueBills.filter((bill) => inWindow(bill.expected_date) && !bill.is_credit_card && !bill.observed_pending && counted(bill.account_id));
+  const displayOnly = looksPaidBills.filter(bill => inWindow(bill.expected_date) && counted(bill.account_id));
   const income = cashflow.upcoming_income.filter((item) => inWindow(item.expected_date) && counted(item.account_id));
   // G372 / G481: the ONE money-in rule, mirroring backend `predicted_money_in` (Kevin 2026-11-20). A predicted
   // income offsets its account's payments when the server stamped a credit_basis (confirmed, reliable or
@@ -60,21 +63,22 @@ export function walkUpcomingAccounts(
   // arrive. (The G360 funded-inflow gate is gone, mirrored by the backend.)
   const inflows = allInflows;
   const unknownIncome = income.some((item) => !item.account_id);
-  const ids = [...new Set([...bills.map((bill) => bill.account_id || "__unknown__"), ...planSources.filter((account) => counted(account.id)).map((account) => account.id)])];
+  const ids = [...new Set([...bills.map((bill) => bill.account_id || "__unknown__"), ...displayOnly.map(bill => bill.account_id || "__unknown__"), ...planSources.filter((account) => counted(account.id)).map((account) => account.id)])];
   const atRisk: RiskBill[] = [];
   const coverage = new Map<UpcomingBill, AccountCoverage>();
   const riskByBill = new Map<UpcomingBill, RiskBill>();
 
   const accounts = ids.map((id): UpcomingAccountSummary => {
     const payments = bills.filter((bill) => (bill.account_id || "__unknown__") === id);
-    const first = payments[0];
+    const looksPaid = displayOnly.filter(bill => (bill.account_id || "__unknown__") === id);
+    const first = payments[0] ?? looksPaid[0];
     // A plan-only source still needs the SAME dated cash walk, including its
     // income and transfers. Never override contradictory/unknown bill data
     // with a newer account-list balance, or change bill-row coverage.
     const planSource = planSources.find((account) => account.id === id);
     const opening = first ? first.account_balance : planSource?.balance;
     const balanceKnown = id !== "__unknown__" && typeof opening === "number" && Number.isFinite(opening)
-      && payments.every((bill) => typeof bill.account_balance === "number" && Number.isFinite(bill.account_balance) && pennies(bill.account_balance) === pennies(opening));
+      && [...payments, ...looksPaid].every((bill) => typeof bill.account_balance === "number" && Number.isFinite(bill.account_balance) && pennies(bill.account_balance) === pennies(opening));
     const credits = credited.filter((item) => item.account_id === id);
     // G372: an uncredited prediction stays visible as a zero-delta event (credited: false).
     const uncredited = income.filter((item) => item.account_id === id && !isMoneyIn(item));
@@ -84,6 +88,7 @@ export function walkUpcomingAccounts(
       ...uncredited.map((item, index) => ({ id: `uncredited-${index}`, name: upcomingDisplayName(item), category: item.category, expected_date: item.expected_date, type: "income" as const, kind: "income" as const, amount: pennies(item.amount), credited: false as boolean, bill: undefined, ref: item as object })),
       ...transfers.map((item, index) => ({ id: `inflow-${index}`, name: item.source_account_name ? `From ${item.source_account_name}` : "Transfer in", category: "Transfer", expected_date: item.expected_date, type: "inflow" as const, kind: "inflow" as const, amount: pennies(item.amount), credited: true as boolean, bill: undefined, ref: item as object })),
       ...payments.map((item, index) => ({ id: `payment-${index}`, name: upcomingDisplayName(item), category: item.category, expected_date: item.expected_date, type: "bill" as const, kind: isOwnAccountMove(item) ? "movement" as const : "payment" as const, amount: -pennies(item.amount), credited: true as boolean, bill: item, ref: item as object })),
+      ...looksPaid.map((item, index) => ({ id: `looks-paid-${index}`, name: upcomingDisplayName(item), category: item.category, expected_date: item.expected_date, type: "bill" as const, kind: isOwnAccountMove(item) ? "movement" as const : "payment" as const, amount: -pennies(item.amount), credited: false as boolean, bill: undefined, ref: item as object })),
     ].sort(compareUpcomingEvents);
     const knownWorking = balanceKnown && rawEvents.every((item) => Number.isFinite(item.amount));
     let running = knownWorking ? pennies(opening!) : null;
@@ -131,7 +136,8 @@ export function walkUpcomingAccounts(
       } else if (!event.bill && event.credited !== false) {
         movementsSince = [];
       }
-      return { id: event.id, name: event.name, date: event.expected_date, kind: event.kind, ...(event.category ? { category: event.category } : {}), amount: event.amount / 100, after: running === null ? null : running / 100, source: event.ref, ...(event.credited === false ? { credited: false } : {}) };
+      const looksPaidEvent = looksPaid.some(item => item === event.ref);
+      return { id: event.id, name: event.name, date: event.expected_date, kind: event.kind, ...(event.category ? { category: event.category } : {}), amount: event.amount / 100, after: running === null ? null : running / 100, source: event.ref, ...(looksPaidEvent ? { looksPaid: true } : event.credited === false ? { credited: false } : {}) };
     });
     const verifiable = knownWorking && !(unknownIncome && gap > 0);
     const sum = (values: { amount: number }[]) => values.reduce((total, item) => total + pennies(item.amount), 0) / 100;
@@ -157,16 +163,17 @@ export function walkUpcomingAccounts(
 export function upcomingAccountAssessment(
   item: UpcomingBill & { type?: "bill" | "income" },
   walk: UpcomingAccountWalk,
-): Pick<UpcomingRowModel, "assessment" | "coverage" | "isCreditCard" | "isSettling" | "flagged" | "timingRisk" | "accountShort" | "accountTiming" | "atRisk"> {
+): Pick<UpcomingRowModel, "assessment" | "coverage" | "isCreditCard" | "isSettling" | "isLooksPaid" | "flagged" | "timingRisk" | "accountShort" | "accountTiming" | "atRisk"> {
   const future = Date.parse(item.expected_date) > walk.endMs;
   const isSettling = Boolean(item.observed_pending);
+  const isLooksPaid = item.type !== "income" && item.looks_paid === true;
   const isCreditCard = Boolean(item.is_credit_card);
-  const coverage = item.type !== "income" && !future && !isSettling && !isCreditCard ? walk.coverage.get(item) : undefined;
+  const coverage = item.type !== "income" && !future && !isSettling && !isLooksPaid && !isCreditCard ? walk.coverage.get(item) : undefined;
   const short = (coverage?.shortfall ?? 0) > 0;
   return {
     assessment: future ? "future" : coverage ? undefined : "unverified",
     coverage,
-    isSettling, isCreditCard,
+    isSettling, isLooksPaid, isCreditCard,
     flagged: short, accountShort: short, atRisk: short,
     timingRisk: false, accountTiming: false,
   };

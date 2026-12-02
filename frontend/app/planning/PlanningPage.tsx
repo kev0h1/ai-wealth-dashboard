@@ -34,6 +34,7 @@ import UpcomingPlansCard from "@/components/upcoming/UpcomingPlansCard";
 import { useFirstSync } from "@/lib/useFirstSync";
 import FirstSyncCard from "@/components/FirstSyncCard";
 import FirstSyncStatus from "@/components/FirstSyncStatus";
+import { upcomingPaymentLists } from "@/lib/looksPaid";
 
 // Editing flows are not needed to understand the initial page. Keeping them
 // out of the first Planning bundle makes the forecast usable sooner while the
@@ -644,10 +645,13 @@ export default function PlanningPage() {
         const nextPaydayMidnight = upcomingPeriod.payday;
 
         const NEXT_PERIOD_LOOKAHEAD_MS = 5 * 86400000;
+        const inDisplayWindow = (bill: CashflowData["upcoming_bills"][number]) => new Date(bill.expected_date).getTime() <= nextPaydayMidnight.getTime() + NEXT_PERIOD_LOOKAHEAD_MS;
+        const { dueBills, looksPaidBills } = upcomingPaymentLists(cashflow);
+        const displayOnlyBills = [...(cashflow.observed_pending_bills ?? []), ...looksPaidBills].filter(inDisplayWindow);
 
         const rawItems = [
           ...cashflow.upcoming_income.map((b, sourceIndex) => ({ ...b, source: b, sourceIndex, type: "income" as const })),
-          ...cashflow.upcoming_bills.map((b, sourceIndex) => ({ ...b, source: b, sourceIndex, type: "bill" as const })),
+          ...dueBills.map((b, sourceIndex) => ({ ...b, source: b, sourceIndex, type: "bill" as const })),
         ].filter(b => new Date(b.expected_date).getTime() <= nextPaydayMidnight.getTime() + NEXT_PERIOD_LOOKAHEAD_MS)
          .map(b => ({
            ...b,
@@ -659,7 +663,7 @@ export default function PlanningPage() {
 
         const currentPeriodItems = rawItems.filter(i => !i.next_period);
 
-        if (rawItems.length === 0) {
+        if (rawItems.length === 0 && displayOnlyBills.length === 0) {
           // Nothing left to pay this period — the whole spendable pool is free.
           return (
             <div className="space-y-5">
@@ -737,11 +741,9 @@ export default function PlanningPage() {
           return { ...item, balance_after: running, is_credit_card: Boolean(item.is_credit_card), isMovement: isOwnAccountMove(item) };
         });
 
-        // Bank-side settling debits are display-only: their cash has already
-        // left. Neither the shared account walk nor this pooled walk deducts
-        // observed_pending_bills again.
-        const observedPendingItems = (cashflow.observed_pending_bills ?? [])
-          .filter(b => new Date(b.expected_date).getTime() <= nextPaydayMidnight.getTime() + NEXT_PERIOD_LOOKAHEAD_MS)
+        // Settling and looks-paid rows are server-supplied, display-only states.
+        // Neither the account walk nor this pooled walk deducts them again.
+        const observedPendingItems = displayOnlyBills
           .map((b, sourceIndex) => ({
             ...b,
             source: b,
@@ -809,12 +811,14 @@ export default function PlanningPage() {
             ? accountWalk?.riskByBill.get(item.source)
             : undefined;
           const isSettling = item.type === "bill" && !!item.observed_pending;
+          const isLooksPaid = item.type === "bill" && item.looks_paid === true;
+          const paymentState = isLooksPaid ? "looks-paid" : isSettling ? "settling" : "expected";
           const rowKey = `${item.type}-${item.name}-${item.expected_date}`;
           const highlighted = highlightTarget === rowKey;
           const { Icon, colour } = upcomingCategoryAppearance(item.category, item.type, colours, iconOverrides);
           const model: UpcomingRowModel = {
             rowKey,
-            identity: item.type === "bill" && item.planned_id ? item.planned_id : `${item.type}-${atRiskKey(item)}-${isSettling ? "settling-" : ""}${item.sourceIndex}`,
+            identity: item.type === "bill" && item.planned_id ? item.planned_id : `${item.type}-${atRiskKey(item)}-${paymentState}-${item.sourceIndex}`,
             type: item.type,
             name: upcomingDisplayName(item),
             amount: item.amount,
@@ -839,7 +843,9 @@ export default function PlanningPage() {
                 expectedDate: atRiskMatch.movementCulprit.expected_date,
               },
             } : undefined,
-            after: isSettling
+            after: isLooksPaid
+              ? { kind: "looks-paid" }
+              : isSettling
               ? { kind: "settling" }
               : isPooledNoOp(item)
                 ? { kind: "pooled-transfer" }
@@ -850,7 +856,7 @@ export default function PlanningPage() {
             CategoryIcon: Icon,
           };
 
-          const detailId = isPlanned ? `planned:${item.planned_id}` : `${item.type}:${item.name}:${item.original_date ?? item.expected_date}:${item.sourceIndex}:${isSettling ? "settling" : "expected"}`;
+          const detailId = isPlanned ? `planned:${item.planned_id}` : `${item.type}:${item.name}:${item.occurrence_id ?? item.original_date ?? item.expected_date}:${item.sourceIndex}:${paymentState}`;
           paymentDetails.push({
             id: detailId, model, source: item.source,
             editor: { name: item.name, amount: item.amount, expected_date: item.expected_date, original_date: item.original_date, occurrence_id: item.occurrence_id, type: item.type, edited: item.edited, rule_label: item.rule_label },
