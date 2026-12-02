@@ -1,8 +1,6 @@
-import { SAFE_TO_SPEND } from "../marketing-kit/fixtures";
-
 export const THEMES = ["light", "dark"] as const;
 export const SLOTS = ["header", "search"] as const;
-export const VARIANTS = ["a", "b"] as const;
+export const VARIANTS = ["a", "b", "c"] as const;
 export type Theme = (typeof THEMES)[number];
 export type Slot = (typeof SLOTS)[number];
 export type Variant = (typeof VARIANTS)[number];
@@ -17,22 +15,27 @@ export const FORMATS = {
 
 export const OPTIONS = {
   a: {
-    name: "See your money",
-    description: "A short headline beside the enlarged estimate. One figure, with no small print in the artwork.",
-    alt: "Sorted. See your money. £312 estimated left to spend. Fictional example.",
+    name: "Your money. Sorted.",
+    description: "The app name completes the headline. Spending, bills and plans explain what Sorted brings together.",
+    headline: ["Your money."],
+    supporting: "Spending. Bills. Plans.",
+    alt: "Your money. Sorted. Spending. Bills. Plans. The Sorted mark shows three tilted stacks coming into alignment.",
   },
   b: {
-    name: "The estimate first",
-    description: "The figure leads from the left, paired with a quieter headline. The same fictional estimate as A.",
-    alt: "Sorted. A clearer picture. £312 estimated left to spend. Fictional example.",
+    name: "Money makes more sense",
+    description: "A benefit-led headline for understanding your money. The existing stacks mark and Sorted name anchor the composition.",
+    headline: ["Money makes", "more sense."],
+    supporting: "Spending. Bills. Plans.",
+    alt: "Sorted. Money makes more sense. Spending. Bills. Plans. The Sorted falling-stacks mark sits beside the headline.",
+  },
+  c: {
+    name: "Made clearer",
+    description: "A straightforward introduction to seeing your spending, bills and plans together, with the Sorted identity alongside it.",
+    headline: ["Your money.", "Made clearer."],
+    supporting: "Spending. Bills. Plans.",
+    alt: "Sorted. Your money. Made clearer. Spending. Bills. Plans. The Sorted falling-stacks mark completes the image.",
   },
 } as const;
-
-if (SAFE_TO_SPEND.status !== "ok") throw new Error("C41 requires the valued fictional C22 estimate.");
-
-export const EXAMPLE_AMOUNT = new Intl.NumberFormat("en-GB", {
-  style: "currency", currency: "GBP", maximumFractionDigits: 0,
-}).format(SAFE_TO_SPEND.safe_to_spend);
 
 export function assetFile(slot: Slot, variant: Variant, theme: Theme, small = false) {
   const size = small && slot === "search" ? "1920x1280" : `${FORMATS[slot].width}x${FORMATS[slot].height}`;

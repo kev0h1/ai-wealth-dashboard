@@ -56,17 +56,18 @@ def main():
                     for view in ("full", "safe"):
                         visit({"slot": slot, "mode": theme, "view": view})
                         scheme = page.evaluate("getComputedStyle(document.documentElement).colorScheme"); assert ("dark" in scheme) == (theme == "dark")
-                        images = page.locator("main article img"); expect(images).to_have_count(2)
-                        widths = [round(images.nth(index).bounding_box()["width"], 2) for index in range(2)]
+                        images = page.locator("main article img"); expect(images).to_have_count(3)
+                        widths = [round(images.nth(index).bounding_box()["width"], 2) for index in range(3)]
                         if width <= 390 and view == "full": assert all(image_width <= width - 20 for image_width in widths), widths
                         for link in page.locator("main nav a").all(): assert link.bounding_box()["height"] >= 44
                         downloads.update(link.get_attribute("href") for link in page.locator("main a[download]").all())
                         filename = f"{slot}-{theme}-{width}-{view}.png"
                         if args.reuse_captures: assert (REVIEW / filename).is_file(), filename
                         else: page.screenshot(path=str(REVIEW / filename), full_page=True)
-                        records.append({"file": filename, "theme": theme, "width": width, "slot": slot, "view": view, "imageWidths": widths, "pageGutterAllowance": 20, "overflow": False})
+                        records.append({"file": filename, "theme": theme, "width": width, "slot": slot, "view": view, "imageWidths": widths, "pageGutterAllowance": 20, "overflow": False, "url": page.url})
                         bands = symmetric_bands(page)
-                        for band in bands: assert band["difference"] <= 1, band
+                        for band in bands:
+                            assert band["top"] >= 19 and band["bottom"] >= 19 and band["difference"] <= 1, band
                         dividers.extend({"theme": theme, "width": width, "slot": slot, "view": view, **band} for band in bands)
         page.set_viewport_size({"width": 390, "height": 844}); visit({"slot": "header", "mode": "dark", "view": "safe"})
         page.get_by_role("navigation", name="Placement").get_by_role("link", name="Search Results").click(); expect(page).to_have_url(re.compile(r"[?&]slot=search(?:&|$)"))
@@ -74,11 +75,13 @@ def main():
         page.reload(); expect(page.get_by_role("link", name="Full artwork", exact=True)).to_have_attribute("aria-current", "true")
         page.get_by_role("navigation", name="Artwork view").get_by_role("link", name="At 390 px", exact=True).click(); expect(page).to_have_url(re.compile(r"[?&]view=small(?:&|$)")); assert page.locator("main article img").first.bounding_box()["width"] <= 390
         page.go_back(); expect(page).to_have_url(re.compile(r"[?&]view=full(?:&|$)")); page.keyboard.press("Tab"); assert page.locator(":focus").evaluate("element => getComputedStyle(element).outlineStyle !== 'none'")
+        assert len(downloads) == 20, downloads
         for path in sorted(downloads):
             response = page.request.get(args.base + path); assert response.status == 200 and response.body() == (ROOT / "frontend/public" / path.lstrip("/")).read_bytes(), path
         browser.close()
     assert not errors, errors
-    evidence = {"item": "C41", "galleryCaptures": records, "downloads": sorted(downloads), "dividerClearance": dividers or "not applicable: C41 contains no identity or disclosure rows, and no symmetric content band is present", "controls": ["placement", "theme", "safe-area/full/390px view", "default dark/full", "refresh", "history", "keyboard focus", "44px targets"], "api": "shell fixtures only; unexpected API and external requests refused", "exportAssets": len(manifest["assets"])}
+    assert len(records) == 24 and len(manifest["assets"]) == 18
+    evidence = {"item": "C41", "revision": "brand-headline", "galleryCaptures": records, "downloads": sorted(downloads), "dividerClearance": dividers, "controls": ["placement", "theme", "all three options", "safe-area/full/390px view", "default dark/full", "refresh", "history", "keyboard focus", "44px targets"], "api": "shell fixtures only; unexpected API and external requests refused", "exportAssets": len(manifest["assets"])}
     (REVIEW / "browser.json").write_text(json.dumps(evidence, indent=2) + "\n"); print(f"C41 gallery: {len(records)} full/safe responsive captures and {len(downloads)} exact downloads verified.")
 
 

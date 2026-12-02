@@ -70,9 +70,9 @@ const ROUTES: PreviewRoute[] = [
   {
     slug: "app-store-creative",
     name: "App Store Header and Search Results · C41",
-    description: "Revised 2 December: larger estimates, short headlines and stronger slate contrast in light and dark. Two options per placement with full artwork, Apple safe-area crops and phone-size checks. Exact-size RGB PNGs, Search Results alternatives and a complete ZIP for Kevin's review before manual upload.",
+    description: "New brand headline round: Your money. Sorted. and two alternatives explain the app through its name, falling stacks mark, spending, bills and plans. Three directions in light and dark for Header and Search Results, with exact-size PNGs, safe-area crops, phone-size checks and an 18-image ZIP.",
     states: [{ label: "Header", value: "header" }, { label: "Search Results", value: "search" }],
-    variants: [{ label: "A · See your money", value: "a" }, { label: "B · The estimate first", value: "b" }],
+    variants: [{ label: "A · Your money. Sorted.", value: "a" }, { label: "B · Money makes more sense", value: "b" }, { label: "C · Made clearer", value: "c" }],
     group: "current",
   },
   {

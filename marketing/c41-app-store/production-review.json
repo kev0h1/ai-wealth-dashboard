@@ -1,5 +1,6 @@
 {
   "item": "C41",
+  "revision": "brand-headline",
   "productionArtboards": [
     {
       "file": "sorted-header-a-dark-3840x1646.png",
@@ -22,6 +23,16 @@
       "productionPixelsMatchExport": true
     },
     {
+      "file": "sorted-header-c-dark-3840x1646.png",
+      "http": 200,
+      "productionPixelsMatchExport": true
+    },
+    {
+      "file": "sorted-header-c-light-3840x1646.png",
+      "http": 200,
+      "productionPixelsMatchExport": true
+    },
+    {
       "file": "sorted-search-a-dark-3840x2560.png",
       "http": 200,
       "productionPixelsMatchExport": true
@@ -38,6 +49,16 @@
     },
     {
       "file": "sorted-search-b-light-3840x2560.png",
+      "http": 200,
+      "productionPixelsMatchExport": true
+    },
+    {
+      "file": "sorted-search-c-dark-3840x2560.png",
+      "http": 200,
+      "productionPixelsMatchExport": true
+    },
+    {
+      "file": "sorted-search-c-light-3840x2560.png",
       "http": 200,
       "productionPixelsMatchExport": true
     }
