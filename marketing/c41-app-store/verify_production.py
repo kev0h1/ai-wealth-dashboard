@@ -36,6 +36,7 @@ with sync_playwright() as pw:
         assert response.status == 200
         page.locator('[data-c41-artboard][data-c41-ready="true"]').wait_for()
         page.evaluate('document.fonts.ready')
+        page.evaluate('Promise.all([...document.images].map(image => image.decode()))')
         page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
         target = page.locator('[data-c41-artboard]')
         assert_artboard(page, target, asset['slot'])
@@ -66,6 +67,7 @@ with sync_playwright() as pw:
         context.close()
     browser.close()
 assert not errors, errors
-result={'item':'C41','productionArtboards':records,'themeRestoration':themes,'errors':errors,'engine':'headless Chrome, emulated viewports','storePreview':'not run; Kevin checks in App Store Connect before upload'}
+assert len(records) == 12 and len(themes) == 2
+result={'item':'C41','revision':'brand-headline','productionArtboards':records,'themeRestoration':themes,'errors':errors,'engine':'headless Chrome, emulated viewports','storePreview':'not run; Kevin checks in App Store Connect before upload'}
 (root/'marketing/c41-app-store/production-review.json').write_text(json.dumps(result,indent=2)+'\n')
-print('C41 production smoke: eight native pixel matches; both saved-theme overrides/restorations passed; no browser errors.')
+print('C41 production smoke: twelve native pixel matches; both saved-theme overrides/restorations passed; no browser errors.')

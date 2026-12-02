@@ -3,7 +3,6 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
-import MoneyText from "@/components/MoneyText";
 import { useSearchParams } from "next/navigation";
 import CreativeCanvas from "./CreativeCanvas";
 import { assetFile, FORMATS, MEDIA, OPTIONS, SLOTS, THEMES, VARIANTS, type Slot, type Theme } from "./catalog";
@@ -17,7 +16,7 @@ export default function CreativeReview() {
   const gallery = useRef<HTMLElement>(null);
   const theme: Theme = params.get("mode") === "light" ? "light" : "dark";
   const slot: Slot = (params.get("slot") ?? params.get("state")) === "search" ? "search" : "header";
-  const variant = params.get("variant") === "b" ? "b" : "a";
+  const variant = params.get("variant") === "c" ? "c" : params.get("variant") === "b" ? "b" : "a";
   const view: View = params.get("view") === "safe" ? "safe" : params.get("view") === "small" ? "small" : "full";
   useEffect(() => {
     const html = document.documentElement;
@@ -62,8 +61,8 @@ export default function CreativeReview() {
     <header className={styles.galleryHeader}>
       <Link className={styles.back} href="/design">Back to design previews</Link>
       <h1>App Store creative</h1>
-      <p>Larger figures, shorter copy and stronger contrast in the approved C22 style. Choose a Header and a Search Results image independently.</p>
-      <p className={styles.status}>Revised 2 December 2026 · C41 · Fictional example</p>
+      <p>Sorted brings spending, bills and plans into a clearer view. Three headline directions built around the app’s name and its falling stacks mark.</p>
+      <p className={styles.status}>Brand headline round · C41 · 2 December 2026</p>
     </header>
 
     <div className={styles.controls}>
@@ -78,7 +77,7 @@ export default function CreativeReview() {
         <p>{format.width.toLocaleString("en-GB")} × {format.height.toLocaleString("en-GB")} px · Opaque RGB PNG</p>
       </div>
       <p className={styles.viewNote}>
-        {view === "safe" ? "Magnified to Apple’s art safe area for comparison. Downloads contain the full artwork." : view === "full" ? "The complete export. All essential copy and product evidence sits inside Apple’s template safe area." : "The full image at up to 390 pixels wide. This is a size check, not an App Store device preview."}
+        {view === "safe" ? "Magnified to Apple’s art safe area for comparison. Downloads contain the full artwork." : view === "full" ? "The complete export. The headline, Sorted name and stacks mark sit inside Apple’s template safe area." : "The full image at up to 390 pixels wide. This is a size check, not an App Store device preview."}
       </p>
       <div className={styles.optionGrid}>
         {VARIANTS.map((value) => {
@@ -87,7 +86,7 @@ export default function CreativeReview() {
           const alt = option.alt;
           return <article key={value} className={styles.option}>
             <div className={`${styles.artView} ${view === "safe" ? styles.crop : ""} ${view === "small" ? styles.small : ""}`} style={view === "safe" ? crop : undefined}>
-              <img src={`${MEDIA}/${file}`} alt={alt} width={format.width} height={format.height} loading={value === "b" ? "lazy" : "eager"} fetchPriority={value === "a" ? "high" : "auto"} />
+              <img src={`${MEDIA}/${file}`} alt={alt} width={format.width} height={format.height} loading={value === "a" ? "eager" : "lazy"} fetchPriority={value === "a" ? "high" : "auto"} />
             </div>
             <h3>{value.toUpperCase()} · {option.name}</h3>
             <p>{option.description}</p>
@@ -105,7 +104,7 @@ export default function CreativeReview() {
         <h2 id="handoff-heading">Ready for your choice</h2>
         <p>Use each download in its named App Store Connect slot. Apple accepts one asset per slot, so choose one option and theme for each.</p>
         <div className={styles.downloads}>
-          <a href={`${MEDIA}/sorted-app-store-creative-options.zip`} download>Download all 12 images</a>
+          <a href={`${MEDIA}/sorted-app-store-creative-options.zip`} download>Download all 18 images</a>
           <a href={`${MEDIA}/manifest.json`} download>Export manifest</a>
         </div>
       </div>
@@ -116,8 +115,8 @@ export default function CreativeReview() {
       </div>
     </section>
     <footer className={styles.footer}>
-      <p><MoneyText text="The £312 example uses the fictional C22 figures: £610 in cash, less £188 in bills and a £110 buffer. It is an estimate, not a balance or a promised outcome. Dates and small print stay outside the artwork." unmasked /></p>
-      <p>Hand-set typography with Sorted’s production currency renderer. No customer data is used.</p>
+      <p>Sorted’s existing vector mark and hand-set Figtree typography. The three bars move from opposing angles into alignment, reflecting spending, bills and plans coming together.</p>
+      <p>Brand artwork only. No balances, customer data or financial outcome claims.</p>
       <p>Open banking is provided by Finexer Ltd. AURIQ LTD acts as its agent.</p>
     </footer>
   </main>;

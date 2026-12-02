@@ -1,5 +1,6 @@
 {
   "item": "C41",
+  "revision": "brand-headline",
   "galleryCaptures": [
     {
       "file": "header-light-320-full.png",
@@ -9,10 +10,12 @@
       "view": "full",
       "imageWidths": [
         278,
+        278,
         278
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=header&mode=light&view=full"
     },
     {
       "file": "header-light-320-safe.png",
@@ -22,10 +25,12 @@
       "view": "safe",
       "imageWidths": [
         648.55,
+        648.55,
         648.55
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=header&mode=light&view=safe"
     },
     {
       "file": "search-light-320-full.png",
@@ -35,10 +40,12 @@
       "view": "full",
       "imageWidths": [
         278,
+        278,
         278
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=search&mode=light&view=full"
     },
     {
       "file": "search-light-320-safe.png",
@@ -48,10 +55,12 @@
       "view": "safe",
       "imageWidths": [
         492.39,
+        492.39,
         492.39
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=search&mode=light&view=safe"
     },
     {
       "file": "header-light-390-full.png",
@@ -61,10 +70,12 @@
       "view": "full",
       "imageWidths": [
         348,
+        348,
         348
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=header&mode=light&view=full"
     },
     {
       "file": "header-light-390-safe.png",
@@ -74,10 +85,12 @@
       "view": "safe",
       "imageWidths": [
         811.84,
+        811.84,
         811.84
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=header&mode=light&view=safe"
     },
     {
       "file": "search-light-390-full.png",
@@ -87,10 +100,12 @@
       "view": "full",
       "imageWidths": [
         348,
+        348,
         348
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=search&mode=light&view=full"
     },
     {
       "file": "search-light-390-safe.png",
@@ -100,10 +115,12 @@
       "view": "safe",
       "imageWidths": [
         616.38,
+        616.38,
         616.38
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=search&mode=light&view=safe"
     },
     {
       "file": "header-light-1440-full.png",
@@ -112,11 +129,13 @@
       "slot": "header",
       "view": "full",
       "imageWidths": [
-        626,
-        626
+        411.33,
+        411.33,
+        411.34
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=header&mode=light&view=full"
     },
     {
       "file": "header-light-1440-safe.png",
@@ -125,11 +144,13 @@
       "slot": "header",
       "view": "safe",
       "imageWidths": [
-        1460.41,
-        1460.41
+        959.59,
+        959.59,
+        959.62
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=header&mode=light&view=safe"
     },
     {
       "file": "search-light-1440-full.png",
@@ -138,11 +159,13 @@
       "slot": "search",
       "view": "full",
       "imageWidths": [
-        626,
-        626
+        411.33,
+        411.33,
+        411.34
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=search&mode=light&view=full"
     },
     {
       "file": "search-light-1440-safe.png",
@@ -151,11 +174,13 @@
       "slot": "search",
       "view": "safe",
       "imageWidths": [
-        1108.78,
-        1108.78
+        728.55,
+        728.55,
+        728.58
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=search&mode=light&view=safe"
     },
     {
       "file": "header-dark-320-full.png",
@@ -165,10 +190,12 @@
       "view": "full",
       "imageWidths": [
         278,
+        278,
         278
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=header&mode=dark&view=full"
     },
     {
       "file": "header-dark-320-safe.png",
@@ -178,10 +205,12 @@
       "view": "safe",
       "imageWidths": [
         648.55,
+        648.55,
         648.55
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=header&mode=dark&view=safe"
     },
     {
       "file": "search-dark-320-full.png",
@@ -191,10 +220,12 @@
       "view": "full",
       "imageWidths": [
         278,
+        278,
         278
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=search&mode=dark&view=full"
     },
     {
       "file": "search-dark-320-safe.png",
@@ -204,10 +235,12 @@
       "view": "safe",
       "imageWidths": [
         492.39,
+        492.39,
         492.39
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=search&mode=dark&view=safe"
     },
     {
       "file": "header-dark-390-full.png",
@@ -217,10 +250,12 @@
       "view": "full",
       "imageWidths": [
         348,
+        348,
         348
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=header&mode=dark&view=full"
     },
     {
       "file": "header-dark-390-safe.png",
@@ -230,10 +265,12 @@
       "view": "safe",
       "imageWidths": [
         811.84,
+        811.84,
         811.84
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=header&mode=dark&view=safe"
     },
     {
       "file": "search-dark-390-full.png",
@@ -243,10 +280,12 @@
       "view": "full",
       "imageWidths": [
         348,
+        348,
         348
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=search&mode=dark&view=full"
     },
     {
       "file": "search-dark-390-safe.png",
@@ -256,10 +295,12 @@
       "view": "safe",
       "imageWidths": [
         616.38,
+        616.38,
         616.38
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=search&mode=dark&view=safe"
     },
     {
       "file": "header-dark-1440-full.png",
@@ -268,11 +309,13 @@
       "slot": "header",
       "view": "full",
       "imageWidths": [
-        626,
-        626
+        411.33,
+        411.33,
+        411.34
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=header&mode=dark&view=full"
     },
     {
       "file": "header-dark-1440-safe.png",
@@ -281,11 +324,13 @@
       "slot": "header",
       "view": "safe",
       "imageWidths": [
-        1460.41,
-        1460.41
+        959.59,
+        959.59,
+        959.62
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=header&mode=dark&view=safe"
     },
     {
       "file": "search-dark-1440-full.png",
@@ -294,11 +339,13 @@
       "slot": "search",
       "view": "full",
       "imageWidths": [
-        626,
-        626
+        411.33,
+        411.33,
+        411.34
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=search&mode=dark&view=full"
     },
     {
       "file": "search-dark-1440-safe.png",
@@ -307,11 +354,13 @@
       "slot": "search",
       "view": "safe",
       "imageWidths": [
-        1108.78,
-        1108.78
+        728.55,
+        728.55,
+        728.58
       ],
       "pageGutterAllowance": 20,
-      "overflow": false
+      "overflow": false,
+      "url": "http://127.0.0.1:3151/design/app-store-creative?slot=search&mode=dark&view=safe"
     }
   ],
   "downloads": [
@@ -321,6 +370,8 @@
     "/design-media/c41-app-store/sorted-header-a-light-3840x1646.png",
     "/design-media/c41-app-store/sorted-header-b-dark-3840x1646.png",
     "/design-media/c41-app-store/sorted-header-b-light-3840x1646.png",
+    "/design-media/c41-app-store/sorted-header-c-dark-3840x1646.png",
+    "/design-media/c41-app-store/sorted-header-c-light-3840x1646.png",
     "/design-media/c41-app-store/sorted-search-a-dark-1920x1280.png",
     "/design-media/c41-app-store/sorted-search-a-dark-3840x2560.png",
     "/design-media/c41-app-store/sorted-search-a-light-1920x1280.png",
@@ -328,7 +379,11 @@
     "/design-media/c41-app-store/sorted-search-b-dark-1920x1280.png",
     "/design-media/c41-app-store/sorted-search-b-dark-3840x2560.png",
     "/design-media/c41-app-store/sorted-search-b-light-1920x1280.png",
-    "/design-media/c41-app-store/sorted-search-b-light-3840x2560.png"
+    "/design-media/c41-app-store/sorted-search-b-light-3840x2560.png",
+    "/design-media/c41-app-store/sorted-search-c-dark-1920x1280.png",
+    "/design-media/c41-app-store/sorted-search-c-dark-3840x2560.png",
+    "/design-media/c41-app-store/sorted-search-c-light-1920x1280.png",
+    "/design-media/c41-app-store/sorted-search-c-light-3840x2560.png"
   ],
   "dividerClearance": [
     {
@@ -1055,6 +1110,7 @@
   "controls": [
     "placement",
     "theme",
+    "all three options",
     "safe-area/full/390px view",
     "default dark/full",
     "refresh",
@@ -1063,5 +1119,5 @@
     "44px targets"
   ],
   "api": "shell fixtures only; unexpected API and external requests refused",
-  "exportAssets": 12
+  "exportAssets": 18
 }
