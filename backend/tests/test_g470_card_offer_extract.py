@@ -196,8 +196,12 @@ def test_card_numbers_are_masked_before_the_model_and_in_the_proposal(fake_model
     assert "4111" not in json.dumps(out)
 
 
-def test_no_file_is_written_anywhere(fake_model, monkeypatch):
+def test_no_file_is_written_anywhere(fake_model, monkeypatch, tmp_path):
     fake_model(_model_reply())
+    # Other sessions may create /tmp files while this test runs. Observe only
+    # this extraction's temporary directory; the open spy still covers all paths.
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
     tmp = tempfile.gettempdir()
     before = set(os.listdir(tmp))
     opened = []
