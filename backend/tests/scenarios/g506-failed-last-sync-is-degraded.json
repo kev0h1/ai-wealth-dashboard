@@ -1,0 +1,64 @@
+{
+ "name": "A sync failure that has persisted past the margin with no success since makes Left to spend degraded (G506)",
+ "today": "2026-12-01",
+ "pay_period_config": {
+  "type": "last_friday"
+ },
+ "confirmed_income_streams": [],
+ "accounts": [
+  {
+   "_id": "acc-a",
+   "name": "Starling Current",
+   "provider": "x",
+   "type": "BANK",
+   "subtype": "TRANSACTION",
+   "balance": 400.0,
+   "currency": "GBP",
+   "status": "connected",
+   "include_in_safe_to_spend": true,
+   "connection_id": "con-a"
+  }
+ ],
+ "manual_accounts": [],
+ "finexer_consents": [
+  {
+   "_id": "con-a",
+   "status": "authorized",
+   "last_synced": "2026-11-30T20:00:00Z",
+   "last_webhook_at": "2026-11-30T20:00:00Z",
+   "last_sync_error_at": "2026-11-30T23:00:00Z"
+  }
+ ],
+ "cashflow_cache": {
+  "recurring_spend": [
+   {
+    "key": "ELECTRIC",
+    "avg_amount": 50.0,
+    "avg_interval": 30,
+    "next_date": "2026-12-03",
+    "account_id": "acc-a",
+    "account_name": "Starling Current",
+    "account_bank": "x",
+    "account_balance": 400.0,
+    "is_credit_card": false,
+    "category": "Bills"
+   }
+  ],
+  "recurring_income": [],
+  "bnpl_commitments": [],
+  "avg_daily_spend": 0
+ },
+ "transactions": [],
+ "commitments": [],
+ "allocations": [],
+ "card_terms": [],
+ "expected": {
+  "left_to_spend": 0.0,
+  "calculation_status": "degraded",
+  "stale_accounts": {
+   "acc-a": "sync_failed"
+  },
+  "at_risk_count": 0,
+  "notes": "G506: both sync paths stamp last_sync_error_at on a failure and clear it on the next success. A failure only counts once it has persisted: the error must be older than the 6 hour margin and no sync may have succeeded since. The error is 23:00 UTC on 30 Nov, 10 hours before now (past the margin), and last_synced is 20:00 UTC, before the error, so nothing has succeeded since: sync_failed. The sync itself is 13 hours old with a recent webhook, inside the 23.5 hour window, so it is not overdue; only the persisted failure flags it. Today is Tue 1 Dec 2026 at 09:00 London (09:00 UTC). The account holds 400 and one electricity bill of 50 falls on Thu 3 Dec, before payday, so the pooled low point is 400 - 50 = 350 with no buffer, plans or set-asides. The result is degraded and fails closed: the unclamped 350 becomes min(350, 0) = 0."
+ }
+}

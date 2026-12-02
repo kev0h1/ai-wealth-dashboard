@@ -997,6 +997,8 @@ export type SafeToSpend =
       /** G210: first-sync state behind a "syncing" status. */
       sync_state?: "idle" | "syncing" | "stalled" | "failed";
       unavailable_components?: string[];
+      /** G506: accounts whose scheduled sync is overdue or failed, or whose consent has expired. */
+      stale_accounts?: { id: string; name: string; reason: "sync_overdue" | "sync_failed" | "consent_expired"; as_of: string | null }[];
       /** Non-null only when state === "short" — which kind of shortfall.
        */
       short_reason?: "bills" | "cards" | "cards_unconfirmed" | null;  // "cards"/"cards_unconfirmed" retired by G413, fixtures only

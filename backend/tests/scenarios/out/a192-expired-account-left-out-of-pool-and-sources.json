@@ -152,7 +152,7 @@
   },
   "safe_to_spend": {
     "allocations_reserved": 0.0,
-    "calculation_status": "complete",
+    "calculation_status": "degraded",
     "commitments_reserved": 0,
     "left_to_spend_lines": {
       "accounts_total": -50.0,
@@ -161,7 +161,18 @@
     },
     "lowest_projected_balance": -50.0,
     "safe_to_spend": -50.0,
-    "safe_to_spend_cash": -50.0
+    "safe_to_spend_cash": -50.0,
+    "stale_accounts": [
+      {
+        "as_of": null,
+        "id": "acc-gone",
+        "name": "Halifax Current",
+        "reason": "consent_expired"
+      }
+    ],
+    "unavailable_components": [
+      "stale_balances"
+    ]
   },
   "today": "2026-10-20"
 }

@@ -362,12 +362,21 @@ export default function SafeToSpendCard({ data, loading, error, onRetry, spendFr
     );
   }
 
+  // G506: say which account when the cause is a stale balance or an expired
+  // consent. Calm and hedged, never red; the figure stays withheld.
+  const stale = data.unavailable_components?.includes("stale_balances") ? (data.stale_accounts ?? []) : [];
+  const staleNames = listPhrase(stale.map((a) => a.name));
+  const allExpired = stale.length > 0 && stale.every((a) => a.reason === "consent_expired");
   if (data.calculation_status === "degraded") {
     return (
       <section className="rounded-2xl p-5 glass-hero" role="alert" aria-labelledby="safe-to-spend-incomplete">
         <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.05em] text-slate-500 dark:text-slate-400">Estimated left to spend</p>
-        <h2 id="safe-to-spend-incomplete" className="text-base font-bold text-slate-900 dark:text-slate-100">We could not check everything</h2>
-        <p className="mt-1 text-wrap text-[13px] leading-5 text-slate-600 dark:text-slate-300">We are not showing a figure because part of the calculation could not be checked and it might be too high. Try again in a moment, or check your bank.</p>
+        <h2 id="safe-to-spend-incomplete" className="text-base font-bold text-slate-900 dark:text-slate-100">{stale.length > 0 ? "Some balances may be out of date" : "We could not check everything"}</h2>
+        <p className="mt-1 text-wrap text-[13px] leading-5 text-slate-600 dark:text-slate-300">{stale.length > 0
+          ? allExpired
+            ? `We are not showing a figure because your connection to ${staleNames} has ended, so it might be too high. Reconnect the account to see it again.`
+            : `We are not showing a figure because ${staleNames} ${stale.length === 1 ? "has" : "have"} not updated from your bank recently, so it might be too high. Check back soon, or reconnect the account if it keeps happening.`
+          : "We are not showing a figure because part of the calculation could not be checked and it might be too high. Try again in a moment, or check your bank."}</p>
         {onRetry && <button type="button" onClick={onRetry} className="mt-3 min-h-11 rounded-xl px-3 text-sm font-semibold text-indigo-600 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-indigo-400 dark:hover:bg-indigo-500/10">Try again</button>}
       </section>
     );
