@@ -97,3 +97,16 @@ def test_plan_without_open_banking_is_not_flagged_for_good():
     from app.routers import analytics
     src = inspect.getsource(analytics.compute_safe_to_spend)
     assert "open_banking_paused(uid)" in src and src.index("open_banking_paused(uid)") < src.index("stale_accounts_for(uid")
+
+
+def test_daily_tier_and_raised_poll_hours_follow_the_real_cadence():
+    daily = timedelta(hours=23, minutes=30)
+    c = {"last_synced": _ago(20)}
+    assert {s["id"] for s in sb.stale_accounts([_acc()], {"c": c})} == {"a"}  # 3h30 tier: overdue
+    assert sb.stale_accounts([_acc()], {"c": c}, tier_window=daily) == []  # daily tier: a normal day
+    assert sb.stale_accounts([_acc()], {"c": {"last_synced": _ago(20)}}, tier_window=None) == []  # on-upload: never polled
+    # SYNC_POLL_HOURS raised to 24 stretches the Finexer window to 23.5h
+    assert sb.stale_accounts([_acc()], {"c": c}, sync_poll_hours=24) == []
+    # TrueLayer takes the tier window as is
+    assert sb.stale_accounts([_acc()], {"c": {**c, "_kind": "truelayer"}}, tier_window=daily) == []
+    assert {s["id"] for s in sb.stale_accounts([_acc()], {"c": {"last_synced": _ago(11), "_kind": "truelayer"}})} == {"a"}

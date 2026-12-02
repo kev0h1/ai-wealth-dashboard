@@ -56,23 +56,34 @@ def _naive_utc(dt: Any) -> datetime | None:
     return a.replace(tzinfo=None)
 
 
-def connection_state(conn: dict | None, now: datetime, margin_hours: float) -> str | None:
-    """"sync_failed", "sync_overdue" or None for one connection doc (naive-UTC `now`)."""
+def connection_state(conn: dict | None, now: datetime, margin_hours: float,
+                     tier_window: timedelta | None = TIER_WINDOW, sync_poll_hours: float = 4.0,
+                     safety_net_hours: float = 0.0) -> str | None:
+    """"sync_failed", "sync_overdue" or None for one connection doc (naive-UTC `now`).
+    The window is the one the sync worker really uses (`_kind` "truelayer" takes the tier
+    window as is; a Finexer consent also gets SYNC_POLL_HOURS and the webhook safety net)."""
     if not conn:
         return None
     if conn.get("last_sync_error_at") is not None:
         return "sync_failed"
     last_synced = _naive_utc(conn.get("last_synced"))
-    if last_synced is None:
+    if last_synced is None or tier_window is None:
         return None
+    asked_at = now - timedelta(hours=margin_hours)
+    if conn.get("_kind") == "truelayer":
+        return "sync_overdue" if last_synced < asked_at - tier_window else None
+    from app.services.finexer_webhooks import effective_poll_window
+
     fx = {"last_synced": last_synced, "last_webhook_at": _naive_utc(conn.get("last_webhook_at"))}
-    if finexer_poll_due(fx, now - timedelta(hours=margin_hours), TIER_WINDOW):
+    window = effective_poll_window(tier_window, sync_poll_hours)
+    if finexer_poll_due(fx, asked_at, window, safety_net_hours=safety_net_hours):
         return "sync_overdue"
     return None
 
 
 def stale_accounts(accounts: list[dict], connections: dict[str, dict] | None = None,
-                   margin_hours: float | None = None) -> list[dict]:
+                   margin_hours: float | None = None, tier_window: timedelta | None = TIER_WINDOW,
+                   sync_poll_hours: float = 4.0, safety_net_hours: float = 0.0) -> list[dict]:
     """`[{id, name, reason, as_of}]` for each stale counted account, in input order.
     `connections` maps a connection id to its consent or connection doc."""
     if margin_hours is None:
@@ -89,7 +100,7 @@ def stale_accounts(accounts: list[dict], connections: dict[str, dict] | None = N
         if acc.get("status") == "expired":
             reason = "consent_expired"
         else:
-            reason = connection_state(conn, now, margin_hours)
+            reason = connection_state(conn, now, margin_hours, tier_window, sync_poll_hours, safety_net_hours)
         if reason:
             ls = _naive_utc((conn or {}).get("last_synced"))
             out.append({
@@ -101,6 +112,30 @@ def stale_accounts(accounts: list[dict], connections: dict[str, dict] | None = N
     return out
 
 
+async def _real_cadence(uid: str) -> tuple[timedelta | None, float, float]:
+    """The user's tier window and the runtime polling settings, as the sync worker reads
+    them. Falls back to the default 3h30 / 4h / off if any lookup fails."""
+    tier_window: timedelta | None = TIER_WINDOW
+    sync_poll_hours, safety_net_hours = 4.0, 0.0
+    try:
+        from app.core.subscription import get_subscription
+        from app.workers.sync_worker import _refresh_window
+
+        sub = await get_subscription(uid)
+        tier_window = _refresh_window(sub.limit("refresh"))
+    except Exception:
+        pass
+    try:
+        from app.services import runtime_settings
+
+        await runtime_settings.ensure_fresh()
+        sync_poll_hours = float(runtime_settings.setting("SYNC_POLL_HOURS"))
+        safety_net_hours = float(runtime_settings.setting("SYNC_WEBHOOK_SAFETY_NET_HOURS"))
+    except Exception:
+        pass
+    return tier_window, sync_poll_hours, safety_net_hours
+
+
 async def stale_accounts_for(uid: str, accounts: list[dict]) -> list[dict]:
     """As `stale_accounts`, reading the connection docs of the accounts once."""
     from app.db.collections import connections_col, finexer_consents_col
@@ -109,7 +144,8 @@ async def stale_accounts_for(uid: str, accounts: list[dict]) -> list[dict]:
     conns: dict[str, dict] = {}
     if ids:
         proj = {"last_synced": 1, "last_webhook_at": 1, "last_sync_error_at": 1}
-        for col in (finexer_consents_col, connections_col):
+        for col, kind in ((finexer_consents_col, "finexer"), (connections_col, "truelayer")):
             async for d in col.find({"_id": {"$in": ids}, "user_id": uid}, proj):
-                conns.setdefault(str(d["_id"]), d)
-    return stale_accounts(accounts, conns)
+                conns.setdefault(str(d["_id"]), {**d, "_kind": kind})
+    tier_window, poll_h, net_h = await _real_cadence(uid)
+    return stale_accounts(accounts, conns, tier_window=tier_window, sync_poll_hours=poll_h, safety_net_hours=net_h)
