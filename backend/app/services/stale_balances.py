@@ -11,8 +11,8 @@ with webhooks healthy a quiet consent is re-synced only about every 23.5h. So an
 account is flagged only when:
   - consent_expired: its status is "expired" (set by sync, the consent webhooks
     and the A189 sweep), or
-  - sync_failed: its connection carries `last_sync_error_at`, which both sync
-    paths stamp on a failed sync and clear on the next success, or
+  - sync_failed: its connection carries `last_sync_error_at` (stamped on a failed sync,
+    cleared on the next success) that is older than the margin with no success since, or
   - sync_overdue: its connection's own scheduled sync is overdue by more than
     STALE_SYNC_MARGIN_HOURS. "Overdue" is `finexer_poll_due` itself, asked at
     (now - margin): a connection that was already due that long ago and has still
@@ -68,9 +68,14 @@ def connection_state(conn: dict | None, now: datetime, margin_hours: float,
     window as is; a Finexer consent also gets SYNC_POLL_HOURS and the webhook safety net)."""
     if not conn:
         return None
-    if conn.get("last_sync_error_at") is not None:
-        return "sync_failed"
     last_synced = _naive_utc(conn.get("last_synced"))
+    # A failure counts only once it has persisted: the error is older than the margin and no
+    # sync has succeeded since (a success clears the stamp; last_synced is checked as well).
+    # One transient failure just after a good sync never withholds the figure. No failure
+    # count is stored, so only the age counts.
+    err_at = _naive_utc(conn.get("last_sync_error_at"))
+    if err_at is not None and err_at < now - timedelta(hours=margin_hours) and (last_synced is None or last_synced < err_at):
+        return "sync_failed"
     if last_synced is None or tier_window is None:
         return None
     asked_at = now - timedelta(hours=margin_hours)

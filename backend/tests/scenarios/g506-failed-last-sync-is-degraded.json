@@ -1,5 +1,5 @@
 {
- "name": "A connection whose last sync failed makes Left to spend degraded even when the sync is recent (G506)",
+ "name": "A sync failure that has persisted past the margin with no success since makes Left to spend degraded (G506)",
  "today": "2026-12-01",
  "pay_period_config": {
   "type": "last_friday"
@@ -24,9 +24,9 @@
   {
    "_id": "con-a",
    "status": "authorized",
-   "last_synced": "2026-12-01T05:00:00Z",
-   "last_webhook_at": "2026-12-01T05:00:00Z",
-   "last_sync_error_at": "2026-12-01T07:00:00Z"
+   "last_synced": "2026-11-30T20:00:00Z",
+   "last_webhook_at": "2026-11-30T20:00:00Z",
+   "last_sync_error_at": "2026-11-30T23:00:00Z"
   }
  ],
  "cashflow_cache": {
@@ -59,6 +59,6 @@
    "acc-a": "sync_failed"
   },
   "at_risk_count": 0,
-  "notes": "G506: both sync paths stamp last_sync_error_at on the connection when a sync fails and clear it on the next success. Here it is set (07:00 UTC, two hours ago), so the last sync failed: sync_failed, whatever last_synced says (4 hours old, itself fine). Today is Tue 1 Dec 2026 at 09:00 London (09:00 UTC). The account holds 400 and one electricity bill of 50 falls on Thu 3 Dec, before payday, so the pooled low point is 400 - 50 = 350 with no buffer, plans or set-asides. The result is degraded and fails closed: the unclamped 350 becomes min(350, 0) = 0."
+  "notes": "G506: both sync paths stamp last_sync_error_at on a failure and clear it on the next success. A failure only counts once it has persisted: the error must be older than the 6 hour margin and no sync may have succeeded since. The error is 23:00 UTC on 30 Nov, 10 hours before now (past the margin), and last_synced is 20:00 UTC, before the error, so nothing has succeeded since: sync_failed. The sync itself is 13 hours old with a recent webhook, inside the 23.5 hour window, so it is not overdue; only the persisted failure flags it. Today is Tue 1 Dec 2026 at 09:00 London (09:00 UTC). The account holds 400 and one electricity bill of 50 falls on Thu 3 Dec, before payday, so the pooled low point is 400 - 50 = 350 with no buffer, plans or set-asides. The result is degraded and fails closed: the unclamped 350 becomes min(350, 0) = 0. The result is degraded and fails closed: the unclamped 350 becomes min(350, 0) = 0."
  }
 }

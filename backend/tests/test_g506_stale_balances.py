@@ -50,8 +50,13 @@ def test_margin_is_configurable():
     assert _r([_acc()], {"last_synced": _ago(40)}, margin_hours=48) == {}
 
 
-def test_failed_last_sync_flags_even_when_recent():
-    assert _r([_acc()], {"last_synced": _ago(1), "last_sync_error_at": _ago(0.5)}) == {"a": "sync_failed"}
+def test_failure_must_persist_to_flag():
+    # a failure 1h ago after a good sync: not flagged
+    assert _r([_acc()], {"last_synced": _ago(3), "last_sync_error_at": _ago(1)}) == {}
+    # older than the margin with no success since: flagged
+    assert _r([_acc()], {"last_synced": _ago(10), "last_sync_error_at": _ago(7)}) == {"a": "sync_failed"}
+    # a failure followed by a success: not flagged
+    assert _r([_acc()], {"last_synced": _ago(1), "last_sync_error_at": _ago(7)}) == {}
 
 
 def test_expired_consent_flags_whatever_the_sync_says():
