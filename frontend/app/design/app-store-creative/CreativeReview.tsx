@@ -3,24 +3,22 @@
 
 import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
+import MoneyText from "@/components/MoneyText";
 import { useSearchParams } from "next/navigation";
-import dynamic from "next/dynamic";
 import CreativeCanvas from "./CreativeCanvas";
 import { assetFile, FORMATS, MEDIA, OPTIONS, SLOTS, THEMES, VARIANTS, type Slot, type Theme } from "./catalog";
 import styles from "./creative.module.css";
 
-const CreativeProof = dynamic(() => import("./CreativeProof"), { ssr: false });
 const VIEWS = ["safe", "full", "small"] as const;
 type View = (typeof VIEWS)[number];
 
 export default function CreativeReview() {
   const params = useSearchParams();
   const gallery = useRef<HTMLElement>(null);
-  const theme: Theme = params.get("mode") === "dark" ? "dark" : "light";
+  const theme: Theme = params.get("mode") === "light" ? "light" : "dark";
   const slot: Slot = (params.get("slot") ?? params.get("state")) === "search" ? "search" : "header";
   const variant = params.get("variant") === "b" ? "b" : "a";
-  const view: View = params.get("view") === "full" ? "full" : params.get("view") === "small" ? "small" : "safe";
-  const proof = params.get("proof");
+  const view: View = params.get("view") === "safe" ? "safe" : params.get("view") === "small" ? "small" : "full";
   useEffect(() => {
     const html = document.documentElement;
     const previousDark = html.classList.contains("dark");
@@ -37,6 +35,7 @@ export default function CreativeReview() {
       if (metas[0]) metas[0].content = theme === "dark" ? "#0f172a" : "#f0f2f7";
       if (metas[1]) metas[1].content = theme === "dark" ? "dark" : "only light";
       gallery.current?.setAttribute("data-c41-ready", "true");
+      document.querySelector("[data-c41-artboard]")?.setAttribute("data-c41-ready", "true");
     });
     return () => {
       cancelAnimationFrame(frame);
@@ -45,7 +44,6 @@ export default function CreativeReview() {
       restoreMetas();
     };
   }, [theme]);
-  if (proof === "amount" || proof === "penny") return <CreativeProof kind={proof} theme={theme} />;
   if (params.get("export") === "1") return <CreativeCanvas slot={slot} variant={variant} theme={theme} />;
 
   function href(update: Record<string, string>) {
@@ -64,8 +62,8 @@ export default function CreativeReview() {
     <header className={styles.galleryHeader}>
       <Link className={styles.back} href="/design">Back to design previews</Link>
       <h1>App Store creative</h1>
-      <p>Two directions for each placement, in the approved C22 style. Choose a Header and a Search Results image independently.</p>
-      <p className={styles.status}>Creative review · C41 · Fictional examples</p>
+      <p>Larger figures, shorter copy and stronger contrast in the approved C22 style. Choose a Header and a Search Results image independently.</p>
+      <p className={styles.status}>Revised 2 December 2026 · C41 · Fictional example</p>
     </header>
 
     <div className={styles.controls}>
@@ -75,7 +73,7 @@ export default function CreativeReview() {
     </div>
 
     <section id="options" aria-labelledby="placement-heading" className={styles.options}>
-      <div className={styles.sectionHeading}>
+      <div data-c41-symmetric-band="placement-heading" className={styles.sectionHeading}>
         <h2 id="placement-heading">{format.label}</h2>
         <p>{format.width.toLocaleString("en-GB")} × {format.height.toLocaleString("en-GB")} px · Opaque RGB PNG</p>
       </div>
@@ -86,7 +84,7 @@ export default function CreativeReview() {
         {VARIANTS.map((value) => {
           const option = OPTIONS[value];
           const file = assetFile(slot, value, theme);
-          const alt = slot === "header" && value === "b" ? "Sorted. Your money. A clearer picture. A conversation with your money adviser." : option.alt;
+          const alt = option.alt;
           return <article key={value} className={styles.option}>
             <div className={`${styles.artView} ${view === "safe" ? styles.crop : ""} ${view === "small" ? styles.small : ""}`} style={view === "safe" ? crop : undefined}>
               <img src={`${MEDIA}/${file}`} alt={alt} width={format.width} height={format.height} loading={value === "b" ? "lazy" : "eager"} fetchPriority={value === "a" ? "high" : "auto"} />
@@ -113,12 +111,13 @@ export default function CreativeReview() {
       </div>
       <div>
         <h3>Checked against Apple’s templates</h3>
-        <p>Specifications checked on 12 November 2026. Keep the full dimensions when uploading, then check the device crops in App Store Connect’s Preview tool.</p>
+        <p>Specifications checked on 2 December 2026. Keep the full dimensions when uploading, then check the device crops in App Store Connect’s Preview tool.</p>
         <p><a href="https://developer.apple.com/app-store/asset-best-practices/">Apple’s asset guidance</a> · <a href="https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/">Image specifications</a></p>
       </div>
     </section>
     <footer className={styles.footer}>
-      <p>Current production UI with fictional C22 fixtures. The Left to spend example is dated October 2026; Penny’s comparison is dated November 2026. No customer data is used.</p>
+      <p><MoneyText text="The £312 example uses the fictional C22 figures: £610 in cash, less £188 in bills and a £110 buffer. It is an estimate, not a balance or a promised outcome. Dates and small print stay outside the artwork." unmasked /></p>
+      <p>Hand-set typography with Sorted’s production currency renderer. No customer data is used.</p>
       <p>Open banking is provided by Finexer Ltd. AURIQ LTD acts as its agent.</p>
     </footer>
   </main>;

@@ -1,5 +1,5 @@
 {
-  "checked": "2026-11-12",
+  "checked": "2026-12-02",
   "locale": "en-GB",
   "sources": {
     "specifications": "https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/",
@@ -19,7 +19,7 @@
     "template": "https://devimages-cdn.apple.com/design/resources/download/app-store/creative_assets-search_results_template-static.psd",
     "templateSha256": "7bb57a3c33cc4402d1c82e85a0211cf0f2f2b1c05cf7f36e4710092226dea056"
   },
-  "measurement": "Read the Art Safe Area layer rectangle from each official 16-bit PSD's Lr16 layer records. Coordinates are in full-resolution pixels, with a top-left origin. verify_apple_templates.py reproduces this measurement.",
+  "measurement": "Read the Art Safe Area layer rectangle from each official 16-bit PSD's Lr16 layer records on 12 November 2026. Coordinates are in full-resolution pixels, with a top-left origin. verify_apple_templates.py reproduces that measurement. On 2 December 2026 Apple's official creative-asset specifications explicitly list the same Header and Search Results coordinates and dimensions; the original PSD hashes below identify the November downloads, not fresh December downloads.",
   "export": {"format": "PNG", "mode": "RGB", "alpha": false},
   "scope": "Separate static Header and Search Results compositions. The optional 5244x2950 universal format is supported by Apple but is not needed by this pack. One selected theme and option per placement."
 }

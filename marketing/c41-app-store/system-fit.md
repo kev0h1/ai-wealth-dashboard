@@ -1,63 +1,18 @@
-# C41 App Store creative: system fit
+# C41 creative system fit, 2 December 2026
 
-## Handoff
+This revision extends Kevin’s approved C22 world following his iPhone review. It preserves product tokens and production behaviour. Impeccable is the primary skill; Web Interface Guidelines and a separate reviewer cover the final artifact. The Impeccable launcher was unavailable (permission denied), so PRODUCT.md, DESIGN.md and the skill’s craft floor were read directly. No automated detector pass is claimed.
 
-This is an ordinary code-led extension of Kevin's approved C22 campaign, not
-a new visual world or a product redesign. The specialist Impeccable
-documenter was unavailable, so this note is the normal-agent independent
-substitute. It records checked evidence and review boundaries. It does not
-repair governing-file drift.
+| Rule | Revised creative |
+| --- | --- |
+| Answer first | One large £312 estimate in every option, with the explicit Estimated left to spend label. |
+| Money Is Mono | Current production MoneyText renders the fixture amount in native-resolution JetBrains Mono; Figtree carries prose. |
+| Calm Cockpit | Midnight/Paper Ink and stronger slate/Ink grounds, no decorative status colours, gradients or glows. |
+| Honest estimates | The label travels with the figure. Fictional scenario and the reconciled cash/bills/buffer calculation remain in the gallery, alt text and metadata; no financial outcome is promised. |
+| C22 provenance | Hand-set type and the existing synthetic SAFE_TO_SPEND fixture; no full-card raster intermediate or customer data. |
+| Divider clearance | No identity or disclosure rows in the artboards. The gallery section-heading band has one rule per edge and equal declared padding; rendered content measurements are recorded in browser.json for both themes at phone and desktop widths. |
 
-## Reused system rules
+The two options are distinct compositions within that world. A places the headline on the left; B leads with the estimate. Light artwork uses existing slate #94a3b8 against #0f172a, stronger than the rejected Mist-on-white treatment. The review shell retains Mist/Midnight and semantic URL-backed controls.
 
-| Area | Evidence in C41 | System fit |
-| --- | --- | --- |
-| Palette and surfaces | `creative.module.css` and the exported canvases use Mist `#f0f2f7`, Midnight `#0f172a`, slate ink, muted slate and restrained hairlines; light and dark themes remain URL-selectable in the gallery. | Preserves C22's Mist/Midnight grounds and the product's calm, layered surface language. No new campaign palette is introduced. |
-| Typography | The gallery and artboards use `var(--font-figtree)`/Figtree. Product currency remains supplied by the production proof components' Money Is Mono treatment with JetBrains Mono and tabular figures. | Preserves the Figtree-led hierarchy and the named Money Is Mono rule. Copy uses British English and keeps the currency minus/sign conventions. |
-| Colour meaning | C41 does not add decorative gradients or glows. Penny's chart remains the production chart, while the campaign copy is typographic. | Keeps the indigo-to-violet treatment reserved for Penny and leaves category colour semantics to the existing chart. |
-| Named rules | The composition leads with plain-language verdicts, keeps the proof secondary, and labels examples as fictional and dated. | Fits Answer First, evidence second; calm under bad news; and Earn trust like a bank, feel like a friend. |
+Native export type sizes belong to Apple’s artboard dimensions. They do not change production UI typography. Header and Search Results retain Apple’s exact safe areas, reconfirmed in the official documentation on 2 December. Gallery full-artwork samples and 390px size checks complement the safe-area close-ups.
 
-## Production provenance and fixture boundary
-
-`frontend/app/design/app-store-creative/CreativeProof.tsx` imports the
-production `SafeToSpendCard` and `PennyChart` directly. The proof hosts pass
-the approved local C22 fixtures from `marketing-kit/fixtures` and
-`marketing-kit/capabilities/penny-fixtures`; they do not call the API, connect
-an account, or move money. The two examples remain separate and explicitly
-dated: Left to spend is £312 until 30 October 2026 after bills and a £110
-buffer, while Penny compares £860 with £740 usual through day 10, including
-Eating Out at £240 versus £120 usual. The hand-set Header B is typography only
-and does not invent a product screen.
-
-## Extension-specific scale
-
-The Apple artboards are export compositions, not product UI breakpoints. The
-pack uses Header `3840 × 1646` with a measured safe area of `1646 × 661`, and
-Search Results `3840 × 2560` with a measured safe area of `2168 × 1030`.
-Search Results also has the accepted half-size alternative `1920 × 1280`.
-Those large type sizes and safe-area coordinates belong to Apple artwork; the
-embedded proof hosts use 390px for the amount card and 480px for the chart,
-while the product's normal responsive scale remains owned by its production
-components and global tokens.
-
-## Boundary and review status
-
-- No production component, product token, `PRODUCT.md`, `DESIGN.md`, or design
-  sidecar was changed for C41.
-- The supplied independent review returned **ship**; all eight safe-area crops
-  and 12 light/dark gallery captures at 320, 390 and 1440px were available.
-  The independent reviewer inspected samples across themes and device widths.
-- This design-system review does not certify repository finish checks. See
-  C41's board notes for their recorded outcome.
-
-The Impeccable launcher could not execute on this host (permission denied).
-Project context was read directly; no automated Impeccable detector verdict is
-claimed. The fresh independent review and Web Interface Guidelines audit cover
-the completed artifact.
-
-## Existing drift not canonised
-
-`DESIGN.md` frontmatter still describes the typography as a system-ui stack,
-while the verified live foundation uses self-hosted Figtree through
-`--font-figtree` (and JetBrains Mono for currency). This pre-existing drift is
-recorded only; it is intentionally not fixed in C41.
+Production components, globals, PRODUCT.md and DESIGN.md remain unchanged. The old production-card/chart proof route and supporting PNGs are removed from C41. Existing DESIGN.md frontmatter still names the former system-ui stack while its narrative and current app use Figtree; this pre-existing drift is recorded without repair. See review.json for the completed independent review and verification evidence, and board notes for the mandatory session finish result.
