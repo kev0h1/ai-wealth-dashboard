@@ -1,0 +1,60 @@
+{
+  "item": "C41",
+  "productionArtboards": [
+    {
+      "file": "sorted-header-a-dark-3840x1646.png",
+      "http": 200,
+      "productionPixelsMatchExport": true
+    },
+    {
+      "file": "sorted-header-a-light-3840x1646.png",
+      "http": 200,
+      "productionPixelsMatchExport": true
+    },
+    {
+      "file": "sorted-header-b-dark-3840x1646.png",
+      "http": 200,
+      "productionPixelsMatchExport": true
+    },
+    {
+      "file": "sorted-header-b-light-3840x1646.png",
+      "http": 200,
+      "productionPixelsMatchExport": true
+    },
+    {
+      "file": "sorted-search-a-dark-3840x2560.png",
+      "http": 200,
+      "productionPixelsMatchExport": true
+    },
+    {
+      "file": "sorted-search-a-light-3840x2560.png",
+      "http": 200,
+      "productionPixelsMatchExport": true
+    },
+    {
+      "file": "sorted-search-b-dark-3840x2560.png",
+      "http": 200,
+      "productionPixelsMatchExport": true
+    },
+    {
+      "file": "sorted-search-b-light-3840x2560.png",
+      "http": 200,
+      "productionPixelsMatchExport": true
+    }
+  ],
+  "themeRestoration": [
+    {
+      "savedTheme": "light",
+      "overrideAndRestoration": "passed",
+      "preferenceUnchanged": true
+    },
+    {
+      "savedTheme": "dark",
+      "overrideAndRestoration": "passed",
+      "preferenceUnchanged": true
+    }
+  ],
+  "errors": [],
+  "engine": "headless Chrome, emulated viewports",
+  "storePreview": "not run; Kevin checks in App Store Connect before upload"
+}

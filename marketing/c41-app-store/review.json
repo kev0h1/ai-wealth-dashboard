@@ -1,177 +1,127 @@
 {
   "item": "C41",
-  "reviewed": "2026-11-12",
-  "status": "creative-review-only",
-  "publication": "No store upload, submission or publication performed.",
-  "specificationEvidence": "specs.json; official PSD safe layers re-read and hashes verified by verify_apple_templates.py",
+  "revision": "2026-12-02",
+  "status": "artifact review passed; repository handoff follows the required session finish",
+  "request": "Larger, higher-contrast figure-led artwork following Kevin’s iPhone review; remove dates, fine print and regulated-role copy.",
+  "skills": [
+    "impeccable",
+    "web-design-guidelines"
+  ],
+  "impeccableCli": "Launcher failed with permission denied. Existing PRODUCT.md, DESIGN.md, adaptation guidance and craft floor read directly. No automated detector pass claimed.",
+  "scope": "Preview-only hand-set typography with native production MoneyText and the fictional C22 £312 fixture; no production-component changes.",
+  "specifications": {
+    "checked": "2026-12-02",
+    "source": "https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/",
+    "safeArea": "Official text explicitly confirms existing Header and Search Results bounds; November PSD hashes retained as historical measurements."
+  },
+  "financialExample": {
+    "cash": 610,
+    "bills": 188,
+    "buffer": 110,
+    "estimatedLeftToSpend": 312,
+    "data": "fictional"
+  },
+  "visualReview": {
+    "status": "passed",
+    "root": "Inspected all eight native safe-area crops and complete 390px image samples, plus six whole-gallery captures spanning both themes, all three viewport widths and both placements.",
+    "captures": 24,
+    "galleryWidths": [
+      320,
+      390,
+      1440
+    ],
+    "actualGalleryImageWidths": {
+      "320": 278,
+      "390": 348,
+      "1440": 626
+    },
+    "nativePhoneSampleWidth": 390,
+    "limitations": "Chromium emulated viewport and static PNG size samples; not a physical iPhone or App Store Connect Preview simulation. Kevin checks the chosen asset there before upload.",
+    "materialFix": "Measured Header B text Range exceeded the safe top; adjusted figure line height, size and label before final export.",
+    "contrast": {
+      "light": 6.96,
+      "dark": 16.3
+    },
+    "headerFigureFontPixels": {
+      "a": 300,
+      "b": 320
+    },
+    "headerLabelFontPixels": {
+      "a": 108,
+      "b": 100
+    },
+    "safeKeyBoxOccupancyPercent": {
+      "headerA": 71.71,
+      "headerB": 75.06
+    }
+  },
+  "independentReview": {
+    "status": "pass",
+    "role": "Separate gpt-5.6-terra reviewer, high effort, read-only source and native/gallery artifact review",
+    "findings": [],
+    "verdict": "No blocking or material findings. All eight native safe crops and complete 390px samples are legible, high contrast and figure led. Header B most directly answers the Header feedback. Source, copy, fixture provenance, exact safe areas, gallery responsiveness and measured divider clearance passed.",
+    "boundary": "Reviewer did not run or certify the production build or mandatory session finish."
+  },
+  "webInterfaceGuidelines": {
+    "fetched": "2026-12-02",
+    "source": "https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md",
+    "status": "passed: no outstanding scoped findings"
+  },
+  "delivery": "Finish --uat-review, coordinator deploys; Kevin selects and uploads manually. No store-upload or UAT service restart by this session.",
   "assets": {
-    "deliverablePngs": 12,
-    "productionProofPngs": 4,
-    "downloadZip": "sorted-app-store-creative-options.zip",
-    "validation": "passed",
-    "sourceFreshness": "passed",
-    "opaqueRgb": "passed",
-    "safeAreaContainmentAndOverlap": "passed",
-    "fictionalFinancialReconciliation": "passed"
+    "count": 12,
+    "masters": 8,
+    "searchAlternatives": 4,
+    "format": "opaque RGB PNG",
+    "validation": "passed: dimensions, hashes, ZIP bytes, current source provenance, safe text bounds, no artwork raster intermediate"
+  },
+  "dividerSpacing": {
+    "scope": "No identity or closed-disclosure rows remain in artwork. The gallery placement-heading band is measured against both rules using the whole rendered content Range, including child line height and margins.",
+    "phone320and390": {
+      "top": 20,
+      "bottom": 20,
+      "difference": 0
+    },
+    "desktop1440": {
+      "top": 19,
+      "bottom": 20,
+      "difference": 1
+    },
+    "bothThemes": true,
+    "declaredPadding": [
+      20,
+      20
+    ],
+    "childMargins": 0,
+    "nextSiblingGap": 12,
+    "evidence": "browser-review.json"
   },
   "browser": {
-    "item": "C41",
-    "galleryCaptures": [
-      {
-        "file": "header-light-320.png",
-        "theme": "light",
-        "width": 320,
-        "slot": "header",
-        "view": "safe",
-        "overflow": false
-      },
-      {
-        "file": "search-light-320.png",
-        "theme": "light",
-        "width": 320,
-        "slot": "search",
-        "view": "safe",
-        "overflow": false
-      },
-      {
-        "file": "header-light-390.png",
-        "theme": "light",
-        "width": 390,
-        "slot": "header",
-        "view": "safe",
-        "overflow": false
-      },
-      {
-        "file": "search-light-390.png",
-        "theme": "light",
-        "width": 390,
-        "slot": "search",
-        "view": "safe",
-        "overflow": false
-      },
-      {
-        "file": "header-light-1440.png",
-        "theme": "light",
-        "width": 1440,
-        "slot": "header",
-        "view": "safe",
-        "overflow": false
-      },
-      {
-        "file": "search-light-1440.png",
-        "theme": "light",
-        "width": 1440,
-        "slot": "search",
-        "view": "safe",
-        "overflow": false
-      },
-      {
-        "file": "header-dark-320.png",
-        "theme": "dark",
-        "width": 320,
-        "slot": "header",
-        "view": "safe",
-        "overflow": false
-      },
-      {
-        "file": "search-dark-320.png",
-        "theme": "dark",
-        "width": 320,
-        "slot": "search",
-        "view": "safe",
-        "overflow": false
-      },
-      {
-        "file": "header-dark-390.png",
-        "theme": "dark",
-        "width": 390,
-        "slot": "header",
-        "view": "safe",
-        "overflow": false
-      },
-      {
-        "file": "search-dark-390.png",
-        "theme": "dark",
-        "width": 390,
-        "slot": "search",
-        "view": "safe",
-        "overflow": false
-      },
-      {
-        "file": "header-dark-1440.png",
-        "theme": "dark",
-        "width": 1440,
-        "slot": "header",
-        "view": "safe",
-        "overflow": false
-      },
-      {
-        "file": "search-dark-1440.png",
-        "theme": "dark",
-        "width": 1440,
-        "slot": "search",
-        "view": "safe",
-        "overflow": false
-      }
-    ],
-    "downloads": [
-      "/design-media/c41-app-store/manifest.json",
-      "/design-media/c41-app-store/sorted-app-store-creative-options.zip",
-      "/design-media/c41-app-store/sorted-header-a-dark-3840x1646.png",
-      "/design-media/c41-app-store/sorted-header-a-light-3840x1646.png",
-      "/design-media/c41-app-store/sorted-header-b-dark-3840x1646.png",
-      "/design-media/c41-app-store/sorted-header-b-light-3840x1646.png",
-      "/design-media/c41-app-store/sorted-search-a-dark-1920x1280.png",
-      "/design-media/c41-app-store/sorted-search-a-dark-3840x2560.png",
-      "/design-media/c41-app-store/sorted-search-a-light-1920x1280.png",
-      "/design-media/c41-app-store/sorted-search-a-light-3840x2560.png",
-      "/design-media/c41-app-store/sorted-search-b-dark-1920x1280.png",
-      "/design-media/c41-app-store/sorted-search-b-dark-3840x2560.png",
-      "/design-media/c41-app-store/sorted-search-b-light-1920x1280.png",
-      "/design-media/c41-app-store/sorted-search-b-light-3840x2560.png"
-    ],
+    "captures": 24,
+    "exactDownloads": 14,
     "controls": [
       "placement",
       "theme",
       "safe-area/full/390px view",
+      "default dark/full",
       "refresh",
       "history",
-      "design-index state links",
       "keyboard focus",
       "44px targets"
     ],
     "api": "shell fixtures only; unexpected API and external requests refused",
-    "exportAssets": 12
+    "errors": []
   },
-  "visualReview": {
-    "root": "All eight safe-area detail views and all twelve gallery captures inspected in both themes; clipping and initial theme timing corrected in one batch, then confirmed.",
-    "evidenceDirectory": ".impeccable/review/c41/",
-    "rounds": 2
-  },
-  "independentReview": {
-    "disposition": "ship",
-    "role": "Fresh normal implementation agent; specialist Impeccable finish reviewer unavailable.",
-    "scope": "Twelve gallery captures available, mobile/desktop theme samples and all four safe-area crop pairings inspected; source and fixture contract reviewed.",
-    "persistence": "Evidence present; exact RGB export dimensions and provenance explicit.",
-    "fidelity": "TYPE: C22 Figtree hierarchy. MATERIAL: production UI pixels and hand-set typography. GROUND: Mist and Midnight slate.",
-    "ceiling": "Approved C22 extension with distinct options, complete chart context and semantic URL-backed review controls.",
-    "material_fixes": [],
-    "keep": "Independent slot choice, safe-area/full/390px views, opaque RGB provenance and restrained composition."
-  },
-  "designSystemRecord": "system-fit.md; ordinary extension, governing files preserved; normal-agent documenter substitute.",
-  "webInterfaceGuidelines": {
-    "source": "https://raw.githubusercontent.com/vercel-labs/web-interface-guidelines/main/command.md",
-    "fetched": "2026-11-12",
-    "result": "No outstanding scoped findings after image dimensions, lazy secondary artwork, focus, theme synchronisation and capture-layout fixes."
-  },
-  "impeccableCli": "Launcher unavailable: permission denied. Context read directly; no automated detector verdict claimed.",
   "checks": {
-    "scopedEslint": "passed",
-    "designIndex": "passed",
+    "scopedESLint": "passed",
+    "designIndex": "passed:65 previews",
     "designStale": "passed",
-    "typeScript": "passed",
-    "productionBuild": "passed",
-    "productionBrowserSmoke": "Four gallery slot/theme states and ZIP HTTP 200; no hydration, console or page errors; no overflow.",
-    "mandatoryRepositoryFinish": "The backend suite and all frontend gates are run by scripts/session.sh finish C41 --uat-review; consult the C41 board note for the recorded result."
-  }
+    "assetValidator": "passed",
+    "galleryBrowser": "passed",
+    "productionBuild": "passed: optimized Next.js build and its TypeScript check",
+    "mandatorySessionFinish": "Run after this commit by scripts/session.sh finish C41 --uat-review; the C41 board notes record the final backend, TypeScript and complete frontend-gate outcome.",
+    "productionBrowser": "passed: eight native pixel matches; both saved-theme overrides and restorations; no browser errors",
+    "typeScript": "passed: optimized production build TypeScript; mandatory finish also runs npx tsc --noEmit"
+  },
+  "productionEvidence": "production-review.json; reproduce with verify_production.py against the isolated built server"
 }

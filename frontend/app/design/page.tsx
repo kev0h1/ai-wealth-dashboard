@@ -70,9 +70,9 @@ const ROUTES: PreviewRoute[] = [
   {
     slug: "app-store-creative",
     name: "App Store Header and Search Results · C41",
-    description: "Two options per placement in the approved C22 style, in light and dark. Current production UI with fictional fixtures, Apple template safe-area close-ups, full artwork and 390px size checks. Exact-size RGB PNG downloads, 1920px search alternatives, provenance manifest and a complete ZIP. Creative review before Kevin's manual upload.",
+    description: "Revised 2 December: larger estimates, short headlines and stronger slate contrast in light and dark. Two options per placement with full artwork, Apple safe-area crops and phone-size checks. Exact-size RGB PNGs, Search Results alternatives and a complete ZIP for Kevin's review before manual upload.",
     states: [{ label: "Header", value: "header" }, { label: "Search Results", value: "search" }],
-    variants: [{ label: "A · Money, shown plainly", value: "a" }, { label: "B · A clearer picture", value: "b" }],
+    variants: [{ label: "A · See your money", value: "a" }, { label: "B · The estimate first", value: "b" }],
     group: "current",
   },
   {
