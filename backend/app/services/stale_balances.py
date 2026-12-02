@@ -25,8 +25,12 @@ from __future__ import annotations
 from datetime import datetime, timedelta
 from typing import Any
 
+import logging
+
 from app.core import timeutil
 from app.services.finexer_webhooks import finexer_poll_due
+
+logger = logging.getLogger(__name__)
 
 # The tier window every paid tier uses (sync_worker._DEFAULT_REFRESH_WINDOW).
 TIER_WINDOW = timedelta(hours=3, minutes=30)
@@ -124,7 +128,7 @@ async def _real_cadence(uid: str) -> tuple[timedelta | None, float, float]:
         sub = await get_subscription(uid)
         tier_window = _refresh_window(sub.limit("refresh"))
     except Exception:
-        pass
+        logger.exception("stale balances: cadence lookup failed, using the default window")
     try:
         from app.services import runtime_settings
 
@@ -132,7 +136,7 @@ async def _real_cadence(uid: str) -> tuple[timedelta | None, float, float]:
         sync_poll_hours = float(runtime_settings.setting("SYNC_POLL_HOURS"))
         safety_net_hours = float(runtime_settings.setting("SYNC_WEBHOOK_SAFETY_NET_HOURS"))
     except Exception:
-        pass
+        logger.exception("stale balances: cadence lookup failed, using the default window")
     return tier_window, sync_poll_hours, safety_net_hours
 
 
