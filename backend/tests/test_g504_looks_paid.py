@@ -232,3 +232,37 @@ def test_sync_balance_rise_is_never_a_drop(monkeypatch):
     txns = [{"user_id": UID, "account_id": "natwest", "date": datetime(2026, 6, 14), "running_balance": 500.0}]
     _refresh(monkeypatch, store, txns, balance=520.0, prev_balance=500.0)
     assert "looks_paid" not in store.doc
+
+
+# ── G507: deterministic latest running balance ──────────────────────────────
+
+def test_same_day_stale_running_balance_does_not_hide_a_bill(monkeypatch):
+    store = _AcctStore()
+    d = datetime(2026, 6, 14)
+    txns = [  # earliest row of the day has a stale 500 balance; the true latest is 450
+        {"user_id": UID, "account_id": "natwest", "date": d, "running_balance": 500.0},
+        {"user_id": UID, "account_id": "natwest", "date": d, "running_balance": 470.0},
+        {"user_id": UID, "account_id": "natwest", "date": d, "running_balance": 450.0},
+    ]
+    _refresh(monkeypatch, store, txns, balance=450.0, prev_balance=450.0)
+    assert "looks_paid" not in store.doc  # no false 50 drop
+
+
+def test_same_day_agreeing_rows_still_detect_a_drop(monkeypatch):
+    store = _AcctStore()
+    d = datetime(2026, 6, 14)
+    txns = [{"user_id": UID, "account_id": "natwest", "date": d, "running_balance": 500.0},
+            {"user_id": UID, "account_id": "natwest", "date": d, "running_balance": 500.0},
+            {"user_id": UID, "account_id": "natwest", "date": datetime(2026, 6, 13), "running_balance": 900.0}]
+    _refresh(monkeypatch, store, txns, balance=450.0, prev_balance=500.0)
+    assert store.doc["looks_paid"]["drop"] == 50.0
+
+
+def test_unresolvable_tie_leaves_existing_state_unchanged(monkeypatch):
+    store = _AcctStore()
+    store.doc["looks_paid"] = {"sentinel": True}
+    d = datetime(2026, 6, 14)
+    txns = [{"user_id": UID, "account_id": "natwest", "date": d, "running_balance": 500.0},
+            {"user_id": UID, "account_id": "natwest", "date": d, "running_balance": 450.0}]
+    _refresh(monkeypatch, store, txns, balance=300.0, prev_balance=450.0)
+    assert store.doc["looks_paid"] == {"sentinel": True}

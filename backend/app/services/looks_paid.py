@@ -141,6 +141,25 @@ def assign(drop: float, candidates: list[dict], detected_day) -> list[dict]:
             for c in chosen]
 
 
+AMBIGUOUS = object()
+
+
+def latest_running_row(rows: list[dict]):
+    """G507: the booked row to take the running balance from. Stored rows carry
+    no bank sequence and their _id is the provider's id (no insertion order),
+    so only the date orders them. Rows sharing the latest date must agree on
+    running_balance (those without one are ignored); if they disagree the
+    order is unknowable and AMBIGUOUS is returned. None when there are no rows."""
+    if not rows:
+        return None
+    top = max((r.get("date") for r in rows if r.get("date") is not None), default=None)
+    same = [r for r in rows if r.get("date") == top]
+    values = {round(float(r["running_balance"]), 2) for r in same if r.get("running_balance") is not None}
+    if len(values) > 1:
+        return AMBIGUOUS
+    return next((r for r in same if r.get("running_balance") is not None), same[0])
+
+
 async def refresh_account(account_id: str, user_id: str, *, balance: float, prev_balance,
                           new_booked: list[dict], now: datetime | None = None) -> None:
     """Sync-time hook: recompute and store (or clear) the account's looks_paid
@@ -149,11 +168,14 @@ async def refresh_account(account_id: str, user_id: str, *, balance: float, prev
     try:
         doc = await accounts_col.find_one({"_id": account_id}, {"looks_paid": 1})
         prev = (doc or {}).get("looks_paid")
-        latest = None
+        recent = []
         async for t in transactions_col.find(
             {"user_id": user_id, "account_id": account_id}, {"running_balance": 1, "date": 1},
-        ).sort("date", -1).limit(1):
-            latest = t
+        ).sort("date", -1).limit(50):
+            recent.append(t)
+        latest = latest_running_row(recent)
+        if latest is AMBIGUOUS:
+            return  # G507: same-date rows disagree and cannot be ordered; no running-basis drop, no change
         debit_landed = any(str(t.get("transaction_type")) == "debit" for t in new_booked or [])
         drop = None
         basis = "fallback"
