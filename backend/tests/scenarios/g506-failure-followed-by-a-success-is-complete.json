@@ -57,6 +57,6 @@
   "calculation_status": "complete",
   "stale_accounts": {},
   "at_risk_count": 0,
-  "notes": "G506: a failure counts only once it has persisted past the 6 hour margin with no success since. The error is 20:00 UTC on 30 Nov, 13 hours ago and past the margin, but last_synced 08:00 UTC is after it, so a sync has succeeded since (a stale stamp that the success path normally clears). Not flagged, complete. Left to spend is 350. Today is Tue 1 Dec 2026 at 09:00 London (09:00 UTC). The account holds 400 and one electricity bill of 50 falls on Thu 3 Dec, before payday, so the pooled low point is 400 - 50 = 350 with no buffer, plans or set-asides. The result is degraded and fails closed: the unclamped 350 becomes min(350, 0) = 0."
+  "notes": "G506: a failure counts only once it has persisted past the 6 hour margin with no success since. The error is 20:00 UTC on 30 Nov, 13 hours ago and past the margin, but last_synced 08:00 UTC is after it, so a sync has succeeded since (a stale stamp that the success path normally clears). Not flagged, complete. Left to spend is 350. Today is Tue 1 Dec 2026 at 09:00 London (09:00 UTC). The account holds 400 and one electricity bill of 50 falls on Thu 3 Dec, before payday, so the pooled low point is 400 - 50 = 350 with no buffer, plans or set-asides."
  }
 }
