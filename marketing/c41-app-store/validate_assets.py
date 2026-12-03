@@ -1,11 +1,11 @@
-"""Validate C41 brand-headline artwork, metadata and legibility evidence."""
+"""Validate C41 icon-led artwork, metadata and legibility evidence."""
 import hashlib
 import json
 import zipfile
 
 from PIL import Image
 
-from export_assets import COPY, OUT, ROOT, SAFE, SLOTS, THEMES, VARIANTS, brand_provenance
+from export_assets import COPY, KEYS, OUT, ROOT, SAFE, SLOTS, THEMES, VARIANTS, brand_provenance
 
 
 def digest(path):
@@ -18,12 +18,12 @@ def contained(box, safe):
 
 def main() -> None:
     manifest = json.loads((OUT / "manifest.json").read_text())
-    assert manifest["item"] == "C41" and manifest["revision"] == "brand-headline" and manifest["specChecked"] == "2026-12-02"
-    assert manifest["origin"] == "local brand-headline Chrome export" and not ({"moneyFixtures", "proofs"} & manifest.keys())
+    assert manifest["item"] == "C41" and manifest["revision"] == "icon-led-header" and manifest["specChecked"] == "2026-12-03"
+    assert manifest["origin"] == "local icon-led Chrome export" and not ({"moneyFixtures", "proofs"} & manifest.keys())
     assets = manifest["assets"]; assert len(assets) == 18, len(assets)
     source_hashes = manifest["specs"]["sourceHashes"]
     assert source_hashes == {path: digest(ROOT / path) for path in source_hashes}, "stale source dependency"
-    assert manifest["specs"]["officialBrandSVGs"] == brand_provenance()
+    assert manifest["specs"]["officialBrandTile"] == brand_provenance()
     expected = {f"sorted-{slot}-{variant}-{theme}-{width}x{height}.png" for slot, (width, height) in SLOTS.items() for variant in VARIANTS for theme in THEMES}
     expected |= {f"sorted-search-{variant}-{theme}-1920x1280.png" for variant in VARIANTS for theme in THEMES}
     assert {item["file"] for item in assets} == expected
@@ -32,7 +32,7 @@ def main() -> None:
         with Image.open(path) as image:
             image.load(); assert image.mode == "RGB" and "transparency" not in image.info and (image.width, image.height) == (item["width"], item["height"])
             assert json.loads(image.info["Source"]) == {key: value for key, value in item.items() if key not in {"file", "width", "height", "bytes", "sha256"}}
-        assert item["sourceHashes"] == source_hashes and item["brandSVG"] == brand_provenance()[item["theme"]]
+        assert item["sourceHashes"] == source_hashes and item["brandTile"] == brand_provenance()
         if "derivativeOf" in item:
             assert (item["width"], item["height"]) == (1920, 1280) and all(contained(box, item["safe"]) for box in item["keyBoxes"])
             parent = next(candidate for candidate in assets if candidate["file"] == item["derivativeOf"])
@@ -49,25 +49,28 @@ def main() -> None:
             continue
         assert (item["width"], item["height"]) == SLOTS[item["slot"]]
         boxes, safe = item["keyBoxes"], SAFE[item["slot"]]
-        assert [box["name"] for box in boxes] == ["headline", "brand-name", "supporting", "brand-mark"]
+        assert [box["name"] for box in boxes] == list(KEYS[item["variant"]])
         assert all(contained(box, safe) for box in boxes), f"unsafe key: {item['file']}"
         for index, left in enumerate(boxes):
             for right in boxes[index + 1:]: assert min(left["x"] + left["width"], right["x"] + right["width"]) <= max(left["x"], right["x"]) or min(left["y"] + left["height"], right["y"] + right["height"] ) <= max(left["y"], right["y"]), f"overlap: {item['file']}"
         metrics = item["legibility"]["keys"]; assert 0 < item["legibility"]["safeAreaOccupiedByKeyBoxes"] <= 1
-        for name in ("headline", "brand-name", "supporting"):
+        for name in KEYS[item["variant"]]:
+            if name == "brand-mark":
+                continue
             metric = metrics[name]; assert " ".join(metric["text"].split()) == COPY[item["variant"]][name]
             assert metric["fontSize"] > 0 and metric["ink"]["width"] > 0 and metric["ink"]["height"] > 0 and metric["contrast"] >= 4.5, (item["file"], name)
-        assert metrics["headline"]["fontSize"] >= 152 and metrics["supporting"]["fontSize"] >= 88 and metrics["brand-name"]["fontSize"] >= 104
-        if item["variant"] == "a": assert metrics["brand-name"]["fontSize"] >= 240
+        if item["variant"] == "c": assert metrics["brand-name"]["fontSize"] >= 200
         native = metrics["brand-mark"]["nativeBrand"]
-        assert native["naturalWidth"] == 580 and native["naturalHeight"] == 560 and native["src"].endswith(f"brand-mark-{item['theme']}.svg")
+        assert native["naturalWidth"] == 1024 and native["naturalHeight"] == 1024 and native["src"].endswith("brand-icon.svg")
+        expected_box = {"header": 580 if item["variant"] == "c" else 600, "search": 880 if item["variant"] == "c" else 900}[item["slot"]]
+        assert native["width"] == expected_box and native["height"] == expected_box, (item["file"], native)
     assert len(manifest["packs"]) == 1
     pack = manifest["packs"][0]; pack_path = OUT / pack["file"]
     assert pack_path.is_file() and pack["sha256"] == digest(pack_path) and pack["bytes"] == pack_path.stat().st_size
     with zipfile.ZipFile(pack_path) as archive:
         assert set(archive.namelist()) == set(pack["members"]) | {"alt-text-and-slots.json"} and archive.testzip() is None
         for member in pack["members"]: assert archive.read(member) == (OUT / member).read_bytes()
-    print("C41: 12 native artboards, 6 Search derivatives, brand provenance, safe bounds and measured legibility verified.")
+    print("C41: 12 native artboards, 6 Search derivatives, byte-identical tile provenance, safe bounds and measured text legibility verified.")
 
 
 if __name__ == "__main__": main()

@@ -32,6 +32,7 @@ def main():
     args = parser.parse_args(); base = urlparse(args.base)
     assert base.scheme == "http" and base.hostname in {"localhost", "127.0.0.1"}
     REVIEW.mkdir(parents=True, exist_ok=True); manifest = json.loads((OUT / "manifest.json").read_text())
+    assert manifest["item"] == "C41" and manifest["revision"] == "icon-led-header" and manifest["specChecked"] == "2026-12-03"
     errors, records, downloads, dividers = [], [], set(), []
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"]); context = browser.new_context(reduced_motion="reduce")
@@ -81,7 +82,7 @@ def main():
         browser.close()
     assert not errors, errors
     assert len(records) == 24 and len(manifest["assets"]) == 18
-    evidence = {"item": "C41", "revision": "brand-headline", "galleryCaptures": records, "downloads": sorted(downloads), "dividerClearance": dividers, "controls": ["placement", "theme", "all three options", "safe-area/full/390px view", "default dark/full", "refresh", "history", "keyboard focus", "44px targets"], "api": "shell fixtures only; unexpected API and external requests refused", "exportAssets": len(manifest["assets"])}
+    evidence = {"item": "C41", "revision": "icon-led-header", "galleryCaptures": records, "downloads": sorted(downloads), "dividerClearance": dividers, "controls": ["placement", "theme", "all three options", "safe-area/full/390px view", "default dark/full", "refresh", "history", "keyboard focus", "44px targets"], "api": "shell fixtures only; unexpected API and external requests refused", "exportAssets": len(manifest["assets"])}
     (REVIEW / "browser.json").write_text(json.dumps(evidence, indent=2) + "\n"); print(f"C41 gallery: {len(records)} full/safe responsive captures and {len(downloads)} exact downloads verified.")
 
 
