@@ -1,28 +1,28 @@
 {
   "item": "C41",
-  "revision": "brand-headline",
-  "status": "artifact review passed; mandatory repository finish recorded on the C41 board",
-  "brief": "Explain Sorted using its name and existing falling-stacks mark; remove the monetary-example direction.",
+  "revision": "icon-led-header",
+  "date": "2026-12-03",
+  "status": "Current artifact review and isolated production checks passed; mandatory repository finish recorded separately on the C41 board.",
+  "brief": "Match the light-mode icon to the actual app icon; make the Header more imaginative with little or no wording.",
   "skills": [
     "impeccable",
     "web-design-guidelines"
   ],
-  "context": "Impeccable launcher permission denied; existing PRODUCT.md, DESIGN.md, craft floor and established C22 identity read directly.",
+  "context": "Existing PRODUCT.md, DESIGN.md, craft floor and C22 identity read directly. Impeccable launcher and detector unavailable: permission denied. No detector pass claimed.",
   "directions": {
-    "a": "Your money. Sorted.",
-    "b": "Money makes more sense.",
-    "c": "Your money. Made clearer."
+    "a": "Fall into place: wordless cascade towards the original app icon.",
+    "b": "The stack, up close: wordless oversized outlines around the original icon.",
+    "c": "Simply Sorted: original app icon and only the word Sorted."
   },
-  "supporting": "Spending. Bills. Plans.",
-  "brandBoundary": "Reuse the existing approved vector brand artwork. Only its outer canvas is cropped; geometry and colours, including the original lower-bar gradient, are preserved. No new decorative gradients or imagery.",
+  "brandBoundary": "Byte-identical original1024px dark tile in both themes. No crop, recolouring or inversion. Neutral authored vector surroundings may extend beyond the art safe area. Only the original logo lower-bar gradient remains.",
   "visualReview": {
     "status": "root pass",
-    "scope": "All 12 native safe crops and full 390px image samples, plus six whole-gallery captures spanning both themes, all three viewport widths and both placements.",
-    "contrast": {
-      "light": 12.02,
+    "scope": "All12 native safe crops, all12 full artwork samples at exactly390px wide and six whole-gallery captures spanning320/390/1440px, both themes and placements.",
+    "textContrastC": {
+      "light": 15.94,
       "dark": 16.3
     },
-    "checks": "18 RGB PNGs and approved SVG source equality validated; 24 gallery cases and 20 exact download responses passed.",
+    "checks": "18 RGB PNGs and byte-identical officialtile provenance validated;24 gallery cases and20 exactdownloads passed.",
     "dividerGaps": {
       "phone320and390": [
         20,
@@ -34,34 +34,45 @@
       ],
       "maximumDifference": 1,
       "nextSiblingGap": 12,
+      "childMargins": 0,
       "bothThemes": true
     },
     "limitations": "Chrome emulated viewports and static PNG size samples, not a physical phone or App Store Connect Preview."
   },
   "independentReview": {
-    "disposition": "ship",
+    "initialDisposition": "fix",
     "role": "Fresh ordinary implementation-model reviewer substituting for unavailable specialist role",
-    "userInputs": "Both rejection screenshots inspected; the previous failure was brand/product clarity, not an unsupported financial-data allegation.",
-    "scope": "Original user feedback, current source, 12 native masters/390px samples, actual gallery captures and measured divider packet",
-    "findings": [],
-    "recommendedLead": "A, Your money. Sorted.",
-    "persistence": "24 gallery cases,20 exactdownloads, semantic URL controls and keyboard focus pass in the recorded packet.",
-    "fidelity": "Approved vector mark geometry/colour unchanged; only empty canvas cropped. Existing lower-bar gradient retained, no new decorative gradients.",
-    "quality": "A clearly communicates the app name and product scope; B and C remain valid alternates.",
-    "boundary": "Reviewer did not certify production build or mandatory finish, which remain root-owned."
+    "userInputs": "Both new rejection screenshots inspected.",
+    "scope": "Userfeedback, current source, all native safe crops and390px masters, six gallery captures and measured divider packet.",
+    "materialFindings": [
+      {
+        "finding": "Replace previous-round review record and make current evidence paths unambiguous.",
+        "score": "resolved"
+      }
+    ],
+    "recommendedLead": "A, Fall into place",
+    "quality": "A best answers the imaginative-header brief. B is clean but faint at smallscale; C is a quieter fallback.",
+    "recordCorrection": "Reviewer inspected the current evidence index and replaced record, scored the sole material documentation finding resolved and returned ship. The verdict pass covered that correction; the initial full review found no material visual defect.",
+    "finalDisposition": "ship"
   },
   "checks": {
-    "exports": "passed:18 PNGs plus ZIP/current provenance",
-    "browser": "passed:24 cases,20 downloads",
-    "productionBuild": "passed: optimized standalone Next build and TypeScript",
-    "mandatoryFinish": "Run after this commit by scripts/session.sh finish C41 --uat-review; see C41 board for final suite/gate outcome.",
+    "exports": "passed:18 PNGs plusZIP,current hashes and exact officialSVGtile bytes",
+    "browser": "passed:24 cases,20downloads,URL controls and44px targets",
+    "productionBuild": "passed: optimized standalone Next build, TypeScript and103 generated routes",
+    "productionBrowser": "passed:12 native pixel matches, both saved themes restored unchanged and no browser errors",
+    "mandatoryFinish": "Run after the reviewed commit with scripts/session.sh finish C41 --uat-review; final result recorded on C41 board.",
     "scopedESLint": "passed",
-    "designIndexAndStale": "passed:65 previews",
-    "productionBrowser": "passed:12 native pixel matches, both saved themes restored without changes, no browser errors"
+    "designIndexAndStale": "passed:65 previews"
   },
-  "productionEvidence": "production-review.json",
+  "evidence": {
+    "currentReview": "marketing/c41-app-store/review.json",
+    "galleryMetrics": "marketing/c41-app-store/browser-review.json",
+    "production": "marketing/c41-app-store/production-review.json",
+    "privateGalleryMetrics": ".impeccable/review/c41/browser.json",
+    "privateScreenshotDirectory": ".impeccable/review/c41"
+  },
   "reviewedUploadsRemoved": [
-    "75780.png",
-    "75781.png"
+    "75789.png",
+    "75790.png"
   ]
 }

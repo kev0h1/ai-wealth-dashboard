@@ -61,8 +61,8 @@ export default function CreativeReview() {
     <header className={styles.galleryHeader}>
       <Link className={styles.back} href="/design">Back to design previews</Link>
       <h1>App Store creative</h1>
-      <p>Sorted brings spending, bills and plans into a clearer view. Three headline directions built around the app’s name and its falling stacks mark.</p>
-      <p className={styles.status}>Brand headline round · C41 · 2 December 2026</p>
+      <p>Three graphic directions built around Sorted’s falling stacks. Two let the image do all the talking. The original app icon keeps its dark tile in both themes.</p>
+      <p className={styles.status}>Icon-led round · C41 · 3 December 2026</p>
     </header>
 
     <div className={styles.controls}>
@@ -77,7 +77,7 @@ export default function CreativeReview() {
         <p>{format.width.toLocaleString("en-GB")} × {format.height.toLocaleString("en-GB")} px · Opaque RGB PNG</p>
       </div>
       <p className={styles.viewNote}>
-        {view === "safe" ? "Magnified to Apple’s art safe area for comparison. Downloads contain the full artwork." : view === "full" ? "The complete export. The headline, Sorted name and stacks mark sit inside Apple’s template safe area." : "The full image at up to 390 pixels wide. This is a size check, not an App Store device preview."}
+        {view === "safe" ? "Magnified to Apple’s art safe area for comparison. Downloads contain the full artwork." : view === "full" ? "The complete export. The app icon stays inside Apple’s art safe area; the surrounding graphic continues to the edges." : "The full image at up to 390 pixels wide. This is a size check, not an App Store device preview."}
       </p>
       <div className={styles.optionGrid}>
         {VARIANTS.map((value) => {
@@ -110,12 +110,12 @@ export default function CreativeReview() {
       </div>
       <div>
         <h3>Checked against Apple’s templates</h3>
-        <p>Specifications checked on 2 December 2026. Keep the full dimensions when uploading, then check the device crops in App Store Connect’s Preview tool.</p>
+        <p>Specifications checked on 3 December 2026. Keep the full dimensions when uploading, then check the device crops in App Store Connect’s Preview tool.</p>
         <p><a href="https://developer.apple.com/app-store/asset-best-practices/">Apple’s asset guidance</a> · <a href="https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/">Image specifications</a></p>
       </div>
     </section>
     <footer className={styles.footer}>
-      <p>Sorted’s existing vector mark and hand-set Figtree typography. The three bars move from opposing angles into alignment, reflecting spending, bills and plans coming together.</p>
+      <p>The original Sorted app icon, unchanged in both themes. Its three bars set the proportions and angles of the surrounding artwork. No slogan is needed for options A or B.</p>
       <p>Brand artwork only. No balances, customer data or financial outcome claims.</p>
       <p>Open banking is provided by Finexer Ltd. AURIQ LTD acts as its agent.</p>
     </footer>

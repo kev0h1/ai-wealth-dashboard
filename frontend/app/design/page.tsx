@@ -70,9 +70,9 @@ const ROUTES: PreviewRoute[] = [
   {
     slug: "app-store-creative",
     name: "App Store Header and Search Results · C41",
-    description: "New brand headline round: Your money. Sorted. and two alternatives explain the app through its name, falling stacks mark, spending, bills and plans. Three directions in light and dark for Header and Search Results, with exact-size PNGs, safe-area crops, phone-size checks and an 18-image ZIP.",
+    description: "Icon-led round: two wordless graphic compositions and a minimal Sorted signature, all using the original dark app icon in both themes. Header and Search Results with exact-size PNGs, safe-area crops, phone-size checks and an 18-image ZIP.",
     states: [{ label: "Header", value: "header" }, { label: "Search Results", value: "search" }],
-    variants: [{ label: "A · Your money. Sorted.", value: "a" }, { label: "B · Money makes more sense", value: "b" }, { label: "C · Made clearer", value: "c" }],
+    variants: [{ label: "A · Fall into place", value: "a" }, { label: "B · The stack, up close", value: "b" }, { label: "C · Simply Sorted", value: "c" }],
     group: "current",
   },
   {

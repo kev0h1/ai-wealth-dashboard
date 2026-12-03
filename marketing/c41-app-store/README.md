@@ -1,24 +1,22 @@
-# C41 Sorted brand headlines
+# C41 icon-led App Store artwork
 
-Brand review, 2 December 2026. This round follows Kevin’s two phone screenshots and replaces the number-led direction with a headline image that explains Sorted. No financial fixture, account balance or advice claim appears in the artwork.
+Creative round, 3 December 2026. Kevin asked for the light-mode icon to match the app icon and invited a more imaginative header with little or no wording. This replaces the previous headline round.
 
-## Creative direction
+## Directions
 
-The falling stacks in Sorted’s existing mark move from opposing angles into alignment. The headline connects that idea to the app: spending, bills and plans coming together in a clearer view.
+- **A, Fall into place.** A wordless composition. Loose angled bars travel into the original app icon, followed by calmer horizontal forms. The wider artwork gives the falling-stacks identity room to work beyond the central crop.
+- **B, The stack, up close.** A wordless close-up line study. Oversized outlines of the three bars frame the original icon. The image continues outside the crop without losing its centre.
+- **C, Simply Sorted.** The app icon and the single word Sorted, with no headline, feature list or supporting slogan.
 
-- **A, Your money. Sorted.** The app name completes the headline, beside the large existing mark.
-- **B, Money makes more sense.** A concise benefit-led alternative, with the mark to the right.
-- **C, Made clearer.** A direct introduction to seeing your money together, with the same product vocabulary.
-
-Every option carries “Spending. Bills. Plans.” and the Sorted name. These are brand compositions, not product screenshots. The original C22 Figtree and neutral slate/Midnight identity remain. The only gradient is the lower bar in the unchanged, existing Sorted mark. There are no generated images, stock scenes, phone mock-ups, glows, fictitious interfaces or decorative gradients.
+The icon keeps its original slate bars, lower-bar gradient and dark tile in both themes. Light mode changes the surrounding canvas, never the icon. There are no figures, balances, product screenshots, generated images, stock scenes, phone mock-ups, glows, financial claims or new gradients. Every surrounding shape is a hand-set vector derived from the proportions and opposing angles of the existing bars. Figtree appears only in option C and the review gallery.
 
 ## Brand provenance
 
-`frontend/public/design/sorted-website/assets/sorted-logo-{light,dark}.svg` are the approved sources. The C41 `brand-mark-{light,dark}.svg` files change only the outer width, height and viewBox to remove empty canvas around the same three bars. The exporter checks normalized source equality and records both original and cropped hashes. No brand geometry or colour is redesigned.
+`frontend/public/brand/sorted-logo-tile.svg` is the authoritative tile. `frontend/public/design-media/c41-app-store/brand-icon.svg` is a byte-identical copy, with its original 1024 × 1024 canvas. Export and validation check those bytes and record both source hashes. Neither theme inverts, crops or recolours it. The obsolete cropped light/dark marks are removed from this pack.
 
 ## Formats and review
 
-The gallery is `/design/app-store-creative`, registered in `/design`, defaulting to full dark artwork. It offers all three options for Header and Search Results independently, with both themes, safe-area crops and full-image samples at up to 390 pixels wide. This is a browser size check; Kevin checks his choice in App Store Connect’s own Preview tool before upload.
+The gallery is `/design/app-store-creative`, registered in `/design`, defaulting to full dark artwork. It offers all three options for Header and Search Results independently, with both themes, safe-area crops and complete-image samples at up to 390 pixels wide. This is a browser size check. Kevin checks the chosen asset in App Store Connect’s own Preview tool before upload.
 
 | Placement | Export | Art safe area |
 | --- | --- | --- |
@@ -26,7 +24,9 @@ The gallery is `/design/app-store-creative`, registered in `/design`, defaulting
 | Search Results | 3840 × 2560 | x 836, y 765, width 2168, height 1030 |
 | Search Results alternative | 1920 × 1280 | Half the master coordinates |
 
-There are 18 opaque RGB PNGs: 12 native masters and six Search alternatives, plus a ZIP and provenance manifest. Apple’s [specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/) and [asset guidance](https://developer.apple.com/app-store/asset-best-practices/) were checked on 2 December 2026. The original November PSD hashes remain historical measurements; the current documentation explicitly confirms the same safe bounds. PSDs are not redistributed. The optional universal format is not supplied.
+The app icon and optional Sorted name stay entirely within the art safe area. The surrounding graphic deliberately extends to the edges; it contains no essential information. The actual tile remains unchanged, including the subdued contrast of its original slate bars. Text contrast is measured for C, which is the only artwork containing text.
+
+There are 18 opaque RGB PNGs: 12 native masters and six Search alternatives, plus a ZIP and provenance manifest. Apple’s [specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/) and [asset guidance](https://developer.apple.com/app-store/asset-best-practices/) were checked on 3 December 2026. The original November PSD hashes remain historical measurements. PSDs are not redistributed. The optional universal format is not supplied.
 
 ## Reproduction
 
@@ -40,6 +40,6 @@ python3 marketing/c41-app-store/verify_gallery.py --base http://127.0.0.1:3151
 
 After an isolated production build and server start on that port, run `python3 marketing/c41-app-store/verify_production.py`. It checks all twelve native artboards pixel for pixel against the exports and verifies both saved-theme overrides and restorations. Unexpected API and external browser requests are refused; app-shell responses use local fixtures only.
 
-Root visual inspection, the fresh independent review including Kevin’s rejection screenshots, native bounds/contrast, phone/desktop gallery checks and rendered divider clearance are recorded in `review.json`, `browser-review.json` and `production-review.json` after execution. No result from the rejected financial-example round is carried forward as a pass.
+The current root inspection, fresh independent review including Kevin’s two new screenshots, native bounds/contrast, phone/desktop gallery checks and rendered divider clearance are recorded in `review.json`, `browser-review.json` and `production-review.json` after execution. Previous rounds do not certify this round.
 
-The governing product/design files and production components remain unchanged. Finish with `scripts/session.sh finish C41 --uat-review`; the coordinator publishes the revised preview for Kevin’s choice. Kevin retains App Store upload. No UAT service restart or store publication is part of this session.
+PRODUCT.md, DESIGN.md and production components remain unchanged. Finish with `scripts/session.sh finish C41 --uat-review`; the coordinator publishes the revised preview for Kevin’s choice. Kevin retains App Store upload. No UAT service restart or store publication is part of this session.

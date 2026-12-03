@@ -6,7 +6,7 @@ export type Slot = (typeof SLOTS)[number];
 export type Variant = (typeof VARIANTS)[number];
 
 // Measured from the Art Safe Area layers in Apple's official PSD templates,
-// rechecked against Apple's specifications on 2 December 2026.
+// rechecked against Apple's specifications on 3 December 2026.
 // See marketing/c41-app-store/specs.json.
 export const FORMATS = {
   header: { width: 3840, height: 1646, safe: { x: 1097, y: 493, width: 1646, height: 661 }, label: "Header" },
@@ -15,25 +15,19 @@ export const FORMATS = {
 
 export const OPTIONS = {
   a: {
-    name: "Your money. Sorted.",
-    description: "The app name completes the headline. Spending, bills and plans explain what Sorted brings together.",
-    headline: ["Your money."],
-    supporting: "Spending. Bills. Plans.",
-    alt: "Your money. Sorted. Spending. Bills. Plans. The Sorted mark shows three tilted stacks coming into alignment.",
+    name: "Fall into place",
+    description: "No words. Loose, angled stacks settle towards the app icon, turning its falling-bars idea into a full-width composition.",
+    alt: "Angled slate bars fall into a calmer alignment around the original Sorted app icon. No wording.",
   },
   b: {
-    name: "Money makes more sense",
-    description: "A benefit-led headline for understanding your money. The existing stacks mark and Sorted name anchor the composition.",
-    headline: ["Money makes", "more sense."],
-    supporting: "Spending. Bills. Plans.",
-    alt: "Sorted. Money makes more sense. Spending. Bills. Plans. The Sorted falling-stacks mark sits beside the headline.",
+    name: "The stack, up close",
+    description: "No words. A close-up line study of the three bars frames the original app icon, with the graphic continuing beyond the crop.",
+    alt: "The original Sorted app icon centred within an oversized line drawing of its three stacked bars. No wording.",
   },
   c: {
-    name: "Made clearer",
-    description: "A straightforward introduction to seeing your spending, bills and plans together, with the Sorted identity alongside it.",
-    headline: ["Your money.", "Made clearer."],
-    supporting: "Spending. Bills. Plans.",
-    alt: "Sorted. Your money. Made clearer. Spending. Bills. Plans. The Sorted falling-stacks mark completes the image.",
+    name: "Simply Sorted",
+    description: "Just the app icon and Sorted. A quieter signature with no headline, feature list or supporting slogan.",
+    alt: "The original dark-tile Sorted app icon beside the word Sorted, with quiet cropped stack shapes at the edges.",
   },
 } as const;
 
