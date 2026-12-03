@@ -15,25 +15,28 @@ export const FORMATS = {
 
 export const OPTIONS = {
   a: {
-    name: "Fall into place",
-    description: "No words. Loose, angled stacks settle towards the app icon, turning its falling-bars idea into a full-width composition.",
-    alt: "Angled slate bars fall into a calmer alignment around the original Sorted app icon. No wording.",
+    name: "Deep navy",
+    colour: "#1e293b",
+    description: "The deepest candidate, drawn from the app’s dark surface palette.",
+    alt: "Two large angled slate bars above one settled violet bar on a deep navy background. No wording or app icon.",
   },
   b: {
-    name: "The stack, up close",
-    description: "No words. A close-up line study of the three bars frames the original app icon, with the graphic continuing beyond the crop.",
-    alt: "The original Sorted app icon centred within an oversized line drawing of its three stacked bars. No wording.",
+    name: "Slate",
+    colour: "#334155",
+    description: "A middle-depth slate, with more separation from the black page.",
+    alt: "Two large angled slate bars above one settled violet bar on a slate background. No wording or app icon.",
   },
   c: {
-    name: "Simply Sorted",
-    description: "Just the app icon and Sorted. A quieter signature with no headline, feature list or supporting slogan.",
-    alt: "The original dark-tile Sorted app icon beside the word Sorted, with quiet cropped stack shapes at the edges.",
+    name: "Blue slate",
+    colour: "#3c4664",
+    description: "A bluer alternative, keeping the same quiet depth and artwork.",
+    alt: "Two large angled slate bars above one settled violet bar on a blue slate background. No wording or app icon.",
   },
 } as const;
 
-export function assetFile(slot: Slot, variant: Variant, theme: Theme, small = false) {
+export function assetFile(slot: Slot, variant: Variant, small = false) {
   const size = small && slot === "search" ? "1920x1280" : `${FORMATS[slot].width}x${FORMATS[slot].height}`;
-  return `sorted-${slot}-${variant}-${theme}-${size}.png`;
+  return `sorted-${slot}-${variant}-${size}.png`;
 }
 
 export const MEDIA = "/design-media/c41-app-store";

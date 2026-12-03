@@ -1,78 +1,70 @@
 {
   "item": "C41",
-  "revision": "icon-led-header",
+  "revision": "single-background-band",
   "date": "2026-12-03",
-  "status": "Current artifact review and isolated production checks passed; mandatory repository finish recorded separately on the C41 board.",
-  "brief": "Match the light-mode icon to the actual app icon; make the Header more imaginative with little or no wording.",
+  "status": "Current artifact review and isolated production checks passed. Mandatory repository finish is recorded separately on the C41 board.",
+  "brief": "One background colour must serve white and black App Store pages; compare three colours on both contexts. Drop placeholder boxes and repeated app icon; keep large angled logo bars and one violet accent. Wording optional, omitted here.",
   "skills": [
     "impeccable",
     "web-design-guidelines"
   ],
-  "context": "Existing PRODUCT.md, DESIGN.md, craft floor and C22 identity read directly. Impeccable launcher and detector unavailable: permission denied. No detector pass claimed.",
-  "directions": {
-    "a": "Fall into place: wordless cascade towards the original app icon.",
-    "b": "The stack, up close: wordless oversized outlines around the original icon.",
-    "c": "Simply Sorted: original app icon and only the word Sorted."
+  "context": "Product/design context and craft floor read directly. Impeccable launcher/detector unavailable earlier in this session; no automated detector pass claimed.",
+  "colours": {
+    "a": "Deep navy #1e293b",
+    "b": "Slate #334155",
+    "c": "Blue slate #3c4664"
   },
-  "brandBoundary": "Byte-identical original1024px dark tile in both themes. No crop, recolouring or inversion. Neutral authored vector surroundings may extend beyond the art safe area. Only the original logo lower-bar gradient remains.",
+  "boundary": "One universal PNG per slot/colour, with identical native pixels in both review modes. Exactly three authored SVG bars; no image, word, icon tile or auxiliary box inside the export. Original app icon occurs only below the artwork in context previews. Shape geometry is inspired by the logo, not claimed byte-identical.",
   "visualReview": {
     "status": "root pass",
-    "scope": "All12 native safe crops, all12 full artwork samples at exactly390px wide and six whole-gallery captures spanning320/390/1440px, both themes and placements.",
-    "textContrastC": {
-      "light": 15.94,
-      "dark": 16.3
-    },
-    "checks": "18 RGB PNGs and byte-identical officialtile provenance validated;24 gallery cases and20 exactdownloads passed.",
+    "scope": "All six native safe crops, all six complete masters at exactly390px, plus six current gallery captures spanning320/390/1440px, both review-page themes and both placements; every candidate shown on actualwhite/black context backgrounds.",
+    "gallery": "24 full/safe cases,168 measured heading/identity bands and11 exactdownloads passed.",
     "dividerGaps": {
-      "phone320and390": [
+      "headingPhone320and390": [
         20,
         20
       ],
-      "desktop1440": [
+      "headingDesktop1440": [
         19,
         20
       ],
+      "contextIdentityAllWidths": [
+        20,
+        20
+      ],
       "maximumDifference": 1,
-      "nextSiblingGap": 12,
+      "headingNextSiblingGap": 12,
+      "identityFollowingGap": null,
       "childMargins": 0,
       "bothThemes": true
     },
-    "limitations": "Chrome emulated viewports and static PNG size samples, not a physical phone or App Store Connect Preview."
-  },
-  "independentReview": {
-    "initialDisposition": "fix",
-    "role": "Fresh ordinary implementation-model reviewer substituting for unavailable specialist role",
-    "userInputs": "Both new rejection screenshots inspected.",
-    "scope": "Userfeedback, current source, all native safe crops and390px masters, six gallery captures and measured divider packet.",
-    "materialFindings": [
-      {
-        "finding": "Replace previous-round review record and make current evidence paths unambiguous.",
-        "score": "resolved"
-      }
-    ],
-    "recommendedLead": "A, Fall into place",
-    "quality": "A best answers the imaginative-header brief. B is clean but faint at smallscale; C is a quieter fallback.",
-    "recordCorrection": "Reviewer inspected the current evidence index and replaced record, scored the sole material documentation finding resolved and returned ship. The verdict pass covered that correction; the initial full review found no material visual defect.",
-    "finalDisposition": "ship"
+    "limitations": "Browser emulated viewports and background comparisons, not a physical phone or App Store Connect Preview."
   },
   "checks": {
-    "exports": "passed:18 PNGs plusZIP,current hashes and exact officialSVGtile bytes",
-    "browser": "passed:24 cases,20downloads,URL controls and44px targets",
-    "productionBuild": "passed: optimized standalone Next build, TypeScript and103 generated routes",
-    "productionBrowser": "passed:12 native pixel matches, both saved themes restored unchanged and no browser errors",
-    "mandatoryFinish": "Run after the reviewed commit with scripts/session.sh finish C41 --uat-review; final result recorded on C41 board.",
+    "exports": "passed:9 opaqueRGB PNGs, ZIP, exactbackgrounds, safe bar geometry, current source hashes, modeindependence and no obsoletePNGs",
+    "productionBuild": "passed:optimizedstandalone Next build, TypeScript,103routes",
+    "productionBrowser": "passed:6 native masters in2modes=12 pixelmatches, bothsaved themes restoredunchanged",
+    "browser": "passed:24cases,11downloads,6pairedcontextimagesperpagewithidenticalURLs",
     "scopedESLint": "passed",
-    "designIndexAndStale": "passed:65 previews"
+    "designIndexAndStale": "passed:65previews",
+    "mandatoryFinish": "Run after the reviewedcommit by scripts/session.sh finish C41 --uat-review; result recorded on C41 board."
+  },
+  "independentReview": {
+    "disposition": "ship",
+    "role": "Fresh ordinary implementation-model reviewer substituting for unavailable specialist role",
+    "scope": "Latest comments, previous generatedmasters, current source, all six native-safe crops and390px masters, six completegallery captures and current metrics/provenance packet.",
+    "materialFindings": [],
+    "recommendedBackground": "B, Slate #334155",
+    "rationale": "B is distinct from black while preserving neutral C22 slate; A is more recessive, C has a more purple-adjacent cast.",
+    "fidelity": "Three enlarged authored bars meet the simplified falling-stacks brief. The native image contains no icon tile, wording or placeholder boxes; the real icon remains below the band in context only.",
+    "boundary": "Review covers current source and visual evidence. Repository finish remains root-owned and is recorded on the board after commit."
   },
   "evidence": {
-    "currentReview": "marketing/c41-app-store/review.json",
+    "review": "marketing/c41-app-store/review.json",
     "galleryMetrics": "marketing/c41-app-store/browser-review.json",
     "production": "marketing/c41-app-store/production-review.json",
-    "privateGalleryMetrics": ".impeccable/review/c41/browser.json",
-    "privateScreenshotDirectory": ".impeccable/review/c41"
+    "privateScreenshots": ".impeccable/review/c41",
+    "latestBrief": ".impeccable/review/c41/brief.json"
   },
-  "reviewedUploadsRemoved": [
-    "75789.png",
-    "75790.png"
-  ]
+  "newUserImages": "None supplied this turn. Previous-header references are prior generatedmasters, not fresh user screenshots."
 }

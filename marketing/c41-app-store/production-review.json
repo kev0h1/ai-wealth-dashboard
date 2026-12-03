@@ -1,66 +1,90 @@
 {
   "item": "C41",
-  "revision": "icon-led-header",
+  "revision": "single-background-band",
   "productionArtboards": [
     {
-      "file": "sorted-header-a-dark-3840x1646.png",
+      "file": "sorted-header-a-3840x1646.png",
+      "mode": "light",
       "http": 200,
-      "productionPixelsMatchExport": true
+      "productionPixelsMatchExport": true,
+      "modeIndependent": true
     },
     {
-      "file": "sorted-header-a-light-3840x1646.png",
+      "file": "sorted-header-a-3840x1646.png",
+      "mode": "dark",
       "http": 200,
-      "productionPixelsMatchExport": true
+      "productionPixelsMatchExport": true,
+      "modeIndependent": true
     },
     {
-      "file": "sorted-header-b-dark-3840x1646.png",
+      "file": "sorted-header-b-3840x1646.png",
+      "mode": "light",
       "http": 200,
-      "productionPixelsMatchExport": true
+      "productionPixelsMatchExport": true,
+      "modeIndependent": true
     },
     {
-      "file": "sorted-header-b-light-3840x1646.png",
+      "file": "sorted-header-b-3840x1646.png",
+      "mode": "dark",
       "http": 200,
-      "productionPixelsMatchExport": true
+      "productionPixelsMatchExport": true,
+      "modeIndependent": true
     },
     {
-      "file": "sorted-header-c-dark-3840x1646.png",
+      "file": "sorted-header-c-3840x1646.png",
+      "mode": "light",
       "http": 200,
-      "productionPixelsMatchExport": true
+      "productionPixelsMatchExport": true,
+      "modeIndependent": true
     },
     {
-      "file": "sorted-header-c-light-3840x1646.png",
+      "file": "sorted-header-c-3840x1646.png",
+      "mode": "dark",
       "http": 200,
-      "productionPixelsMatchExport": true
+      "productionPixelsMatchExport": true,
+      "modeIndependent": true
     },
     {
-      "file": "sorted-search-a-dark-3840x2560.png",
+      "file": "sorted-search-a-3840x2560.png",
+      "mode": "light",
       "http": 200,
-      "productionPixelsMatchExport": true
+      "productionPixelsMatchExport": true,
+      "modeIndependent": true
     },
     {
-      "file": "sorted-search-a-light-3840x2560.png",
+      "file": "sorted-search-a-3840x2560.png",
+      "mode": "dark",
       "http": 200,
-      "productionPixelsMatchExport": true
+      "productionPixelsMatchExport": true,
+      "modeIndependent": true
     },
     {
-      "file": "sorted-search-b-dark-3840x2560.png",
+      "file": "sorted-search-b-3840x2560.png",
+      "mode": "light",
       "http": 200,
-      "productionPixelsMatchExport": true
+      "productionPixelsMatchExport": true,
+      "modeIndependent": true
     },
     {
-      "file": "sorted-search-b-light-3840x2560.png",
+      "file": "sorted-search-b-3840x2560.png",
+      "mode": "dark",
       "http": 200,
-      "productionPixelsMatchExport": true
+      "productionPixelsMatchExport": true,
+      "modeIndependent": true
     },
     {
-      "file": "sorted-search-c-dark-3840x2560.png",
+      "file": "sorted-search-c-3840x2560.png",
+      "mode": "light",
       "http": 200,
-      "productionPixelsMatchExport": true
+      "productionPixelsMatchExport": true,
+      "modeIndependent": true
     },
     {
-      "file": "sorted-search-c-light-3840x2560.png",
+      "file": "sorted-search-c-3840x2560.png",
+      "mode": "dark",
       "http": 200,
-      "productionPixelsMatchExport": true
+      "productionPixelsMatchExport": true,
+      "modeIndependent": true
     }
   ],
   "themeRestoration": [

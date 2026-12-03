@@ -43,7 +43,7 @@ export default function CreativeReview() {
       restoreMetas();
     };
   }, [theme]);
-  if (params.get("export") === "1") return <CreativeCanvas slot={slot} variant={variant} theme={theme} />;
+  if (params.get("export") === "1") return <CreativeCanvas slot={slot} variant={variant} />;
 
   function href(update: Record<string, string>) {
     const query = new URLSearchParams({ slot, mode: theme, view, ...update });
@@ -56,43 +56,55 @@ export default function CreativeReview() {
     "--image-left": `${-100 * format.safe.x / format.safe.width}%`,
     "--image-top": `${-100 * format.safe.y / format.safe.height}%`,
   } as CSSProperties;
-  return <main ref={gallery} data-c41-gallery data-c41-ready="false" className={`${styles.gallery} ${styles[theme]}`}>
-    <a className={styles.skip} href="#options">Skip to the options</a>
+  return <main ref={gallery} data-c41-gallery data-c41-ready="false" className={`${styles.gallery} ${theme === "dark" ? styles.dark : ""}`}>
+    <a className={styles.skip} href="#options">Skip to the colours</a>
     <header className={styles.galleryHeader}>
       <Link className={styles.back} href="/design">Back to design previews</Link>
-      <h1>App Store creative</h1>
-      <p>Three graphic directions built around Sorted’s falling stacks. Two let the image do all the talking. The original app icon keeps its dark tile in both themes.</p>
-      <p className={styles.status}>Icon-led round · C41 · 3 December 2026</p>
+      <h1>One header. Both pages.</h1>
+      <p>Choose one colour for the same artwork on white and black App Store pages. The stacks carry the idea, with one violet accent and no repeated app icon.</p>
+      <p className={styles.status}>Colour comparison · C41 · 3 December 2026</p>
     </header>
 
     <div className={styles.controls}>
       <nav aria-label="Placement">{SLOTS.map((value) => <Link key={value} href={href({ slot: value })} aria-current={slot === value ? "true" : undefined}>{FORMATS[value].label}</Link>)}</nav>
-      <nav aria-label="Artwork theme">{THEMES.map((value) => <Link key={value} href={href({ mode: value })} aria-current={theme === value ? "true" : undefined}>{value === "light" ? "Light" : "Dark"}</Link>)}</nav>
+      <nav aria-label="Review page">{THEMES.map((value) => <Link key={value} href={href({ mode: value })} aria-current={theme === value ? "true" : undefined}>{value === "light" ? "Light" : "Dark"}</Link>)}</nav>
       <nav aria-label="Artwork view">{VIEWS.map((value) => <Link key={value} href={href({ view: value })} aria-current={view === value ? "true" : undefined}>{value === "safe" ? "Safe-area close-up" : value === "full" ? "Full artwork" : "At 390 px"}</Link>)}</nav>
     </div>
 
     <section id="options" aria-labelledby="placement-heading" className={styles.options}>
       <div data-c41-symmetric-band="placement-heading" className={styles.sectionHeading}>
         <h2 id="placement-heading">{format.label}</h2>
-        <p>{format.width.toLocaleString("en-GB")} × {format.height.toLocaleString("en-GB")} px · Opaque RGB PNG</p>
+        <p>{format.width.toLocaleString("en-GB")} × {format.height.toLocaleString("en-GB")} px · One PNG for both pages</p>
       </div>
       <p className={styles.viewNote}>
-        {view === "safe" ? "Magnified to Apple’s art safe area for comparison. Downloads contain the full artwork." : view === "full" ? "The complete export. The app icon stays inside Apple’s art safe area; the surrounding graphic continues to the edges." : "The full image at up to 390 pixels wide. This is a size check, not an App Store device preview."}
+        {view === "safe" ? "Apple’s art safe area, magnified for comparison. Downloads contain the full artwork." : view === "full" ? "The complete export, shown on white and black pages. Each pair uses the very same PNG." : "The complete image at up to 390 pixels wide on both page backgrounds."}
+        {" "}Light and Dark change this review page only. These are background comparisons, not App Store device previews.
       </p>
       <div className={styles.optionGrid}>
         {VARIANTS.map((value) => {
           const option = OPTIONS[value];
-          const file = assetFile(slot, value, theme);
-          const alt = option.alt;
-          return <article key={value} className={styles.option}>
-            <div className={`${styles.artView} ${view === "safe" ? styles.crop : ""} ${view === "small" ? styles.small : ""}`} style={view === "safe" ? crop : undefined}>
-              <img src={`${MEDIA}/${file}`} alt={alt} width={format.width} height={format.height} loading={value === "a" ? "eager" : "lazy"} fetchPriority={value === "a" ? "high" : "auto"} />
-            </div>
+          const file = assetFile(slot, value);
+          return <article key={value} data-c41-option={value} className={styles.option}>
             <h3>{value.toUpperCase()} · {option.name}</h3>
-            <p>{option.description}</p>
+            <p className={styles.colourCode} translate="no">{option.colour}</p>
+            <div className={styles.contextPair}>
+              {THEMES.map((context) => <figure key={context} data-c41-context={context} className={styles.pageContext}>
+                <figcaption>{context === "light" ? "White page" : "Black page"}</figcaption>
+                <div className={`${styles.storePage} ${context === "light" ? styles.whitePage : styles.blackPage}`}>
+                  <div data-c41-artwork-frame className={`${styles.artView} ${view === "safe" ? styles.crop : ""} ${view === "small" ? styles.small : ""}`} style={view === "safe" ? crop : undefined}>
+                    <img data-c41-artwork-image src={`${MEDIA}/${file}`} alt={option.alt} width={format.width} height={format.height} loading={value === "a" ? "eager" : "lazy"} fetchPriority={value === "a" ? "high" : "auto"} />
+                  </div>
+                  <div data-c41-symmetric-band="context-identity" data-c41-preview-only className={styles.storeIdentity}>
+                    <img data-c41-context-icon src="/brand/sorted-logo-tile.svg" alt="" aria-hidden="true" width={1024} height={1024} />
+                    <span translate="no">Sorted</span>
+                  </div>
+                </div>
+              </figure>)}
+            </div>
+            <p className={styles.optionSummary}>{option.description}</p>
             <div className={styles.downloads}>
-              <a href={`${MEDIA}/${file}`} download={file}>Download {format.label} {value.toUpperCase()} · {theme}</a>
-              {slot === "search" && <a href={`${MEDIA}/${assetFile(slot, value, theme, true)}`} download>1920 × 1280 version</a>}
+              <a href={`${MEDIA}/${file}`} download={file}>Download {format.label} {value.toUpperCase()}</a>
+              {slot === "search" && <a href={`${MEDIA}/${assetFile(slot, value, true)}`} download>1920 × 1280 version</a>}
             </div>
           </article>;
         })}
@@ -101,23 +113,22 @@ export default function CreativeReview() {
 
     <section className={styles.handoff} aria-labelledby="handoff-heading">
       <div>
-        <h2 id="handoff-heading">Ready for your choice</h2>
-        <p>Use each download in its named App Store Connect slot. Apple accepts one asset per slot, so choose one option and theme for each.</p>
+        <h2 id="handoff-heading">One colour for both pages</h2>
+        <p>Choose one candidate per placement. Each download works unchanged on a light or dark App Store page. The icon beneath each image is only there to show the page context.</p>
         <div className={styles.downloads}>
-          <a href={`${MEDIA}/sorted-app-store-creative-options.zip`} download>Download all 18 images</a>
+          <a href={`${MEDIA}/sorted-app-store-creative-options.zip`} download>Download all 9 images</a>
           <a href={`${MEDIA}/manifest.json`} download>Export manifest</a>
         </div>
       </div>
       <div>
-        <h3>Checked against Apple’s templates</h3>
-        <p>Specifications checked on 3 December 2026. Keep the full dimensions when uploading, then check the device crops in App Store Connect’s Preview tool.</p>
+        <h3>Ready for Apple’s Preview tool</h3>
+        <p>Specifications checked on 3 December 2026. Upload the full image and check the device crops in App Store Connect before choosing the final colour.</p>
         <p><a href="https://developer.apple.com/app-store/asset-best-practices/">Apple’s asset guidance</a> · <a href="https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/">Image specifications</a></p>
       </div>
     </section>
     <footer className={styles.footer}>
-      <p>The original Sorted app icon, unchanged in both themes. Its three bars set the proportions and angles of the surrounding artwork. No slogan is needed for options A or B.</p>
-      <p>Brand artwork only. No balances, customer data or financial outcome claims.</p>
-      <p>Open banking is provided by Finexer Ltd. AURIQ LTD acts as its agent.</p>
+      <p>Large angled bars echo Sorted’s falling-stacks identity. One flat violet bar completes the composition. No placeholders, app-icon tile, wording or fine print appears inside the artwork.</p>
+      <p>No balances, customer data or financial outcome claims. Open banking is provided by Finexer Ltd. AURIQ LTD acts as its agent.</p>
     </footer>
   </main>;
 }

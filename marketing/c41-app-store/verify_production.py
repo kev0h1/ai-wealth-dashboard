@@ -11,7 +11,7 @@ sys.path.insert(0, str(root / 'marketing/c41-app-store'))
 from export_assets import OUT, SHELL, assert_artboard
 base = 'http://127.0.0.1:3151'
 manifest = json.loads((OUT/'manifest.json').read_text())
-assert manifest['item'] == 'C41' and manifest['revision'] == 'icon-led-header' and manifest['specChecked'] == '2026-12-03'
+assert manifest['item'] == 'C41' and manifest['revision'] == 'single-background-band' and manifest['specChecked'] == '2026-12-03'
 errors, records, themes = [], [], []
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
@@ -32,19 +32,21 @@ with sync_playwright() as pw:
     page.on('console', lambda message: errors.append(message.text) if message.type == 'error' else None)
     for asset in manifest['assets']:
         if 'derivativeOf' in asset: continue
-        page.set_viewport_size({'width': asset['width'], 'height': asset['height']})
-        response = page.goto(base+f"/design/app-store-creative?export=1&slot={asset['slot']}&variant={asset['variant']}&mode={asset['theme']}")
-        assert response.status == 200
-        page.locator('[data-c41-artboard][data-c41-ready="true"]').wait_for()
-        page.evaluate('document.fonts.ready')
-        page.evaluate('Promise.all([...document.images].map(image => image.decode()))')
-        page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
-        target = page.locator('[data-c41-artboard]')
-        assert_artboard(page, target, asset['slot'])
-        rendered = Image.open(io.BytesIO(target.screenshot(scale='css'))).convert('RGB')
+        rendered_modes = {}
+        for mode in ('light', 'dark'):
+            page.set_viewport_size({'width': asset['width'], 'height': asset['height']})
+            response = page.goto(base+f"/design/app-store-creative?export=1&slot={asset['slot']}&variant={asset['variant']}&mode={mode}")
+            assert response.status == 200
+            page.locator('[data-c41-artboard][data-c41-ready="true"]').wait_for()
+            page.evaluate('document.fonts.ready')
+            page.evaluate('new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))')
+            target = page.locator('[data-c41-artboard]')
+            assert_artboard(page, target, asset['slot'])
+            rendered_modes[mode] = Image.open(io.BytesIO(target.screenshot(scale='css'))).convert('RGB')
         with Image.open(OUT/asset['file']) as stored:
-            assert ImageChops.difference(rendered, stored.convert('RGB')).getbbox() is None, asset['file']+' differs between dev export and production renderer'
-        records.append({'file': asset['file'], 'http': 200, 'productionPixelsMatchExport': True})
+            assert all(ImageChops.difference(rendered, stored.convert('RGB')).getbbox() is None for rendered in rendered_modes.values()), asset['file']+' differs between stored export and production renderer'
+        assert ImageChops.difference(rendered_modes['light'], rendered_modes['dark']).getbbox() is None, asset['file']+' differs between review modes'
+        records.extend({'file': asset['file'], 'mode': mode, 'http': 200, 'productionPixelsMatchExport': True, 'modeIndependent': True} for mode in ('light', 'dark'))
     context.close()
     for saved in ('0','1'):
         context = browser.new_context(viewport={'width':390,'height':844}, reduced_motion='reduce')
@@ -55,9 +57,9 @@ with sync_playwright() as pw:
         page.goto(base+'/design/app-store-creative?mode=light&view=full')
         page.locator('[data-c41-gallery][data-c41-ready="true"]').wait_for()
         assert not page.evaluate("document.documentElement.classList.contains('dark')")
-        page.get_by_role('navigation',name='Artwork theme').get_by_role('link',name='Dark',exact=True).click()
+        page.get_by_role('navigation',name='Review page').get_by_role('link',name='Dark',exact=True).click()
         page.wait_for_function("() => document.documentElement.classList.contains('dark')")
-        page.get_by_role('navigation',name='Artwork theme').get_by_role('link',name='Light',exact=True).click()
+        page.get_by_role('navigation',name='Review page').get_by_role('link',name='Light',exact=True).click()
         page.wait_for_function("() => !document.documentElement.classList.contains('dark')")
         assert page.evaluate("localStorage.getItem('wd_dark')") == saved
         page.get_by_role('link',name='Back to design previews',exact=True).click()
@@ -69,6 +71,6 @@ with sync_playwright() as pw:
     browser.close()
 assert not errors, errors
 assert len(records) == 12 and len(themes) == 2
-result={'item':'C41','revision':'icon-led-header','productionArtboards':records,'themeRestoration':themes,'errors':errors,'engine':'headless Chrome, emulated viewports','storePreview':'not run; Kevin checks in App Store Connect before upload'}
+result={'item':'C41','revision':'single-background-band','productionArtboards':records,'themeRestoration':themes,'errors':errors,'engine':'headless Chrome, emulated viewports','storePreview':'not run; Kevin checks in App Store Connect before upload'}
 (root/'marketing/c41-app-store/production-review.json').write_text(json.dumps(result,indent=2)+'\n')
-print('C41 production smoke: twelve native pixel matches; both saved-theme overrides/restorations passed; no browser errors.')
+print('C41 production smoke: six native masters match exports in both review modes; both saved-theme overrides/restorations passed; no browser errors.')
