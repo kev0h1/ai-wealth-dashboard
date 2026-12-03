@@ -747,6 +747,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
 - [x] **A196. POST /admin/fix-card-transactions has no owner gate, so any signed-in user can flip their own card transactions and clear their categories; restrict it to the owner like the other admin routes** [owner: claude] [priority: p2] (done 2026-11-15, 5956b01a57162a83e95b96ba68e02e722c0377c7)
   - note (2026-11-15, claude): Kevin 2026-11-15 approved. Found by the C43 route walk: backend/app/routers/admin.py:64-84 uses only Depends(current_user). Fix: gate it with the same owner or admin check the other admin routes use (e.g. ops.py _require_owner or the admin allowlist), return 403 for others, add tests for owner allowed and normal user refused. C43 already blocks it for the demo user.
   - note (2026-11-15, claude): Built and independently reviewed (PASS). fix_card_transactions now calls ops._require_owner before any data access: owner allowed, other users and bot credentials get 403, unauthenticated 401. The other admin.py route (sync-all) was already gated. No frontend or script callers. New tests in test_admin_fix_card_gate.py; the normal-user and bot tests fail on the old code.
+- [ ] **A197. Email sign-in, backend: a 6-digit one-time code by email (hashed, 10 minutes, single use, rate limited per email and IP, audited), linking to an existing Google or Apple account with the same email and honouring invite-only rules; the demo email gets a password check instead of a code (Kevin 2026-12-03)** [owner: claude]
 
 ## B. Penny cost, tiers and billing
 
