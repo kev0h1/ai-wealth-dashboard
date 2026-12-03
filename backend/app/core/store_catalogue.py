@@ -7,10 +7,14 @@ deterministic ids unless a provider's override table says otherwise.
 Scheme, derived from the single price source (never retyped):
 
   subscriptions  sorted.<tier>.<period>   tier in lite|standard|plus,
-                                          period in monthly|six_months|annual
+                                          period in monthly|annual (B62: six_months is legacy)
   one-time       sorted.penny.<n>         n = messages in the pack (20/100/200)
 
-That is 9 subscription products plus 3 one-time products. Statements is free
+That is 6 sold subscription products plus 3 one-time products. B62 dropped the
+six-month period from sale: `sorted.<tier>.six_months` is kept in the catalogue
+as a LEGACY alias (StoreProduct.legacy) so a renewal, expiry, refund or restore
+for an existing six-month subscription still resolves to its tier, but it is
+never returned to a client to load or buy (product_ids_by_key skips legacy). Statements is free
 and never sold. There is no Connect product (B51) and no MCP pack in the
 stores. Kevin decided on 2026-10-17 (C24) that store prices match web exactly,
 so the price of each product is TIER_BILLING_PRICES_GBP / PENNY_TOPUP_PACKS and
@@ -19,13 +23,13 @@ every subscription carries the 14-day free introductory offer
 this module only knows ids.
 
 Override keys use the vocabulary shared with STRIPE_PRICE_IDS: a tier name for
-monthly, `<tier>_six_months` / `<tier>_annual` for the longer periods, and
+monthly, `<tier>_annual` for the longer period (`<tier>_six_months` still overrides the legacy id), and
 `penny_small` / `penny_medium` / `penny_large` for the packs.
 """
 from dataclasses import dataclass
 
 from app.core.subscription import (
-    PENNY_TOPUP_PACKS, SUBSCRIPTION_PERIODS_ENABLED, TIER_BY_NAME, TIER_NAMES, _LEGACY_TIER_MAP,
+    LEGACY_SUBSCRIPTION_PERIODS, PENNY_TOPUP_PACKS, SUBSCRIPTION_PERIODS_ENABLED, TIER_BY_NAME, TIER_NAMES, _LEGACY_TIER_MAP,
 )
 
 # Four tiers in all (Statements is the free one; B53 replaced Max and Connect
@@ -70,6 +74,17 @@ def build_catalogue(overrides: dict[str, str] | None = None) -> dict[str, StoreP
             key = subscription_key(tier, period)
             pid = overrides.get(key) or default_product_id(tier, period)
             out[pid] = StoreProduct(key=key, product_id=pid, kind="subscription", tier=tier, billing_period=period)
+    # B62: six_months is no longer sold but existing subscriptions are still
+    # honoured until they end, so its ids stay resolvable as legacy aliases.
+    for tier in STORE_PAID_TIERS:
+        if tier not in TIER_BY_NAME:
+            continue
+        for period in LEGACY_SUBSCRIPTION_PERIODS:
+            key = subscription_key(tier, period)
+            pid = overrides.get(key) or default_product_id(tier, period)
+            out.setdefault(pid, StoreProduct(
+                key=key, product_id=pid, kind="subscription", tier=tier, billing_period=period, legacy=True,
+            ))
     # B53: Max was renamed Plus. A transaction that ever carried a legacy
     # `sorted.max.<period>` id resolves to the Plus product through the same
     # legacy map the stored-tier reader uses; these ids are never offered.

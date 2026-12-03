@@ -94,7 +94,14 @@ TIER_BILLING_PRICES_GBP = {
 # rather than left to a fallback, so without the RENEWAL_WORDS entry the
 # disclosure would read "then £X each period unless you cancel" instead
 # of "every 3 months".
-SUBSCRIPTION_PERIODS_ENABLED = ("monthly", "six_months", "annual")
+# B62 (Kevin 2026-12-03): six_months dropped from sale too, three paid plans
+# x three periods was too much choice. Offering stops everywhere (catalogue,
+# GET /subscription, Stripe and store checkout) but the period stays in
+# SUBSCRIPTION_BILLING_PERIODS / TIER_BILLING_PRICES_GBP and in
+# LEGACY_SUBSCRIPTION_PERIODS so an existing six-month subscription keeps
+# its tier, and its label and price still describe correctly, until it ends.
+SUBSCRIPTION_PERIODS_ENABLED = ("monthly", "annual")
+LEGACY_SUBSCRIPTION_PERIODS = ("six_months",)
 
 # Kevin decides: which of the enabled periods carry the 14-day introductory
 # trial. Widened to every enabled period on 2026-09-13 (TODO.md B28):

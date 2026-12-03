@@ -68,11 +68,11 @@ def _feed(event):
 
 def test_trial_periods_cover_every_offered_period():
     assert tuple(sub_module.SUBSCRIPTION_TRIAL_PERIODS) == tuple(sub_module.SUBSCRIPTION_PERIODS_ENABLED)
-    assert {"monthly", "six_months", "annual"} <= set(sub_module.SUBSCRIPTION_TRIAL_PERIODS)
+    assert set(sub_module.SUBSCRIPTION_TRIAL_PERIODS) == {"monthly", "annual"}  # B62
 
 
 @pytest.mark.parametrize("tier", ["lite", "standard", "plus"])
-@pytest.mark.parametrize("period", ["monthly", "six_months", "annual"])
+@pytest.mark.parametrize("period", ["monthly", "annual"])
 def test_checkout_trial_requires_card_for_every_tier_and_period(monkeypatch, tier, period):
     fake = _make_fake_stripe()
     monkeypatch.setattr(billing_module, "stripe", fake)

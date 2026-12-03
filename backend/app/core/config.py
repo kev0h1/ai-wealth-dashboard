@@ -703,8 +703,8 @@ STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
 
 def _parse_stripe_price_ids(raw: str) -> dict[str, str]:
     """Parse STRIPE_PRICE_IDS ("key=price_id,key=price_id,...") into a
-    dict. Three entries per paid subscription tier (monthly uses the bare
-    tier name, then ``_<period>`` for ``six_months`` and ``annual``;
+    dict. Two entries per paid subscription tier (monthly uses the bare
+    tier name, then ``_annual`` (``_six_months`` is legacy, webhook mapping only, B62);
     Statements is free, it never checks out) and per purchasable pack
     (penny_small/penny_medium/penny_large, matching
     app.core.subscription.PENNY_TOPUP_PACKS' ids prefixed with "penny_" so
@@ -750,7 +750,11 @@ _STRIPE_PAID_TIERS = ("lite", "standard", "plus")
 # never required; read only so a webhook for an existing Stripe subscription
 # on one of those prices still resolves (to "plus").
 _STRIPE_LEGACY_PAID_TIERS = ("connect", "max")
-_STRIPE_LONGER_PERIODS = ("six_months", "annual")
+# B62: six_months is no longer sold, so its price ids are not required for
+# BILLING_ENABLED. STRIPE_PRICE_IDS may still carry `<tier>_six_months` keys:
+# the webhook reads them only to resolve an existing six-month subscription
+# to its tier, never for a new checkout.
+_STRIPE_LONGER_PERIODS = ("annual",)
 _STRIPE_REQUIRED_PRICE_KEYS = (
     *_STRIPE_PAID_TIERS,
     *(f"{tier}_{period}" for tier in _STRIPE_PAID_TIERS for period in _STRIPE_LONGER_PERIODS),

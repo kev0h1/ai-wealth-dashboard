@@ -88,11 +88,13 @@ Migration from the current code (done): the old free, pro, premium and family ti
 
 Kevin's decision: Connect and Max are retired and replaced by Plus. Every paid tier has every feature (savings tips and investment tracking included, B52 revised); tiers differ only by connected accounts and Penny messages a month. Statements stays free.
 
-| Tier | Accounts | Penny / month | Monthly | Six months | Yearly |
-|---|---|---|---|---|---|
-| Lite | 10 | 40 | £5.99 | £31.99 | £59.99 |
-| Standard | 25 | 150 | £9.99 | £53.99 | £99.99 |
-| Plus | unlimited | 300 | £12.99 | £69.99 | £129.99 |
+| Tier | Accounts | Penny / month | Monthly | Yearly |
+|---|---|---|---|---|
+| Lite | 10 | 40 | £5.99 | £59.99 |
+| Standard | 25 | 150 | £9.99 | £99.99 |
+| Plus | unlimited | 300 | £12.99 | £129.99 |
+
+B62 (2026-12-03): the six-month period (Lite £31.99, Standard £53.99, Plus £69.99) is no longer sold, so the table above lists Monthly and Yearly only. Existing six-month subscribers are honoured until their term ends; their price points are kept in the code as reference (`TIER_BILLING_PRICES_GBP`). The unit-economics figures below use the monthly price and are unaffected.
 
 Plus keeps the old Connect price points. Legacy stored tiers `max`, `connect`, `premium` and `family` read as Plus, so existing Max users keep unlimited accounts (their Penny allowance falls from 400 to 300). Derived figures below use the same inputs as sections 1 to 3 (VAT out at 20%, cached Penny at £0.015 a message, Finexer 10p an account, non-Penny AI £0.07, store fee 15%, Stripe 1.5% + 20p).
 
