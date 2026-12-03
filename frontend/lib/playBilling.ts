@@ -27,13 +27,14 @@
 import { Capacitor } from "@capacitor/core";
 import type { NativePurchasesPlugin, Product, Transaction } from "@capgo/native-purchases";
 import { api } from "./api";
+import { isOfferedSubscriptionProductKey } from "./subscriptionOffers";
 
 const PLUGIN_NAME = "NativePurchases";
 
 export type PlayBillingConfig = {
   enabled: boolean;
   package_name?: string;
-  /** key (lite, lite_six_months, ..., penny_small) -> Play product id */
+  /** key (lite, lite_annual, ..., penny_small) -> Play product id */
   products?: Record<string, string>;
   /** Set as the purchase's obfuscatedAccountId. A salted hash, never the email. */
   account_id?: string;
@@ -233,6 +234,9 @@ export async function purchasePlaySubscription(
   productKey: string, config: PlayBillingConfig, view: PlayProductView,
 ): Promise<PurchaseOutcome> {
   const productIdentifier = config.products?.[productKey];
+  if (!isOfferedSubscriptionProductKey(productKey)) {
+    return { ok: false, cancelled: false, message: "This plan cannot be bought in the app yet." };
+  }
   const refusal = canStart(config, productIdentifier, true);
   if (refusal) return { ok: false, cancelled: false, message: refusal };
   return runPurchase((play) => play.plugin.purchaseProduct({

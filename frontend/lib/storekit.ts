@@ -21,13 +21,14 @@
 import { Capacitor } from "@capacitor/core";
 import type { NativePurchasesPlugin, Product, Transaction } from "@capgo/native-purchases";
 import { api } from "./api";
+import { isOfferedSubscriptionProductKey } from "./subscriptionOffers";
 
 const PLUGIN_NAME = "NativePurchases";
 
 export type AppleIapConfig = {
   enabled: boolean;
   app_account_token: string | null;
-  /** key (lite, lite_six_months, ..., penny_small) -> store product id */
+  /** key (lite, lite_annual, ..., penny_small) -> store product id */
   products: Record<string, string>;
   trial_days?: number;
   purchase_allowed: boolean;
@@ -310,7 +311,7 @@ function chargedFailureMessage(err: unknown): string {
  *  function, decides what the user is entitled to. */
 export async function purchaseSubscription(productKey: string, config: AppleIapConfig): Promise<PurchaseOutcome> {
   const productIdentifier = config.products[productKey];
-  if (!config.enabled || !config.app_account_token || !productIdentifier) {
+  if (!isOfferedSubscriptionProductKey(productKey) || !config.enabled || !config.app_account_token || !productIdentifier) {
     return { ok: false, cancelled: false, message: "This plan cannot be bought in the app yet." };
   }
   if (!config.purchase_allowed) {

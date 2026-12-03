@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "check:b63-subscription-offers": "node --no-warnings --experimental-loader ./scripts/_tsx-loader.mjs scripts/b63-subscription-offers.test.mjs",
     "check:g505-looks-paid": "node --no-warnings --experimental-loader ./scripts/_tsx-loader.mjs scripts/g505-looks-paid.test.mjs",
     "check:g488-loading-gates": "node --no-warnings --experimental-loader ./scripts/_tsx-loader.mjs scripts/g488-loading-gates.test.mjs",
     "check:g487-upcoming-no-hero": "node --no-warnings --experimental-loader ./scripts/_tsx-loader.mjs scripts/g487-upcoming-no-hero.test.mjs",
