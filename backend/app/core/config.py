@@ -263,6 +263,15 @@ DEMO_LOGIN_ENABLED = _parse_flag(os.getenv("DEMO_LOGIN_ENABLED"))
 DEMO_LOGIN_EMAIL = (os.getenv("DEMO_LOGIN_EMAIL") or "appreview@auriqltd.co.uk").strip().lower()
 DEMO_PASSWORD_HASH = (os.getenv("DEMO_PASSWORD_HASH") or "").strip()
 
+# A197: email sign-in (a 6-digit one-time code). Off unless EMAIL_SIGNIN_ENABLED
+# is on AND a provider, its API key and a sender address are all set, so a
+# missing key can never break Google/Apple sign-in. See docs/ops/ENV.md.
+EMAIL_SIGNIN_ENABLED = _parse_flag(os.getenv("EMAIL_SIGNIN_ENABLED"))
+EMAIL_PROVIDER = (os.getenv("EMAIL_PROVIDER") or "").strip().lower()      # "postmark" or "resend"
+EMAIL_PROVIDER_API_KEY = (os.getenv("EMAIL_PROVIDER_API_KEY") or "").strip()
+EMAIL_FROM = (os.getenv("EMAIL_FROM") or "").strip()
+EMAIL_REPLY_TO = (os.getenv("EMAIL_REPLY_TO") or "").strip()
+
 # B48: optional LLM phrasing of a composed savings tip. Off by default: the
 # tip is composed deterministically from the shared research plus the user's
 # own figures. When on, one OpenRouter call per tip rewords that text (no

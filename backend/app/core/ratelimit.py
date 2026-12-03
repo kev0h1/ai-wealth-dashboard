@@ -27,6 +27,9 @@ RULES = [
     # design (that's the point of "dynamic"), so it needs its own tighter
     # cap ahead of the generic "/auth/" rule below (which would otherwise
     # win first and give it the ordinary 30/60 login-attempt budget).
+    # A197: email sign-in. Per-email limits live in the handlers; these are the per-IP caps.
+    ("/auth/email/request", 10, 600),
+    ("/auth/email/verify", 20, 600),
     ("/auth/demo/login", 5, 60),   # C43: password endpoint, tighter than the generic /auth/ rule
     ("/auth/oauth/register", 10, 60),
     # F7: the token and authorize legs of the OAuth 2.1 flow are also

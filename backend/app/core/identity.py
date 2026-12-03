@@ -195,6 +195,28 @@ async def resolve_signin_email(
     return candidate
 
 
+async def email_signin_permitted(verified_email: str) -> bool:
+    """A197: read-only twin of resolve_signin_email's refusal rules, used before
+    an emailed code is sent so a person who may not sign up is never mailed.
+    Writes nothing (no alias, no defaults). resolve_signin_email stays the gate
+    that actually mints access, so this only decides whether to send."""
+    from app.core.demo import is_demo_user
+    if is_demo_user(verified_email):
+        return False
+    alias = await linked_identities_col.find_one({"_id": f"email:{_gmail_key(verified_email)}"})
+    candidate = alias["user_id"] if alias else verified_email.lower()
+    allowed = await resolve_allowed_signup(candidate)
+    if allowed:
+        candidate = allowed
+    if is_demo_user(candidate):
+        return False
+    if allowed:
+        return True
+    from app.services import runtime_settings
+    await runtime_settings.ensure_fresh()
+    return bool(is_signup_open())
+
+
 NAME_MAX = 40  # matches the onboarding inputs' maxLength
 
 

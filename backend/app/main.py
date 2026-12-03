@@ -40,6 +40,8 @@ from app.db.collections import (
     broadcasts_col, broadcast_receipts_col,
     safe_to_spend_history_col,
     session_tombstones_col,
+    email_signin_codes_col,
+    email_signin_audit_col,
     orphaned_revocations_col,
 )
 from app.services.penny_conversations import PENNY_CONVERSATION_RETENTION_SECONDS
@@ -597,6 +599,9 @@ async def _create_indexes():
     # A84: session-revocation tombstones self-reap once no token they could
     # still be catching is unexpired (app.core.session_revocation).
     await _ensure_index(session_tombstones_col, "expires_at", expireAfterSeconds=0)
+    # A197: codes reap themselves at expiry; audit rows after 90 days.
+    await _ensure_index(email_signin_codes_col, "expires_at", expireAfterSeconds=0, name="email_signin_codes_expires_at")
+    await _ensure_index(email_signin_audit_col, "at", expireAfterSeconds=90 * 24 * 3600, name="email_signin_audit_at_ttl")
     # A106: orphaned-revocation markers — retry_orphaned_revocations walks
     # every live marker (no filter, so no query index is needed for that),
     # but a plain index on `failed_at` lets an ops query/alert sort by how

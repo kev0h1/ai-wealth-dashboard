@@ -3,7 +3,7 @@ import logging
 import time
 import urllib.parse
 from datetime import datetime, timezone
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, RedirectResponse
 import httpx
 import jwt
@@ -17,7 +17,9 @@ from app.core.config import (
     APP_URL, PRIMARY_EMAIL, SESSION_MAX_AGE, serializer,
     mask_email,
 )
-from app.core.identity import capture_signin_name, resolve_signin_email, split_full_name
+from app.core.identity import (
+    capture_signin_name, email_signin_permitted, resolve_signin_email, split_full_name,
+)
 from app.core.pending_login import (
     _store_pending,
     has_challenge,
@@ -377,6 +379,118 @@ async def demo_login(body: DemoLoginBody, request: Request):
     email = _config.DEMO_LOGIN_EMAIL
     session_token = serializer.dumps({"email": email, "name": "App Review"})
     logging.info("Demo sign-in succeeded")
+    return {"session_token": session_token, "ok": True}
+
+
+# ---- A197: email sign-in (6-digit one-time code) ---------------------------
+
+class EmailRequestBody(BaseModel):
+    email: str = ""
+
+
+class EmailVerifyBody(BaseModel):
+    email: str = ""
+    code: str = ""
+
+
+_EMAIL_CODE_FAILED = "That code did not work. Check it, or ask for a new one."
+_EMAIL_REQUEST_LIMIT = (3, 600)    # per email, per 10 minutes
+_EMAIL_VERIFY_LIMIT = (15, 600)    # per email, per 10 minutes
+
+
+@router.get("/auth/email/enabled")
+async def email_signin_enabled_status():
+    """A197: lets the sign-in screen show "Continue with email" only when the
+    server has it configured. Reveals nothing else."""
+    from app.services.email_provider import email_signin_configured
+    return {"enabled": email_signin_configured()}
+
+
+async def _deliver_email_code(email: str, code: str, ip: str) -> None:
+    from app.services import email_signin
+    from app.services.email_provider import send_code_email
+    sent = await send_code_email(email, code, email_signin.CODE_TTL_MINUTES)
+    if not sent:
+        await email_signin.audit("request", "send_failed", email=email, ip=ip)
+
+
+@router.post("/auth/email/request")
+async def email_signin_request(body: EmailRequestBody, request: Request, background: BackgroundTasks):
+    """A197: ask for a sign-in code. The response is identical whether or not
+    the address has an account or may sign up (the mail is sent in the
+    background and only to an address that may sign in), so it cannot be used
+    to discover accounts. The demo address is never mailed: it answers
+    method=password and signs in through POST /auth/demo/login."""
+    from app.core import ratelimit
+    from app.core.demo import demo_login_enabled, is_demo_user
+    from app.services import email_signin
+    from app.services.email_provider import email_signin_configured
+    if not email_signin_configured():
+        raise HTTPException(404, "Not found")
+    ip = ratelimit.client_ip(request)
+    email = email_signin.normalise_email(body.email)
+    if email is None:
+        raise HTTPException(400, "Enter a valid email address.")
+    ehash = email_signin.email_hash(email)
+    limit, window = _EMAIL_REQUEST_LIMIT
+    retry = await ratelimit.check_keyed_limit(f"email-request:{ehash}", limit, window)
+    if retry is not None:
+        await email_signin.audit("request", "rate_limited_email", email=email, ip=ip)
+        raise HTTPException(429, "Too many requests", headers={"Retry-After": str(retry)})
+    standard = {"ok": True, "method": "code", "expires_in": email_signin.CODE_TTL_MINUTES * 60}
+    if is_demo_user(email):
+        if demo_login_enabled():
+            await email_signin.audit("request", "demo_password", email=email, ip=ip)
+            return {"ok": True, "method": "password"}
+        await email_signin.audit("request", "demo_disabled", email=email, ip=ip)
+        return standard   # no code is ever stored or sent for the demo address
+    permitted = await email_signin_permitted(email)
+    code = await email_signin.issue_code(email)
+    if permitted:
+        background.add_task(_deliver_email_code, email, code, ip)
+        await email_signin.audit("request", "sent", email=email, ip=ip)
+    else:
+        await email_signin.audit("request", "suppressed", email=email, ip=ip)
+    return standard
+
+
+@router.post("/auth/email/verify")
+async def email_signin_verify(body: EmailVerifyBody, request: Request):
+    """A197: trade the emailed code for a session, minted exactly as the
+    Google and Apple sign-ins do (resolve_signin_email, then the same signed
+    token), so linking to an existing account with the same email, invite-only
+    refusal and new sign-up defaults all behave the same. Every failure is the
+    one generic 401."""
+    from app.core import ratelimit
+    from app.core.demo import is_demo_user
+    from app.services import email_signin
+    from app.services.email_provider import email_signin_configured
+    if not email_signin_configured():
+        raise HTTPException(404, "Not found")
+    ip = ratelimit.client_ip(request)
+    email = email_signin.normalise_email(body.email)
+    if email is None or not email_signin.valid_code_format(body.code):
+        await email_signin.audit("verify", "bad_input", email=email, ip=ip)
+        raise HTTPException(401, _EMAIL_CODE_FAILED)
+    limit, window = _EMAIL_VERIFY_LIMIT
+    retry = await ratelimit.check_keyed_limit(f"email-verify:{email_signin.email_hash(email)}", limit, window)
+    if retry is not None:
+        await email_signin.audit("verify", "rate_limited_email", email=email, ip=ip)
+        raise HTTPException(429, "Too many requests", headers={"Retry-After": str(retry)})
+    if is_demo_user(email):
+        await email_signin.audit("verify", "demo_refused", email=email, ip=ip)
+        raise HTTPException(401, _EMAIL_CODE_FAILED)
+    result = await email_signin.verify_code(email, body.code)
+    if result != "ok":
+        await email_signin.audit("verify", "wrong_code" if result == "wrong" else "no_live_code", email=email, ip=ip)
+        raise HTTPException(401, _EMAIL_CODE_FAILED)
+    resolved = await resolve_signin_email("email", email)
+    if resolved is None:
+        # Not invited (or revoked since the code was sent): same answer as a wrong code.
+        await email_signin.audit("verify", "refused_by_allow_list", email=email, ip=ip)
+        raise HTTPException(401, _EMAIL_CODE_FAILED)
+    await email_signin.audit("verify", "ok", email=email, ip=ip)
+    session_token = serializer.dumps({"email": resolved, "name": ""})
     return {"session_token": session_token, "ok": True}
 
 
