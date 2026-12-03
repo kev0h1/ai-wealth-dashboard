@@ -43,7 +43,7 @@ export default function CreativeReview() {
       restoreMetas();
     };
   }, [theme]);
-  if (params.get("export") === "1") return <CreativeCanvas slot={slot} variant={variant} />;
+  if (params.get("export") === "1") return <CreativeCanvas slot={slot} variant={variant} reference={params.get("reference") === "1"} />;
 
   function href(update: Record<string, string>) {
     const query = new URLSearchParams({ slot, mode: theme, view, ...update });
@@ -60,9 +60,9 @@ export default function CreativeReview() {
     <a className={styles.skip} href="#options">Skip to the colours</a>
     <header className={styles.galleryHeader}>
       <Link className={styles.back} href="/design">Back to design previews</Link>
-      <h1>One header. Both pages.</h1>
-      <p>Choose one colour for the same artwork on white and black App Store pages. The stacks carry the idea, with one violet accent and no repeated app icon.</p>
-      <p className={styles.status}>Colour comparison · C41 · 3 December 2026</p>
+      <h1>Original design, new colours</h1>
+      <p>The earlier falling-stacks design, restored. Its shapes, spacing and app icon stay the same. Compare colour refinements on white and black App Store pages.</p>
+      <p className={styles.status}>Colour refinement · C41 · 3 December 2026</p>
     </header>
 
     <div className={styles.controls}>
@@ -114,7 +114,7 @@ export default function CreativeReview() {
     <section className={styles.handoff} aria-labelledby="handoff-heading">
       <div>
         <h2 id="handoff-heading">One colour for both pages</h2>
-        <p>Choose one candidate per placement. Each download works unchanged on a light or dark App Store page. The icon beneath each image is only there to show the page context.</p>
+        <p>Choose one palette per placement. Each download keeps the original composition and works unchanged on a white or black App Store page. The smaller icon beneath each image shows the page context.</p>
         <div className={styles.downloads}>
           <a href={`${MEDIA}/sorted-app-store-creative-options.zip`} download>Download all 9 images</a>
           <a href={`${MEDIA}/manifest.json`} download>Export manifest</a>
@@ -127,7 +127,7 @@ export default function CreativeReview() {
       </div>
     </section>
     <footer className={styles.footer}>
-      <p>Large angled bars echo Sorted’s falling-stacks identity. One flat violet bar completes the composition. No placeholders, app-icon tile, wording or fine print appears inside the artwork.</p>
+      <p>The previous falling-stacks composition is restored with its original angled bars, outlines and app icon. Only the palette varies. No wording or fine print appears inside the artwork.</p>
       <p>No balances, customer data or financial outcome claims. Open banking is provided by Finexer Ltd. AURIQ LTD acts as its agent.</p>
     </footer>
   </main>;
