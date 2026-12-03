@@ -16,6 +16,7 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 from pymongo import ReturnDocument
+from pymongo.errors import DuplicateKeyError
 
 from app.core import config
 from app.db.collections import email_signin_audit_col, email_signin_codes_col
@@ -51,6 +52,12 @@ def email_hash(email: str) -> str:
     return hmac.new(_key(), b"email|" + email.encode(), hashlib.sha256).hexdigest()
 
 
+def limit_hash(email: str) -> str:
+    """Bucket key for the per-email rate limits: Gmail dot and googlemail
+    variants share one bucket, so spelling variants cannot multiply the budget."""
+    return email_hash(config._gmail_key(email))
+
+
 def _code_hash(email: str, code: str) -> str:
     return hmac.new(_key(), f"code|{email}|{code}".encode(), hashlib.sha256).hexdigest()
 
@@ -81,17 +88,23 @@ async def issue_code(email: str) -> str:
     plaintext code, which only ever goes to the email provider."""
     code = new_code()
     now = _now()
-    await email_signin_codes_col.update_one(
-        {"_id": email_hash(email)},
-        {"$set": {
-            "code_hash": _code_hash(email, code),
-            "created_at": now,
-            "expires_at": now + timedelta(minutes=CODE_TTL_MINUTES),
-            "attempts": 0,
-            "used": False,
-        }},
-        upsert=True,
-    )
+    for attempt in (1, 2):
+        try:
+            await email_signin_codes_col.update_one(
+                {"_id": email_hash(email)},
+                {"$set": {
+                    "code_hash": _code_hash(email, code),
+                    "created_at": now,
+                    "expires_at": now + timedelta(minutes=CODE_TTL_MINUTES),
+                    "attempts": 0,
+                    "used": False,
+                }},
+                upsert=True,
+            )
+            break
+        except DuplicateKeyError:   # two first requests raced on the upsert; retry once
+            if attempt == 2:
+                raise
     return code
 
 

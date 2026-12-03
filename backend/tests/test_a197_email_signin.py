@@ -411,3 +411,9 @@ def test_provider_payloads(monkeypatch):
     assert seen["payload"]["To"] == "u@example.com" and seen["payload"]["ReplyTo"] == "r@example.com"
     _run(email_provider.ResendProvider("k", "S <a@example.com>").send(to="u@example.com", subject="s", text="t"))
     assert seen["payload"]["to"] == ["u@example.com"] and "reply_to" not in seen["payload"]
+
+
+def test_gmail_variants_share_one_request_bucket(env):
+    for variant in ("a.b.c@gmail.com", "abc@gmail.com", "a.bc@gmail.com"):
+        request(variant)
+    fails(lambda: request("ab.c@gmail.com"), 429)

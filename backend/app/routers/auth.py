@@ -431,9 +431,8 @@ async def email_signin_request(body: EmailRequestBody, request: Request, backgro
     email = email_signin.normalise_email(body.email)
     if email is None:
         raise HTTPException(400, "Enter a valid email address.")
-    ehash = email_signin.email_hash(email)
     limit, window = _EMAIL_REQUEST_LIMIT
-    retry = await ratelimit.check_keyed_limit(f"email-request:{ehash}", limit, window)
+    retry = await ratelimit.check_keyed_limit(f"email-request:{email_signin.limit_hash(email)}", limit, window)
     if retry is not None:
         await email_signin.audit("request", "rate_limited_email", email=email, ip=ip)
         raise HTTPException(429, "Too many requests", headers={"Retry-After": str(retry)})
@@ -473,7 +472,7 @@ async def email_signin_verify(body: EmailVerifyBody, request: Request):
         await email_signin.audit("verify", "bad_input", email=email, ip=ip)
         raise HTTPException(401, _EMAIL_CODE_FAILED)
     limit, window = _EMAIL_VERIFY_LIMIT
-    retry = await ratelimit.check_keyed_limit(f"email-verify:{email_signin.email_hash(email)}", limit, window)
+    retry = await ratelimit.check_keyed_limit(f"email-verify:{email_signin.limit_hash(email)}", limit, window)
     if retry is not None:
         await email_signin.audit("verify", "rate_limited_email", email=email, ip=ip)
         raise HTTPException(429, "Too many requests", headers={"Retry-After": str(retry)})
