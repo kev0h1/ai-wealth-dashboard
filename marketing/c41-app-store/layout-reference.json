@@ -159,5 +159,75 @@
       ]
     }
   },
-  "boundary": "Every rectangle, transform, outline, icon byte, position and size is frozen. Only the palette may vary."
+  "boundary": "All ten rectangles, transforms, outlines, full-canvas crop, spacing and palette values remain frozen. Remove only the Header icon; retain the Search icon and all Search export pixels.",
+  "acceptedBaseline": {
+    "commit": "7818086b4da30597240d08818cacc4ebb15a6a80",
+    "manifest": "frontend/public/design-media/c41-app-store/manifest.json",
+    "manifestSha256": "6966350e9db9743e32a05781b42f76285e6a77915eb9c26978ab32b5a04f394d",
+    "assets": [
+      {
+        "file": "sorted-header-a-3840x1646.png",
+        "slot": "header",
+        "sha256": "4cd3f3148e8a0853bbdb0dfd741094fcb2220a8bfe6fa8a4225d9114c6904bc2",
+        "rgbSha256": "a9f8beb88c801190801ca3eaedf8971016e1be0935923e9e61a112cee9ee2903"
+      },
+      {
+        "file": "sorted-header-b-3840x1646.png",
+        "slot": "header",
+        "sha256": "3db3bd6f6d0d3fa891cb15aa34bf0d214fda67746f24b50c3e2c72622b62de1f",
+        "rgbSha256": "6a16e25606fc2e615b18884d923383e4f45e58e2c7a7a7ca0fe5cf3c9ed2d8b4"
+      },
+      {
+        "file": "sorted-header-c-3840x1646.png",
+        "slot": "header",
+        "sha256": "4d80b2e789d3cfa0078d2476e08749468296bfbecea973034065c4ccb11ee803",
+        "rgbSha256": "68136c02f64583c325e9f8da15cca3c55ef3eab4efd8fc72b1ab71406da8e646"
+      },
+      {
+        "file": "sorted-search-a-1920x1280.png",
+        "slot": "search",
+        "sha256": "d1e5beff2563ba62ffbf4da4c30c05bfb74c7b2cf2bec953d8cf3c22a03283f9",
+        "rgbSha256": "65b30d10a08c9e0bb18ebde16acf929df516c9b9f4845fbe25807c27a790beb6"
+      },
+      {
+        "file": "sorted-search-a-3840x2560.png",
+        "slot": "search",
+        "sha256": "a59e57cc55159430d3d660c876c06c6244d141afadbabcc12804acf25785d3c3",
+        "rgbSha256": "89da553cf196b1769a5f6164821094c8d80db2094c326364ff5fb9c967b29a01"
+      },
+      {
+        "file": "sorted-search-b-1920x1280.png",
+        "slot": "search",
+        "sha256": "67635caf484954f71d56a7e7c84fea9f7ae5adda3b4693dd6220c7408f933b0f",
+        "rgbSha256": "8375bdd7bc33cfca628e7200402ab2ceb00800248354e52f3caf00f160ed08da"
+      },
+      {
+        "file": "sorted-search-b-3840x2560.png",
+        "slot": "search",
+        "sha256": "286a41e575c52122f12f0e47678e20d106222486564f01b502a1fbba765e0d44",
+        "rgbSha256": "6a95cdbefce1ed6a2ec1e3e44524df85338ac048b692cedf9f3eb05eebd951de"
+      },
+      {
+        "file": "sorted-search-c-1920x1280.png",
+        "slot": "search",
+        "sha256": "61eac33e024a8d3469fd2fcb8e7e9640507fede062cc205d8f4fc2f5d53eacc0",
+        "rgbSha256": "811c71af89d19e78156c27898f256a1ca70915f0df94903b66482b7e15838666"
+      },
+      {
+        "file": "sorted-search-c-3840x2560.png",
+        "slot": "search",
+        "sha256": "1c30dc3424b895093b018a20ef46aa545ec4279e77041e48623118327bf109b2",
+        "rgbSha256": "695a1e53bed01547de573a7854a35124b1d0f48dcf346ea8d8c4bbd3fad23b7d"
+      }
+    ]
+  },
+  "headerRemoval": {
+    "allowedBounds": [
+      2101,
+      521,
+      2705,
+      1126
+    ],
+    "change": "Remove the Header icon and its outline only. Its former area returns to the unchanged stage background."
+  }
 }

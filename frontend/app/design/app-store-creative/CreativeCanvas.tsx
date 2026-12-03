@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element -- Preserve the existing vector app icon in native exports. */
 import type { CSSProperties } from "react";
-import { FORMATS, MEDIA, OPTIONS, ORIGINAL_PALETTE, type Slot, type Variant } from "./catalog";
+import { artworkAlt, FORMATS, MEDIA, OPTIONS, ORIGINAL_PALETTE, type Slot, type Variant } from "./catalog";
 import styles from "./creative.module.css";
 
 // Frozen geometry from the previous Fall into place composition.
@@ -37,14 +37,14 @@ export default function CreativeCanvas({ slot, variant, reference = false }: { s
     "--field-deep": palette.deep, "--field-line": palette.line,
   } as CSSProperties;
   return <article data-c41-artboard data-slot={slot} data-variant={variant} data-c41-background={palette.colour}
-    data-c41-reference={reference ? "true" : undefined} data-c41-alt={option.alt}
-    aria-label={`${format.label}, ${option.name}. ${option.alt}`}
+    data-c41-reference={reference ? "true" : undefined} data-c41-alt={artworkAlt(slot, variant)}
+    aria-label={`${format.label}, ${option.name}. ${artworkAlt(slot, variant)}`}
     className={`${styles.canvas} ${styles[slot]}`} style={vars}>
     <OriginalStackField />
-    <div className={styles.safeContent}>
+    {slot === "search" && <div className={styles.safeContent}>
       <div data-c41-key="brand-mark" className={styles.brandMark}>
         <img data-c41-brand-image src={`${MEDIA}/brand-icon.svg`} width={1024} height={1024} alt="" aria-hidden="true" />
       </div>
-    </div>
+    </div>}
   </article>;
 }
