@@ -70,9 +70,9 @@ const ROUTES: PreviewRoute[] = [
   {
     slug: "app-store-creative",
     name: "App Store Header and Search Results · C41",
-    description: "Icon-led round: two wordless graphic compositions and a minimal Sorted signature, all using the original dark app icon in both themes. Header and Search Results with exact-size PNGs, safe-area crops, phone-size checks and an 18-image ZIP.",
+    description: "One colour for both App Store page themes. Compare Deep navy, Slate and Blue slate on white and black pages using the same enlarged, wordless stack artwork. No repeated icon or placeholder boxes; exact-size PNGs, safe-area views and a 9-image ZIP.",
     states: [{ label: "Header", value: "header" }, { label: "Search Results", value: "search" }],
-    variants: [{ label: "A · Fall into place", value: "a" }, { label: "B · The stack, up close", value: "b" }, { label: "C · Simply Sorted", value: "c" }],
+    variants: [{ label: "A · Deep navy", value: "a" }, { label: "B · Slate", value: "b" }, { label: "C · Blue slate", value: "c" }],
     group: "current",
   },
   {

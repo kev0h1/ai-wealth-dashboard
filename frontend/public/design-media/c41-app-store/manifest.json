@@ -1,24 +1,24 @@
 {
   "item": "C41",
-  "revision": "icon-led-header",
+  "revision": "single-background-band",
   "specChecked": "2026-12-03",
   "captured": "2026-12-03",
-  "origin": "local icon-led Chrome export",
+  "origin": "local universal header-band Chrome export",
   "assets": [
     {
-      "file": "sorted-header-a-dark-3840x1646.png",
+      "file": "sorted-header-a-3840x1646.png",
       "width": 3840,
       "height": 1646,
-      "bytes": 133108,
-      "sha256": "43237d0c15bfbf9cc7672bf13a2daa198311aaf4319bd0c6bd4f5cac80152bdf",
+      "bytes": 46577,
+      "sha256": "5e9fbc385c966ba3873edf07bb3da7575c43c32d9389c2657e0258c458448468",
       "slot": "header",
       "variant": "a",
-      "theme": "dark",
+      "background": "#1e293b",
       "size": [
         3840,
         1646
       ],
-      "alt": "Angled slate bars fall into a calmer alignment around the original Sorted app icon. No wording.",
+      "alt": "Two large angled slate bars above one settled violet bar on a deep navy background. No wording or app icon.",
       "safe": {
         "x": 1097,
         "y": 493,
@@ -27,91 +27,104 @@
       },
       "keyBoxes": [
         {
-          "name": "brand-mark",
-          "x": 2103,
-          "y": 523.5,
-          "width": 600,
-          "height": 600
+          "name": "top-bar",
+          "x": 1172.3739013671875,
+          "y": 506.1502380371094,
+          "width": 969.2520751953125,
+          "height": 248.69949340820312
+        },
+        {
+          "name": "middle-bar",
+          "x": 1552.87548828125,
+          "y": 677.9769897460938,
+          "width": 1108.2490234375,
+          "height": 265.0460205078125
+        },
+        {
+          "name": "accent-bar",
+          "x": 1317,
+          "y": 999,
+          "width": 1190,
+          "height": 135
         }
       ],
-      "legibility": {
-        "keys": {
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 600,
-              "height": 600
-            }
+      "shapeMetrics": {
+        "bars": {
+          "top": {
+            "fill": "rgb(203, 213, 225)",
+            "background": "rgb(30, 41, 59)",
+            "contrast": 9.852964414874926
+          },
+          "middle": {
+            "fill": "rgb(148, 163, 184)",
+            "background": "rgb(30, 41, 59)",
+            "contrast": 5.705336167182281
+          },
+          "accent": {
+            "fill": "rgb(124, 58, 237)",
+            "background": "rgb(30, 41, 59)",
+            "contrast": 2.5670784857959292
           }
         },
-        "safeAreaOccupiedByKeyBoxes": 0.33088052823238107
+        "safeAreaOccupiedByKeyBoxes": 0.6391871859895099
       },
-      "origin": "local Chrome native icon-led artboard capture",
+      "origin": "local Chrome native universal header-band artboard capture",
       "status": "creative-review-only",
       "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+        "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+        "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+        "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+        "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+        "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+        "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
       },
-      "brandTile": {
+      "brandReference": {
         "official": "frontend/public/brand/sorted-logo-tile.svg",
         "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
+        "purpose": "inspiration and context icon only; C41 artwork is hand-authored vector geometry"
       },
+      "modeIndependent": true,
       "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
+        "origin": "native DOM hand-authored SVG bars",
         "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+          "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+          "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+          "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
           "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
           "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
           "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
           "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+          "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
           "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+          "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+          "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+          "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
         }
       }
     },
     {
-      "file": "sorted-header-a-light-3840x1646.png",
+      "file": "sorted-header-b-3840x1646.png",
       "width": 3840,
       "height": 1646,
-      "bytes": 133219,
-      "sha256": "b9277f9c7cbdd137b708fe278c4eaed4323c92ec65d62f104a3941d77701a803",
+      "bytes": 46236,
+      "sha256": "11fa196a3c0d2a8ecfb40eb62c004e49e5a312041ad421b7a1e5c30934f2496e",
       "slot": "header",
-      "variant": "a",
-      "theme": "light",
+      "variant": "b",
+      "background": "#334155",
       "size": [
         3840,
         1646
       ],
-      "alt": "Angled slate bars fall into a calmer alignment around the original Sorted app icon. No wording.",
+      "alt": "Two large angled slate bars above one settled violet bar on a slate background. No wording or app icon.",
       "safe": {
         "x": 1097,
         "y": 493,
@@ -120,91 +133,104 @@
       },
       "keyBoxes": [
         {
-          "name": "brand-mark",
-          "x": 2103,
-          "y": 523.5,
-          "width": 600,
-          "height": 600
+          "name": "top-bar",
+          "x": 1172.3739013671875,
+          "y": 506.1502380371094,
+          "width": 969.2520751953125,
+          "height": 248.69949340820312
+        },
+        {
+          "name": "middle-bar",
+          "x": 1552.87548828125,
+          "y": 677.9769897460938,
+          "width": 1108.2490234375,
+          "height": 265.0460205078125
+        },
+        {
+          "name": "accent-bar",
+          "x": 1317,
+          "y": 999,
+          "width": 1190,
+          "height": 135
         }
       ],
-      "legibility": {
-        "keys": {
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 600,
-              "height": 600
-            }
+      "shapeMetrics": {
+        "bars": {
+          "top": {
+            "fill": "rgb(203, 213, 225)",
+            "background": "rgb(51, 65, 85)",
+            "contrast": 6.974291299318095
+          },
+          "middle": {
+            "fill": "rgb(148, 163, 184)",
+            "background": "rgb(51, 65, 85)",
+            "contrast": 4.038447183508816
+          },
+          "accent": {
+            "fill": "rgb(124, 58, 237)",
+            "background": "rgb(51, 65, 85)",
+            "contrast": 1.8170727503211517
           }
         },
-        "safeAreaOccupiedByKeyBoxes": 0.33088052823238107
+        "safeAreaOccupiedByKeyBoxes": 0.6391871859895099
       },
-      "origin": "local Chrome native icon-led artboard capture",
+      "origin": "local Chrome native universal header-band artboard capture",
       "status": "creative-review-only",
       "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+        "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+        "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+        "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+        "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+        "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+        "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
       },
-      "brandTile": {
+      "brandReference": {
         "official": "frontend/public/brand/sorted-logo-tile.svg",
         "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
+        "purpose": "inspiration and context icon only; C41 artwork is hand-authored vector geometry"
       },
+      "modeIndependent": true,
       "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
+        "origin": "native DOM hand-authored SVG bars",
         "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+          "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+          "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+          "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
           "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
           "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
           "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
           "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+          "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
           "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+          "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+          "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+          "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
         }
       }
     },
     {
-      "file": "sorted-header-b-dark-3840x1646.png",
+      "file": "sorted-header-c-3840x1646.png",
       "width": 3840,
       "height": 1646,
-      "bytes": 151055,
-      "sha256": "cbb2c2cb85cb70cd79742ad8ca3ec1969c91546d455d2e70e553d3706abc6a9f",
+      "bytes": 46518,
+      "sha256": "ff1e6e1101fec92748c4dd877cda21303badc9673c9df3a5480b56f2e97a04f3",
       "slot": "header",
-      "variant": "b",
-      "theme": "dark",
+      "variant": "c",
+      "background": "#3c4664",
       "size": [
         3840,
         1646
       ],
-      "alt": "The original Sorted app icon centred within an oversized line drawing of its three stacked bars. No wording.",
+      "alt": "Two large angled slate bars above one settled violet bar on a blue slate background. No wording or app icon.",
       "safe": {
         "x": 1097,
         "y": 493,
@@ -213,408 +239,100 @@
       },
       "keyBoxes": [
         {
-          "name": "brand-mark",
-          "x": 1620,
-          "y": 523.5,
-          "width": 600,
-          "height": 600
-        }
-      ],
-      "legibility": {
-        "keys": {
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 600,
-              "height": 600
-            }
-          }
-        },
-        "safeAreaOccupiedByKeyBoxes": 0.33088052823238107
-      },
-      "origin": "local Chrome native icon-led artboard capture",
-      "status": "creative-review-only",
-      "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
-      "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-        "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-        "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-        "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-        "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-        "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-      },
-      "brandTile": {
-        "official": "frontend/public/brand/sorted-logo-tile.svg",
-        "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
-      },
-      "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
-        "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-          "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-          "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-          "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-          "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-          "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-        }
-      }
-    },
-    {
-      "file": "sorted-header-b-light-3840x1646.png",
-      "width": 3840,
-      "height": 1646,
-      "bytes": 158393,
-      "sha256": "e1d34076e9503bd3995fc6da8dfa8ec2e51a5abd2deb597c6680eabeec099c22",
-      "slot": "header",
-      "variant": "b",
-      "theme": "light",
-      "size": [
-        3840,
-        1646
-      ],
-      "alt": "The original Sorted app icon centred within an oversized line drawing of its three stacked bars. No wording.",
-      "safe": {
-        "x": 1097,
-        "y": 493,
-        "width": 1646,
-        "height": 661
-      },
-      "keyBoxes": [
-        {
-          "name": "brand-mark",
-          "x": 1620,
-          "y": 523.5,
-          "width": 600,
-          "height": 600
-        }
-      ],
-      "legibility": {
-        "keys": {
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 600,
-              "height": 600
-            }
-          }
-        },
-        "safeAreaOccupiedByKeyBoxes": 0.33088052823238107
-      },
-      "origin": "local Chrome native icon-led artboard capture",
-      "status": "creative-review-only",
-      "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
-      "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-        "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-        "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-        "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-        "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-        "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-      },
-      "brandTile": {
-        "official": "frontend/public/brand/sorted-logo-tile.svg",
-        "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
-      },
-      "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
-        "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-          "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-          "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-          "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-          "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-          "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-        }
-      }
-    },
-    {
-      "file": "sorted-header-c-dark-3840x1646.png",
-      "width": 3840,
-      "height": 1646,
-      "bytes": 86115,
-      "sha256": "4cf33e0880c16b353b101c721645cae4bce70b30e33ed1de4c251fd157548e68",
-      "slot": "header",
-      "variant": "c",
-      "theme": "dark",
-      "size": [
-        3840,
-        1646
-      ],
-      "alt": "The original dark-tile Sorted app icon beside the word Sorted, with quiet cropped stack shapes at the edges.",
-      "safe": {
-        "x": 1097,
-        "y": 493,
-        "width": 1646,
-        "height": 661
-      },
-      "keyBoxes": [
-        {
-          "name": "brand-mark",
-          "x": 1137,
-          "y": 533.5,
-          "width": 580,
-          "height": 580
+          "name": "top-bar",
+          "x": 1172.3739013671875,
+          "y": 506.1502380371094,
+          "width": 969.2520751953125,
+          "height": 248.69949340820312
         },
         {
-          "name": "brand-name",
-          "x": 1781,
-          "y": 669.5,
-          "width": 803.328125,
-          "height": 308
+          "name": "middle-bar",
+          "x": 1552.87548828125,
+          "y": 677.9769897460938,
+          "width": 1108.2490234375,
+          "height": 265.0460205078125
+        },
+        {
+          "name": "accent-bar",
+          "x": 1317,
+          "y": 999,
+          "width": 1190,
+          "height": 135
         }
       ],
-      "legibility": {
-        "keys": {
-          "brand-name": {
-            "text": "Sorted",
-            "fontSize": 280,
-            "fontFamily": "Figtree, \"Figtree Fallback\", Figtree, sans-serif",
-            "color": "rgb(241, 245, 249)",
-            "background": "rgb(15, 23, 42)",
-            "contrast": 16.295987899750777,
-            "ink": {
-              "x": 1781,
-              "y": 655.5,
-              "width": 803.33,
-              "height": 336
-            }
+      "shapeMetrics": {
+        "bars": {
+          "top": {
+            "fill": "rgb(203, 213, 225)",
+            "background": "rgb(60, 70, 100)",
+            "contrast": 6.280150218608255
           },
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 580,
-              "height": 580
-            }
-          }
-        },
-        "safeAreaOccupiedByKeyBoxes": 0.536600958542508
-      },
-      "origin": "local Chrome native icon-led artboard capture",
-      "status": "creative-review-only",
-      "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
-      "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-        "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-        "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-        "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-        "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-        "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-      },
-      "brandTile": {
-        "official": "frontend/public/brand/sorted-logo-tile.svg",
-        "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
-      },
-      "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
-        "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-          "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-          "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-          "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-          "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-          "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-        }
-      }
-    },
-    {
-      "file": "sorted-header-c-light-3840x1646.png",
-      "width": 3840,
-      "height": 1646,
-      "bytes": 86870,
-      "sha256": "1e52af60cfb97b5ffebdaf28f8e675aa42ebbb02ceabda95c86cb325336f8e47",
-      "slot": "header",
-      "variant": "c",
-      "theme": "light",
-      "size": [
-        3840,
-        1646
-      ],
-      "alt": "The original dark-tile Sorted app icon beside the word Sorted, with quiet cropped stack shapes at the edges.",
-      "safe": {
-        "x": 1097,
-        "y": 493,
-        "width": 1646,
-        "height": 661
-      },
-      "keyBoxes": [
-        {
-          "name": "brand-mark",
-          "x": 1137,
-          "y": 533.5,
-          "width": 580,
-          "height": 580
-        },
-        {
-          "name": "brand-name",
-          "x": 1781,
-          "y": 669.5,
-          "width": 803.328125,
-          "height": 308
-        }
-      ],
-      "legibility": {
-        "keys": {
-          "brand-name": {
-            "text": "Sorted",
-            "fontSize": 280,
-            "fontFamily": "Figtree, \"Figtree Fallback\", Figtree, sans-serif",
-            "color": "rgb(15, 23, 42)",
-            "background": "rgb(240, 242, 247)",
-            "contrast": 15.938900783570807,
-            "ink": {
-              "x": 1781,
-              "y": 655.5,
-              "width": 803.33,
-              "height": 336
-            }
+          "middle": {
+            "fill": "rgb(148, 163, 184)",
+            "background": "rgb(60, 70, 100)",
+            "contrast": 3.63650640242551
           },
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 580,
-              "height": 580
-            }
+          "accent": {
+            "fill": "rgb(124, 58, 237)",
+            "background": "rgb(60, 70, 100)",
+            "contrast": 1.6362221393408434
           }
         },
-        "safeAreaOccupiedByKeyBoxes": 0.536600958542508
+        "safeAreaOccupiedByKeyBoxes": 0.6391871859895099
       },
-      "origin": "local Chrome native icon-led artboard capture",
+      "origin": "local Chrome native universal header-band artboard capture",
       "status": "creative-review-only",
       "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+        "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+        "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+        "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+        "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+        "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+        "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
       },
-      "brandTile": {
+      "brandReference": {
         "official": "frontend/public/brand/sorted-logo-tile.svg",
         "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
+        "purpose": "inspiration and context icon only; C41 artwork is hand-authored vector geometry"
       },
+      "modeIndependent": true,
       "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
+        "origin": "native DOM hand-authored SVG bars",
         "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+          "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+          "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+          "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
           "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
           "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
           "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
           "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+          "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
           "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+          "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+          "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+          "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
         }
       }
     },
     {
-      "file": "sorted-search-a-dark-1920x1280.png",
+      "file": "sorted-search-a-1920x1280.png",
       "width": 1920,
       "height": 1280,
-      "bytes": 79718,
-      "sha256": "f740714aede01f98c356477d283df892d68ffead203fddbb09f2a816e4fd6f8b",
+      "bytes": 39103,
+      "sha256": "6b90c0649400bc4e37d12b2478451c4285c4a760154fb093ed6c8423274a6689",
       "slot": "search",
       "variant": "a",
-      "theme": "dark",
-      "alt": "Angled slate bars fall into a calmer alignment around the original Sorted app icon. No wording.",
+      "background": "#1e293b",
+      "alt": "Two large angled slate bars above one settled violet bar on a deep navy background. No wording or app icon.",
       "safe": {
         "x": 418.0,
         "y": 382.5,
@@ -623,96 +341,109 @@
       },
       "keyBoxes": [
         {
-          "name": "brand-mark",
-          "x": 1022.0,
-          "y": 415.0,
-          "width": 450.0,
-          "height": 450.0
+          "name": "top-bar",
+          "x": 467.6387023925781,
+          "y": 431.0041809082031,
+          "width": 638.3167419433594,
+          "height": 163.78512573242188
+        },
+        {
+          "name": "middle-bar",
+          "x": 718.2242431640625,
+          "y": 544.1634521484375,
+          "width": 729.8553466796875,
+          "height": 174.55035400390625
+        },
+        {
+          "name": "accent-bar",
+          "x": 562.8845825195312,
+          "y": 755.578369140625,
+          "width": 783.6937866210938,
+          "height": 88.90643310546875
         }
       ],
-      "legibility": {
-        "keys": {
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 450.0,
-              "height": 450.0
-            }
+      "shapeMetrics": {
+        "bars": {
+          "top": {
+            "fill": "rgb(203, 213, 225)",
+            "background": "rgb(30, 41, 59)",
+            "contrast": 9.852964414874926
+          },
+          "middle": {
+            "fill": "rgb(148, 163, 184)",
+            "background": "rgb(30, 41, 59)",
+            "contrast": 5.705336167182281
+          },
+          "accent": {
+            "fill": "rgb(124, 58, 237)",
+            "background": "rgb(30, 41, 59)",
+            "contrast": 2.5670784857959292
           }
         },
-        "safeAreaOccupiedByKeyBoxes": 0.3627342098663705
+        "safeAreaOccupiedByKeyBoxes": 0.5402835886258839
       },
-      "origin": "local Chrome native icon-led artboard capture",
+      "origin": "local Chrome native universal header-band artboard capture",
       "status": "creative-review-only",
       "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+        "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+        "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+        "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+        "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+        "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+        "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
       },
-      "brandTile": {
+      "brandReference": {
         "official": "frontend/public/brand/sorted-logo-tile.svg",
         "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
+        "purpose": "inspiration and context icon only; C41 artwork is hand-authored vector geometry"
       },
+      "modeIndependent": true,
       "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
+        "origin": "native DOM hand-authored SVG bars",
         "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+          "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+          "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+          "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
           "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
           "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
           "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
           "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+          "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
           "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+          "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+          "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+          "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
         }
       },
       "size": [
         1920,
         1280
       ],
-      "derivativeOf": "sorted-search-a-dark-3840x2560.png"
+      "derivativeOf": "sorted-search-a-3840x2560.png"
     },
     {
-      "file": "sorted-search-a-dark-3840x2560.png",
+      "file": "sorted-search-a-3840x2560.png",
       "width": 3840,
       "height": 2560,
-      "bytes": 153898,
-      "sha256": "fd7dbf072dd6d286993cc15cfb6d5b297e91b796f3d413b2c377dbc6516f73a3",
+      "bytes": 65005,
+      "sha256": "d509ce6e5525f8a5c1fabcc16190c16a7a18ee9f77965b3c70d14f34ef2829ee",
       "slot": "search",
       "variant": "a",
-      "theme": "dark",
+      "background": "#1e293b",
       "size": [
         3840,
         2560
       ],
-      "alt": "Angled slate bars fall into a calmer alignment around the original Sorted app icon. No wording.",
+      "alt": "Two large angled slate bars above one settled violet bar on a deep navy background. No wording or app icon.",
       "safe": {
         "x": 836,
         "y": 765,
@@ -721,274 +452,100 @@
       },
       "keyBoxes": [
         {
-          "name": "brand-mark",
-          "x": 2044,
-          "y": 830,
-          "width": 900,
-          "height": 900
+          "name": "top-bar",
+          "x": 935.2774047851562,
+          "y": 862.0083618164062,
+          "width": 1276.6334838867188,
+          "height": 327.57025146484375
+        },
+        {
+          "name": "middle-bar",
+          "x": 1436.448486328125,
+          "y": 1088.326904296875,
+          "width": 1459.710693359375,
+          "height": 349.1007080078125
+        },
+        {
+          "name": "accent-bar",
+          "x": 1125.7691650390625,
+          "y": 1511.15673828125,
+          "width": 1567.3875732421875,
+          "height": 177.8128662109375
         }
       ],
-      "legibility": {
-        "keys": {
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 900,
-              "height": 900
-            }
+      "shapeMetrics": {
+        "bars": {
+          "top": {
+            "fill": "rgb(203, 213, 225)",
+            "background": "rgb(30, 41, 59)",
+            "contrast": 9.852964414874926
+          },
+          "middle": {
+            "fill": "rgb(148, 163, 184)",
+            "background": "rgb(30, 41, 59)",
+            "contrast": 5.705336167182281
+          },
+          "accent": {
+            "fill": "rgb(124, 58, 237)",
+            "background": "rgb(30, 41, 59)",
+            "contrast": 2.5670784857959292
           }
         },
-        "safeAreaOccupiedByKeyBoxes": 0.3627342098663705
+        "safeAreaOccupiedByKeyBoxes": 0.5402835886258839
       },
-      "origin": "local Chrome native icon-led artboard capture",
+      "origin": "local Chrome native universal header-band artboard capture",
       "status": "creative-review-only",
       "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+        "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+        "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+        "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+        "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+        "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+        "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
       },
-      "brandTile": {
+      "brandReference": {
         "official": "frontend/public/brand/sorted-logo-tile.svg",
         "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
+        "purpose": "inspiration and context icon only; C41 artwork is hand-authored vector geometry"
       },
+      "modeIndependent": true,
       "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
+        "origin": "native DOM hand-authored SVG bars",
         "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+          "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+          "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+          "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
           "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
           "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
           "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
           "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+          "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
           "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+          "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+          "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+          "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
         }
       }
     },
     {
-      "file": "sorted-search-a-light-1920x1280.png",
+      "file": "sorted-search-b-1920x1280.png",
       "width": 1920,
       "height": 1280,
-      "bytes": 85822,
-      "sha256": "1c41d171173ccd4217c74e9a44e9a42e2608883f3ebb1cf7996ff886c84279ae",
-      "slot": "search",
-      "variant": "a",
-      "theme": "light",
-      "alt": "Angled slate bars fall into a calmer alignment around the original Sorted app icon. No wording.",
-      "safe": {
-        "x": 418.0,
-        "y": 382.5,
-        "width": 1084.0,
-        "height": 515.0
-      },
-      "keyBoxes": [
-        {
-          "name": "brand-mark",
-          "x": 1022.0,
-          "y": 415.0,
-          "width": 450.0,
-          "height": 450.0
-        }
-      ],
-      "legibility": {
-        "keys": {
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 450.0,
-              "height": 450.0
-            }
-          }
-        },
-        "safeAreaOccupiedByKeyBoxes": 0.3627342098663705
-      },
-      "origin": "local Chrome native icon-led artboard capture",
-      "status": "creative-review-only",
-      "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
-      "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-        "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-        "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-        "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-        "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-        "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-      },
-      "brandTile": {
-        "official": "frontend/public/brand/sorted-logo-tile.svg",
-        "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
-      },
-      "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
-        "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-          "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-          "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-          "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-          "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-          "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-        }
-      },
-      "size": [
-        1920,
-        1280
-      ],
-      "derivativeOf": "sorted-search-a-light-3840x2560.png"
-    },
-    {
-      "file": "sorted-search-a-light-3840x2560.png",
-      "width": 3840,
-      "height": 2560,
-      "bytes": 155589,
-      "sha256": "9a9c6f64ceae6380f6ac24f637bcacb8f47c231bbd0be64a29e7825d8ac699f9",
-      "slot": "search",
-      "variant": "a",
-      "theme": "light",
-      "size": [
-        3840,
-        2560
-      ],
-      "alt": "Angled slate bars fall into a calmer alignment around the original Sorted app icon. No wording.",
-      "safe": {
-        "x": 836,
-        "y": 765,
-        "width": 2168,
-        "height": 1030
-      },
-      "keyBoxes": [
-        {
-          "name": "brand-mark",
-          "x": 2044,
-          "y": 830,
-          "width": 900,
-          "height": 900
-        }
-      ],
-      "legibility": {
-        "keys": {
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 900,
-              "height": 900
-            }
-          }
-        },
-        "safeAreaOccupiedByKeyBoxes": 0.3627342098663705
-      },
-      "origin": "local Chrome native icon-led artboard capture",
-      "status": "creative-review-only",
-      "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
-      "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-        "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-        "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-        "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-        "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-        "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-      },
-      "brandTile": {
-        "official": "frontend/public/brand/sorted-logo-tile.svg",
-        "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
-      },
-      "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
-        "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-          "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-          "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-          "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-          "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-          "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-        }
-      }
-    },
-    {
-      "file": "sorted-search-b-dark-1920x1280.png",
-      "width": 1920,
-      "height": 1280,
-      "bytes": 113220,
-      "sha256": "87ded551c812f71294cccd7dcf1ef06873fafa6374a5ea85c911899031055280",
+      "bytes": 37820,
+      "sha256": "bf028385ab6ab619bad5395bbe5e80e0ecc4ed595a23ce3a9da1c7af0d92d9ba",
       "slot": "search",
       "variant": "b",
-      "theme": "dark",
-      "alt": "The original Sorted app icon centred within an oversized line drawing of its three stacked bars. No wording.",
+      "background": "#334155",
+      "alt": "Two large angled slate bars above one settled violet bar on a slate background. No wording or app icon.",
       "safe": {
         "x": 418.0,
         "y": 382.5,
@@ -997,96 +554,109 @@
       },
       "keyBoxes": [
         {
-          "name": "brand-mark",
-          "x": 735.0,
-          "y": 415.0,
-          "width": 450.0,
-          "height": 450.0
+          "name": "top-bar",
+          "x": 467.6387023925781,
+          "y": 431.0041809082031,
+          "width": 638.3167419433594,
+          "height": 163.78512573242188
+        },
+        {
+          "name": "middle-bar",
+          "x": 718.2242431640625,
+          "y": 544.1634521484375,
+          "width": 729.8553466796875,
+          "height": 174.55035400390625
+        },
+        {
+          "name": "accent-bar",
+          "x": 562.8845825195312,
+          "y": 755.578369140625,
+          "width": 783.6937866210938,
+          "height": 88.90643310546875
         }
       ],
-      "legibility": {
-        "keys": {
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 450.0,
-              "height": 450.0
-            }
+      "shapeMetrics": {
+        "bars": {
+          "top": {
+            "fill": "rgb(203, 213, 225)",
+            "background": "rgb(51, 65, 85)",
+            "contrast": 6.974291299318095
+          },
+          "middle": {
+            "fill": "rgb(148, 163, 184)",
+            "background": "rgb(51, 65, 85)",
+            "contrast": 4.038447183508816
+          },
+          "accent": {
+            "fill": "rgb(124, 58, 237)",
+            "background": "rgb(51, 65, 85)",
+            "contrast": 1.8170727503211517
           }
         },
-        "safeAreaOccupiedByKeyBoxes": 0.3627342098663705
+        "safeAreaOccupiedByKeyBoxes": 0.5402835886258839
       },
-      "origin": "local Chrome native icon-led artboard capture",
+      "origin": "local Chrome native universal header-band artboard capture",
       "status": "creative-review-only",
       "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+        "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+        "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+        "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+        "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+        "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+        "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
       },
-      "brandTile": {
+      "brandReference": {
         "official": "frontend/public/brand/sorted-logo-tile.svg",
         "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
+        "purpose": "inspiration and context icon only; C41 artwork is hand-authored vector geometry"
       },
+      "modeIndependent": true,
       "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
+        "origin": "native DOM hand-authored SVG bars",
         "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+          "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+          "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+          "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
           "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
           "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
           "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
           "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+          "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
           "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+          "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+          "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+          "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
         }
       },
       "size": [
         1920,
         1280
       ],
-      "derivativeOf": "sorted-search-b-dark-3840x2560.png"
+      "derivativeOf": "sorted-search-b-3840x2560.png"
     },
     {
-      "file": "sorted-search-b-dark-3840x2560.png",
+      "file": "sorted-search-b-3840x2560.png",
       "width": 3840,
       "height": 2560,
-      "bytes": 172581,
-      "sha256": "493745461003b71cb21e19988f0dbf5135100f8c9dac2ec4933bf5f65a4ba3c5",
+      "bytes": 64405,
+      "sha256": "102dbf52a6a471413969d541fd5ba8570be85ca3d9cd3f89dccd1347e8d95a37",
       "slot": "search",
       "variant": "b",
-      "theme": "dark",
+      "background": "#334155",
       "size": [
         3840,
         2560
       ],
-      "alt": "The original Sorted app icon centred within an oversized line drawing of its three stacked bars. No wording.",
+      "alt": "Two large angled slate bars above one settled violet bar on a slate background. No wording or app icon.",
       "safe": {
         "x": 836,
         "y": 765,
@@ -1095,87 +665,100 @@
       },
       "keyBoxes": [
         {
-          "name": "brand-mark",
-          "x": 1470,
-          "y": 830,
-          "width": 900,
-          "height": 900
+          "name": "top-bar",
+          "x": 935.2774047851562,
+          "y": 862.0083618164062,
+          "width": 1276.6334838867188,
+          "height": 327.57025146484375
+        },
+        {
+          "name": "middle-bar",
+          "x": 1436.448486328125,
+          "y": 1088.326904296875,
+          "width": 1459.710693359375,
+          "height": 349.1007080078125
+        },
+        {
+          "name": "accent-bar",
+          "x": 1125.7691650390625,
+          "y": 1511.15673828125,
+          "width": 1567.3875732421875,
+          "height": 177.8128662109375
         }
       ],
-      "legibility": {
-        "keys": {
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 900,
-              "height": 900
-            }
+      "shapeMetrics": {
+        "bars": {
+          "top": {
+            "fill": "rgb(203, 213, 225)",
+            "background": "rgb(51, 65, 85)",
+            "contrast": 6.974291299318095
+          },
+          "middle": {
+            "fill": "rgb(148, 163, 184)",
+            "background": "rgb(51, 65, 85)",
+            "contrast": 4.038447183508816
+          },
+          "accent": {
+            "fill": "rgb(124, 58, 237)",
+            "background": "rgb(51, 65, 85)",
+            "contrast": 1.8170727503211517
           }
         },
-        "safeAreaOccupiedByKeyBoxes": 0.3627342098663705
+        "safeAreaOccupiedByKeyBoxes": 0.5402835886258839
       },
-      "origin": "local Chrome native icon-led artboard capture",
+      "origin": "local Chrome native universal header-band artboard capture",
       "status": "creative-review-only",
       "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+        "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+        "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+        "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+        "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+        "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+        "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
       },
-      "brandTile": {
+      "brandReference": {
         "official": "frontend/public/brand/sorted-logo-tile.svg",
         "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
+        "purpose": "inspiration and context icon only; C41 artwork is hand-authored vector geometry"
       },
+      "modeIndependent": true,
       "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
+        "origin": "native DOM hand-authored SVG bars",
         "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+          "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+          "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+          "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
           "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
           "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
           "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
           "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+          "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
           "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+          "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+          "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+          "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
         }
       }
     },
     {
-      "file": "sorted-search-b-light-1920x1280.png",
+      "file": "sorted-search-c-1920x1280.png",
       "width": 1920,
       "height": 1280,
-      "bytes": 128850,
-      "sha256": "13482c95f3366384a080ce4b2b2ceb5f91a1b4f64e29ecdb7e4c624f94edfa25",
+      "bytes": 37409,
+      "sha256": "270a1a542d64f4ba7ef316278f42c3456370db7d784fa8a1f588443ef5b483a2",
       "slot": "search",
-      "variant": "b",
-      "theme": "light",
-      "alt": "The original Sorted app icon centred within an oversized line drawing of its three stacked bars. No wording.",
+      "variant": "c",
+      "background": "#3c4664",
+      "alt": "Two large angled slate bars above one settled violet bar on a blue slate background. No wording or app icon.",
       "safe": {
         "x": 418.0,
         "y": 382.5,
@@ -1184,96 +767,109 @@
       },
       "keyBoxes": [
         {
-          "name": "brand-mark",
-          "x": 735.0,
-          "y": 415.0,
-          "width": 450.0,
-          "height": 450.0
+          "name": "top-bar",
+          "x": 467.6387023925781,
+          "y": 431.0041809082031,
+          "width": 638.3167419433594,
+          "height": 163.78512573242188
+        },
+        {
+          "name": "middle-bar",
+          "x": 718.2242431640625,
+          "y": 544.1634521484375,
+          "width": 729.8553466796875,
+          "height": 174.55035400390625
+        },
+        {
+          "name": "accent-bar",
+          "x": 562.8845825195312,
+          "y": 755.578369140625,
+          "width": 783.6937866210938,
+          "height": 88.90643310546875
         }
       ],
-      "legibility": {
-        "keys": {
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 450.0,
-              "height": 450.0
-            }
+      "shapeMetrics": {
+        "bars": {
+          "top": {
+            "fill": "rgb(203, 213, 225)",
+            "background": "rgb(60, 70, 100)",
+            "contrast": 6.280150218608255
+          },
+          "middle": {
+            "fill": "rgb(148, 163, 184)",
+            "background": "rgb(60, 70, 100)",
+            "contrast": 3.63650640242551
+          },
+          "accent": {
+            "fill": "rgb(124, 58, 237)",
+            "background": "rgb(60, 70, 100)",
+            "contrast": 1.6362221393408434
           }
         },
-        "safeAreaOccupiedByKeyBoxes": 0.3627342098663705
+        "safeAreaOccupiedByKeyBoxes": 0.5402835886258839
       },
-      "origin": "local Chrome native icon-led artboard capture",
+      "origin": "local Chrome native universal header-band artboard capture",
       "status": "creative-review-only",
       "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+        "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+        "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+        "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+        "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+        "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+        "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
       },
-      "brandTile": {
+      "brandReference": {
         "official": "frontend/public/brand/sorted-logo-tile.svg",
         "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
+        "purpose": "inspiration and context icon only; C41 artwork is hand-authored vector geometry"
       },
+      "modeIndependent": true,
       "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
+        "origin": "native DOM hand-authored SVG bars",
         "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+          "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+          "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+          "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
           "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
           "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
           "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
           "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+          "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
           "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+          "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+          "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+          "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
         }
       },
       "size": [
         1920,
         1280
       ],
-      "derivativeOf": "sorted-search-b-light-3840x2560.png"
+      "derivativeOf": "sorted-search-c-3840x2560.png"
     },
     {
-      "file": "sorted-search-b-light-3840x2560.png",
+      "file": "sorted-search-c-3840x2560.png",
       "width": 3840,
       "height": 2560,
-      "bytes": 181870,
-      "sha256": "7df7b004531f04d918a8263a88153751aea6864f1f915ef03743669b60059f4a",
+      "bytes": 64906,
+      "sha256": "6c293a512712995c3e58569eef7054828c0b2d35d3125518d28f4e73dce23950",
       "slot": "search",
-      "variant": "b",
-      "theme": "light",
+      "variant": "c",
+      "background": "#3c4664",
       "size": [
         3840,
         2560
       ],
-      "alt": "The original Sorted app icon centred within an oversized line drawing of its three stacked bars. No wording.",
+      "alt": "Two large angled slate bars above one settled violet bar on a blue slate background. No wording or app icon.",
       "safe": {
         "x": 836,
         "y": 765,
@@ -1282,532 +878,87 @@
       },
       "keyBoxes": [
         {
-          "name": "brand-mark",
-          "x": 1470,
-          "y": 830,
-          "width": 900,
-          "height": 900
-        }
-      ],
-      "legibility": {
-        "keys": {
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 900,
-              "height": 900
-            }
-          }
-        },
-        "safeAreaOccupiedByKeyBoxes": 0.3627342098663705
-      },
-      "origin": "local Chrome native icon-led artboard capture",
-      "status": "creative-review-only",
-      "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
-      "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-        "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-        "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-        "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-        "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-        "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-      },
-      "brandTile": {
-        "official": "frontend/public/brand/sorted-logo-tile.svg",
-        "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
-      },
-      "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
-        "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-          "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-          "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-          "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-          "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-          "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-        }
-      }
-    },
-    {
-      "file": "sorted-search-c-dark-1920x1280.png",
-      "width": 1920,
-      "height": 1280,
-      "bytes": 74452,
-      "sha256": "7b1ee55855ea2dc283ac3861540a48650f24d0c95d34dfc79e9f1a67c18806e5",
-      "slot": "search",
-      "variant": "c",
-      "theme": "dark",
-      "alt": "The original dark-tile Sorted app icon beside the word Sorted, with quiet cropped stack shapes at the edges.",
-      "safe": {
-        "x": 418.0,
-        "y": 382.5,
-        "width": 1084.0,
-        "height": 515.0
-      },
-      "keyBoxes": [
-        {
-          "name": "brand-mark",
-          "x": 438.0,
-          "y": 420.0,
-          "width": 440.0,
-          "height": 440.0
+          "name": "top-bar",
+          "x": 935.2774047851562,
+          "y": 862.0083618164062,
+          "width": 1276.6334838867188,
+          "height": 327.57025146484375
         },
         {
-          "name": "brand-name",
-          "x": 928.0,
-          "y": 532.75,
-          "width": 559.4609375,
-          "height": 214.5
+          "name": "middle-bar",
+          "x": 1436.448486328125,
+          "y": 1088.326904296875,
+          "width": 1459.710693359375,
+          "height": 349.1007080078125
+        },
+        {
+          "name": "accent-bar",
+          "x": 1125.7691650390625,
+          "y": 1511.15673828125,
+          "width": 1567.3875732421875,
+          "height": 177.8128662109375
         }
       ],
-      "legibility": {
-        "keys": {
-          "brand-name": {
-            "text": "Sorted",
-            "fontSize": 195.0,
-            "fontFamily": "Figtree, \"Figtree Fallback\", Figtree, sans-serif",
-            "color": "rgb(241, 245, 249)",
-            "background": "rgb(15, 23, 42)",
-            "contrast": 16.295987899750777,
-            "ink": {
-              "x": 928.0,
-              "y": 522.75,
-              "width": 559.46,
-              "height": 234.5
-            }
+      "shapeMetrics": {
+        "bars": {
+          "top": {
+            "fill": "rgb(203, 213, 225)",
+            "background": "rgb(60, 70, 100)",
+            "contrast": 6.280150218608255
           },
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 440.0,
-              "height": 440.0
-            }
-          }
-        },
-        "safeAreaOccupiedByKeyBoxes": 0.561753253132501
-      },
-      "origin": "local Chrome native icon-led artboard capture",
-      "status": "creative-review-only",
-      "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
-      "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-        "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-        "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-        "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-        "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-        "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-      },
-      "brandTile": {
-        "official": "frontend/public/brand/sorted-logo-tile.svg",
-        "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
-      },
-      "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
-        "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-          "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-          "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-          "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-          "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-          "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-        }
-      },
-      "size": [
-        1920,
-        1280
-      ],
-      "derivativeOf": "sorted-search-c-dark-3840x2560.png"
-    },
-    {
-      "file": "sorted-search-c-dark-3840x2560.png",
-      "width": 3840,
-      "height": 2560,
-      "bytes": 128813,
-      "sha256": "d3dda01785acdba50799877497543b6071fd430db1934c16375d34c2fafc63d5",
-      "slot": "search",
-      "variant": "c",
-      "theme": "dark",
-      "size": [
-        3840,
-        2560
-      ],
-      "alt": "The original dark-tile Sorted app icon beside the word Sorted, with quiet cropped stack shapes at the edges.",
-      "safe": {
-        "x": 836,
-        "y": 765,
-        "width": 2168,
-        "height": 1030
-      },
-      "keyBoxes": [
-        {
-          "name": "brand-mark",
-          "x": 876,
-          "y": 840,
-          "width": 880,
-          "height": 880
-        },
-        {
-          "name": "brand-name",
-          "x": 1856,
-          "y": 1065.5,
-          "width": 1118.921875,
-          "height": 429
-        }
-      ],
-      "legibility": {
-        "keys": {
-          "brand-name": {
-            "text": "Sorted",
-            "fontSize": 390,
-            "fontFamily": "Figtree, \"Figtree Fallback\", Figtree, sans-serif",
-            "color": "rgb(241, 245, 249)",
-            "background": "rgb(15, 23, 42)",
-            "contrast": 16.295987899750777,
-            "ink": {
-              "x": 1856,
-              "y": 1045.5,
-              "width": 1118.92,
-              "height": 469
-            }
+          "middle": {
+            "fill": "rgb(148, 163, 184)",
+            "background": "rgb(60, 70, 100)",
+            "contrast": 3.63650640242551
           },
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 880,
-              "height": 880
-            }
+          "accent": {
+            "fill": "rgb(124, 58, 237)",
+            "background": "rgb(60, 70, 100)",
+            "contrast": 1.6362221393408434
           }
         },
-        "safeAreaOccupiedByKeyBoxes": 0.561753253132501
+        "safeAreaOccupiedByKeyBoxes": 0.5402835886258839
       },
-      "origin": "local Chrome native icon-led artboard capture",
+      "origin": "local Chrome native universal header-band artboard capture",
       "status": "creative-review-only",
       "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+        "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+        "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+        "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+        "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+        "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+        "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
       },
-      "brandTile": {
+      "brandReference": {
         "official": "frontend/public/brand/sorted-logo-tile.svg",
         "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
+        "purpose": "inspiration and context icon only; C41 artwork is hand-authored vector geometry"
       },
+      "modeIndependent": true,
       "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
+        "origin": "native DOM hand-authored SVG bars",
         "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+          "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+          "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+          "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
           "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
           "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
           "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
           "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+          "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
           "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-        }
-      }
-    },
-    {
-      "file": "sorted-search-c-light-1920x1280.png",
-      "width": 1920,
-      "height": 1280,
-      "bytes": 76739,
-      "sha256": "676dbd6bdb0dc5562d1185196f30ef2f1c8d99f86ced0bc9d4c0013fc2ae7e13",
-      "slot": "search",
-      "variant": "c",
-      "theme": "light",
-      "alt": "The original dark-tile Sorted app icon beside the word Sorted, with quiet cropped stack shapes at the edges.",
-      "safe": {
-        "x": 418.0,
-        "y": 382.5,
-        "width": 1084.0,
-        "height": 515.0
-      },
-      "keyBoxes": [
-        {
-          "name": "brand-mark",
-          "x": 438.0,
-          "y": 420.0,
-          "width": 440.0,
-          "height": 440.0
-        },
-        {
-          "name": "brand-name",
-          "x": 928.0,
-          "y": 532.75,
-          "width": 559.4609375,
-          "height": 214.5
-        }
-      ],
-      "legibility": {
-        "keys": {
-          "brand-name": {
-            "text": "Sorted",
-            "fontSize": 195.0,
-            "fontFamily": "Figtree, \"Figtree Fallback\", Figtree, sans-serif",
-            "color": "rgb(15, 23, 42)",
-            "background": "rgb(240, 242, 247)",
-            "contrast": 15.938900783570807,
-            "ink": {
-              "x": 928.0,
-              "y": 522.75,
-              "width": 559.46,
-              "height": 234.5
-            }
-          },
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 440.0,
-              "height": 440.0
-            }
-          }
-        },
-        "safeAreaOccupiedByKeyBoxes": 0.561753253132501
-      },
-      "origin": "local Chrome native icon-led artboard capture",
-      "status": "creative-review-only",
-      "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
-      "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-        "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-        "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-        "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-        "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-        "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-      },
-      "brandTile": {
-        "official": "frontend/public/brand/sorted-logo-tile.svg",
-        "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
-      },
-      "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
-        "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-          "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-          "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-          "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-          "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-          "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-        }
-      },
-      "size": [
-        1920,
-        1280
-      ],
-      "derivativeOf": "sorted-search-c-light-3840x2560.png"
-    },
-    {
-      "file": "sorted-search-c-light-3840x2560.png",
-      "width": 3840,
-      "height": 2560,
-      "bytes": 129657,
-      "sha256": "704561d458990974424c41fc03815676d2c75100a5427a68fc65fab625a6f916",
-      "slot": "search",
-      "variant": "c",
-      "theme": "light",
-      "size": [
-        3840,
-        2560
-      ],
-      "alt": "The original dark-tile Sorted app icon beside the word Sorted, with quiet cropped stack shapes at the edges.",
-      "safe": {
-        "x": 836,
-        "y": 765,
-        "width": 2168,
-        "height": 1030
-      },
-      "keyBoxes": [
-        {
-          "name": "brand-mark",
-          "x": 876,
-          "y": 840,
-          "width": 880,
-          "height": 880
-        },
-        {
-          "name": "brand-name",
-          "x": 1856,
-          "y": 1065.5,
-          "width": 1118.921875,
-          "height": 429
-        }
-      ],
-      "legibility": {
-        "keys": {
-          "brand-name": {
-            "text": "Sorted",
-            "fontSize": 390,
-            "fontFamily": "Figtree, \"Figtree Fallback\", Figtree, sans-serif",
-            "color": "rgb(15, 23, 42)",
-            "background": "rgb(240, 242, 247)",
-            "contrast": 15.938900783570807,
-            "ink": {
-              "x": 1856,
-              "y": 1045.5,
-              "width": 1118.92,
-              "height": 469
-            }
-          },
-          "brand-mark": {
-            "nativeBrand": {
-              "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-              "naturalWidth": 1024,
-              "naturalHeight": 1024,
-              "width": 880,
-              "height": 880
-            }
-          }
-        },
-        "safeAreaOccupiedByKeyBoxes": 0.561753253132501
-      },
-      "origin": "local Chrome native icon-led artboard capture",
-      "status": "creative-review-only",
-      "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
-      "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-        "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-        "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-        "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-        "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-        "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-        "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-        "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-        "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-        "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
-      },
-      "brandTile": {
-        "official": "frontend/public/brand/sorted-logo-tile.svg",
-        "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-        "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "dimensions": [
-          1024,
-          1024
-        ],
-        "byteIdentical": true
-      },
-      "provenance": {
-        "origin": "native DOM official byte-identical SVG tile capture",
-        "sources": {
-          "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-          "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-          "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-          "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
-          "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
-          "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
-          "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
-          "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-          "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
-          "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-          "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-          "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-          "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+          "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+          "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+          "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
         }
       }
     }
@@ -1815,27 +966,18 @@
   "packs": [
     {
       "file": "sorted-app-store-creative-options.zip",
-      "sha256": "ffbeac1b93f82aa433eb6e6076c690f1b09e2351eceb0cfb990c4da564ae0ff3",
-      "bytes": 1791560,
+      "sha256": "cb932f7624dcf5484895d13be02f4856d14faf2309c3510f5930bded528a528f",
+      "bytes": 236326,
       "members": [
-        "sorted-header-a-dark-3840x1646.png",
-        "sorted-header-a-light-3840x1646.png",
-        "sorted-header-b-dark-3840x1646.png",
-        "sorted-header-b-light-3840x1646.png",
-        "sorted-header-c-dark-3840x1646.png",
-        "sorted-header-c-light-3840x1646.png",
-        "sorted-search-a-dark-1920x1280.png",
-        "sorted-search-a-dark-3840x2560.png",
-        "sorted-search-a-light-1920x1280.png",
-        "sorted-search-a-light-3840x2560.png",
-        "sorted-search-b-dark-1920x1280.png",
-        "sorted-search-b-dark-3840x2560.png",
-        "sorted-search-b-light-1920x1280.png",
-        "sorted-search-b-light-3840x2560.png",
-        "sorted-search-c-dark-1920x1280.png",
-        "sorted-search-c-dark-3840x2560.png",
-        "sorted-search-c-light-1920x1280.png",
-        "sorted-search-c-light-3840x2560.png"
+        "sorted-header-a-3840x1646.png",
+        "sorted-header-b-3840x1646.png",
+        "sorted-header-c-3840x1646.png",
+        "sorted-search-a-1920x1280.png",
+        "sorted-search-a-3840x2560.png",
+        "sorted-search-b-1920x1280.png",
+        "sorted-search-b-3840x2560.png",
+        "sorted-search-c-1920x1280.png",
+        "sorted-search-c-3840x2560.png"
       ]
     }
   ],
@@ -1868,32 +1010,61 @@
         "height": 1030
       }
     },
+    "backgrounds": {
+      "a": "#1e293b",
+      "b": "#334155",
+      "c": "#3c4664"
+    },
+    "bars": {
+      "top": {
+        "key": "top-bar",
+        "x": "80",
+        "y": "70",
+        "width": "960",
+        "height": "135",
+        "rx": "32",
+        "transform": "rotate(6.86 560 137.5)",
+        "fill": "#cbd5e1"
+      },
+      "middle": {
+        "key": "middle-bar",
+        "x": "460",
+        "y": "250",
+        "width": "1100",
+        "height": "135",
+        "rx": "32",
+        "transform": "rotate(-6.84 1010 317.5)",
+        "fill": "#94a3b8"
+      },
+      "accent": {
+        "key": "accent-bar",
+        "x": "220",
+        "y": "506",
+        "width": "1190",
+        "height": "135",
+        "rx": "33",
+        "fill": "#7c3aed"
+      }
+    },
     "sourceHashes": {
-      "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
-      "frontend/app/design/app-store-creative/CreativeReview.tsx": "39f4501f3eef023e0945a1f9ea8f83bf0eb41b18e8401dd69a7aa0c59b7891c8",
-      "frontend/app/design/app-store-creative/catalog.ts": "eabe4406072c09b5e6e05138b5f6022d072588ebc41bfc0d5830d2169b40431b",
-      "frontend/app/design/app-store-creative/creative.module.css": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+      "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "377803503d3fe97aac61b34fd16811ba26c3aea735697f4540817cbc54b25c80",
+      "frontend/app/design/app-store-creative/CreativeReview.tsx": "8250f25bc5d677dd8fee04aea465144ef33059dc9dc2b185d5f9539235597185",
+      "frontend/app/design/app-store-creative/catalog.ts": "2328196329cf55827a6d8822db33f2023572fdb3830aac3956f2e726f07087f5",
+      "frontend/app/design/app-store-creative/creative.module.css": "89df4537c278f69c2b0217bf03edec3267fe43e8ab465854beb3cd5f12c25492",
       "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
       "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
       "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
       "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-      "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-      "marketing/c41-app-store/export_assets.py": "ffdf5b5a8cceaf7dca6b0a758d46a0f1b867928bb53dc9a75405056f997d2dff",
+      "marketing/c41-app-store/export_assets.py": "87164afde01e0dc8e83a593ec234c4ed2f629c195905f84c0e8ef4a19d23f067",
       "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-      "marketing/c41-app-store/validate_assets.py": "d3beb657cb7ba469469fdbf366905471157306ef46782653d0083396d3e2521e",
-      "marketing/c41-app-store/verify_gallery.py": "dceaf847b236c327500401917a6d3825a1ce904df5eb5fd6263d86dacc4868cb",
-      "marketing/c41-app-store/verify_production.py": "602d9ba239191429527839afff5a4ede287679eafdaf7f12c97a99cd97ce5c45"
+      "marketing/c41-app-store/validate_assets.py": "b0f6e485d30d622307216e61745b9ab6ddb8bd39ee40ee7dbb9a1f7fea0c6dd1",
+      "marketing/c41-app-store/verify_gallery.py": "d472978ca8eb5c8854fe4093070a12b2a33da4dc866b8f1e3c0dacb16e117ced",
+      "marketing/c41-app-store/verify_production.py": "dbe0eeeedc60d5db744a3ae1cf4c2a1bd300f29bc670d6ffb73427649e5c5617"
     },
-    "officialBrandTile": {
+    "brandReference": {
       "official": "frontend/public/brand/sorted-logo-tile.svg",
       "officialSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-      "copied": "frontend/public/design-media/c41-app-store/brand-icon.svg",
-      "copiedSha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-      "dimensions": [
-        1024,
-        1024
-      ],
-      "byteIdentical": true
+      "purpose": "inspiration and context icon only; C41 artwork is hand-authored vector geometry"
     }
   }
 }
