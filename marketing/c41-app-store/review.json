@@ -1,24 +1,45 @@
 {
   "item": "C41",
-  "revision": "single-background-band",
+  "revision": "restore-colours-only",
   "date": "2026-12-03",
-  "status": "Current artifact review and isolated production checks passed. Mandatory repository finish is recorded separately on the C41 board.",
-  "brief": "One background colour must serve white and black App Store pages; compare three colours on both contexts. Drop placeholder boxes and repeated app icon; keep large angled logo bars and one violet accent. Wording optional, omitted here.",
+  "status": "Current original-layout fidelity, artifact and production checks passed. Mandatory repository finish is recorded separately on the C41 board.",
+  "latestUserFeedback": "The previous design was much better; the request was mainly colour tweaks.",
+  "brief": "Restore the full earlier Fall into place composition and vary only the palette. The latest direct user correction supersedes the older interpreted removal instruction.",
   "skills": [
     "impeccable",
     "web-design-guidelines"
   ],
   "context": "Product/design context and craft floor read directly. Impeccable launcher/detector unavailable earlier in this session; no automated detector pass claimed.",
-  "colours": {
-    "a": "Deep navy #1e293b",
-    "b": "Slate #334155",
-    "c": "Blue slate #3c4664"
+  "reference": {
+    "commit": "84635cae431733535685ec1a59b557f717764efa",
+    "variant": "a",
+    "name": "Fall into place",
+    "frozenElements": "All10 surrounding rectangles/outlines and transforms, full-canvas crop, original app-icon bytes, icon positions and sizes."
   },
-  "boundary": "One universal PNG per slot/colour, with identical native pixels in both review modes. Exactly three authored SVG bars; no image, word, icon tile or auxiliary box inside the export. Original app icon occurs only below the artwork in context previews. Shape geometry is inspired by the logo, not claimed byte-identical.",
+  "paletteChanges": {
+    "a": {
+      "background": "#1e293b",
+      "field": "#28374c",
+      "deep": "#374a60",
+      "line": "#425366"
+    },
+    "b": {
+      "background": "#334155",
+      "field": "#3d4f66",
+      "deep": "#4c627a",
+      "line": "#576b80"
+    },
+    "c": {
+      "background": "#3c4664",
+      "field": "#465475",
+      "deep": "#556789",
+      "line": "#60708f"
+    }
+  },
   "visualReview": {
     "status": "root pass",
-    "scope": "All six native safe crops, all six complete masters at exactly390px, plus six current gallery captures spanning320/390/1440px, both review-page themes and both placements; every candidate shown on actualwhite/black context backgrounds.",
-    "gallery": "24 full/safe cases,168 measured heading/identity bands and11 exactdownloads passed.",
+    "scope": "Original-versus-colours comparison; all6 current native safe crops and390px full masters;6 completegallery captures at320/390/1440, both review themes and placements.",
+    "layoutProof": "Both original dark masters matched restored references pixel-for-pixel:0 differingpixels for Header and Search.",
     "dividerGaps": {
       "headingPhone320and390": [
         20,
@@ -38,13 +59,14 @@
       "childMargins": 0,
       "bothThemes": true
     },
-    "limitations": "Browser emulated viewports and background comparisons, not a physical phone or App Store Connect Preview."
+    "limitations": "Browser emulated viewports and page-background comparisons, not a physical phone or App Store Connect Preview."
   },
   "checks": {
-    "exports": "passed:9 opaqueRGB PNGs, ZIP, exactbackgrounds, safe bar geometry, current source hashes, modeindependence and no obsoletePNGs",
-    "productionBuild": "passed:optimizedstandalone Next build, TypeScript,103routes",
-    "productionBrowser": "passed:6 native masters in2modes=12 pixelmatches, bothsaved themes restoredunchanged",
-    "browser": "passed:24cases,11downloads,6pairedcontextimagesperpagewithidenticalURLs",
+    "exports": "passed:9 opaqueRGB assets, frozen geometry, original icon bytes and boxes, current hashes, exact ZIP bytes and derivative scaling",
+    "layoutProof": "passed:2 old golden-master pixel matches, pinned source/CSS and image hashes",
+    "productionBuild": "passed:optimizedstandalone Next build and TypeScript",
+    "productionBrowser": "passed:6 native masters in2modes=12 pixelmatches, both saved themes restoredunchanged",
+    "browser": "passed:24 full/safe cases,11 exactdownloads and168 measured heading/identity bands. Reconfirmation completed successfully using the unchanged captures.",
     "scopedESLint": "passed",
     "designIndexAndStale": "passed:65previews",
     "mandatoryFinish": "Run after the reviewedcommit by scripts/session.sh finish C41 --uat-review; result recorded on C41 board."
@@ -52,19 +74,19 @@
   "independentReview": {
     "disposition": "ship",
     "role": "Fresh ordinary implementation-model reviewer substituting for unavailable specialist role",
-    "scope": "Latest comments, previous generatedmasters, current source, all six native-safe crops and390px masters, six completegallery captures and current metrics/provenance packet.",
+    "scope": "Latest direct user correction, pinned old composition, original/restored proof pairs, current source, all native crops and390px masters, six gallery viewports and measured evidence.",
     "materialFindings": [],
-    "recommendedBackground": "B, Slate #334155",
-    "rationale": "B is distinct from black while preserving neutral C22 slate; A is more recessive, C has a more purple-adjacent cast.",
-    "fidelity": "Three enlarged authored bars meet the simplified falling-stacks brief. The native image contains no icon tile, wording or placeholder boxes; the real icon remains below the band in context only.",
-    "boundary": "Review covers current source and visual evidence. Repository finish remains root-owned and is recorded on the board after commit."
+    "fidelity": "No frozen-layout drift. Reference mode uses the same SVG and markup, changing only four palette variables. Both golden masters match with0 pixel differences; every normal candidate retains the same geometry, crop, spacing and original icon bytes.",
+    "paletteAssessment": "A is the closest and least disruptive refinement to the accepted dark original. B and C remain optional palette choices; C is cooler/bluer.",
+    "boundary": "Full current visual/source fidelity review; mandatory repository finish remains root-owned and is recorded on the board after commit."
   },
   "evidence": {
     "review": "marketing/c41-app-store/review.json",
+    "reference": "marketing/c41-app-store/layout-reference.json",
+    "pixelProof": "marketing/c41-app-store/layout-proof.json",
     "galleryMetrics": "marketing/c41-app-store/browser-review.json",
     "production": "marketing/c41-app-store/production-review.json",
-    "privateScreenshots": ".impeccable/review/c41",
-    "latestBrief": ".impeccable/review/c41/brief.json"
+    "privateScreenshots": ".impeccable/review/c41"
   },
-  "newUserImages": "None supplied this turn. Previous-header references are prior generatedmasters, not fresh user screenshots."
+  "newUserImages": "None supplied this turn; baseline references are historical generated masters."
 }

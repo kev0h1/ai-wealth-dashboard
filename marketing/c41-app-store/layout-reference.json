@@ -1,0 +1,163 @@
+{
+  "commit": "84635cae431733535685ec1a59b557f717764efa",
+  "variant": "a",
+  "name": "Fall into place",
+  "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
+  "sourceSha256": "a5c592621e53c63c72ea29604d037bbed1e71483881b28abc06fb87a322d0fd6",
+  "cssSource": "frontend/app/design/app-store-creative/creative.module.css",
+  "cssSha256": "81b2e6019363dd6ec912b67f227848bb2fb659f3b7bb521f3566db485cdac704",
+  "field": {
+    "viewBox": "0 0 3840 1646",
+    "preserveAspectRatio": "xMidYMid slice",
+    "groups": [
+      {
+        "attributes": {
+          "fill": "var(--field)"
+        },
+        "rectangles": [
+          {
+            "x": "-450",
+            "y": "-220",
+            "width": "1550",
+            "height": "310",
+            "rx": "76",
+            "transform": "rotate(28 325 -65)"
+          },
+          {
+            "x": "-340",
+            "y": "550",
+            "width": "1320",
+            "height": "270",
+            "rx": "65",
+            "transform": "rotate(-22 320 685)"
+          },
+          {
+            "x": "110",
+            "y": "1320",
+            "width": "1570",
+            "height": "300",
+            "rx": "72",
+            "transform": "rotate(12 895 1470)"
+          },
+          {
+            "x": "2800",
+            "y": "370",
+            "width": "1410",
+            "height": "245",
+            "rx": "60"
+          },
+          {
+            "x": "2850",
+            "y": "1000",
+            "width": "1410",
+            "height": "245",
+            "rx": "60"
+          }
+        ]
+      },
+      {
+        "attributes": {
+          "fill": "var(--field-deep)"
+        },
+        "rectangles": [
+          {
+            "x": "640",
+            "y": "275",
+            "width": "670",
+            "height": "150",
+            "rx": "36",
+            "transform": "rotate(19 975 350)"
+          },
+          {
+            "x": "860",
+            "y": "690",
+            "width": "710",
+            "height": "155",
+            "rx": "37",
+            "transform": "rotate(-13 1215 767)"
+          },
+          {
+            "x": "1190",
+            "y": "1070",
+            "width": "620",
+            "height": "145",
+            "rx": "35",
+            "transform": "rotate(5 1500 1142)"
+          }
+        ]
+      },
+      {
+        "attributes": {
+          "fill": "none",
+          "stroke": "var(--field-line)",
+          "stroke-width": "3"
+        },
+        "rectangles": [
+          {
+            "x": "-420",
+            "y": "1080",
+            "width": "1180",
+            "height": "250",
+            "rx": "60",
+            "transform": "rotate(-30 170 1205)"
+          },
+          {
+            "x": "2800",
+            "y": "685",
+            "width": "1300",
+            "height": "245",
+            "rx": "60"
+          }
+        ]
+      }
+    ]
+  },
+  "icon": {
+    "official": "frontend/public/brand/sorted-logo-tile.svg",
+    "copy": "frontend/public/design-media/c41-app-store/brand-icon.svg",
+    "sha256": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
+    "naturalSize": [
+      1024,
+      1024
+    ],
+    "boxes": {
+      "header": {
+        "x": 2103,
+        "y": 523.5,
+        "width": 600,
+        "height": 600
+      },
+      "search": {
+        "x": 2044,
+        "y": 830,
+        "width": 900,
+        "height": 900
+      }
+    }
+  },
+  "originalPalette": {
+    "background": "#0f172a",
+    "field": "#19253b",
+    "deep": "#28384f",
+    "line": "#334155"
+  },
+  "goldens": {
+    "header": {
+      "path": "frontend/public/design-media/c41-app-store/sorted-header-a-dark-3840x1646.png",
+      "sha256": "43237d0c15bfbf9cc7672bf13a2daa198311aaf4319bd0c6bd4f5cac80152bdf",
+      "backgroundProbe": [
+        1920,
+        0
+      ]
+    },
+    "search": {
+      "path": "frontend/public/design-media/c41-app-store/sorted-search-a-dark-3840x2560.png",
+      "sha256": "fd7dbf072dd6d286993cc15cfb6d5b297e91b796f3d413b2c377dbc6516f73a3",
+      "backgroundProbe": [
+        1920,
+        0
+      ]
+    }
+  },
+  "boundary": "Every rectangle, transform, outline, icon byte, position and size is frozen. Only the palette may vary."
+}

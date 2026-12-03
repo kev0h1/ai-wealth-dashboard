@@ -1,150 +1,108 @@
-"""Export C41's theme-independent header-band App Store artboards locally."""
-import argparse
-import hashlib
-import io
-import json
-import zipfile
+"""Export C41 restored original-composition artwork and prove its frozen baseline."""
+import argparse, hashlib, io, json, subprocess, zipfile
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlencode, urlparse
-
 from PIL import Image, ImageChops, PngImagePlugin
 from playwright.sync_api import sync_playwright
 
-ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "frontend/public/design-media/c41-app-store"
-BASE_SOURCES = (
-    "frontend/app/layout.tsx", "frontend/app/globals.css", "frontend/app/design/app-store-creative/CreativeCanvas.tsx",
-    "frontend/app/design/app-store-creative/CreativeReview.tsx", "frontend/app/design/app-store-creative/catalog.ts",
-    "frontend/app/design/app-store-creative/creative.module.css", "frontend/app/design/app-store-creative/page.tsx",
-    "frontend/public/brand/sorted-logo-tile.svg", "marketing/c41-app-store/specs.json",
-    "marketing/c41-app-store/export_assets.py", "marketing/c41-app-store/validate_assets.py",
-    "marketing/c41-app-store/verify_gallery.py", "marketing/c41-app-store/verify_production.py",
-)
+ROOT = Path(__file__).resolve().parents[2]; OUT = ROOT / "frontend/public/design-media/c41-app-store"; REVIEW = ROOT / ".impeccable/review/c41"
+BASE_SOURCES = ("frontend/app/layout.tsx", "frontend/app/globals.css", "frontend/app/design/app-store-creative/CreativeCanvas.tsx", "frontend/app/design/app-store-creative/CreativeReview.tsx", "frontend/app/design/app-store-creative/catalog.ts", "frontend/app/design/app-store-creative/creative.module.css", "frontend/app/design/app-store-creative/page.tsx", "frontend/public/brand/sorted-logo-tile.svg", "frontend/public/design-media/c41-app-store/brand-icon.svg", "marketing/c41-app-store/layout-reference.json", "marketing/c41-app-store/specs.json", "marketing/c41-app-store/export_assets.py", "marketing/c41-app-store/validate_assets.py", "marketing/c41-app-store/verify_gallery.py", "marketing/c41-app-store/verify_production.py")
 SHELL = {"/api/cashflow/at-risk-count": {"count": 0}, "/api/categories": [], "/api/preferences": {"hide_net_worth": False, "preferencesReady": True}}
-SLOTS = {"header": (3840, 1646), "search": (3840, 2560)}
-SAFE = {"header": {"x": 1097, "y": 493, "width": 1646, "height": 661}, "search": {"x": 836, "y": 765, "width": 2168, "height": 1030}}
+SLOTS = {"header": (3840, 1646), "search": (3840, 2560)}; SAFE = {"header": {"x": 1097, "y": 493, "width": 1646, "height": 661}, "search": {"x": 836, "y": 765, "width": 2168, "height": 1030}}
 THEMES, VARIANTS = ("light", "dark"), ("a", "b", "c")
-BACKGROUNDS = {"a": "#1e293b", "b": "#334155", "c": "#3c4664"}
-BARS = {
-    "top": {"key": "top-bar", "x": "80", "y": "70", "width": "960", "height": "135", "rx": "32", "transform": "rotate(6.86 560 137.5)", "fill": "#cbd5e1"},
-    "middle": {"key": "middle-bar", "x": "460", "y": "250", "width": "1100", "height": "135", "rx": "32", "transform": "rotate(-6.84 1010 317.5)", "fill": "#94a3b8"},
-    "accent": {"key": "accent-bar", "x": "220", "y": "506", "width": "1190", "height": "135", "rx": "33", "fill": "#7c3aed"},
-}
-OFFICIAL_TILE = ROOT / "frontend/public/brand/sorted-logo-tile.svg"
-
+BACKGROUNDS = {"a": "#1e293b", "b": "#334155", "c": "#3c4664"}; PALETTES = {"a": {"field": "#28374c", "deep": "#374a60", "line": "#425366"}, "b": {"field": "#3d4f66", "deep": "#4c627a", "line": "#576b80"}, "c": {"field": "#465475", "deep": "#556789", "line": "#60708f"}}
+REFERENCE = json.loads((ROOT / "marketing/c41-app-store/layout-reference.json").read_text())
 
 def digest(path): return hashlib.sha256(path.read_bytes()).hexdigest()
-
-
-def brand_reference():
-    assert OFFICIAL_TILE.is_file(), "Missing official Sorted tile reference"
-    return {"official": OFFICIAL_TILE.relative_to(ROOT).as_posix(), "officialSha256": digest(OFFICIAL_TILE), "purpose": "inspiration and context icon only; C41 artwork is hand-authored vector geometry"}
-
-
 def source_paths():
-    paths = [ROOT / item for item in BASE_SOURCES]; assert all(path.is_file() for path in paths), "Missing C41 capture source"
-    return sorted({path.relative_to(ROOT).as_posix() for path in paths})
-
-
+    paths = [ROOT / item for item in BASE_SOURCES]; assert all(p.is_file() for p in paths), "Missing C41 capture source"
+    return sorted(p.relative_to(ROOT).as_posix() for p in paths)
+def official_provenance():
+    icon = REFERENCE["icon"]; official, copied = ROOT / icon["official"], ROOT / icon["copy"]
+    assert official.read_bytes() == copied.read_bytes() and digest(official) == icon["sha256"], "Original icon bytes changed"
+    return {"reference": "marketing/c41-app-store/layout-reference.json", "official": icon["official"], "copy": icon["copy"], "sha256": icon["sha256"], "purpose": "frozen original icon and layout provenance"}
 def png_record(raw, path, metadata):
-    info = PngImagePlugin.PngInfo(); info.add_text("Source", json.dumps(metadata, sort_keys=True, separators=(",", ":")))
-    info.add_text("impeccable:prompt", "Origin: local Chrome capture of native C41 theme-independent hand-authored vector header-band artwork. No generated imagery, raster UI intermediate, customer data, financial fixture, proof route, or live data.")
+    info = PngImagePlugin.PngInfo(); info.add_text("Source", json.dumps(metadata, sort_keys=True, separators=(",", ":"))); info.add_text("impeccable:prompt", "Origin: local Chrome capture of restored original C41 composition. Only candidate palette values vary from the frozen baseline.")
     image = Image.open(io.BytesIO(raw)).convert("RGB"); image.save(path, pnginfo=info, optimize=True)
     return {"file": path.name, "width": image.width, "height": image.height, "bytes": path.stat().st_size, "sha256": digest(path), **metadata}
+def contained(box, safe): return box["x"] >= safe["x"] and box["y"] >= safe["y"] and box["x"] + box["width"] <= safe["x"] + safe["width"] and box["y"] + box["height"] <= safe["y"] + safe["height"]
 
+def assert_artboard(page, artboard, slot, variant=None, reference=False):
+    art = artboard.bounding_box(); assert art; variant = variant or artboard.get_attribute("data-variant")
+    expected_background = REFERENCE["originalPalette"]["background"] if reference else BACKGROUNDS[variant]
+    assert artboard.evaluate("e => e.tagName === 'ARTICLE'") and artboard.get_attribute("data-slot") == slot and artboard.get_attribute("data-variant") == variant and artboard.get_attribute("data-c41-background") == expected_background
+    assert (artboard.get_attribute("data-c41-reference") == "true") == reference, "Reference marker disagrees with export mode"
+    assert bool(artboard.get_attribute("aria-label")) and bool(artboard.get_attribute("data-c41-alt")) and " ".join(artboard.inner_text().split()) == ""
+    assert artboard.locator("img").count() == 1 and artboard.locator("img[data-c41-brand-image]").count() == 1 and artboard.locator("text,foreignObject").count() == 0
+    svg = artboard.locator("svg[data-c41-composition]"); assert svg.count() == 1 and artboard.locator("svg").count() == 1
+    field = REFERENCE["field"]; assert svg.get_attribute("viewBox") == field["viewBox"] and svg.get_attribute("preserveAspectRatio") == field["preserveAspectRatio"]
+    svg_box = svg.bounding_box(); assert svg_box and round(svg_box["width"]) == round(art["width"]) and round(svg_box["height"]) == round(art["height"]), "Composition must cover the original full canvas"
+    groups = svg.locator(":scope > g"); assert groups.count() == len(field["groups"]) and svg.locator("rect").count() == 10
+    palette = REFERENCE["originalPalette"] if reference else {"background": BACKGROUNDS[variant], **PALETTES[variant]}
+    for index, frozen in enumerate(field["groups"]):
+        group = groups.nth(index); actual = group.evaluate("e => Object.fromEntries([...e.attributes].map(a => [a.name, a.value]))")
+        assert {k: v for k, v in actual.items() if not k.startswith("data-")} == frozen["attributes"]
+        computed = group.evaluate("e => ({fill:getComputedStyle(e).fill, stroke:getComputedStyle(e).stroke})")
+        colour_name = ("field", "deep", "line")[index]
+        expected_colour = palette[colour_name]
+        expected_rgb = f"rgb({int(expected_colour[1:3], 16)}, {int(expected_colour[3:5], 16)}, {int(expected_colour[5:7], 16)})"
+        assert (computed["stroke"] if index == 2 else computed["fill"]) == expected_rgb, (index, computed, expected_rgb)
+        rects = group.locator(":scope > rect"); assert rects.count() == len(frozen["rectangles"])
+        for rect_index, attrs in enumerate(frozen["rectangles"]):
+            actual = rects.nth(rect_index).evaluate("e => Object.fromEntries([...e.attributes].filter(a => !a.name.startsWith('data-')).map(a => [a.name, a.value]))")
+            assert actual == attrs, (index, rect_index, actual)
+    brand = artboard.locator('[data-c41-key="brand-mark"] [data-c41-brand-image]'); assert brand.count() == 1
+    icon = brand.evaluate("i => { const r = i.getBoundingClientRect(); return {src:i.currentSrc,naturalWidth:i.naturalWidth,naturalHeight:i.naturalHeight,box:{x:r.x,y:r.y,width:r.width,height:r.height}}; }")
+    assert urlparse(icon["src"]).path == "/design-media/c41-app-store/brand-icon.svg" and [icon["naturalWidth"], icon["naturalHeight"]] == REFERENCE["icon"]["naturalSize"]
+    expected = REFERENCE["icon"]["boxes"][slot]; relative = {k: round(icon["box"][k] - art[k], 2) if k in {"x", "y"} else round(icon["box"][k], 2) for k in ("x", "y", "width", "height")}
+    assert relative == expected and contained(relative, SAFE[slot]), (relative, expected)
+    background = artboard.evaluate("e => getComputedStyle(e).backgroundColor")
+    channels = [int(expected_background[index:index + 2], 16) for index in (1, 3, 5)]
+    assert background == f"rgb({channels[0]}, {channels[1]}, {channels[2]})", "Rendered background differs from the selected palette"
+    return [{"name": "brand-mark", **relative}], {"icon": icon, "computedBackground": background, "safeAreaOccupiedByKeyBoxes": relative["width"] * relative["height"] / (SAFE[slot]["width"] * SAFE[slot]["height"])}
 
-def shape_metrics(node, artboard):
-    background = artboard.evaluate("element => getComputedStyle(element).backgroundColor")
-    return node.evaluate("""(element, background) => {
-      const rgb = value => value.match(/\\d+(?:\\.\\d+)?/g).slice(0, 3).map(Number);
-      const lum = value => rgb(value).map(channel => channel / 255).map(channel => channel <= .04045 ? channel / 12.92 : ((channel + .055) / 1.055) ** 2.4).reduce((total, channel, index) => total + channel * [.2126, .7152, .0722][index], 0);
-      const fill = getComputedStyle(element).fill, a = lum(fill), b = lum(background);
-      return {fill, background, contrast: (Math.max(a, b) + .05) / (Math.min(a, b) + .05)};
-    }""", background)
-
-
-def assert_artboard(page, artboard, slot, variant=None):
-    art = artboard.bounding_box(); assert art, "missing artboard box"
-    variant = variant or artboard.get_attribute("data-variant"); assert slot in SLOTS and variant in VARIANTS, (slot, variant)
-    assert artboard.evaluate("element => element.tagName === 'ARTICLE'")
-    assert artboard.get_attribute("data-slot") == slot and artboard.get_attribute("data-variant") == variant and artboard.get_attribute("data-c41-background") == BACKGROUNDS[variant]
-    colour = BACKGROUNDS[variant]
-    expected_rgb = f"rgb({int(colour[1:3], 16)}, {int(colour[3:5], 16)}, {int(colour[5:7], 16)})"
-    assert artboard.evaluate("element => getComputedStyle(element).backgroundColor") == expected_rgb, "Rendered background differs from the candidate colour"
-    assert (artboard.get_attribute("aria-label") or "").strip() and (artboard.get_attribute("data-c41-alt") or "").strip(), "C41 artboard requires meaningful alternative text"
-    assert artboard.locator("img, text, foreignObject").count() == 0 and " ".join(artboard.inner_text().split()) == "", "Native artboard must be wordless and raster-free"
-    composition = artboard.locator("svg[data-c41-composition]"); assert composition.count() == 1, "C41 requires one composition SVG"
-    assert artboard.locator("svg").count() == 1 and artboard.locator("rect").count() == 3, "Unexpected additional artwork"
-    assert composition.get_attribute("viewBox") == "0 0 1646 661" and composition.get_attribute("preserveAspectRatio") == "xMidYMid meet"
-    assert composition.locator("rect").count() == 3 and composition.locator("path, circle, ellipse, line, polygon, polyline, image, text, use").count() == 0, "C41 composition contains unexpected graphics"
-    safe = SAFE[slot]; svg = composition.bounding_box(); assert svg
-    svg_relative = {"x": svg["x"] - art["x"], "y": svg["y"] - art["y"], "width": svg["width"], "height": svg["height"]}
-    assert svg_relative["x"] >= safe["x"] and svg_relative["y"] >= safe["y"] and svg_relative["x"] + svg_relative["width"] <= safe["x"] + safe["width"] and svg_relative["y"] + svg_relative["height"] <= safe["y"] + safe["height"], (slot, svg_relative, safe)
-    boxes, metrics = [], {}
-    for name, expected in BARS.items():
-        node = composition.locator(f'rect[data-c41-key="{expected["key"]}"][data-c41-bar="{name}"]'); assert node.count() == 1, f"Missing {name} bar"
-        for attribute, value in expected.items():
-            if attribute != "key": assert node.get_attribute(attribute) == value, (name, attribute, node.get_attribute(attribute))
-        box = node.bounding_box(); assert box
-        relative = {"name": expected["key"], "x": box["x"] - art["x"], "y": box["y"] - art["y"], "width": box["width"], "height": box["height"]}
-        assert relative["x"] >= safe["x"] and relative["y"] >= safe["y"] and relative["x"] + relative["width"] <= safe["x"] + safe["width"] and relative["y"] + relative["height"] <= safe["y"] + safe["height"], (slot, name, relative, safe)
-        boxes.append(relative); metrics[name] = shape_metrics(node, artboard)
-    assert len({metric["fill"] for metric in metrics.values()}) == 3 and metrics["accent"]["fill"] == "rgb(124, 58, 237)", metrics
-    return boxes, {"bars": metrics, "safeAreaOccupiedByKeyBoxes": sum(item["width"] * item["height"] for item in boxes) / (safe["width"] * safe["height"])}
-
-
+def frozen_bytes(path): return subprocess.run(["git", "show", f"{REFERENCE['commit']}:{path}"], cwd=ROOT, check=True, stdout=subprocess.PIPE).stdout
 def add_member(archive, name, payload):
     entry = zipfile.ZipInfo(name, date_time=(2026, 12, 3, 0, 0, 0)); entry.compress_type = zipfile.ZIP_DEFLATED; archive.writestr(entry, payload)
 
-
 def main():
-    parser = argparse.ArgumentParser(); parser.add_argument("--base", default="http://127.0.0.1:3151"); args = parser.parse_args(); parsed = urlparse(args.base)
-    assert parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1"}, "Local preview only"
-    OUT.mkdir(parents=True, exist_ok=True); source_hashes = {path: digest(ROOT / path) for path in source_paths()}; reference = brand_reference(); errors, assets = [], []
+    parser = argparse.ArgumentParser(); parser.add_argument("--base", default="http://127.0.0.1:3151"); args = parser.parse_args(); parsed = urlparse(args.base); assert parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1"}
+    assert hashlib.sha256(frozen_bytes(REFERENCE["source"])).hexdigest() == REFERENCE["sourceSha256"] and hashlib.sha256(frozen_bytes(REFERENCE["cssSource"])).hexdigest() == REFERENCE["cssSha256"], "Pinned original source changed"
+    OUT.mkdir(parents=True, exist_ok=True); REVIEW.mkdir(parents=True, exist_ok=True); hashes = {p: digest(ROOT / p) for p in source_paths()}; provenance = official_provenance(); errors, assets, proof = [], [], {"reference": REFERENCE["commit"], "slots": {}}
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=["--no-sandbox"]); context = browser.new_context(device_scale_factor=1, reduced_motion="reduce")
-        def guard(route):
-            request, url = route.request, urlparse(route.request.url)
-            if url.netloc != parsed.netloc: errors.append(f"External request: {request.method} {request.url}"); route.abort()
-            elif url.path in SHELL and request.method == "GET": route.fulfill(status=200, content_type="application/json", body=json.dumps(SHELL[url.path]))
-            elif url.path.startswith("/api/"): errors.append(f"Unexpected API request: {request.method} {url.path}"); route.abort()
-            else: route.continue_()
-        context.route("**/*", guard); page = context.new_page(); page.set_default_navigation_timeout(180000)
-        page.on("pageerror", lambda error: errors.append(f"Page error: {error}")); page.on("response", lambda response: errors.append(f"HTTP {response.status}: {response.url}") if response.status >= 400 else None)
-        for slot, size in SLOTS.items():
-            for variant in VARIANTS:
-                captures = {}
-                for theme in THEMES:
-                    page.set_viewport_size({"width": size[0], "height": size[1]}); query = {"export": "1", "slot": slot, "variant": variant, "mode": theme}
-                    response = page.goto(f"{args.base}/design/app-store-creative?{urlencode(query)}", wait_until="domcontentloaded"); assert response and response.status == 200
-                    page.evaluate("document.fonts.ready"); page.locator('[data-c41-ready="true"]').wait_for(); page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))"); page.add_style_tag(content="nextjs-portal{display:none!important}")
-                    artboard = page.locator("[data-c41-artboard]"); box = artboard.bounding_box(); assert box and (round(box["width"]), round(box["height"])) == size, (slot, box)
-                    key_boxes, metrics = assert_artboard(page, artboard, slot, variant)
-                    captures[theme] = {"raw": artboard.screenshot(scale="css"), "keyBoxes": key_boxes, "metrics": metrics, "alt": artboard.get_attribute("data-c41-alt")}
-                light = Image.open(io.BytesIO(captures["light"]["raw"])).convert("RGB"); dark = Image.open(io.BytesIO(captures["dark"]["raw"])).convert("RGB")
-                assert ImageChops.difference(light, dark).getbbox() is None, f"Native pixels differ by review mode: {slot}/{variant}"
-                data = captures["light"]
-                metadata = {"slot": slot, "variant": variant, "background": BACKGROUNDS[variant], "size": list(size), "alt": data["alt"], "safe": SAFE[slot], "keyBoxes": data["keyBoxes"], "shapeMetrics": data["metrics"], "origin": "local Chrome native universal header-band artboard capture", "status": "creative-review-only", "source": "frontend/app/design/app-store-creative/CreativeCanvas.tsx", "sourceHashes": source_hashes, "brandReference": reference, "modeIndependent": True, "provenance": {"origin": "native DOM hand-authored SVG bars", "sources": source_hashes}}
-                assets.append(png_record(data["raw"], OUT / f"sorted-{slot}-{variant}-{size[0]}x{size[1]}.png", metadata))
-        browser.close()
-    assert not errors, "\n".join(errors); derivatives = []
-    for asset in assets:
-        if asset["slot"] != "search": continue
-        filename = f"sorted-search-{asset['variant']}-1920x1280.png"; image = Image.open(OUT / asset["file"]).convert("RGB").resize((1920, 1280), Image.Resampling.LANCZOS); raw = io.BytesIO(); image.save(raw, format="PNG")
-        metadata = {key: value for key, value in asset.items() if key not in {"file", "width", "height", "bytes", "sha256", "size"}}
-        metadata.update({
-            "size": [1920, 1280], "derivativeOf": asset["file"],
-            "safe": {key: value / 2 for key, value in asset["safe"].items()},
-            "keyBoxes": [{key: value if key == "name" else value / 2 for key, value in box.items()} for box in asset["keyBoxes"]],
-        })
-        derivatives.append(png_record(raw.getvalue(), OUT / filename, metadata))
-    assets.extend(derivatives); assets.sort(key=lambda record: record["file"]); pack = OUT / "sorted-app-store-creative-options.zip"
-    with zipfile.ZipFile(pack, "w", compression=zipfile.ZIP_DEFLATED) as archive:
-        for item in assets: add_member(archive, item["file"], (OUT / item["file"]).read_bytes())
-        add_member(archive, "alt-text-and-slots.json", (json.dumps([{key: item[key] for key in ("file", "slot", "variant", "alt")} for item in assets], indent=2) + "\n").encode())
-    manifest = {"item": "C41", "revision": "single-background-band", "specChecked": "2026-12-03", "captured": datetime.now().astimezone().date().isoformat(), "origin": "local universal header-band Chrome export", "assets": assets, "packs": [{"file": pack.name, "sha256": digest(pack), "bytes": pack.stat().st_size, "members": [item["file"] for item in assets]}], "specs": {"masters": SLOTS, "searchDerivative": [1920, 1280], "safe": SAFE, "backgrounds": BACKGROUNDS, "bars": BARS, "sourceHashes": source_hashes, "brandReference": reference}}
-    (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n"); print(f"C41: exported {len(assets)} opaque RGB universal header-band PNGs.")
-
-
+      browser = pw.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=["--no-sandbox"]); context = browser.new_context(device_scale_factor=1, reduced_motion="reduce")
+      def guard(route):
+        request, url = route.request, urlparse(route.request.url)
+        if url.netloc != parsed.netloc: errors.append(f"External request: {request.url}"); route.abort()
+        elif url.path in SHELL and request.method == "GET": route.fulfill(status=200, content_type="application/json", body=json.dumps(SHELL[url.path]))
+        elif url.path.startswith("/api/"): errors.append(f"Unexpected API: {request.url}"); route.abort()
+        else: route.continue_()
+      context.route("**/*", guard); page = context.new_page(); page.set_default_navigation_timeout(180000)
+      page.on("pageerror", lambda error: errors.append(f"Page error: {error}")); page.on("response", lambda response: errors.append(f"HTTP {response.status}: {response.url}") if response.status >= 400 else None)
+      def capture(slot, variant, mode, reference=False):
+        size = SLOTS[slot]; page.set_viewport_size({"width":size[0],"height":size[1]}); query={"export":"1","slot":slot,"variant":variant,"mode":mode}; query.update({"reference":"1"} if reference else {})
+        response=page.goto(f"{args.base}/design/app-store-creative?{urlencode(query)}", wait_until="domcontentloaded"); assert response and response.status == 200; page.locator('[data-c41-ready="true"]').wait_for(); page.evaluate("document.fonts.ready"); page.evaluate("Promise.all([...document.images].map(i => i.decode()))"); page.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        board=page.locator("[data-c41-artboard]"); boxes, metrics=assert_artboard(page,board,slot,variant,reference); return board.screenshot(scale="css"), boxes, metrics, board.get_attribute("data-c41-alt")
+      for slot in SLOTS:
+        raw, _, _, _ = capture(slot,"a","dark",True); golden=frozen_bytes(REFERENCE["goldens"][slot]["path"]); assert hashlib.sha256(golden).hexdigest() == REFERENCE["goldens"][slot]["sha256"]
+        frozen=Image.open(io.BytesIO(golden)).convert("RGB"); restored=Image.open(io.BytesIO(raw)).convert("RGB"); assert ImageChops.difference(frozen,restored).getbbox() is None, f"Frozen pixel mismatch: {slot}"
+        (REVIEW/f"original-{slot}.png").write_bytes(golden); (REVIEW/f"restored-{slot}.png").write_bytes(raw); proof["slots"][slot]={"goldenSha256":digest(REVIEW/f"original-{slot}.png"),"originalRgbSha256":hashlib.sha256(frozen.tobytes()).hexdigest(),"restoredRgbSha256":hashlib.sha256(restored.tobytes()).hexdigest(),"differencePixels":0}
+      for slot,size in SLOTS.items():
+       for variant in VARIANTS:
+        captures={}
+        for mode in THEMES: captures[mode]=capture(slot,variant,mode)
+        assert ImageChops.difference(Image.open(io.BytesIO(captures["light"][0])).convert("RGB"),Image.open(io.BytesIO(captures["dark"][0])).convert("RGB")).getbbox() is None
+        raw,boxes,metrics,alt=captures["light"]; meta={"slot":slot,"variant":variant,"background":BACKGROUNDS[variant],"palette":PALETTES[variant],"size":list(size),"alt":alt,"safe":SAFE[slot],"keyBoxes":boxes,"layoutMetrics":metrics,"sourceHashes":hashes,"frozenLayout":REFERENCE,"iconProvenance":provenance,"modeIndependent":True,"origin":"local Chrome restored original composition capture"}; assets.append(png_record(raw,OUT/f"sorted-{slot}-{variant}-{size[0]}x{size[1]}.png",meta))
+      browser.close()
+    assert not errors, errors; proof.update({"item":"C41","revision":"restore-colours-only","sourceHashes":hashes,"pinnedCommit":REFERENCE["commit"]}); (ROOT/"marketing/c41-app-store/layout-proof.json").write_text(json.dumps(proof,indent=2)+"\n")
+    for asset in list(assets):
+      if asset["slot"] == "search":
+       im=Image.open(OUT/asset["file"]).convert("RGB").resize((1920,1280),Image.Resampling.LANCZOS); raw=io.BytesIO(); im.save(raw,format="PNG"); meta={k:v for k,v in asset.items() if k not in {"file","width","height","bytes","sha256","size"}}; icon=dict(meta["layoutMetrics"]["icon"]); icon["box"]={k:(v/2 if k in {"x","y","width","height"} else v) for k,v in icon["box"].items()}; meta["layoutMetrics"]={**meta["layoutMetrics"],"icon":icon}; meta.update({"size":[1920,1280],"derivativeOf":asset["file"],"safe":{k:v/2 for k,v in asset["safe"].items()},"keyBoxes":[{k:v if k=="name" else v/2 for k,v in b.items()} for b in asset["keyBoxes"]]}); assets.append(png_record(raw.getvalue(),OUT/f"sorted-search-{asset['variant']}-1920x1280.png",meta))
+    assets.sort(key=lambda x:x["file"]); pack=OUT/"sorted-app-store-creative-options.zip"
+    with zipfile.ZipFile(pack,"w",compression=zipfile.ZIP_DEFLATED) as archive:
+      for item in assets: add_member(archive,item["file"],(OUT/item["file"]).read_bytes())
+      add_member(archive,"alt-text-and-slots.json",(json.dumps([{k:item[k] for k in ("file","slot","variant","alt")} for item in assets],indent=2)+"\n").encode())
+    manifest={"item":"C41","revision":"restore-colours-only","specChecked":"2026-12-03","captured":datetime.now().astimezone().date().isoformat(),"origin":"local restored original composition Chrome export","assets":assets,"packs":[{"file":pack.name,"sha256":digest(pack),"bytes":pack.stat().st_size,"members":[x["file"] for x in assets]}],"specs":{"masters":SLOTS,"searchDerivative":[1920,1280],"safe":SAFE,"backgrounds":BACKGROUNDS,"palettes":PALETTES,"sourceHashes":hashes,"frozenLayout":REFERENCE,"iconProvenance":provenance}}
+    (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 if __name__ == "__main__": main()

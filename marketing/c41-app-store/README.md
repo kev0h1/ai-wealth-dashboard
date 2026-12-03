@@ -1,26 +1,30 @@
-# C41: one header colour for both pages
+# C41: colour refinements of the original design
 
-Rework from Kevin’s 3 December 2026 App Store comments. Each candidate is one opaque image, used unchanged on both a white and a black App Store page. Page theme is a review context, not a second exported artwork.
+The previous Fall into place composition is restored from `84635cae4`, option A. This round changes the palette while preserving every shape, outline, position, size, spacing and icon byte. It replaces the simplified three-bar redesign.
 
-## Colour comparison
+## Fixed composition
 
-All three candidates use identical enlarged, wordless artwork. Only the background changes:
+The original ten surrounding rectangles and outlines, their transforms and group structure are recorded in `layout-reference.json`. The app icon is the exact original vector tile, copied unchanged from `frontend/public/brand/sorted-logo-tile.svg` to the C41 pack. Its original lower-bar gradient remains part of that existing asset; no new gradient is introduced.
 
-| Candidate | Background | Source |
+The native icon boxes remain 600 × 600 in Header, at x 2103 and y 523.5, and 900 × 900 in Search Results, at x 2044 and y 830. The decorative field retains its original full-bleed viewBox and crop. No wording, financial figures, dates, small print or product screenshot is added.
+
+## Palette comparison
+
+| Candidate | Background | Surrounding tones |
 | --- | --- | --- |
-| A, Deep navy | `#1e293b` | Existing dark surface |
-| B, Slate | `#334155` | Existing dark hairline/slate |
-| C, Blue slate | `#3c4664` | A blue slate derived from the same neutral palette |
+| A, Deep navy | `#1e293b` | `#28374c`, `#374a60`, `#425366` |
+| B, Slate | `#334155` | `#3d4f66`, `#4c627a`, `#576b80` |
+| C, Blue slate | `#3c4664` | `#465475`, `#556789`, `#60708f` |
 
-Two angled bars echo Sorted’s existing falling-stacks identity; one flat Penny-violet bar completes the composition. These are three deliberately placed vector bars, without the icon tile. There are no background pills, placeholder-like boxes, slogans, dates, small print, financial figures, outcome claims, generated scenes or new gradients. The optional line from the comments is not needed for this wordless comparison.
+Only those colours vary. The icon is unchanged across every candidate. Each candidate is one opaque image used unchanged on both a white and a black App Store page. Light and Dark controls affect the surrounding review page only; the two page-background examples remain visible together.
 
-The original app icon appears below the image only in the review-page context, as it would below the header. It is not part of any exported PNG. Candidate colours, shapes and source hashes are recorded in the manifest. The shapes are hand-authored vector composition, not a byte-identical logo or a product screenshot. The exact existing app tile is referenced as the source for the falling-bar identity and used unchanged outside the artwork.
+The preview at `/design/app-store-creative` compares the palettes side by side on desktop and as paired rows on a phone. The smaller icon below each artwork belongs to the page context. The larger icon inside the header belongs to the restored design. These are background comparisons, not an App Store device simulator.
 
-## Reviewing the candidates
+## Reference proof
 
-The preview at `/design/app-store-creative` displays all three colours side by side on desktop, with each candidate shown against both white and black pages. Phone layouts stack those same paired comparisons. Each pair uses the identical image URL and file bytes. Light and Dark controls affect the surrounding review page only; the two page-background examples remain visible together.
+`layout-reference.json` records the original Git commit, source hashes, geometry, icon hash, native icon boxes, original palette and golden-master PNG hashes. The exporter renders a private reference with that original dark palette, then compares it pixel for pixel with both original native masters. The captures stay in the ignored review directory. `layout-proof.json` records the result; neither reference capture is a downloadable creative option.
 
-Use Full artwork for the complete band, Safe-area close-up for the central crop or At 390 px for a small complete-image sample. The plain icon/name row is context, not a replica App Store listing. These are background comparisons, not an App Store device simulator. Kevin checks the selected colour in App Store Connect’s own Preview tool before upload.
+The same exporter checks frozen geometry and icon boxes for every new candidate and captures both review modes to prove identical image pixels. This distinguishes a colour refinement from another layout change.
 
 ## Formats
 
@@ -30,7 +34,9 @@ Use Full artwork for the complete band, Safe-area close-up for the central crop 
 | Search Results | 3840 × 2560 | x 836, y 765, width 2168, height 1030 |
 | Search alternative | 1920 × 1280 | Half the master coordinates |
 
-All three primary bars remain within the art safe area. There are nine opaque RGB PNGs: six native masters and three Search alternatives, plus a ZIP and provenance manifest. No Light/Dark copies are supplied. Apple’s [specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/) and [asset guidance](https://developer.apple.com/app-store/asset-best-practices/) were rechecked on 3 December 2026. Historical November PSD hashes in `specs.json` identify the original safe-area measurements; PSDs are not redistributed. The optional universal 5244 × 2950 format is not supplied.
+The app icon remains entirely within the art safe area. The surrounding field deliberately extends beyond it, exactly as in the original design. There are nine opaque RGB PNGs: six native masters and three Search alternatives, plus a ZIP and provenance manifest. No Light/Dark artwork copies are supplied.
+
+Apple’s [specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/) and [asset guidance](https://developer.apple.com/app-store/asset-best-practices/) were checked on 3 December 2026. Historical November PSD hashes in `specs.json` identify the original safe-area measurements. The optional universal 5244 × 2950 format is not supplied.
 
 ## Reproduction and evidence
 
@@ -42,10 +48,10 @@ python3 marketing/c41-app-store/validate_assets.py
 python3 marketing/c41-app-store/verify_gallery.py --base http://127.0.0.1:3151
 ```
 
-When making the first exports against a production build, start the isolated preview server again after exporting so Next recognises the new public filenames. This applies only to the local preview, never a UAT service.
+The reference proof reads historical files from Git using the pinned commit; it does not change Git state. All screenshots wait for the icon image to decode. A first production export introducing a new public filename requires restarting only the isolated preview server before gallery checks, never a UAT service.
 
-After an isolated production build and server start on that port, run `python3 marketing/c41-app-store/verify_production.py`. It checks each of six native masters in both review-page themes, plus saved-theme restoration. Browser traffic uses shell fixtures; unexpected APIs and external requests are refused.
+After an isolated production build and server start on that port, run `python3 marketing/c41-app-store/verify_production.py`. It checks all six native masters in both review-page themes and restores saved theme preferences. Unexpected APIs and external requests are refused; app-shell responses use local fixtures.
 
-Current root inspection, fresh independent review, native bounds, identical-context images, exact downloads and measured G474 heading/identity divider clearance are indexed in `review.json`, `browser-review.json` and `production-review.json`. A previous round’s evidence does not certify this round.
+The current root inspection, fresh independent fidelity review, geometry and reference proof, exact downloads and G474 heading/identity clearance are indexed in `review.json`, `layout-proof.json`, `browser-review.json` and `production-review.json`. A previous round’s evidence does not certify this round.
 
-PRODUCT.md, DESIGN.md and production components remain unchanged. Finish with `scripts/session.sh finish C41 --uat-review` so the coordinator publishes the colour comparison for Kevin’s choice. Kevin retains App Store upload. No UAT service restart or store publication is part of this session.
+PRODUCT.md, DESIGN.md and production components remain unchanged. Finish with `scripts/session.sh finish C41 --uat-review` so the coordinator publishes the colour refinement for Kevin’s choice. Kevin retains App Store upload. No UAT service restart or store publication is part of this session.

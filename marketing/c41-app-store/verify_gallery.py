@@ -32,7 +32,7 @@ def main():
     args = parser.parse_args(); base = urlparse(args.base)
     assert base.scheme == "http" and base.hostname in {"localhost", "127.0.0.1"}
     REVIEW.mkdir(parents=True, exist_ok=True); manifest = json.loads((OUT / "manifest.json").read_text())
-    assert manifest["item"] == "C41" and manifest["revision"] == "single-background-band" and manifest["specChecked"] == "2026-12-03"
+    assert manifest["item"] == "C41" and manifest["revision"] == "restore-colours-only" and manifest["specChecked"] == "2026-12-03"
     errors, records, downloads, dividers = [], [], set(), []
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--no-sandbox"]); context = browser.new_context(reduced_motion="reduce")
@@ -42,10 +42,10 @@ def main():
             elif parsed.path in SHELL and request.method == "GET": route.fulfill(status=200, content_type="application/json", body=json.dumps(SHELL[parsed.path]))
             elif parsed.path.startswith("/api/"): errors.append(f"Unexpected API: {request.method} {parsed.path}"); route.abort()
             else: route.continue_()
-        context.route("**/*", guard); page = context.new_page(); page.set_default_navigation_timeout(180000); page.on("pageerror", lambda error: errors.append(str(error)))
+        context.route("**/*", guard); page = context.new_page(); page.set_default_navigation_timeout(180000); page.on("pageerror", lambda error: errors.append(str(error))); page.on("response", lambda response: errors.append(f"HTTP {response.status}: {response.url}") if response.status >= 400 else None)
         def visit(query):
             response = page.goto(f"{args.base}/design/app-store-creative?{urlencode(query)}", wait_until="domcontentloaded"); assert response and response.status == 200
-            page.get_by_role("heading", name="One header. Both pages.", exact=True).wait_for(); page.locator('[data-c41-gallery][data-c41-ready="true"]').wait_for(); page.evaluate("document.fonts.ready"); page.evaluate("Promise.all([...document.querySelectorAll('main img')].map(image => { image.loading = 'eager'; return image.decode() }))"); page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))"); page.add_style_tag(content="nextjs-portal{display:none!important}"); assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), query
+            page.get_by_role("heading", name="Original design, new colours", exact=True).wait_for(); page.locator('[data-c41-gallery][data-c41-ready="true"]').wait_for(); page.evaluate("document.fonts.ready"); page.evaluate("Promise.all([...document.querySelectorAll('main img')].map(image => { image.loading = 'eager'; return image.decode() }))"); page.evaluate("new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))"); page.add_style_tag(content="nextjs-portal{display:none!important}"); assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), query
         # Default state is deliberately dark/full. Preserve full/safe/small URL controls.
         page.set_viewport_size({"width": 390, "height": 844}); visit({})
         expect(page.get_by_role("navigation", name="Review page").get_by_role("link", name="Dark", exact=True)).to_have_attribute("aria-current", "true")
@@ -97,7 +97,7 @@ def main():
         browser.close()
     assert not errors, errors
     assert len(records) == 24 and len(manifest["assets"]) == 9 and len(dividers) == 168
-    evidence = {"item": "C41", "revision": "single-background-band", "galleryCaptures": records, "downloads": sorted(downloads), "dividerClearance": dividers, "controls": ["placement", "review page theme", "all three options", "safe-area/full/390px view", "default dark/full", "refresh", "history", "keyboard focus", "44px targets"], "api": "shell fixtures only; unexpected API and external requests refused", "exportAssets": len(manifest["assets"])}
+    evidence = {"item": "C41", "revision": "restore-colours-only", "galleryCaptures": records, "downloads": sorted(downloads), "dividerClearance": dividers, "controls": ["placement", "review page theme", "all three options", "safe-area/full/390px view", "default dark/full", "refresh", "history", "keyboard focus", "44px targets"], "api": "shell fixtures only; unexpected API and external requests refused", "exportAssets": len(manifest["assets"])}
     (REVIEW / "browser.json").write_text(json.dumps(evidence, indent=2) + "\n"); print(f"C41 gallery: {len(records)} full/safe responsive captures and {len(downloads)} exact downloads verified.")
 
 

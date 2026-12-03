@@ -1,0 +1,37 @@
+{
+  "reference": "84635cae431733535685ec1a59b557f717764efa",
+  "slots": {
+    "header": {
+      "goldenSha256": "43237d0c15bfbf9cc7672bf13a2daa198311aaf4319bd0c6bd4f5cac80152bdf",
+      "originalRgbSha256": "811230ef72ce98ed96a7c86de3b5f28a6508179a989cd330d1f1b8ce51b274d5",
+      "restoredRgbSha256": "811230ef72ce98ed96a7c86de3b5f28a6508179a989cd330d1f1b8ce51b274d5",
+      "differencePixels": 0
+    },
+    "search": {
+      "goldenSha256": "fd7dbf072dd6d286993cc15cfb6d5b297e91b796f3d413b2c377dbc6516f73a3",
+      "originalRgbSha256": "5f7d2c621f4e41c775e77bbffeb4c32eb96f053315ad96657dcf963fa2c8f21a",
+      "restoredRgbSha256": "5f7d2c621f4e41c775e77bbffeb4c32eb96f053315ad96657dcf963fa2c8f21a",
+      "differencePixels": 0
+    }
+  },
+  "item": "C41",
+  "revision": "restore-colours-only",
+  "sourceHashes": {
+    "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "51ca5fa8ae9fdf4de86c9c42de081f406b753de883e74a1d2980b9a928f31d93",
+    "frontend/app/design/app-store-creative/CreativeReview.tsx": "289c9dd54dc78d5ad36160f205fe7feaf9f9dca35ec738481077878c9b33e90f",
+    "frontend/app/design/app-store-creative/catalog.ts": "55bce9c1d0767e57e6329b4c7bc631fc376627d1b52275a4280a3c6a5774b59f",
+    "frontend/app/design/app-store-creative/creative.module.css": "5dfdcb964239632d2cf8b2391b830012761e753d14dbdfcd1dca3d2b17f77879",
+    "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
+    "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
+    "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
+    "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
+    "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
+    "marketing/c41-app-store/export_assets.py": "a66c94c811a8de56cfbbaca0a3d40639296ff17615bf3cf4ca5d02c7f4453b25",
+    "marketing/c41-app-store/layout-reference.json": "2bc5883c7bb1c614141a9fdd3b5a14d304454bf2136e952fc7e49c767a35d4b2",
+    "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
+    "marketing/c41-app-store/validate_assets.py": "e8a32f2b446623260d7d5736c77b2bedc209b038b65cd2ff21ca1b0812843fea",
+    "marketing/c41-app-store/verify_gallery.py": "fdc86f05368520dc8ef2f5a590d954cc71669b99b10a29ec840a8155184c7878",
+    "marketing/c41-app-store/verify_production.py": "8497269f5305a8c66911e1927f8b28b557051aeac0f8551c8a883466622ff9e2"
+  },
+  "pinnedCommit": "84635cae431733535685ec1a59b557f717764efa"
+}
