@@ -588,7 +588,8 @@ def test_client_product_ids_exclude_legacy_max_aliases():
     # the real Plus ids sent to the app, so Plus showed "Price unavailable".
     ids = play_billing.client_product_ids()
     assert ids["plus"] == "sorted.plus.monthly"
-    assert ids["plus_six_months"] == "sorted.plus.six_months"
+    assert "plus_six_months" not in ids  # B62: not offered
+    assert play_billing.catalogue()["sorted.plus.six_months"].legacy
     assert ids["plus_annual"] == "sorted.plus.annual"
     assert not any(v.startswith("sorted.max.") for v in ids.values())
     # The aliases still resolve when a purchase names one.
@@ -754,10 +755,10 @@ def test_client_endpoint_503_when_disabled(env, client, monkeypatch):
     assert client.get("/billing/play/config").json() == {"enabled": False}
 
 
-def test_client_config_lists_nine_subs_three_packs_and_the_account_id(env, client):
+def test_client_config_lists_six_subs_three_packs_and_the_account_id(env, client):
     cfg = client.get("/billing/play/config").json()
     assert cfg["enabled"] is True and cfg["package_name"] == PKG
-    assert len(cfg["products"]) == 12 and cfg["account_id"] == account_id()
+    assert len(cfg["products"]) == 9 and cfg["account_id"] == account_id()
     assert cfg["products"]["lite"] == "sorted.lite.monthly" and cfg["products"]["penny_large"] == "sorted.penny.200"
     assert cfg["purchase_blocked"] is None and cfg["subscription_managed_in_play"] is False
     assert UID not in json.dumps(cfg)
@@ -1191,3 +1192,15 @@ def test_legacy_max_product_ids_resolve_to_plus(env):
     doc = sub_doc(env)
     assert (doc["tier"], doc["billing_period"]) == ("plus", "annual")
     assert _run(get_subscription(UID)).tier == Tier.PLUS
+
+
+def test_b62_legacy_six_month_play_subscription_grants_then_expiry_revokes(env, client):
+    env.api.subs[T1] = sub_payload("sorted.lite.six_months", expiry_days=170)
+    resp = client.post("/webhooks/google-play", json=push_body(sub_note(T1, 2, "sorted.lite.six_months"), "b62"), headers=AUTH)
+    assert resp.status_code == 200
+    assert (sub_doc(env)["tier"], sub_doc(env)["billing_period"], sub_doc(env)["status"]) == ("lite", "six_months", "active")
+    assert _run(get_subscription(UID)).tier == Tier.LITE
+    env.api.subs[T1] = sub_payload("sorted.lite.six_months", state="EXPIRED", expiry_days=-2)
+    _run(play_billing.process_subscription(T1))
+    assert sub_doc(env)["status"] == "expired"
+    assert _run(get_subscription(UID)).tier == Tier.STATEMENTS

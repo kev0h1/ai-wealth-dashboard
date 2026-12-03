@@ -354,7 +354,7 @@ async def create_checkout_session(
         raise BillingError("kind must be 'subscription' or 'pack'")
 
     if kind == "subscription" and billing_period not in SUBSCRIPTION_BILLING_PERIODS:
-        raise BillingError("billing_period must be monthly, three_months, six_months or annual")
+        raise BillingError("billing_period must be monthly or annual")
     if kind == "subscription" and billing_period not in SUBSCRIPTION_PERIODS_ENABLED:
         raise BillingError(f"billing_period '{billing_period}' is not currently offered")
     if trial and (kind != "subscription" or billing_period not in SUBSCRIPTION_TRIAL_PERIODS):

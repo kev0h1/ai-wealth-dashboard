@@ -343,9 +343,10 @@ def test_billing_enabled_requires_secret_key_and_every_price_id():
     # dropped from _STRIPE_LONGER_PERIODS, so this was 16 keys; B53 (Plus replaced Connect and Max) makes it 13.
     required = config_module._STRIPE_REQUIRED_PRICE_KEYS
     complete = {k: f"price_{k}" for k in required}
-    assert len(required) == 13
+    assert len(required) == 10
     assert "lite_three_months" not in required
-    assert "standard_six_months" in required
+    assert "standard_six_months" not in required  # B62: no longer sold
+    assert "standard_annual" in required
     assert "plus_annual" in required
     assert "max_annual" not in required and "connect" not in required
     assert bool("sk_test_x") and all(k in complete for k in required)
@@ -388,27 +389,33 @@ def test_create_checkout_session_for_a_tier(monkeypatch):
     assert len(fake_stripe.customer_calls) == 1
 
 
-def test_create_checkout_session_for_six_month_period(monkeypatch):
-    """B27 (2026-09-12): was test_create_checkout_session_for_three_month_period
-    — three_months is no longer an offered period (SUBSCRIPTION_PERIODS_ENABLED),
-    so this now exercises the same non-monthly, non-annual price-key-building
-    path with six_months, the period that replaced it as the shortest
-    discounted term."""
+def test_create_checkout_session_refuses_six_month_period_b62(monkeypatch):
+    """B62: six_months is no longer offered. A new Stripe checkout for it is
+    refused with a BillingError (the router turns that into a 4xx) before
+    Stripe is touched, even with its price id still configured."""
     fake_stripe = _make_fake_stripe()
     monkeypatch.setattr(billing_module, "stripe", fake_stripe)
     monkeypatch.setattr(billing_module, "STRIPE_SECRET_KEY", "sk_test_x")
     _patch_billing_enabled(monkeypatch, True, price_ids=_FULL_PRICE_IDS)
     _patch_collections(monkeypatch, billing_customers_col=_FakeCol(), subscriptions_col=_FakeCol())
 
-    _run(billing_module.create_checkout_session(
-        UID, kind="subscription", target="lite", billing_period="six_months",
-        success_url="https://app/success", cancel_url="https://app/cancel",
-    ))
+    with pytest.raises(billing_module.BillingError, match="not currently offered"):
+        _run(billing_module.create_checkout_session(
+            UID, kind="subscription", target="lite", billing_period="six_months", trial=True,
+            success_url="https://app/success", cancel_url="https://app/cancel",
+        ))
+    assert fake_stripe.checkout_calls == []
 
-    call = fake_stripe.checkout_calls[0]
-    assert call["line_items"] == [{"price": "price_lite_six_months", "quantity": 1}]
-    assert call["metadata"]["billing_period"] == "six_months"
-    assert "trial_period_days" not in call["subscription_data"]
+
+def test_billing_router_checkout_refuses_six_months_with_a_400_b62(monkeypatch):
+    _patch_billing_enabled(monkeypatch, True, price_ids=_FULL_PRICE_IDS)
+    with pytest.raises(HTTPException) as exc:
+        _run(billing_router_module.create_checkout(
+            {"kind": "subscription", "target": "plus", "billing_period": "six_months"},
+            user={"email": UID},
+        ))
+    assert exc.value.status_code == 400
+    assert "not currently offered" in exc.value.detail
 
 
 def test_create_checkout_session_annual_trial_is_fixed_at_14_days(monkeypatch):
@@ -450,9 +457,9 @@ def test_create_checkout_session_rejects_trial_on_disabled_period(monkeypatch):
 def test_create_checkout_session_trial_accepted_on_every_enabled_period(monkeypatch):
     """B28 (2026-09-13): Kevin widened the 14-day trial to every currently
     enabled billing period, not annual only, because tying it to yearly
-    made it a lever into a 12-month commitment. Exercises all three
+    made it a lever into a 12-month commitment. Exercises both
     periods SUBSCRIPTION_PERIODS_ENABLED currently lists."""
-    for period in ("monthly", "six_months", "annual"):
+    for period in ("monthly", "annual"):
         fake_stripe = _make_fake_stripe()
         monkeypatch.setattr(billing_module, "stripe", fake_stripe)
         monkeypatch.setattr(billing_module, "STRIPE_SECRET_KEY", "sk_test_x")
@@ -1759,3 +1766,34 @@ def test_native_block_takes_priority_over_billing_not_live(monkeypatch):
     except HTTPException as exc:
         assert exc.status_code == 403
         assert exc.detail["code"] == "BILLING_NATIVE_BLOCKED"
+
+
+def test_b62_legacy_six_month_stripe_subscription_still_grants_then_expires(monkeypatch):
+    """B62: six_months is not sold, but a webhook for an existing six-month
+    price still resolves to its tier and period, and its deletion still ends it."""
+    fake_subs = _FakeCol()
+    _patch_collections(monkeypatch, billing_events_col=_FakeCol(), subscriptions_col=fake_subs)
+    monkeypatch.setattr(billing_module, "STRIPE_PRICE_IDS", _FULL_PRICE_IDS)
+    event = {
+        "id": "evt_b62_active", "type": "customer.subscription.updated",
+        "data": {"object": {
+            "id": "sub_b62", "customer": "cus_1", "status": "active", "current_period_end": None,
+            "metadata": {"uid": UID},
+            "items": {"data": [{"price": {"id": "price_lite_six_months"}}]},
+        }},
+    }
+    result = _run(billing_module.handle_event(event))
+    assert result["result"]["tier"] == "lite" and result["result"]["billing_period"] == "six_months"
+    assert fake_subs.docs[0]["tier"] == "lite" and fake_subs.docs[0]["status"] == "active"
+    _run(billing_module.handle_event({
+        "id": "evt_b62_deleted", "type": "customer.subscription.deleted",
+        "data": {"object": {"id": "sub_b62", "customer": "cus_1", "metadata": {"uid": UID}}},
+    }))
+    assert fake_subs.docs[0]["status"] == "expired"
+
+
+def test_b62_subscription_endpoint_offers_monthly_and_annual_only():
+    assert tuple(subscription_module.SUBSCRIPTION_PERIODS_ENABLED) == ("monthly", "annual")
+    assert "six_months" in subscription_module.LEGACY_SUBSCRIPTION_PERIODS
+    # The reference tables still describe an existing six-month plan.
+    assert subscription_module.billing_period_detail("lite", "six_months")["months"] == 6

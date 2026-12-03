@@ -242,12 +242,17 @@ pays twice for the same entitlement:
 
 ## 3. Product catalogue
 
-Nine auto-renewable subscriptions (three paid tiers × three durations,
-`monthly`, `six_months`, `annual`, matching
-`app.core.subscription.SUBSCRIPTION_PERIODS_ENABLED` after B27 dropped
-`three_months`) in **one subscription group**, ranked by tier so Apple
+Six auto-renewable subscriptions (three paid tiers × two durations,
+`monthly`, `annual`, matching
+`app.core.subscription.SUBSCRIPTION_PERIODS_ENABLED`; B27 dropped
+`three_months` and B62 dropped `six_months`, 2026-12-03) in **one subscription group**, ranked by tier so Apple
 handles upgrade proration and defers downgrades itself, plus three
-consumables mapping to `PENNY_TOPUP_PACKS`. Twelve products in all.
+consumables mapping to `PENNY_TOPUP_PACKS`. Nine products on sale. The three
+`sorted.<tier>.six_months` products are **legacy**: removed from sale in App Store
+Connect (Kevin's console step), but still resolved by the catalogue
+(`StoreProduct.legacy`) so renewals, expiry, refunds and restores for existing
+six-month subscribers keep their tier until they end. The rows marked legacy
+below are never offered to a client.
 
 Four tiers exist (Statements, Lite, Standard, Plus); Statements is free and
 never sold. There is **no Connect product** (B51 hides the tier) and **no
@@ -292,13 +297,13 @@ here by hand. **Store prices match web exactly** (section 3.1).
 | # | Product id | Type | Tier | Period | GBP price (store = web, incl. VAT) |
 |---|---|---|---|---|---|
 | 1 | `sorted.lite.monthly` | Auto-renewable, 2-week free intro offer | Lite | Monthly | £5.99 |
-| 2 | `sorted.lite.six_months` | Auto-renewable, 2-week free intro offer | Lite | Every 6 months | £31.99 |
+| 2 | `sorted.lite.six_months` | Auto-renewable, 2-week free intro offer | Lite | Every 6 months (legacy, not sold) | £31.99 |
 | 3 | `sorted.lite.annual` | Auto-renewable, 2-week free intro offer | Lite | Yearly | £59.99 |
 | 4 | `sorted.standard.monthly` | Auto-renewable, 2-week free intro offer | Standard | Monthly | £9.99 |
-| 5 | `sorted.standard.six_months` | Auto-renewable, 2-week free intro offer | Standard | Every 6 months | £53.99 |
+| 5 | `sorted.standard.six_months` | Auto-renewable, 2-week free intro offer | Standard | Every 6 months (legacy, not sold) | £53.99 |
 | 6 | `sorted.standard.annual` | Auto-renewable, 2-week free intro offer | Standard | Yearly | £99.99 |
 | 7 | `sorted.plus.monthly` | Auto-renewable, 2-week free intro offer | Plus | Monthly | £12.99 |
-| 8 | `sorted.plus.six_months` | Auto-renewable, 2-week free intro offer | Plus | Every 6 months | £69.99 |
+| 8 | `sorted.plus.six_months` | Auto-renewable, 2-week free intro offer | Plus | Every 6 months (legacy, not sold) | £69.99 |
 | 9 | `sorted.plus.annual` | Auto-renewable, 2-week free intro offer | Plus | Yearly | £129.99 |
 | 10 | `sorted.penny.20` | Consumable | Penny top-up (small) | 20 messages | £0.99 |
 | 11 | `sorted.penny.100` | Consumable | Penny top-up (medium, "Most popular") | 100 messages | £2.99 |
@@ -309,7 +314,7 @@ Statements (free tier) never checks out, matching `_price_id_for`'s existing
 
 Config: the ids above are the defaults. `APPLE_PRODUCT_IDS` (env, comma
 separated `key=product_id`, the same key vocabulary as `STRIPE_PRICE_IDS`:
-`lite`, `lite_six_months`, `lite_annual`, ..., `penny_small`, `penny_medium`,
+`lite`, `lite_annual`, ..., `penny_small`, `penny_medium`,
 `penny_large`) overrides individual entries if a product was created under a
 different id. `APPLE_IAP_ENABLED` is an explicit switch, default off.
 
@@ -349,17 +354,17 @@ Product ids follow the scheme C21 and C24 implemented in `backend/app/core/store
 | Product id | Tier | Period | Store price (same as web) |
 |---|---|---|---|
 | `sorted.lite.monthly` | Lite | Monthly | £5.99 |
-| `sorted.lite.six_months` | Lite | Every 6 months | £31.99 |
+| `sorted.lite.six_months` | Lite | Every 6 months (legacy, not sold) | £31.99 |
 | `sorted.lite.annual` | Lite | Yearly | £59.99 |
 | `sorted.standard.monthly` | Standard | Monthly | £9.99 |
-| `sorted.standard.six_months` | Standard | Every 6 months | £53.99 |
+| `sorted.standard.six_months` | Standard | Every 6 months (legacy, not sold) | £53.99 |
 | `sorted.standard.annual` | Standard | Yearly | £99.99 |
 | `sorted.plus.monthly` | Plus | Monthly | £12.99 |
-| `sorted.plus.six_months` | Plus | Every 6 months | £69.99 |
+| `sorted.plus.six_months` | Plus | Every 6 months (legacy, not sold) | £69.99 |
 | `sorted.plus.annual` | Plus | Yearly | £129.99 |
 | `sorted.penny.20`, `sorted.penny.100`, `sorted.penny.200` | Penny packs | 20, 100, 200 messages | £0.99, £2.99, £4.99 |
 
-Subscription group ranking becomes Plus above Standard above Lite. Config keys for both providers are `plus`, `plus_six_months` and `plus_annual` in place of the `connect*` and `max*` keys; the shared required-key vocabulary for Stripe is now 13 keys (`app.core.config._STRIPE_REQUIRED_PRICE_KEYS`). Server limits: Lite 10 accounts and 40 Penny, Standard 25 and 150, Plus unlimited and 300, every paid tier with every feature. Existing Stripe subscriptions on the retired Max and Connect prices keep working: the webhook reads those legacy price ids only to resolve them to Plus.
+Subscription group ranking becomes Plus above Standard above Lite. Config keys for both providers are `plus` and `plus_annual` (`plus_six_months` is kept only to map the legacy six-month id, B62) in place of the `connect*` and `max*` keys; the shared required-key vocabulary for Stripe is now 10 keys after B62 (13 before) (`app.core.config._STRIPE_REQUIRED_PRICE_KEYS`). Server limits: Lite 10 accounts and 40 Penny, Standard 25 and 150, Plus unlimited and 300, every paid tier with every feature. Existing Stripe subscriptions on the retired Max and Connect prices keep working: the webhook reads those legacy price ids only to resolve them to Plus.
 
 C21 has renamed `max` to `plus` in `STORE_PAID_TIERS` and the catalogue (product ids `sorted.plus.<period>`). A transaction that carried a legacy `sorted.max.<period>` id resolves to the Plus product via the same legacy map (never offered to the client).
 
@@ -781,15 +786,16 @@ precedence rule apply to `provider: "google"` unchanged.
 
 ### 9.1 Catalogue
 
-Nine subscription products and three one-time products, ids from
+Six subscription products on sale (plus the three legacy `six_months` ids, resolved but never offered, B62) and three one-time products, ids from
 `app.core.store_catalogue` (`sorted.<tier>.<period>`, `sorted.penny.<n>`), each
 overridable with `PLAY_PRODUCT_IDS`. Tiers are Lite, Standard and Plus (B53: Plus replaced Max); there is no Connect (B51) and no MCP pack on Play. A purchase made under a legacy `sorted.max.<period>` product id resolves to Plus through the catalogue's `_LEGACY_TIER_MAP` alias.
 
 | Product id | Type | Price (web price) |
 |---|---|---|
-| `sorted.lite.monthly` / `.six_months` / `.annual` | Subscription | £5.99 / £31.99 / £59.99 |
-| `sorted.standard.monthly` / `.six_months` / `.annual` | Subscription | £9.99 / £53.99 / £99.99 |
-| `sorted.plus.monthly` / `.six_months` / `.annual` | Subscription | £12.99 / £69.99 / £129.99 |
+| `sorted.lite.monthly` / `.annual` | Subscription | £5.99 / £59.99 |
+| `sorted.standard.monthly` / `.annual` | Subscription | £9.99 / £99.99 |
+| `sorted.plus.monthly` / `.annual` | Subscription | £12.99 / £129.99 |
+| `sorted.<tier>.six_months` | Legacy, not sold (B62): Play base plans deactivated in Play Console; existing subscribers still honoured by RTDN | £31.99 / £53.99 / £69.99 |
 | `sorted.penny.20` / `.100` / `.200` | One-time (consumable) | £0.99 / £2.99 / £4.99 |
 
 Every subscription carries a 14-day free-trial offer (Play Console, section
@@ -1254,3 +1260,13 @@ applies to Stripe/app-store proceeds elsewhere, is **£12.03**, not
 £9.99 Standard tier). The board note's £14.44 should be treated as superseded now that Kevin
 has reviewed this doc. (£16.99 was the retired Max price; Section 3.1 now
 uses Plus at £12.99.)
+
+
+## B62: six-month billing period dropped (2026-12-03)
+
+Kevin: three paid plans by three periods was too much choice. Offering stops, honouring continues.
+
+- Offered: `monthly` and `annual` only (`SUBSCRIPTION_PERIODS_ENABLED`). `GET /subscription` `billing_periods`, `POST /billing/checkout` (Stripe) and the Apple and Play client product lists carry nothing else. A Stripe checkout for `six_months` is refused with HTTP 400 "billing_period 'six_months' is not currently offered", before Stripe is touched.
+- Honoured: `six_months` stays in `SUBSCRIPTION_BILLING_PERIODS` and `TIER_BILLING_PRICES_GBP` and is listed in `LEGACY_SUBSCRIPTION_PERIODS`. The store catalogue keeps `sorted.<tier>.six_months` as legacy aliases, so Apple App Store Server Notifications and a client restore, Play RTDN and verify, and the Stripe webhook (`STRIPE_PRICE_IDS` keys `<tier>_six_months`) still map an existing six-month subscription to its tier through renewal, grace, refund and expiry. A restore or verify of an already-paid legacy purchase is deliberately still accepted, because the money has been taken.
+- `BILLING_ENABLED` no longer requires the six-month Stripe price ids (10 required keys, was 13). `scripts/stripe_bootstrap.py` creates no six-month prices.
+- Kevin's console steps (not code): remove the three `six_months` products from sale in App Store Connect, deactivate the six-month base plans in Play Console, archive the three Stripe six-month prices (keep them out of new checkouts, existing subscriptions keep renewing on them).

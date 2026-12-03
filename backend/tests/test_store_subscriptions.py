@@ -50,18 +50,31 @@ def cols(monkeypatch):
 
 # ── Catalogue ────────────────────────────────────────────────────────────────
 
-def test_catalogue_is_nine_subscriptions_and_three_penny_packs_no_connect():
+def test_catalogue_is_six_sold_subscriptions_and_three_penny_packs_no_connect():
     cat = store_catalogue.build_catalogue()
     subs = [p for p in cat.values() if p.kind == "subscription" and not p.legacy]
     packs = [p for p in cat.values() if p.kind == "pack"]
-    assert len(subs) == 9 and len(packs) == 3
+    assert len(subs) == 6 and len(packs) == 3
     assert {p.tier for p in subs} == {"lite", "standard", "plus"}
     assert not any("connect" in p.product_id or "mcp" in p.product_id for p in cat.values())
-    assert {p.billing_period for p in subs} == {"monthly", "six_months", "annual"}
+    assert {p.billing_period for p in subs} == {"monthly", "annual"}  # B62: six_months is not sold
     assert cat["sorted.lite.monthly"].tier == "lite"
     assert cat["sorted.plus.annual"].billing_period == "annual"
     assert [p.product_id for p in packs] == [f"sorted.penny.{pk['messages']}" for pk in PENNY_TOPUP_PACKS]
     assert cat["sorted.penny.100"].pack_id == "medium"
+
+
+def test_b62_six_months_is_legacy_resolvable_but_never_offered():
+    cat = store_catalogue.build_catalogue()
+    for tier in ("lite", "standard", "plus"):
+        p = cat[f"sorted.{tier}.six_months"]
+        assert p.legacy and p.tier == tier and p.billing_period == "six_months"
+    offered = store_catalogue.product_ids_by_key()
+    assert not any("six_months" in k or "six_months" in v for k, v in offered.items())
+    assert set(offered) >= {"lite", "lite_annual", "plus", "plus_annual"}
+    # An override for the legacy key still maps its id, still never offered.
+    cat2 = store_catalogue.build_catalogue({"lite_six_months": "custom.lite.6m"})
+    assert cat2["custom.lite.6m"].legacy and "custom.lite.6m" not in store_catalogue.product_ids_by_key({"lite_six_months": "custom.lite.6m"}).values()
 
 
 def test_catalogue_overrides_replace_only_the_named_product():
@@ -265,6 +278,6 @@ def test_legacy_max_product_ids_resolve_to_plus_but_are_never_offered():
     cat = store_catalogue.build_catalogue()
     assert cat["sorted.max.annual"].tier == "plus" and cat["sorted.max.annual"].legacy is True
     ids = store_catalogue.product_ids_by_key()
-    assert ids["plus_annual"] == "sorted.plus.annual" and len(ids) == 12
+    assert ids["plus_annual"] == "sorted.plus.annual" and len(ids) == 9
     assert not any("max" in v for v in ids.values())
-    assert [p for p in cat.values() if p.kind == "subscription" and not p.legacy].__len__() == 9
+    assert [p for p in cat.values() if p.kind == "subscription" and not p.legacy].__len__() == 6

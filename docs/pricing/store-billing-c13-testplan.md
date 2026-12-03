@@ -34,13 +34,13 @@ Group reference name: `Sorted subscriptions`. Ranking (level 1 is highest):
 | Level | Product id | Duration | GBP price |
 |---|---|---|---|
 | 1 | `sorted.plus.annual` | 1 year | £129.99 |
-| 2 | `sorted.plus.six_months` | 6 months | £69.99 |
+| 2 | `sorted.plus.six_months` | 6 months | £69.99 | legacy, not sold (B62) |
 | 3 | `sorted.plus.monthly` | 1 month | £12.99 |
 | 4 | `sorted.standard.annual` | 1 year | £99.99 |
-| 5 | `sorted.standard.six_months` | 6 months | £53.99 |
+| 5 | `sorted.standard.six_months` | 6 months | £53.99 | legacy, not sold (B62) |
 | 6 | `sorted.standard.monthly` | 1 month | £9.99 |
 | 7 | `sorted.lite.annual` | 1 year | £59.99 |
-| 8 | `sorted.lite.six_months` | 6 months | £31.99 |
+| 8 | `sorted.lite.six_months` | 6 months | £31.99 | legacy, not sold (B62) |
 | 9 | `sorted.lite.monthly` | 1 month | £5.99 |
 
 (How Apple treats a same-tier change of duration is unconfirmed, see section 10

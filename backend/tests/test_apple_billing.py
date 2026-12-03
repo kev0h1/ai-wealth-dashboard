@@ -334,7 +334,7 @@ def test_account_token_endpoint_mints_only_when_enabled(env, monkeypatch):
     monkeypatch.setattr(config, "APPLE_IAP_ENABLED", True)
     on = _run(billing_router.apple_account_token({"email": UID}))
     assert on["enabled"] and on["purchase_allowed"] and str(uuid.UUID(on["app_account_token"]))
-    assert len(on["products"]) == 12 and on["trial_days"] == 14
+    assert len(on["products"]) == 9 and on["trial_days"] == 14
     assert not any("connect" in v for v in on["products"].values())
     assert on["products"]["lite"] == "sorted.lite.monthly"
 
@@ -897,3 +897,22 @@ def test_webhook_rejects_an_oversized_declared_length_before_reading(env):
     with pytest.raises(HTTPException) as exc:
         _run(billing_router.apple_webhook(Req()))
     assert exc.value.status_code == 400
+
+
+def test_b62_legacy_six_month_apple_subscription_renews_then_refund_revokes(env):
+    sku = "sorted.standard.six_months"
+    _send(env, "SUBSCRIBED", tx=_tx(env, product=sku, expires=NOW + timedelta(days=180)))
+    assert _doc(env)["billing_period"] == "six_months"
+    assert _run(get_subscription(UID)).tier == Tier.STANDARD
+    later = NOW + timedelta(days=180)
+    res = _send(env, "DID_RENEW", tx=_tx(env, product=sku, purchase=later, expires=later + timedelta(days=180), signed=later), signed=later)
+    assert res["result"]["status"] == "active"
+    t = later + timedelta(seconds=5)
+    _send(env, "REFUND", tx=_tx(env, product=sku, signed=t, revocation=t), signed=t)
+    assert _doc(env)["status"] == "expired"
+    assert _run(get_subscription(UID)).tier == Tier.STATEMENTS
+
+
+def test_b62_apple_never_offers_six_month_products_to_the_client():
+    assert not any("six_months" in k for k in apple_billing.client_products())
+    assert apple_billing.catalogue()["sorted.lite.six_months"].legacy
