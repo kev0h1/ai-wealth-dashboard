@@ -1,32 +1,22 @@
-# C41: colour refinements of the original design
+# C41: Header without icon
 
-The previous Fall into place composition is restored from `84635cae4`, option A. This round changes the palette while preserving every shape, outline, position, size, spacing and icon byte. It replaces the simplified three-bar redesign.
+Revision: `header-without-icon`, following Kevin's feedback: “Almost there, I don’t think we need the icon in the header”.
 
-## Fixed composition
+## Scope
 
-The original ten surrounding rectangles and outlines, their transforms and group structure are recorded in `layout-reference.json`. The app icon is the exact original vector tile, copied unchanged from `frontend/public/brand/sorted-logo-tile.svg` to the C41 pack. Its original lower-bar gradient remains part of that existing asset; no new gradient is introduced.
+Only the Header artwork's app-icon subtree is removed. The Header retains its full ten-bar-and-outline Fall into place composition, all transforms, crop, spacing, CSS and the existing Deep navy, Slate and Blue slate palettes. There is no redesign, new copy or additional colour change.
 
-The native icon boxes remain 600 × 600 in Header, at x 2103 and y 523.5, and 900 × 900 in Search Results, at x 2044 and y 830. The decorative field retains its original full-bleed viewBox and crop. No wording, financial figures, dates, small print or product screenshot is added.
+Search Results are unchanged. Its icon, geometry and all six Search PNGs must remain pixel-identical to baseline `7818086b4da30597240d08818cacc4ebb15a6a80`. The genuine contextual app icon below each artwork sample remains in the review page; it is not part of an exported PNG.
 
-## Palette comparison
+## Evidence boundary
 
-| Candidate | Background | Surrounding tones |
-| --- | --- | --- |
-| A, Deep navy | `#1e293b` | `#28374c`, `#374a60`, `#425366` |
-| B, Slate | `#334155` | `#3d4f66`, `#4c627a`, `#576b80` |
-| C, Blue slate | `#3c4664` | `#465475`, `#556789`, `#60708f` |
+Historical original-`84635` proof retains full Search equality. Header fidelity applies outside the approved removed-icon bounds `[2101,521,2705,1126]`; inside those bounds the Header must be a uniform, otherwise unchanged background. Current verification passed: all nine RGB assets and ZIP, zero Header differences outside the removed icon, and all six Search exports pixel-identical to the accepted baseline. Root and fresh independent review inspected the native sheets and six complete responsive captures; the independent disposition is ship. The gallery passed 24 cases, 11 exact downloads and 168 measured G474 bands. Production passed 12 native pixel matches and both saved-theme restorations. Mandatory repository finish is recorded separately on the C41 board.
 
-Only those colours vary. The icon is unchanged across every candidate. Each candidate is one opaque image used unchanged on both a white and a black App Store page. Light and Dark controls affect the surrounding review page only; the two page-background examples remain visible together.
+The gallery remains at `/design/app-store-creative`, with Header and Search Results, all three palettes, white and black external App Store page contexts, and safe-area, full-artwork and 390px views. The contextual icon remains below the image only. The pack retains nine RGB assets: six native masters and three Search derivatives, plus manifest and ZIP. Kevin checks a selected asset in App Store Connect Preview before upload.
 
-The preview at `/design/app-store-creative` compares the palettes side by side on desktop and as paired rows on a phone. The smaller icon below each artwork belongs to the page context. The larger icon inside the header belongs to the restored design. These are background comparisons, not an App Store device simulator.
+PRODUCT.md, DESIGN.md and production components remain unchanged. Root owns QA reports, final board state, Git and session finish.
 
-## Reference proof
-
-`layout-reference.json` records the original Git commit, source hashes, geometry, icon hash, native icon boxes, original palette and golden-master PNG hashes. The exporter renders a private reference with that original dark palette, then compares it pixel for pixel with both original native masters. The captures stay in the ignored review directory. `layout-proof.json` records the result; neither reference capture is a downloadable creative option.
-
-The same exporter checks frozen geometry and icon boxes for every new candidate and captures both review modes to prove identical image pixels. This distinguishes a colour refinement from another layout change.
-
-## Formats
+## Formats and reproduction
 
 | Placement | Export | Art safe area |
 | --- | --- | --- |
@@ -34,24 +24,15 @@ The same exporter checks frozen geometry and icon boxes for every new candidate 
 | Search Results | 3840 × 2560 | x 836, y 765, width 2168, height 1030 |
 | Search alternative | 1920 × 1280 | Half the master coordinates |
 
-The app icon remains entirely within the art safe area. The surrounding field deliberately extends beyond it, exactly as in the original design. There are nine opaque RGB PNGs: six native masters and three Search alternatives, plus a ZIP and provenance manifest. No Light/Dark artwork copies are supplied.
-
-Apple’s [specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/creative-assets-specifications/) and [asset guidance](https://developer.apple.com/app-store/asset-best-practices/) were checked on 3 December 2026. Historical November PSD hashes in `specs.json` identify the original safe-area measurements. The optional universal 5244 × 2950 format is not supplied.
-
-## Reproduction and evidence
-
-With an isolated local Next preview on port 3151, run from the worktree root:
+With an isolated production preview on port 3151, run from the worktree root:
 
 ```sh
 python3 marketing/c41-app-store/export_assets.py --base http://127.0.0.1:3151
 python3 marketing/c41-app-store/validate_assets.py
 python3 marketing/c41-app-store/verify_gallery.py --base http://127.0.0.1:3151
+python3 marketing/c41-app-store/verify_production.py
 ```
 
-The reference proof reads historical files from Git using the pinned commit; it does not change Git state. All screenshots wait for the icon image to decode. A first production export introducing a new public filename requires restarting only the isolated preview server before gallery checks, never a UAT service.
+The exporter reads pinned historical assets from Git without changing Git state. It checks every surrounding shape and palette value, verifies Header pixels outside the former icon, and compares all six Search exports in full. Light and Dark affect the review shell only, and each pair of external white and black page contexts uses the same opaque PNG. The original source tile remains unchanged for Search and the contextual identity rows.
 
-After an isolated production build and server start on that port, run `python3 marketing/c41-app-store/verify_production.py`. It checks all six native masters in both review-page themes and restores saved theme preferences. Unexpected APIs and external requests are refused; app-shell responses use local fixtures.
-
-The current root inspection, fresh independent fidelity review, geometry and reference proof, exact downloads and G474 heading/identity clearance are indexed in `review.json`, `layout-proof.json`, `browser-review.json` and `production-review.json`. A previous round’s evidence does not certify this round.
-
-PRODUCT.md, DESIGN.md and production components remain unchanged. Finish with `scripts/session.sh finish C41 --uat-review` so the coordinator publishes the colour refinement for Kevin’s choice. Kevin retains App Store upload. No UAT service restart or store publication is part of this session.
+Evidence is recorded in `layout-proof.json`, `browser-review.json`, `production-review.json` and `review.json`; private reference and responsive captures live under `.impeccable/review/c41/`. Finish with `scripts/session.sh finish C41 --uat-review` for coordinator deployment. Never restart a UAT service from the worktree.

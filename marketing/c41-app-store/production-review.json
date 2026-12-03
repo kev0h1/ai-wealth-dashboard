@@ -1,6 +1,6 @@
 {
   "item": "C41",
-  "revision": "restore-colours-only",
+  "revision": "header-without-icon",
   "productionArtboards": [
     {
       "file": "sorted-header-a-3840x1646.png",

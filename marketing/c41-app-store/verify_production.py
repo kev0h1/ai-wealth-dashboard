@@ -11,7 +11,7 @@ sys.path.insert(0, str(root / 'marketing/c41-app-store'))
 from export_assets import OUT, SHELL, assert_artboard
 base = 'http://127.0.0.1:3151'
 manifest = json.loads((OUT/'manifest.json').read_text())
-assert manifest['item'] == 'C41' and manifest['revision'] == 'restore-colours-only' and manifest['specChecked'] == '2026-12-03'
+assert manifest['item'] == 'C41' and manifest['revision'] == 'header-without-icon' and manifest['specChecked'] == '2026-12-03'
 errors, records, themes = [], [], []
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/google-chrome', args=['--no-sandbox'])
@@ -72,6 +72,6 @@ with sync_playwright() as pw:
     browser.close()
 assert not errors, errors
 assert len(records) == 12 and len(themes) == 2
-result={'item':'C41','revision':'restore-colours-only','productionArtboards':records,'themeRestoration':themes,'errors':errors,'engine':'headless Chrome, emulated viewports','storePreview':'not run; Kevin checks in App Store Connect before upload'}
+result={'item':'C41','revision':'header-without-icon','productionArtboards':records,'themeRestoration':themes,'errors':errors,'engine':'headless Chrome, emulated viewports','storePreview':'not run; Kevin checks in App Store Connect before upload'}
 (root/'marketing/c41-app-store/production-review.json').write_text(json.dumps(result,indent=2)+'\n')
 print('C41 production smoke: six native masters match exports in both review modes; both saved-theme overrides/restorations passed; no browser errors.')

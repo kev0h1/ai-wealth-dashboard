@@ -22,21 +22,28 @@ export const OPTIONS = {
     name: "Deep navy",
     colour: "#1e293b", field: "#28374c", deep: "#374a60", line: "#425366",
     description: "The original composition on a deeper navy palette.",
+    headerAlt: "Falling stacks of angled bars and outlines in a deep navy palette.",
     alt: "The original falling-stacks composition with angled bars, outlines and the Sorted app icon, in a deep navy palette.",
   },
   b: {
     name: "Slate",
     colour: "#334155", field: "#3d4f66", deep: "#4c627a", line: "#576b80",
     description: "The same composition with a mid-depth slate palette.",
+    headerAlt: "Falling stacks of angled bars and outlines in a slate palette.",
     alt: "The original falling-stacks composition with angled bars, outlines and the Sorted app icon, in a slate palette.",
   },
   c: {
     name: "Blue slate",
     colour: "#3c4664", field: "#465475", deep: "#556789", line: "#60708f",
     description: "The same composition with a slightly bluer palette.",
+    headerAlt: "Falling stacks of angled bars and outlines in a blue slate palette.",
     alt: "The original falling-stacks composition with angled bars, outlines and the Sorted app icon, in a blue slate palette.",
   },
 } as const;
+
+export function artworkAlt(slot: Slot, variant: Variant) {
+  return slot === "header" ? OPTIONS[variant].headerAlt : OPTIONS[variant].alt;
+}
 
 export function assetFile(slot: Slot, variant: Variant, small = false) {
   const size = small && slot === "search" ? "1920x1280" : `${FORMATS[slot].width}x${FORMATS[slot].height}`;

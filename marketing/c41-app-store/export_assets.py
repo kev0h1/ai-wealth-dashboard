@@ -1,4 +1,4 @@
-"""Export C41 restored original-composition artwork and prove its frozen baseline."""
+"""Export C41 with only the Header icon removed and prove all preserved pixels."""
 import argparse, hashlib, io, json, subprocess, zipfile
 from datetime import datetime
 from pathlib import Path
@@ -23,7 +23,7 @@ def official_provenance():
     assert official.read_bytes() == copied.read_bytes() and digest(official) == icon["sha256"], "Original icon bytes changed"
     return {"reference": "marketing/c41-app-store/layout-reference.json", "official": icon["official"], "copy": icon["copy"], "sha256": icon["sha256"], "purpose": "frozen original icon and layout provenance"}
 def png_record(raw, path, metadata):
-    info = PngImagePlugin.PngInfo(); info.add_text("Source", json.dumps(metadata, sort_keys=True, separators=(",", ":"))); info.add_text("impeccable:prompt", "Origin: local Chrome capture of restored original C41 composition. Only candidate palette values vary from the frozen baseline.")
+    info = PngImagePlugin.PngInfo(); info.add_text("Source", json.dumps(metadata, sort_keys=True, separators=(",", ":"))); info.add_text("impeccable:prompt", "Origin: local Chrome capture of C41. Only the Header icon is removed from the accepted composition; surrounding geometry and all palette values are preserved. Search Results pixels are unchanged.")
     image = Image.open(io.BytesIO(raw)).convert("RGB"); image.save(path, pnginfo=info, optimize=True)
     return {"file": path.name, "width": image.width, "height": image.height, "bytes": path.stat().st_size, "sha256": digest(path), **metadata}
 def contained(box, safe): return box["x"] >= safe["x"] and box["y"] >= safe["y"] and box["x"] + box["width"] <= safe["x"] + safe["width"] and box["y"] + box["height"] <= safe["y"] + safe["height"]
@@ -34,7 +34,8 @@ def assert_artboard(page, artboard, slot, variant=None, reference=False):
     assert artboard.evaluate("e => e.tagName === 'ARTICLE'") and artboard.get_attribute("data-slot") == slot and artboard.get_attribute("data-variant") == variant and artboard.get_attribute("data-c41-background") == expected_background
     assert (artboard.get_attribute("data-c41-reference") == "true") == reference, "Reference marker disagrees with export mode"
     assert bool(artboard.get_attribute("aria-label")) and bool(artboard.get_attribute("data-c41-alt")) and " ".join(artboard.inner_text().split()) == ""
-    assert artboard.locator("img").count() == 1 and artboard.locator("img[data-c41-brand-image]").count() == 1 and artboard.locator("text,foreignObject").count() == 0
+    icon_count = 1 if slot == "search" else 0
+    assert artboard.locator("img").count() == icon_count and artboard.locator("img[data-c41-brand-image]").count() == icon_count and artboard.locator("text,foreignObject").count() == 0
     svg = artboard.locator("svg[data-c41-composition]"); assert svg.count() == 1 and artboard.locator("svg").count() == 1
     field = REFERENCE["field"]; assert svg.get_attribute("viewBox") == field["viewBox"] and svg.get_attribute("preserveAspectRatio") == field["preserveAspectRatio"]
     svg_box = svg.bounding_box(); assert svg_box and round(svg_box["width"]) == round(art["width"]) and round(svg_box["height"]) == round(art["height"]), "Composition must cover the original full canvas"
@@ -52,24 +53,58 @@ def assert_artboard(page, artboard, slot, variant=None, reference=False):
         for rect_index, attrs in enumerate(frozen["rectangles"]):
             actual = rects.nth(rect_index).evaluate("e => Object.fromEntries([...e.attributes].filter(a => !a.name.startsWith('data-')).map(a => [a.name, a.value]))")
             assert actual == attrs, (index, rect_index, actual)
-    brand = artboard.locator('[data-c41-key="brand-mark"] [data-c41-brand-image]'); assert brand.count() == 1
-    icon = brand.evaluate("i => { const r = i.getBoundingClientRect(); return {src:i.currentSrc,naturalWidth:i.naturalWidth,naturalHeight:i.naturalHeight,box:{x:r.x,y:r.y,width:r.width,height:r.height}}; }")
-    assert urlparse(icon["src"]).path == "/design-media/c41-app-store/brand-icon.svg" and [icon["naturalWidth"], icon["naturalHeight"]] == REFERENCE["icon"]["naturalSize"]
-    expected = REFERENCE["icon"]["boxes"][slot]; relative = {k: round(icon["box"][k] - art[k], 2) if k in {"x", "y"} else round(icon["box"][k], 2) for k in ("x", "y", "width", "height")}
-    assert relative == expected and contained(relative, SAFE[slot]), (relative, expected)
+    keys, icon, occupied = [], None, 0
+    assert artboard.locator('[data-c41-key="brand-mark"]').count() == icon_count
+    if slot == "search":
+        brand = artboard.locator('[data-c41-key="brand-mark"] [data-c41-brand-image]')
+        icon = brand.evaluate("i => { const r = i.getBoundingClientRect(); return {src:i.currentSrc,naturalWidth:i.naturalWidth,naturalHeight:i.naturalHeight,box:{x:r.x,y:r.y,width:r.width,height:r.height}}; }")
+        assert urlparse(icon["src"]).path == "/design-media/c41-app-store/brand-icon.svg" and [icon["naturalWidth"], icon["naturalHeight"]] == REFERENCE["icon"]["naturalSize"]
+        expected = REFERENCE["icon"]["boxes"][slot]; relative = {k: round(icon["box"][k] - art[k], 2) if k in {"x", "y"} else round(icon["box"][k], 2) for k in ("x", "y", "width", "height")}
+        assert relative == expected and contained(relative, SAFE[slot]), (relative, expected)
+        keys = [{"name": "brand-mark", **relative}]
+        occupied = relative["width"] * relative["height"] / (SAFE[slot]["width"] * SAFE[slot]["height"])
     background = artboard.evaluate("e => getComputedStyle(e).backgroundColor")
     channels = [int(expected_background[index:index + 2], 16) for index in (1, 3, 5)]
     assert background == f"rgb({channels[0]}, {channels[1]}, {channels[2]})", "Rendered background differs from the selected palette"
-    return [{"name": "brand-mark", **relative}], {"icon": icon, "computedBackground": background, "safeAreaOccupiedByKeyBoxes": relative["width"] * relative["height"] / (SAFE[slot]["width"] * SAFE[slot]["height"])}
+    return keys, {"icon": icon, "computedBackground": background, "safeAreaOccupiedByKeyBoxes": occupied}
 
-def frozen_bytes(path): return subprocess.run(["git", "show", f"{REFERENCE['commit']}:{path}"], cwd=ROOT, check=True, stdout=subprocess.PIPE).stdout
+def frozen_bytes(path, commit=None): return subprocess.run(["git", "show", f"{commit or REFERENCE['commit']}:{path}"], cwd=ROOT, check=True, stdout=subprocess.PIPE).stdout
+
+def compare_pixels(original, current, slot, background):
+    original, current = original.convert("RGB"), current.convert("RGB")
+    assert original.size == current.size
+    difference = ImageChops.difference(original, current); changed = difference.getbbox()
+    result = {"originalRgbSha256": hashlib.sha256(original.tobytes()).hexdigest(), "restoredRgbSha256": hashlib.sha256(current.tobytes()).hexdigest(), "differenceBounds": list(changed) if changed else None}
+    if slot == "header":
+        allowed = tuple(REFERENCE["headerRemoval"]["allowedBounds"])
+        assert changed and changed[0] >= allowed[0] and changed[1] >= allowed[1] and changed[2] <= allowed[2] and changed[3] <= allowed[3], f"Header changed outside its removed icon: {changed}"
+        outside = difference.copy(); outside.paste((0, 0, 0), allowed)
+        assert outside.getbbox() is None, "Surrounding Header pixels changed"
+        rgb = tuple(int(background[index:index + 2], 16) for index in (1, 3, 5))
+        assert current.crop(allowed).getextrema() == tuple((value, value) for value in rgb), "Removed icon must expose the unchanged background"
+        result.update({"allowedBounds": list(allowed), "outsideDifferencePixels": 0, "removedAreaIsBackground": True})
+    else:
+        assert changed is None, "Search Results pixels changed"
+        result["differencePixels"] = 0
+    return result
+
+def accepted_proof(asset, image):
+    baseline = REFERENCE["acceptedBaseline"]
+    frozen = next(item for item in baseline["assets"] if item["file"] == asset["file"])
+    payload = frozen_bytes("frontend/public/design-media/c41-app-store/" + asset["file"], baseline["commit"])
+    assert hashlib.sha256(payload).hexdigest() == frozen["sha256"]
+    original = Image.open(io.BytesIO(payload)).convert("RGB")
+    assert hashlib.sha256(original.tobytes()).hexdigest() == frozen["rgbSha256"]
+    return {"baselineSha256": frozen["sha256"], **compare_pixels(original, image, asset["slot"], asset["background"])}
 def add_member(archive, name, payload):
     entry = zipfile.ZipInfo(name, date_time=(2026, 12, 3, 0, 0, 0)); entry.compress_type = zipfile.ZIP_DEFLATED; archive.writestr(entry, payload)
 
 def main():
     parser = argparse.ArgumentParser(); parser.add_argument("--base", default="http://127.0.0.1:3151"); args = parser.parse_args(); parsed = urlparse(args.base); assert parsed.scheme == "http" and parsed.hostname in {"localhost", "127.0.0.1"}
     assert hashlib.sha256(frozen_bytes(REFERENCE["source"])).hexdigest() == REFERENCE["sourceSha256"] and hashlib.sha256(frozen_bytes(REFERENCE["cssSource"])).hexdigest() == REFERENCE["cssSha256"], "Pinned original source changed"
-    OUT.mkdir(parents=True, exist_ok=True); REVIEW.mkdir(parents=True, exist_ok=True); hashes = {p: digest(ROOT / p) for p in source_paths()}; provenance = official_provenance(); errors, assets, proof = [], [], {"reference": REFERENCE["commit"], "slots": {}}
+    baseline = REFERENCE["acceptedBaseline"]
+    assert hashlib.sha256(frozen_bytes(baseline["manifest"], baseline["commit"])).hexdigest() == baseline["manifestSha256"]
+    OUT.mkdir(parents=True, exist_ok=True); REVIEW.mkdir(parents=True, exist_ok=True); hashes = {p: digest(ROOT / p) for p in source_paths()}; provenance = official_provenance(); errors, assets, proof = [], [], {"reference": REFERENCE["commit"], "acceptedBaseline": baseline["commit"], "slots": {}, "assets": {}}
     with sync_playwright() as pw:
       browser = pw.chromium.launch(executable_path="/usr/bin/google-chrome", headless=True, args=["--no-sandbox"]); context = browser.new_context(device_scale_factor=1, reduced_motion="reduce")
       def guard(route):
@@ -86,23 +121,26 @@ def main():
         board=page.locator("[data-c41-artboard]"); boxes, metrics=assert_artboard(page,board,slot,variant,reference); return board.screenshot(scale="css"), boxes, metrics, board.get_attribute("data-c41-alt")
       for slot in SLOTS:
         raw, _, _, _ = capture(slot,"a","dark",True); golden=frozen_bytes(REFERENCE["goldens"][slot]["path"]); assert hashlib.sha256(golden).hexdigest() == REFERENCE["goldens"][slot]["sha256"]
-        frozen=Image.open(io.BytesIO(golden)).convert("RGB"); restored=Image.open(io.BytesIO(raw)).convert("RGB"); assert ImageChops.difference(frozen,restored).getbbox() is None, f"Frozen pixel mismatch: {slot}"
-        (REVIEW/f"original-{slot}.png").write_bytes(golden); (REVIEW/f"restored-{slot}.png").write_bytes(raw); proof["slots"][slot]={"goldenSha256":digest(REVIEW/f"original-{slot}.png"),"originalRgbSha256":hashlib.sha256(frozen.tobytes()).hexdigest(),"restoredRgbSha256":hashlib.sha256(restored.tobytes()).hexdigest(),"differencePixels":0}
+        frozen=Image.open(io.BytesIO(golden)).convert("RGB"); restored=Image.open(io.BytesIO(raw)).convert("RGB")
+        (REVIEW/f"original-{slot}.png").write_bytes(golden); (REVIEW/f"restored-{slot}.png").write_bytes(raw); proof["slots"][slot]={"goldenSha256":digest(REVIEW/f"original-{slot}.png"),**compare_pixels(frozen,restored,slot,REFERENCE["originalPalette"]["background"])}
       for slot,size in SLOTS.items():
        for variant in VARIANTS:
         captures={}
         for mode in THEMES: captures[mode]=capture(slot,variant,mode)
         assert ImageChops.difference(Image.open(io.BytesIO(captures["light"][0])).convert("RGB"),Image.open(io.BytesIO(captures["dark"][0])).convert("RGB")).getbbox() is None
-        raw,boxes,metrics,alt=captures["light"]; meta={"slot":slot,"variant":variant,"background":BACKGROUNDS[variant],"palette":PALETTES[variant],"size":list(size),"alt":alt,"safe":SAFE[slot],"keyBoxes":boxes,"layoutMetrics":metrics,"sourceHashes":hashes,"frozenLayout":REFERENCE,"iconProvenance":provenance,"modeIndependent":True,"origin":"local Chrome restored original composition capture"}; assets.append(png_record(raw,OUT/f"sorted-{slot}-{variant}-{size[0]}x{size[1]}.png",meta))
+        raw,boxes,metrics,alt=captures["light"]; meta={"slot":slot,"variant":variant,"background":BACKGROUNDS[variant],"palette":PALETTES[variant],"size":list(size),"alt":alt,"safe":SAFE[slot],"keyBoxes":boxes,"layoutMetrics":metrics,"sourceHashes":hashes,"frozenLayout":REFERENCE,"iconProvenance":provenance,"modeIndependent":True,"origin":"local Chrome capture; Header icon removed, surrounding composition preserved"}; assets.append(png_record(raw,OUT/f"sorted-{slot}-{variant}-{size[0]}x{size[1]}.png",meta))
       browser.close()
-    assert not errors, errors; proof.update({"item":"C41","revision":"restore-colours-only","sourceHashes":hashes,"pinnedCommit":REFERENCE["commit"]}); (ROOT/"marketing/c41-app-store/layout-proof.json").write_text(json.dumps(proof,indent=2)+"\n")
+    assert not errors, errors
     for asset in list(assets):
       if asset["slot"] == "search":
        im=Image.open(OUT/asset["file"]).convert("RGB").resize((1920,1280),Image.Resampling.LANCZOS); raw=io.BytesIO(); im.save(raw,format="PNG"); meta={k:v for k,v in asset.items() if k not in {"file","width","height","bytes","sha256","size"}}; icon=dict(meta["layoutMetrics"]["icon"]); icon["box"]={k:(v/2 if k in {"x","y","width","height"} else v) for k,v in icon["box"].items()}; meta["layoutMetrics"]={**meta["layoutMetrics"],"icon":icon}; meta.update({"size":[1920,1280],"derivativeOf":asset["file"],"safe":{k:v/2 for k,v in asset["safe"].items()},"keyBoxes":[{k:v if k=="name" else v/2 for k,v in b.items()} for b in asset["keyBoxes"]]}); assets.append(png_record(raw.getvalue(),OUT/f"sorted-search-{asset['variant']}-1920x1280.png",meta))
+    for asset in assets:
+      with Image.open(OUT/asset["file"]) as image: proof["assets"][asset["file"]] = accepted_proof(asset, image)
+    proof.update({"item":"C41","revision":"header-without-icon","sourceHashes":hashes,"pinnedCommit":REFERENCE["commit"]}); (ROOT/"marketing/c41-app-store/layout-proof.json").write_text(json.dumps(proof,indent=2)+"\n")
     assets.sort(key=lambda x:x["file"]); pack=OUT/"sorted-app-store-creative-options.zip"
     with zipfile.ZipFile(pack,"w",compression=zipfile.ZIP_DEFLATED) as archive:
       for item in assets: add_member(archive,item["file"],(OUT/item["file"]).read_bytes())
       add_member(archive,"alt-text-and-slots.json",(json.dumps([{k:item[k] for k in ("file","slot","variant","alt")} for item in assets],indent=2)+"\n").encode())
-    manifest={"item":"C41","revision":"restore-colours-only","specChecked":"2026-12-03","captured":datetime.now().astimezone().date().isoformat(),"origin":"local restored original composition Chrome export","assets":assets,"packs":[{"file":pack.name,"sha256":digest(pack),"bytes":pack.stat().st_size,"members":[x["file"] for x in assets]}],"specs":{"masters":SLOTS,"searchDerivative":[1920,1280],"safe":SAFE,"backgrounds":BACKGROUNDS,"palettes":PALETTES,"sourceHashes":hashes,"frozenLayout":REFERENCE,"iconProvenance":provenance}}
+    manifest={"item":"C41","revision":"header-without-icon","specChecked":"2026-12-03","captured":datetime.now().astimezone().date().isoformat(),"origin":"local Chrome export; Header icon removal only","assets":assets,"packs":[{"file":pack.name,"sha256":digest(pack),"bytes":pack.stat().st_size,"members":[x["file"] for x in assets]}],"specs":{"masters":SLOTS,"searchDerivative":[1920,1280],"safe":SAFE,"backgrounds":BACKGROUNDS,"palettes":PALETTES,"sourceHashes":hashes,"frozenLayout":REFERENCE,"iconProvenance":provenance}}
     (OUT/"manifest.json").write_text(json.dumps(manifest,indent=2)+"\n")
 if __name__ == "__main__": main()

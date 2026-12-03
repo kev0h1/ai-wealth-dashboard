@@ -1,16 +1,16 @@
 {
   "item": "C41",
-  "revision": "restore-colours-only",
+  "revision": "header-without-icon",
   "specChecked": "2026-12-03",
   "captured": "2026-12-03",
-  "origin": "local restored original composition Chrome export",
+  "origin": "local Chrome export; Header icon removal only",
   "assets": [
     {
       "file": "sorted-header-a-3840x1646.png",
       "width": 3840,
       "height": 1646,
-      "bytes": 134644,
-      "sha256": "4cd3f3148e8a0853bbdb0dfd741094fcb2220a8bfe6fa8a4225d9114c6904bc2",
+      "bytes": 106456,
+      "sha256": "cc53c09c51448874dfdcb923b48c1645fdea6bde147af3a93ba5f03ef5618c2f",
       "slot": "header",
       "variant": "a",
       "background": "#1e293b",
@@ -23,53 +23,35 @@
         3840,
         1646
       ],
-      "alt": "The original falling-stacks composition with angled bars, outlines and the Sorted app icon, in a deep navy palette.",
+      "alt": "Falling stacks of angled bars and outlines in a deep navy palette.",
       "safe": {
         "x": 1097,
         "y": 493,
         "width": 1646,
         "height": 661
       },
-      "keyBoxes": [
-        {
-          "name": "brand-mark",
-          "x": 2103,
-          "y": 523.5,
-          "width": 600,
-          "height": 600
-        }
-      ],
+      "keyBoxes": [],
       "layoutMetrics": {
-        "icon": {
-          "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-          "naturalWidth": 1024,
-          "naturalHeight": 1024,
-          "box": {
-            "x": 2103,
-            "y": 523.5,
-            "width": 600,
-            "height": 600
-          }
-        },
+        "icon": null,
         "computedBackground": "rgb(30, 41, 59)",
-        "safeAreaOccupiedByKeyBoxes": 0.33088052823238107
+        "safeAreaOccupiedByKeyBoxes": 0
       },
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "51ca5fa8ae9fdf4de86c9c42de081f406b753de883e74a1d2980b9a928f31d93",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "289c9dd54dc78d5ad36160f205fe7feaf9f9dca35ec738481077878c9b33e90f",
-        "frontend/app/design/app-store-creative/catalog.ts": "55bce9c1d0767e57e6329b4c7bc631fc376627d1b52275a4280a3c6a5774b59f",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "24f7fd321773e666f82083af04c6bab9e879a6f62eed5aca95b29e46a6ff5b7f",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "7fa9d6a4ecba784deac85963260397e65f2d2ed4825480aa9c708244f811ebfb",
+        "frontend/app/design/app-store-creative/catalog.ts": "23a07cb1ff9be9b85715e1cb97343931acc50c571cb20a2e9307831ad2401d37",
         "frontend/app/design/app-store-creative/creative.module.css": "5dfdcb964239632d2cf8b2391b830012761e753d14dbdfcd1dca3d2b17f77879",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
         "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "a66c94c811a8de56cfbbaca0a3d40639296ff17615bf3cf4ca5d02c7f4453b25",
-        "marketing/c41-app-store/layout-reference.json": "2bc5883c7bb1c614141a9fdd3b5a14d304454bf2136e952fc7e49c767a35d4b2",
+        "marketing/c41-app-store/export_assets.py": "04d0219da26a6ce4afd6cf6f2a591b58bc8c5ef50c09287272bdb44e0b887da6",
+        "marketing/c41-app-store/layout-reference.json": "96ecd692b86abc60f34ef07c297aaf5a957a18c47f68e39320f62656314aa95f",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "e8a32f2b446623260d7d5736c77b2bedc209b038b65cd2ff21ca1b0812843fea",
-        "marketing/c41-app-store/verify_gallery.py": "fdc86f05368520dc8ef2f5a590d954cc71669b99b10a29ec840a8155184c7878",
-        "marketing/c41-app-store/verify_production.py": "8497269f5305a8c66911e1927f8b28b557051aeac0f8551c8a883466622ff9e2"
+        "marketing/c41-app-store/validate_assets.py": "d52507ae8a3a79d71aeebf0cee46223236937e29a3ef4c822323632857259e5a",
+        "marketing/c41-app-store/verify_gallery.py": "7bafacd19ec9564ead75d4da29ce544eaa417b7eb45c15d6c04fb1175759fa46",
+        "marketing/c41-app-store/verify_production.py": "bbb65f2043aa99e576f0913ceb9a7f21364d497547214aaeb58d860a4df2c1c3"
       },
       "frozenLayout": {
         "commit": "84635cae431733535685ec1a59b557f717764efa",
@@ -232,7 +214,77 @@
             ]
           }
         },
-        "boundary": "Every rectangle, transform, outline, icon byte, position and size is frozen. Only the palette may vary."
+        "boundary": "All ten rectangles, transforms, outlines, full-canvas crop, spacing and palette values remain frozen. Remove only the Header icon; retain the Search icon and all Search export pixels.",
+        "acceptedBaseline": {
+          "commit": "7818086b4da30597240d08818cacc4ebb15a6a80",
+          "manifest": "frontend/public/design-media/c41-app-store/manifest.json",
+          "manifestSha256": "6966350e9db9743e32a05781b42f76285e6a77915eb9c26978ab32b5a04f394d",
+          "assets": [
+            {
+              "file": "sorted-header-a-3840x1646.png",
+              "slot": "header",
+              "sha256": "4cd3f3148e8a0853bbdb0dfd741094fcb2220a8bfe6fa8a4225d9114c6904bc2",
+              "rgbSha256": "a9f8beb88c801190801ca3eaedf8971016e1be0935923e9e61a112cee9ee2903"
+            },
+            {
+              "file": "sorted-header-b-3840x1646.png",
+              "slot": "header",
+              "sha256": "3db3bd6f6d0d3fa891cb15aa34bf0d214fda67746f24b50c3e2c72622b62de1f",
+              "rgbSha256": "6a16e25606fc2e615b18884d923383e4f45e58e2c7a7a7ca0fe5cf3c9ed2d8b4"
+            },
+            {
+              "file": "sorted-header-c-3840x1646.png",
+              "slot": "header",
+              "sha256": "4d80b2e789d3cfa0078d2476e08749468296bfbecea973034065c4ccb11ee803",
+              "rgbSha256": "68136c02f64583c325e9f8da15cca3c55ef3eab4efd8fc72b1ab71406da8e646"
+            },
+            {
+              "file": "sorted-search-a-1920x1280.png",
+              "slot": "search",
+              "sha256": "d1e5beff2563ba62ffbf4da4c30c05bfb74c7b2cf2bec953d8cf3c22a03283f9",
+              "rgbSha256": "65b30d10a08c9e0bb18ebde16acf929df516c9b9f4845fbe25807c27a790beb6"
+            },
+            {
+              "file": "sorted-search-a-3840x2560.png",
+              "slot": "search",
+              "sha256": "a59e57cc55159430d3d660c876c06c6244d141afadbabcc12804acf25785d3c3",
+              "rgbSha256": "89da553cf196b1769a5f6164821094c8d80db2094c326364ff5fb9c967b29a01"
+            },
+            {
+              "file": "sorted-search-b-1920x1280.png",
+              "slot": "search",
+              "sha256": "67635caf484954f71d56a7e7c84fea9f7ae5adda3b4693dd6220c7408f933b0f",
+              "rgbSha256": "8375bdd7bc33cfca628e7200402ab2ceb00800248354e52f3caf00f160ed08da"
+            },
+            {
+              "file": "sorted-search-b-3840x2560.png",
+              "slot": "search",
+              "sha256": "286a41e575c52122f12f0e47678e20d106222486564f01b502a1fbba765e0d44",
+              "rgbSha256": "6a95cdbefce1ed6a2ec1e3e44524df85338ac048b692cedf9f3eb05eebd951de"
+            },
+            {
+              "file": "sorted-search-c-1920x1280.png",
+              "slot": "search",
+              "sha256": "61eac33e024a8d3469fd2fcb8e7e9640507fede062cc205d8f4fc2f5d53eacc0",
+              "rgbSha256": "811c71af89d19e78156c27898f256a1ca70915f0df94903b66482b7e15838666"
+            },
+            {
+              "file": "sorted-search-c-3840x2560.png",
+              "slot": "search",
+              "sha256": "1c30dc3424b895093b018a20ef46aa545ec4279e77041e48623118327bf109b2",
+              "rgbSha256": "695a1e53bed01547de573a7854a35124b1d0f48dcf346ea8d8c4bbd3fad23b7d"
+            }
+          ]
+        },
+        "headerRemoval": {
+          "allowedBounds": [
+            2101,
+            521,
+            2705,
+            1126
+          ],
+          "change": "Remove the Header icon and its outline only. Its former area returns to the unchanged stage background."
+        }
       },
       "iconProvenance": {
         "reference": "marketing/c41-app-store/layout-reference.json",
@@ -242,14 +294,14 @@
         "purpose": "frozen original icon and layout provenance"
       },
       "modeIndependent": true,
-      "origin": "local Chrome restored original composition capture"
+      "origin": "local Chrome capture; Header icon removed, surrounding composition preserved"
     },
     {
       "file": "sorted-header-b-3840x1646.png",
       "width": 3840,
       "height": 1646,
-      "bytes": 134362,
-      "sha256": "3db3bd6f6d0d3fa891cb15aa34bf0d214fda67746f24b50c3e2c72622b62de1f",
+      "bytes": 106685,
+      "sha256": "2754d205dc65c18872cf308047876acf180bd6de209245de78ae82a909f2ddf7",
       "slot": "header",
       "variant": "b",
       "background": "#334155",
@@ -262,53 +314,35 @@
         3840,
         1646
       ],
-      "alt": "The original falling-stacks composition with angled bars, outlines and the Sorted app icon, in a slate palette.",
+      "alt": "Falling stacks of angled bars and outlines in a slate palette.",
       "safe": {
         "x": 1097,
         "y": 493,
         "width": 1646,
         "height": 661
       },
-      "keyBoxes": [
-        {
-          "name": "brand-mark",
-          "x": 2103,
-          "y": 523.5,
-          "width": 600,
-          "height": 600
-        }
-      ],
+      "keyBoxes": [],
       "layoutMetrics": {
-        "icon": {
-          "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-          "naturalWidth": 1024,
-          "naturalHeight": 1024,
-          "box": {
-            "x": 2103,
-            "y": 523.5,
-            "width": 600,
-            "height": 600
-          }
-        },
+        "icon": null,
         "computedBackground": "rgb(51, 65, 85)",
-        "safeAreaOccupiedByKeyBoxes": 0.33088052823238107
+        "safeAreaOccupiedByKeyBoxes": 0
       },
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "51ca5fa8ae9fdf4de86c9c42de081f406b753de883e74a1d2980b9a928f31d93",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "289c9dd54dc78d5ad36160f205fe7feaf9f9dca35ec738481077878c9b33e90f",
-        "frontend/app/design/app-store-creative/catalog.ts": "55bce9c1d0767e57e6329b4c7bc631fc376627d1b52275a4280a3c6a5774b59f",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "24f7fd321773e666f82083af04c6bab9e879a6f62eed5aca95b29e46a6ff5b7f",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "7fa9d6a4ecba784deac85963260397e65f2d2ed4825480aa9c708244f811ebfb",
+        "frontend/app/design/app-store-creative/catalog.ts": "23a07cb1ff9be9b85715e1cb97343931acc50c571cb20a2e9307831ad2401d37",
         "frontend/app/design/app-store-creative/creative.module.css": "5dfdcb964239632d2cf8b2391b830012761e753d14dbdfcd1dca3d2b17f77879",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
         "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "a66c94c811a8de56cfbbaca0a3d40639296ff17615bf3cf4ca5d02c7f4453b25",
-        "marketing/c41-app-store/layout-reference.json": "2bc5883c7bb1c614141a9fdd3b5a14d304454bf2136e952fc7e49c767a35d4b2",
+        "marketing/c41-app-store/export_assets.py": "04d0219da26a6ce4afd6cf6f2a591b58bc8c5ef50c09287272bdb44e0b887da6",
+        "marketing/c41-app-store/layout-reference.json": "96ecd692b86abc60f34ef07c297aaf5a957a18c47f68e39320f62656314aa95f",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "e8a32f2b446623260d7d5736c77b2bedc209b038b65cd2ff21ca1b0812843fea",
-        "marketing/c41-app-store/verify_gallery.py": "fdc86f05368520dc8ef2f5a590d954cc71669b99b10a29ec840a8155184c7878",
-        "marketing/c41-app-store/verify_production.py": "8497269f5305a8c66911e1927f8b28b557051aeac0f8551c8a883466622ff9e2"
+        "marketing/c41-app-store/validate_assets.py": "d52507ae8a3a79d71aeebf0cee46223236937e29a3ef4c822323632857259e5a",
+        "marketing/c41-app-store/verify_gallery.py": "7bafacd19ec9564ead75d4da29ce544eaa417b7eb45c15d6c04fb1175759fa46",
+        "marketing/c41-app-store/verify_production.py": "bbb65f2043aa99e576f0913ceb9a7f21364d497547214aaeb58d860a4df2c1c3"
       },
       "frozenLayout": {
         "commit": "84635cae431733535685ec1a59b557f717764efa",
@@ -471,7 +505,77 @@
             ]
           }
         },
-        "boundary": "Every rectangle, transform, outline, icon byte, position and size is frozen. Only the palette may vary."
+        "boundary": "All ten rectangles, transforms, outlines, full-canvas crop, spacing and palette values remain frozen. Remove only the Header icon; retain the Search icon and all Search export pixels.",
+        "acceptedBaseline": {
+          "commit": "7818086b4da30597240d08818cacc4ebb15a6a80",
+          "manifest": "frontend/public/design-media/c41-app-store/manifest.json",
+          "manifestSha256": "6966350e9db9743e32a05781b42f76285e6a77915eb9c26978ab32b5a04f394d",
+          "assets": [
+            {
+              "file": "sorted-header-a-3840x1646.png",
+              "slot": "header",
+              "sha256": "4cd3f3148e8a0853bbdb0dfd741094fcb2220a8bfe6fa8a4225d9114c6904bc2",
+              "rgbSha256": "a9f8beb88c801190801ca3eaedf8971016e1be0935923e9e61a112cee9ee2903"
+            },
+            {
+              "file": "sorted-header-b-3840x1646.png",
+              "slot": "header",
+              "sha256": "3db3bd6f6d0d3fa891cb15aa34bf0d214fda67746f24b50c3e2c72622b62de1f",
+              "rgbSha256": "6a16e25606fc2e615b18884d923383e4f45e58e2c7a7a7ca0fe5cf3c9ed2d8b4"
+            },
+            {
+              "file": "sorted-header-c-3840x1646.png",
+              "slot": "header",
+              "sha256": "4d80b2e789d3cfa0078d2476e08749468296bfbecea973034065c4ccb11ee803",
+              "rgbSha256": "68136c02f64583c325e9f8da15cca3c55ef3eab4efd8fc72b1ab71406da8e646"
+            },
+            {
+              "file": "sorted-search-a-1920x1280.png",
+              "slot": "search",
+              "sha256": "d1e5beff2563ba62ffbf4da4c30c05bfb74c7b2cf2bec953d8cf3c22a03283f9",
+              "rgbSha256": "65b30d10a08c9e0bb18ebde16acf929df516c9b9f4845fbe25807c27a790beb6"
+            },
+            {
+              "file": "sorted-search-a-3840x2560.png",
+              "slot": "search",
+              "sha256": "a59e57cc55159430d3d660c876c06c6244d141afadbabcc12804acf25785d3c3",
+              "rgbSha256": "89da553cf196b1769a5f6164821094c8d80db2094c326364ff5fb9c967b29a01"
+            },
+            {
+              "file": "sorted-search-b-1920x1280.png",
+              "slot": "search",
+              "sha256": "67635caf484954f71d56a7e7c84fea9f7ae5adda3b4693dd6220c7408f933b0f",
+              "rgbSha256": "8375bdd7bc33cfca628e7200402ab2ceb00800248354e52f3caf00f160ed08da"
+            },
+            {
+              "file": "sorted-search-b-3840x2560.png",
+              "slot": "search",
+              "sha256": "286a41e575c52122f12f0e47678e20d106222486564f01b502a1fbba765e0d44",
+              "rgbSha256": "6a95cdbefce1ed6a2ec1e3e44524df85338ac048b692cedf9f3eb05eebd951de"
+            },
+            {
+              "file": "sorted-search-c-1920x1280.png",
+              "slot": "search",
+              "sha256": "61eac33e024a8d3469fd2fcb8e7e9640507fede062cc205d8f4fc2f5d53eacc0",
+              "rgbSha256": "811c71af89d19e78156c27898f256a1ca70915f0df94903b66482b7e15838666"
+            },
+            {
+              "file": "sorted-search-c-3840x2560.png",
+              "slot": "search",
+              "sha256": "1c30dc3424b895093b018a20ef46aa545ec4279e77041e48623118327bf109b2",
+              "rgbSha256": "695a1e53bed01547de573a7854a35124b1d0f48dcf346ea8d8c4bbd3fad23b7d"
+            }
+          ]
+        },
+        "headerRemoval": {
+          "allowedBounds": [
+            2101,
+            521,
+            2705,
+            1126
+          ],
+          "change": "Remove the Header icon and its outline only. Its former area returns to the unchanged stage background."
+        }
       },
       "iconProvenance": {
         "reference": "marketing/c41-app-store/layout-reference.json",
@@ -481,14 +585,14 @@
         "purpose": "frozen original icon and layout provenance"
       },
       "modeIndependent": true,
-      "origin": "local Chrome restored original composition capture"
+      "origin": "local Chrome capture; Header icon removed, surrounding composition preserved"
     },
     {
       "file": "sorted-header-c-3840x1646.png",
       "width": 3840,
       "height": 1646,
-      "bytes": 134495,
-      "sha256": "4d80b2e789d3cfa0078d2476e08749468296bfbecea973034065c4ccb11ee803",
+      "bytes": 106995,
+      "sha256": "bd381ccb66b418f8466b18636fc5a736943cff1503227cc63306a3c8c8af5fe7",
       "slot": "header",
       "variant": "c",
       "background": "#3c4664",
@@ -501,53 +605,35 @@
         3840,
         1646
       ],
-      "alt": "The original falling-stacks composition with angled bars, outlines and the Sorted app icon, in a blue slate palette.",
+      "alt": "Falling stacks of angled bars and outlines in a blue slate palette.",
       "safe": {
         "x": 1097,
         "y": 493,
         "width": 1646,
         "height": 661
       },
-      "keyBoxes": [
-        {
-          "name": "brand-mark",
-          "x": 2103,
-          "y": 523.5,
-          "width": 600,
-          "height": 600
-        }
-      ],
+      "keyBoxes": [],
       "layoutMetrics": {
-        "icon": {
-          "src": "http://127.0.0.1:3151/design-media/c41-app-store/brand-icon.svg",
-          "naturalWidth": 1024,
-          "naturalHeight": 1024,
-          "box": {
-            "x": 2103,
-            "y": 523.5,
-            "width": 600,
-            "height": 600
-          }
-        },
+        "icon": null,
         "computedBackground": "rgb(60, 70, 100)",
-        "safeAreaOccupiedByKeyBoxes": 0.33088052823238107
+        "safeAreaOccupiedByKeyBoxes": 0
       },
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "51ca5fa8ae9fdf4de86c9c42de081f406b753de883e74a1d2980b9a928f31d93",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "289c9dd54dc78d5ad36160f205fe7feaf9f9dca35ec738481077878c9b33e90f",
-        "frontend/app/design/app-store-creative/catalog.ts": "55bce9c1d0767e57e6329b4c7bc631fc376627d1b52275a4280a3c6a5774b59f",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "24f7fd321773e666f82083af04c6bab9e879a6f62eed5aca95b29e46a6ff5b7f",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "7fa9d6a4ecba784deac85963260397e65f2d2ed4825480aa9c708244f811ebfb",
+        "frontend/app/design/app-store-creative/catalog.ts": "23a07cb1ff9be9b85715e1cb97343931acc50c571cb20a2e9307831ad2401d37",
         "frontend/app/design/app-store-creative/creative.module.css": "5dfdcb964239632d2cf8b2391b830012761e753d14dbdfcd1dca3d2b17f77879",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
         "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "a66c94c811a8de56cfbbaca0a3d40639296ff17615bf3cf4ca5d02c7f4453b25",
-        "marketing/c41-app-store/layout-reference.json": "2bc5883c7bb1c614141a9fdd3b5a14d304454bf2136e952fc7e49c767a35d4b2",
+        "marketing/c41-app-store/export_assets.py": "04d0219da26a6ce4afd6cf6f2a591b58bc8c5ef50c09287272bdb44e0b887da6",
+        "marketing/c41-app-store/layout-reference.json": "96ecd692b86abc60f34ef07c297aaf5a957a18c47f68e39320f62656314aa95f",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "e8a32f2b446623260d7d5736c77b2bedc209b038b65cd2ff21ca1b0812843fea",
-        "marketing/c41-app-store/verify_gallery.py": "fdc86f05368520dc8ef2f5a590d954cc71669b99b10a29ec840a8155184c7878",
-        "marketing/c41-app-store/verify_production.py": "8497269f5305a8c66911e1927f8b28b557051aeac0f8551c8a883466622ff9e2"
+        "marketing/c41-app-store/validate_assets.py": "d52507ae8a3a79d71aeebf0cee46223236937e29a3ef4c822323632857259e5a",
+        "marketing/c41-app-store/verify_gallery.py": "7bafacd19ec9564ead75d4da29ce544eaa417b7eb45c15d6c04fb1175759fa46",
+        "marketing/c41-app-store/verify_production.py": "bbb65f2043aa99e576f0913ceb9a7f21364d497547214aaeb58d860a4df2c1c3"
       },
       "frozenLayout": {
         "commit": "84635cae431733535685ec1a59b557f717764efa",
@@ -710,7 +796,77 @@
             ]
           }
         },
-        "boundary": "Every rectangle, transform, outline, icon byte, position and size is frozen. Only the palette may vary."
+        "boundary": "All ten rectangles, transforms, outlines, full-canvas crop, spacing and palette values remain frozen. Remove only the Header icon; retain the Search icon and all Search export pixels.",
+        "acceptedBaseline": {
+          "commit": "7818086b4da30597240d08818cacc4ebb15a6a80",
+          "manifest": "frontend/public/design-media/c41-app-store/manifest.json",
+          "manifestSha256": "6966350e9db9743e32a05781b42f76285e6a77915eb9c26978ab32b5a04f394d",
+          "assets": [
+            {
+              "file": "sorted-header-a-3840x1646.png",
+              "slot": "header",
+              "sha256": "4cd3f3148e8a0853bbdb0dfd741094fcb2220a8bfe6fa8a4225d9114c6904bc2",
+              "rgbSha256": "a9f8beb88c801190801ca3eaedf8971016e1be0935923e9e61a112cee9ee2903"
+            },
+            {
+              "file": "sorted-header-b-3840x1646.png",
+              "slot": "header",
+              "sha256": "3db3bd6f6d0d3fa891cb15aa34bf0d214fda67746f24b50c3e2c72622b62de1f",
+              "rgbSha256": "6a16e25606fc2e615b18884d923383e4f45e58e2c7a7a7ca0fe5cf3c9ed2d8b4"
+            },
+            {
+              "file": "sorted-header-c-3840x1646.png",
+              "slot": "header",
+              "sha256": "4d80b2e789d3cfa0078d2476e08749468296bfbecea973034065c4ccb11ee803",
+              "rgbSha256": "68136c02f64583c325e9f8da15cca3c55ef3eab4efd8fc72b1ab71406da8e646"
+            },
+            {
+              "file": "sorted-search-a-1920x1280.png",
+              "slot": "search",
+              "sha256": "d1e5beff2563ba62ffbf4da4c30c05bfb74c7b2cf2bec953d8cf3c22a03283f9",
+              "rgbSha256": "65b30d10a08c9e0bb18ebde16acf929df516c9b9f4845fbe25807c27a790beb6"
+            },
+            {
+              "file": "sorted-search-a-3840x2560.png",
+              "slot": "search",
+              "sha256": "a59e57cc55159430d3d660c876c06c6244d141afadbabcc12804acf25785d3c3",
+              "rgbSha256": "89da553cf196b1769a5f6164821094c8d80db2094c326364ff5fb9c967b29a01"
+            },
+            {
+              "file": "sorted-search-b-1920x1280.png",
+              "slot": "search",
+              "sha256": "67635caf484954f71d56a7e7c84fea9f7ae5adda3b4693dd6220c7408f933b0f",
+              "rgbSha256": "8375bdd7bc33cfca628e7200402ab2ceb00800248354e52f3caf00f160ed08da"
+            },
+            {
+              "file": "sorted-search-b-3840x2560.png",
+              "slot": "search",
+              "sha256": "286a41e575c52122f12f0e47678e20d106222486564f01b502a1fbba765e0d44",
+              "rgbSha256": "6a95cdbefce1ed6a2ec1e3e44524df85338ac048b692cedf9f3eb05eebd951de"
+            },
+            {
+              "file": "sorted-search-c-1920x1280.png",
+              "slot": "search",
+              "sha256": "61eac33e024a8d3469fd2fcb8e7e9640507fede062cc205d8f4fc2f5d53eacc0",
+              "rgbSha256": "811c71af89d19e78156c27898f256a1ca70915f0df94903b66482b7e15838666"
+            },
+            {
+              "file": "sorted-search-c-3840x2560.png",
+              "slot": "search",
+              "sha256": "1c30dc3424b895093b018a20ef46aa545ec4279e77041e48623118327bf109b2",
+              "rgbSha256": "695a1e53bed01547de573a7854a35124b1d0f48dcf346ea8d8c4bbd3fad23b7d"
+            }
+          ]
+        },
+        "headerRemoval": {
+          "allowedBounds": [
+            2101,
+            521,
+            2705,
+            1126
+          ],
+          "change": "Remove the Header icon and its outline only. Its former area returns to the unchanged stage background."
+        }
       },
       "iconProvenance": {
         "reference": "marketing/c41-app-store/layout-reference.json",
@@ -720,14 +876,14 @@
         "purpose": "frozen original icon and layout provenance"
       },
       "modeIndependent": true,
-      "origin": "local Chrome restored original composition capture"
+      "origin": "local Chrome capture; Header icon removed, surrounding composition preserved"
     },
     {
       "file": "sorted-search-a-1920x1280.png",
       "width": 1920,
       "height": 1280,
-      "bytes": 81190,
-      "sha256": "d1e5beff2563ba62ffbf4da4c30c05bfb74c7b2cf2bec953d8cf3c22a03283f9",
+      "bytes": 83680,
+      "sha256": "5c53a322d8a11c4be3d91156e892883dd7506ffff7c207a9812519ddeab10301",
       "slot": "search",
       "variant": "a",
       "background": "#1e293b",
@@ -768,21 +924,21 @@
         "safeAreaOccupiedByKeyBoxes": 0.3627342098663705
       },
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "51ca5fa8ae9fdf4de86c9c42de081f406b753de883e74a1d2980b9a928f31d93",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "289c9dd54dc78d5ad36160f205fe7feaf9f9dca35ec738481077878c9b33e90f",
-        "frontend/app/design/app-store-creative/catalog.ts": "55bce9c1d0767e57e6329b4c7bc631fc376627d1b52275a4280a3c6a5774b59f",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "24f7fd321773e666f82083af04c6bab9e879a6f62eed5aca95b29e46a6ff5b7f",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "7fa9d6a4ecba784deac85963260397e65f2d2ed4825480aa9c708244f811ebfb",
+        "frontend/app/design/app-store-creative/catalog.ts": "23a07cb1ff9be9b85715e1cb97343931acc50c571cb20a2e9307831ad2401d37",
         "frontend/app/design/app-store-creative/creative.module.css": "5dfdcb964239632d2cf8b2391b830012761e753d14dbdfcd1dca3d2b17f77879",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
         "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "a66c94c811a8de56cfbbaca0a3d40639296ff17615bf3cf4ca5d02c7f4453b25",
-        "marketing/c41-app-store/layout-reference.json": "2bc5883c7bb1c614141a9fdd3b5a14d304454bf2136e952fc7e49c767a35d4b2",
+        "marketing/c41-app-store/export_assets.py": "04d0219da26a6ce4afd6cf6f2a591b58bc8c5ef50c09287272bdb44e0b887da6",
+        "marketing/c41-app-store/layout-reference.json": "96ecd692b86abc60f34ef07c297aaf5a957a18c47f68e39320f62656314aa95f",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "e8a32f2b446623260d7d5736c77b2bedc209b038b65cd2ff21ca1b0812843fea",
-        "marketing/c41-app-store/verify_gallery.py": "fdc86f05368520dc8ef2f5a590d954cc71669b99b10a29ec840a8155184c7878",
-        "marketing/c41-app-store/verify_production.py": "8497269f5305a8c66911e1927f8b28b557051aeac0f8551c8a883466622ff9e2"
+        "marketing/c41-app-store/validate_assets.py": "d52507ae8a3a79d71aeebf0cee46223236937e29a3ef4c822323632857259e5a",
+        "marketing/c41-app-store/verify_gallery.py": "7bafacd19ec9564ead75d4da29ce544eaa417b7eb45c15d6c04fb1175759fa46",
+        "marketing/c41-app-store/verify_production.py": "bbb65f2043aa99e576f0913ceb9a7f21364d497547214aaeb58d860a4df2c1c3"
       },
       "frozenLayout": {
         "commit": "84635cae431733535685ec1a59b557f717764efa",
@@ -945,7 +1101,77 @@
             ]
           }
         },
-        "boundary": "Every rectangle, transform, outline, icon byte, position and size is frozen. Only the palette may vary."
+        "boundary": "All ten rectangles, transforms, outlines, full-canvas crop, spacing and palette values remain frozen. Remove only the Header icon; retain the Search icon and all Search export pixels.",
+        "acceptedBaseline": {
+          "commit": "7818086b4da30597240d08818cacc4ebb15a6a80",
+          "manifest": "frontend/public/design-media/c41-app-store/manifest.json",
+          "manifestSha256": "6966350e9db9743e32a05781b42f76285e6a77915eb9c26978ab32b5a04f394d",
+          "assets": [
+            {
+              "file": "sorted-header-a-3840x1646.png",
+              "slot": "header",
+              "sha256": "4cd3f3148e8a0853bbdb0dfd741094fcb2220a8bfe6fa8a4225d9114c6904bc2",
+              "rgbSha256": "a9f8beb88c801190801ca3eaedf8971016e1be0935923e9e61a112cee9ee2903"
+            },
+            {
+              "file": "sorted-header-b-3840x1646.png",
+              "slot": "header",
+              "sha256": "3db3bd6f6d0d3fa891cb15aa34bf0d214fda67746f24b50c3e2c72622b62de1f",
+              "rgbSha256": "6a16e25606fc2e615b18884d923383e4f45e58e2c7a7a7ca0fe5cf3c9ed2d8b4"
+            },
+            {
+              "file": "sorted-header-c-3840x1646.png",
+              "slot": "header",
+              "sha256": "4d80b2e789d3cfa0078d2476e08749468296bfbecea973034065c4ccb11ee803",
+              "rgbSha256": "68136c02f64583c325e9f8da15cca3c55ef3eab4efd8fc72b1ab71406da8e646"
+            },
+            {
+              "file": "sorted-search-a-1920x1280.png",
+              "slot": "search",
+              "sha256": "d1e5beff2563ba62ffbf4da4c30c05bfb74c7b2cf2bec953d8cf3c22a03283f9",
+              "rgbSha256": "65b30d10a08c9e0bb18ebde16acf929df516c9b9f4845fbe25807c27a790beb6"
+            },
+            {
+              "file": "sorted-search-a-3840x2560.png",
+              "slot": "search",
+              "sha256": "a59e57cc55159430d3d660c876c06c6244d141afadbabcc12804acf25785d3c3",
+              "rgbSha256": "89da553cf196b1769a5f6164821094c8d80db2094c326364ff5fb9c967b29a01"
+            },
+            {
+              "file": "sorted-search-b-1920x1280.png",
+              "slot": "search",
+              "sha256": "67635caf484954f71d56a7e7c84fea9f7ae5adda3b4693dd6220c7408f933b0f",
+              "rgbSha256": "8375bdd7bc33cfca628e7200402ab2ceb00800248354e52f3caf00f160ed08da"
+            },
+            {
+              "file": "sorted-search-b-3840x2560.png",
+              "slot": "search",
+              "sha256": "286a41e575c52122f12f0e47678e20d106222486564f01b502a1fbba765e0d44",
+              "rgbSha256": "6a95cdbefce1ed6a2ec1e3e44524df85338ac048b692cedf9f3eb05eebd951de"
+            },
+            {
+              "file": "sorted-search-c-1920x1280.png",
+              "slot": "search",
+              "sha256": "61eac33e024a8d3469fd2fcb8e7e9640507fede062cc205d8f4fc2f5d53eacc0",
+              "rgbSha256": "811c71af89d19e78156c27898f256a1ca70915f0df94903b66482b7e15838666"
+            },
+            {
+              "file": "sorted-search-c-3840x2560.png",
+              "slot": "search",
+              "sha256": "1c30dc3424b895093b018a20ef46aa545ec4279e77041e48623118327bf109b2",
+              "rgbSha256": "695a1e53bed01547de573a7854a35124b1d0f48dcf346ea8d8c4bbd3fad23b7d"
+            }
+          ]
+        },
+        "headerRemoval": {
+          "allowedBounds": [
+            2101,
+            521,
+            2705,
+            1126
+          ],
+          "change": "Remove the Header icon and its outline only. Its former area returns to the unchanged stage background."
+        }
       },
       "iconProvenance": {
         "reference": "marketing/c41-app-store/layout-reference.json",
@@ -955,7 +1181,7 @@
         "purpose": "frozen original icon and layout provenance"
       },
       "modeIndependent": true,
-      "origin": "local Chrome restored original composition capture",
+      "origin": "local Chrome capture; Header icon removed, surrounding composition preserved",
       "size": [
         1920,
         1280
@@ -966,8 +1192,8 @@
       "file": "sorted-search-a-3840x2560.png",
       "width": 3840,
       "height": 2560,
-      "bytes": 156400,
-      "sha256": "a59e57cc55159430d3d660c876c06c6244d141afadbabcc12804acf25785d3c3",
+      "bytes": 158890,
+      "sha256": "6343a97141e912380f4f3abe720e37152fb0f9f20f450eb240d7f67c93ef4643",
       "slot": "search",
       "variant": "a",
       "background": "#1e293b",
@@ -1012,21 +1238,21 @@
         "safeAreaOccupiedByKeyBoxes": 0.3627342098663705
       },
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "51ca5fa8ae9fdf4de86c9c42de081f406b753de883e74a1d2980b9a928f31d93",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "289c9dd54dc78d5ad36160f205fe7feaf9f9dca35ec738481077878c9b33e90f",
-        "frontend/app/design/app-store-creative/catalog.ts": "55bce9c1d0767e57e6329b4c7bc631fc376627d1b52275a4280a3c6a5774b59f",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "24f7fd321773e666f82083af04c6bab9e879a6f62eed5aca95b29e46a6ff5b7f",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "7fa9d6a4ecba784deac85963260397e65f2d2ed4825480aa9c708244f811ebfb",
+        "frontend/app/design/app-store-creative/catalog.ts": "23a07cb1ff9be9b85715e1cb97343931acc50c571cb20a2e9307831ad2401d37",
         "frontend/app/design/app-store-creative/creative.module.css": "5dfdcb964239632d2cf8b2391b830012761e753d14dbdfcd1dca3d2b17f77879",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
         "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "a66c94c811a8de56cfbbaca0a3d40639296ff17615bf3cf4ca5d02c7f4453b25",
-        "marketing/c41-app-store/layout-reference.json": "2bc5883c7bb1c614141a9fdd3b5a14d304454bf2136e952fc7e49c767a35d4b2",
+        "marketing/c41-app-store/export_assets.py": "04d0219da26a6ce4afd6cf6f2a591b58bc8c5ef50c09287272bdb44e0b887da6",
+        "marketing/c41-app-store/layout-reference.json": "96ecd692b86abc60f34ef07c297aaf5a957a18c47f68e39320f62656314aa95f",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "e8a32f2b446623260d7d5736c77b2bedc209b038b65cd2ff21ca1b0812843fea",
-        "marketing/c41-app-store/verify_gallery.py": "fdc86f05368520dc8ef2f5a590d954cc71669b99b10a29ec840a8155184c7878",
-        "marketing/c41-app-store/verify_production.py": "8497269f5305a8c66911e1927f8b28b557051aeac0f8551c8a883466622ff9e2"
+        "marketing/c41-app-store/validate_assets.py": "d52507ae8a3a79d71aeebf0cee46223236937e29a3ef4c822323632857259e5a",
+        "marketing/c41-app-store/verify_gallery.py": "7bafacd19ec9564ead75d4da29ce544eaa417b7eb45c15d6c04fb1175759fa46",
+        "marketing/c41-app-store/verify_production.py": "bbb65f2043aa99e576f0913ceb9a7f21364d497547214aaeb58d860a4df2c1c3"
       },
       "frozenLayout": {
         "commit": "84635cae431733535685ec1a59b557f717764efa",
@@ -1189,7 +1415,77 @@
             ]
           }
         },
-        "boundary": "Every rectangle, transform, outline, icon byte, position and size is frozen. Only the palette may vary."
+        "boundary": "All ten rectangles, transforms, outlines, full-canvas crop, spacing and palette values remain frozen. Remove only the Header icon; retain the Search icon and all Search export pixels.",
+        "acceptedBaseline": {
+          "commit": "7818086b4da30597240d08818cacc4ebb15a6a80",
+          "manifest": "frontend/public/design-media/c41-app-store/manifest.json",
+          "manifestSha256": "6966350e9db9743e32a05781b42f76285e6a77915eb9c26978ab32b5a04f394d",
+          "assets": [
+            {
+              "file": "sorted-header-a-3840x1646.png",
+              "slot": "header",
+              "sha256": "4cd3f3148e8a0853bbdb0dfd741094fcb2220a8bfe6fa8a4225d9114c6904bc2",
+              "rgbSha256": "a9f8beb88c801190801ca3eaedf8971016e1be0935923e9e61a112cee9ee2903"
+            },
+            {
+              "file": "sorted-header-b-3840x1646.png",
+              "slot": "header",
+              "sha256": "3db3bd6f6d0d3fa891cb15aa34bf0d214fda67746f24b50c3e2c72622b62de1f",
+              "rgbSha256": "6a16e25606fc2e615b18884d923383e4f45e58e2c7a7a7ca0fe5cf3c9ed2d8b4"
+            },
+            {
+              "file": "sorted-header-c-3840x1646.png",
+              "slot": "header",
+              "sha256": "4d80b2e789d3cfa0078d2476e08749468296bfbecea973034065c4ccb11ee803",
+              "rgbSha256": "68136c02f64583c325e9f8da15cca3c55ef3eab4efd8fc72b1ab71406da8e646"
+            },
+            {
+              "file": "sorted-search-a-1920x1280.png",
+              "slot": "search",
+              "sha256": "d1e5beff2563ba62ffbf4da4c30c05bfb74c7b2cf2bec953d8cf3c22a03283f9",
+              "rgbSha256": "65b30d10a08c9e0bb18ebde16acf929df516c9b9f4845fbe25807c27a790beb6"
+            },
+            {
+              "file": "sorted-search-a-3840x2560.png",
+              "slot": "search",
+              "sha256": "a59e57cc55159430d3d660c876c06c6244d141afadbabcc12804acf25785d3c3",
+              "rgbSha256": "89da553cf196b1769a5f6164821094c8d80db2094c326364ff5fb9c967b29a01"
+            },
+            {
+              "file": "sorted-search-b-1920x1280.png",
+              "slot": "search",
+              "sha256": "67635caf484954f71d56a7e7c84fea9f7ae5adda3b4693dd6220c7408f933b0f",
+              "rgbSha256": "8375bdd7bc33cfca628e7200402ab2ceb00800248354e52f3caf00f160ed08da"
+            },
+            {
+              "file": "sorted-search-b-3840x2560.png",
+              "slot": "search",
+              "sha256": "286a41e575c52122f12f0e47678e20d106222486564f01b502a1fbba765e0d44",
+              "rgbSha256": "6a95cdbefce1ed6a2ec1e3e44524df85338ac048b692cedf9f3eb05eebd951de"
+            },
+            {
+              "file": "sorted-search-c-1920x1280.png",
+              "slot": "search",
+              "sha256": "61eac33e024a8d3469fd2fcb8e7e9640507fede062cc205d8f4fc2f5d53eacc0",
+              "rgbSha256": "811c71af89d19e78156c27898f256a1ca70915f0df94903b66482b7e15838666"
+            },
+            {
+              "file": "sorted-search-c-3840x2560.png",
+              "slot": "search",
+              "sha256": "1c30dc3424b895093b018a20ef46aa545ec4279e77041e48623118327bf109b2",
+              "rgbSha256": "695a1e53bed01547de573a7854a35124b1d0f48dcf346ea8d8c4bbd3fad23b7d"
+            }
+          ]
+        },
+        "headerRemoval": {
+          "allowedBounds": [
+            2101,
+            521,
+            2705,
+            1126
+          ],
+          "change": "Remove the Header icon and its outline only. Its former area returns to the unchanged stage background."
+        }
       },
       "iconProvenance": {
         "reference": "marketing/c41-app-store/layout-reference.json",
@@ -1199,14 +1495,14 @@
         "purpose": "frozen original icon and layout provenance"
       },
       "modeIndependent": true,
-      "origin": "local Chrome restored original composition capture"
+      "origin": "local Chrome capture; Header icon removed, surrounding composition preserved"
     },
     {
       "file": "sorted-search-b-1920x1280.png",
       "width": 1920,
       "height": 1280,
-      "bytes": 80608,
-      "sha256": "67635caf484954f71d56a7e7c84fea9f7ae5adda3b4693dd6220c7408f933b0f",
+      "bytes": 83098,
+      "sha256": "70b36c0609627cd878725d4a9d4cfccd534bce67008ec1ff412521bec98cb1f2",
       "slot": "search",
       "variant": "b",
       "background": "#334155",
@@ -1247,21 +1543,21 @@
         "safeAreaOccupiedByKeyBoxes": 0.3627342098663705
       },
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "51ca5fa8ae9fdf4de86c9c42de081f406b753de883e74a1d2980b9a928f31d93",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "289c9dd54dc78d5ad36160f205fe7feaf9f9dca35ec738481077878c9b33e90f",
-        "frontend/app/design/app-store-creative/catalog.ts": "55bce9c1d0767e57e6329b4c7bc631fc376627d1b52275a4280a3c6a5774b59f",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "24f7fd321773e666f82083af04c6bab9e879a6f62eed5aca95b29e46a6ff5b7f",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "7fa9d6a4ecba784deac85963260397e65f2d2ed4825480aa9c708244f811ebfb",
+        "frontend/app/design/app-store-creative/catalog.ts": "23a07cb1ff9be9b85715e1cb97343931acc50c571cb20a2e9307831ad2401d37",
         "frontend/app/design/app-store-creative/creative.module.css": "5dfdcb964239632d2cf8b2391b830012761e753d14dbdfcd1dca3d2b17f77879",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
         "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "a66c94c811a8de56cfbbaca0a3d40639296ff17615bf3cf4ca5d02c7f4453b25",
-        "marketing/c41-app-store/layout-reference.json": "2bc5883c7bb1c614141a9fdd3b5a14d304454bf2136e952fc7e49c767a35d4b2",
+        "marketing/c41-app-store/export_assets.py": "04d0219da26a6ce4afd6cf6f2a591b58bc8c5ef50c09287272bdb44e0b887da6",
+        "marketing/c41-app-store/layout-reference.json": "96ecd692b86abc60f34ef07c297aaf5a957a18c47f68e39320f62656314aa95f",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "e8a32f2b446623260d7d5736c77b2bedc209b038b65cd2ff21ca1b0812843fea",
-        "marketing/c41-app-store/verify_gallery.py": "fdc86f05368520dc8ef2f5a590d954cc71669b99b10a29ec840a8155184c7878",
-        "marketing/c41-app-store/verify_production.py": "8497269f5305a8c66911e1927f8b28b557051aeac0f8551c8a883466622ff9e2"
+        "marketing/c41-app-store/validate_assets.py": "d52507ae8a3a79d71aeebf0cee46223236937e29a3ef4c822323632857259e5a",
+        "marketing/c41-app-store/verify_gallery.py": "7bafacd19ec9564ead75d4da29ce544eaa417b7eb45c15d6c04fb1175759fa46",
+        "marketing/c41-app-store/verify_production.py": "bbb65f2043aa99e576f0913ceb9a7f21364d497547214aaeb58d860a4df2c1c3"
       },
       "frozenLayout": {
         "commit": "84635cae431733535685ec1a59b557f717764efa",
@@ -1424,7 +1720,77 @@
             ]
           }
         },
-        "boundary": "Every rectangle, transform, outline, icon byte, position and size is frozen. Only the palette may vary."
+        "boundary": "All ten rectangles, transforms, outlines, full-canvas crop, spacing and palette values remain frozen. Remove only the Header icon; retain the Search icon and all Search export pixels.",
+        "acceptedBaseline": {
+          "commit": "7818086b4da30597240d08818cacc4ebb15a6a80",
+          "manifest": "frontend/public/design-media/c41-app-store/manifest.json",
+          "manifestSha256": "6966350e9db9743e32a05781b42f76285e6a77915eb9c26978ab32b5a04f394d",
+          "assets": [
+            {
+              "file": "sorted-header-a-3840x1646.png",
+              "slot": "header",
+              "sha256": "4cd3f3148e8a0853bbdb0dfd741094fcb2220a8bfe6fa8a4225d9114c6904bc2",
+              "rgbSha256": "a9f8beb88c801190801ca3eaedf8971016e1be0935923e9e61a112cee9ee2903"
+            },
+            {
+              "file": "sorted-header-b-3840x1646.png",
+              "slot": "header",
+              "sha256": "3db3bd6f6d0d3fa891cb15aa34bf0d214fda67746f24b50c3e2c72622b62de1f",
+              "rgbSha256": "6a16e25606fc2e615b18884d923383e4f45e58e2c7a7a7ca0fe5cf3c9ed2d8b4"
+            },
+            {
+              "file": "sorted-header-c-3840x1646.png",
+              "slot": "header",
+              "sha256": "4d80b2e789d3cfa0078d2476e08749468296bfbecea973034065c4ccb11ee803",
+              "rgbSha256": "68136c02f64583c325e9f8da15cca3c55ef3eab4efd8fc72b1ab71406da8e646"
+            },
+            {
+              "file": "sorted-search-a-1920x1280.png",
+              "slot": "search",
+              "sha256": "d1e5beff2563ba62ffbf4da4c30c05bfb74c7b2cf2bec953d8cf3c22a03283f9",
+              "rgbSha256": "65b30d10a08c9e0bb18ebde16acf929df516c9b9f4845fbe25807c27a790beb6"
+            },
+            {
+              "file": "sorted-search-a-3840x2560.png",
+              "slot": "search",
+              "sha256": "a59e57cc55159430d3d660c876c06c6244d141afadbabcc12804acf25785d3c3",
+              "rgbSha256": "89da553cf196b1769a5f6164821094c8d80db2094c326364ff5fb9c967b29a01"
+            },
+            {
+              "file": "sorted-search-b-1920x1280.png",
+              "slot": "search",
+              "sha256": "67635caf484954f71d56a7e7c84fea9f7ae5adda3b4693dd6220c7408f933b0f",
+              "rgbSha256": "8375bdd7bc33cfca628e7200402ab2ceb00800248354e52f3caf00f160ed08da"
+            },
+            {
+              "file": "sorted-search-b-3840x2560.png",
+              "slot": "search",
+              "sha256": "286a41e575c52122f12f0e47678e20d106222486564f01b502a1fbba765e0d44",
+              "rgbSha256": "6a95cdbefce1ed6a2ec1e3e44524df85338ac048b692cedf9f3eb05eebd951de"
+            },
+            {
+              "file": "sorted-search-c-1920x1280.png",
+              "slot": "search",
+              "sha256": "61eac33e024a8d3469fd2fcb8e7e9640507fede062cc205d8f4fc2f5d53eacc0",
+              "rgbSha256": "811c71af89d19e78156c27898f256a1ca70915f0df94903b66482b7e15838666"
+            },
+            {
+              "file": "sorted-search-c-3840x2560.png",
+              "slot": "search",
+              "sha256": "1c30dc3424b895093b018a20ef46aa545ec4279e77041e48623118327bf109b2",
+              "rgbSha256": "695a1e53bed01547de573a7854a35124b1d0f48dcf346ea8d8c4bbd3fad23b7d"
+            }
+          ]
+        },
+        "headerRemoval": {
+          "allowedBounds": [
+            2101,
+            521,
+            2705,
+            1126
+          ],
+          "change": "Remove the Header icon and its outline only. Its former area returns to the unchanged stage background."
+        }
       },
       "iconProvenance": {
         "reference": "marketing/c41-app-store/layout-reference.json",
@@ -1434,7 +1800,7 @@
         "purpose": "frozen original icon and layout provenance"
       },
       "modeIndependent": true,
-      "origin": "local Chrome restored original composition capture",
+      "origin": "local Chrome capture; Header icon removed, surrounding composition preserved",
       "size": [
         1920,
         1280
@@ -1445,8 +1811,8 @@
       "file": "sorted-search-b-3840x2560.png",
       "width": 3840,
       "height": 2560,
-      "bytes": 155474,
-      "sha256": "286a41e575c52122f12f0e47678e20d106222486564f01b502a1fbba765e0d44",
+      "bytes": 157964,
+      "sha256": "f25abb8d94daab2d145579e31e8c4027fedb4ef4655b03fcdd73d6a52a877268",
       "slot": "search",
       "variant": "b",
       "background": "#334155",
@@ -1491,21 +1857,21 @@
         "safeAreaOccupiedByKeyBoxes": 0.3627342098663705
       },
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "51ca5fa8ae9fdf4de86c9c42de081f406b753de883e74a1d2980b9a928f31d93",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "289c9dd54dc78d5ad36160f205fe7feaf9f9dca35ec738481077878c9b33e90f",
-        "frontend/app/design/app-store-creative/catalog.ts": "55bce9c1d0767e57e6329b4c7bc631fc376627d1b52275a4280a3c6a5774b59f",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "24f7fd321773e666f82083af04c6bab9e879a6f62eed5aca95b29e46a6ff5b7f",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "7fa9d6a4ecba784deac85963260397e65f2d2ed4825480aa9c708244f811ebfb",
+        "frontend/app/design/app-store-creative/catalog.ts": "23a07cb1ff9be9b85715e1cb97343931acc50c571cb20a2e9307831ad2401d37",
         "frontend/app/design/app-store-creative/creative.module.css": "5dfdcb964239632d2cf8b2391b830012761e753d14dbdfcd1dca3d2b17f77879",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
         "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "a66c94c811a8de56cfbbaca0a3d40639296ff17615bf3cf4ca5d02c7f4453b25",
-        "marketing/c41-app-store/layout-reference.json": "2bc5883c7bb1c614141a9fdd3b5a14d304454bf2136e952fc7e49c767a35d4b2",
+        "marketing/c41-app-store/export_assets.py": "04d0219da26a6ce4afd6cf6f2a591b58bc8c5ef50c09287272bdb44e0b887da6",
+        "marketing/c41-app-store/layout-reference.json": "96ecd692b86abc60f34ef07c297aaf5a957a18c47f68e39320f62656314aa95f",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "e8a32f2b446623260d7d5736c77b2bedc209b038b65cd2ff21ca1b0812843fea",
-        "marketing/c41-app-store/verify_gallery.py": "fdc86f05368520dc8ef2f5a590d954cc71669b99b10a29ec840a8155184c7878",
-        "marketing/c41-app-store/verify_production.py": "8497269f5305a8c66911e1927f8b28b557051aeac0f8551c8a883466622ff9e2"
+        "marketing/c41-app-store/validate_assets.py": "d52507ae8a3a79d71aeebf0cee46223236937e29a3ef4c822323632857259e5a",
+        "marketing/c41-app-store/verify_gallery.py": "7bafacd19ec9564ead75d4da29ce544eaa417b7eb45c15d6c04fb1175759fa46",
+        "marketing/c41-app-store/verify_production.py": "bbb65f2043aa99e576f0913ceb9a7f21364d497547214aaeb58d860a4df2c1c3"
       },
       "frozenLayout": {
         "commit": "84635cae431733535685ec1a59b557f717764efa",
@@ -1668,7 +2034,77 @@
             ]
           }
         },
-        "boundary": "Every rectangle, transform, outline, icon byte, position and size is frozen. Only the palette may vary."
+        "boundary": "All ten rectangles, transforms, outlines, full-canvas crop, spacing and palette values remain frozen. Remove only the Header icon; retain the Search icon and all Search export pixels.",
+        "acceptedBaseline": {
+          "commit": "7818086b4da30597240d08818cacc4ebb15a6a80",
+          "manifest": "frontend/public/design-media/c41-app-store/manifest.json",
+          "manifestSha256": "6966350e9db9743e32a05781b42f76285e6a77915eb9c26978ab32b5a04f394d",
+          "assets": [
+            {
+              "file": "sorted-header-a-3840x1646.png",
+              "slot": "header",
+              "sha256": "4cd3f3148e8a0853bbdb0dfd741094fcb2220a8bfe6fa8a4225d9114c6904bc2",
+              "rgbSha256": "a9f8beb88c801190801ca3eaedf8971016e1be0935923e9e61a112cee9ee2903"
+            },
+            {
+              "file": "sorted-header-b-3840x1646.png",
+              "slot": "header",
+              "sha256": "3db3bd6f6d0d3fa891cb15aa34bf0d214fda67746f24b50c3e2c72622b62de1f",
+              "rgbSha256": "6a16e25606fc2e615b18884d923383e4f45e58e2c7a7a7ca0fe5cf3c9ed2d8b4"
+            },
+            {
+              "file": "sorted-header-c-3840x1646.png",
+              "slot": "header",
+              "sha256": "4d80b2e789d3cfa0078d2476e08749468296bfbecea973034065c4ccb11ee803",
+              "rgbSha256": "68136c02f64583c325e9f8da15cca3c55ef3eab4efd8fc72b1ab71406da8e646"
+            },
+            {
+              "file": "sorted-search-a-1920x1280.png",
+              "slot": "search",
+              "sha256": "d1e5beff2563ba62ffbf4da4c30c05bfb74c7b2cf2bec953d8cf3c22a03283f9",
+              "rgbSha256": "65b30d10a08c9e0bb18ebde16acf929df516c9b9f4845fbe25807c27a790beb6"
+            },
+            {
+              "file": "sorted-search-a-3840x2560.png",
+              "slot": "search",
+              "sha256": "a59e57cc55159430d3d660c876c06c6244d141afadbabcc12804acf25785d3c3",
+              "rgbSha256": "89da553cf196b1769a5f6164821094c8d80db2094c326364ff5fb9c967b29a01"
+            },
+            {
+              "file": "sorted-search-b-1920x1280.png",
+              "slot": "search",
+              "sha256": "67635caf484954f71d56a7e7c84fea9f7ae5adda3b4693dd6220c7408f933b0f",
+              "rgbSha256": "8375bdd7bc33cfca628e7200402ab2ceb00800248354e52f3caf00f160ed08da"
+            },
+            {
+              "file": "sorted-search-b-3840x2560.png",
+              "slot": "search",
+              "sha256": "286a41e575c52122f12f0e47678e20d106222486564f01b502a1fbba765e0d44",
+              "rgbSha256": "6a95cdbefce1ed6a2ec1e3e44524df85338ac048b692cedf9f3eb05eebd951de"
+            },
+            {
+              "file": "sorted-search-c-1920x1280.png",
+              "slot": "search",
+              "sha256": "61eac33e024a8d3469fd2fcb8e7e9640507fede062cc205d8f4fc2f5d53eacc0",
+              "rgbSha256": "811c71af89d19e78156c27898f256a1ca70915f0df94903b66482b7e15838666"
+            },
+            {
+              "file": "sorted-search-c-3840x2560.png",
+              "slot": "search",
+              "sha256": "1c30dc3424b895093b018a20ef46aa545ec4279e77041e48623118327bf109b2",
+              "rgbSha256": "695a1e53bed01547de573a7854a35124b1d0f48dcf346ea8d8c4bbd3fad23b7d"
+            }
+          ]
+        },
+        "headerRemoval": {
+          "allowedBounds": [
+            2101,
+            521,
+            2705,
+            1126
+          ],
+          "change": "Remove the Header icon and its outline only. Its former area returns to the unchanged stage background."
+        }
       },
       "iconProvenance": {
         "reference": "marketing/c41-app-store/layout-reference.json",
@@ -1678,14 +2114,14 @@
         "purpose": "frozen original icon and layout provenance"
       },
       "modeIndependent": true,
-      "origin": "local Chrome restored original composition capture"
+      "origin": "local Chrome capture; Header icon removed, surrounding composition preserved"
     },
     {
       "file": "sorted-search-c-1920x1280.png",
       "width": 1920,
       "height": 1280,
-      "bytes": 80843,
-      "sha256": "61eac33e024a8d3469fd2fcb8e7e9640507fede062cc205d8f4fc2f5d53eacc0",
+      "bytes": 83333,
+      "sha256": "c891899f81eabb6481750ba6765c7e9c879fd6d3f954abe855f51404b2566ff9",
       "slot": "search",
       "variant": "c",
       "background": "#3c4664",
@@ -1726,21 +2162,21 @@
         "safeAreaOccupiedByKeyBoxes": 0.3627342098663705
       },
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "51ca5fa8ae9fdf4de86c9c42de081f406b753de883e74a1d2980b9a928f31d93",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "289c9dd54dc78d5ad36160f205fe7feaf9f9dca35ec738481077878c9b33e90f",
-        "frontend/app/design/app-store-creative/catalog.ts": "55bce9c1d0767e57e6329b4c7bc631fc376627d1b52275a4280a3c6a5774b59f",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "24f7fd321773e666f82083af04c6bab9e879a6f62eed5aca95b29e46a6ff5b7f",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "7fa9d6a4ecba784deac85963260397e65f2d2ed4825480aa9c708244f811ebfb",
+        "frontend/app/design/app-store-creative/catalog.ts": "23a07cb1ff9be9b85715e1cb97343931acc50c571cb20a2e9307831ad2401d37",
         "frontend/app/design/app-store-creative/creative.module.css": "5dfdcb964239632d2cf8b2391b830012761e753d14dbdfcd1dca3d2b17f77879",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
         "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "a66c94c811a8de56cfbbaca0a3d40639296ff17615bf3cf4ca5d02c7f4453b25",
-        "marketing/c41-app-store/layout-reference.json": "2bc5883c7bb1c614141a9fdd3b5a14d304454bf2136e952fc7e49c767a35d4b2",
+        "marketing/c41-app-store/export_assets.py": "04d0219da26a6ce4afd6cf6f2a591b58bc8c5ef50c09287272bdb44e0b887da6",
+        "marketing/c41-app-store/layout-reference.json": "96ecd692b86abc60f34ef07c297aaf5a957a18c47f68e39320f62656314aa95f",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "e8a32f2b446623260d7d5736c77b2bedc209b038b65cd2ff21ca1b0812843fea",
-        "marketing/c41-app-store/verify_gallery.py": "fdc86f05368520dc8ef2f5a590d954cc71669b99b10a29ec840a8155184c7878",
-        "marketing/c41-app-store/verify_production.py": "8497269f5305a8c66911e1927f8b28b557051aeac0f8551c8a883466622ff9e2"
+        "marketing/c41-app-store/validate_assets.py": "d52507ae8a3a79d71aeebf0cee46223236937e29a3ef4c822323632857259e5a",
+        "marketing/c41-app-store/verify_gallery.py": "7bafacd19ec9564ead75d4da29ce544eaa417b7eb45c15d6c04fb1175759fa46",
+        "marketing/c41-app-store/verify_production.py": "bbb65f2043aa99e576f0913ceb9a7f21364d497547214aaeb58d860a4df2c1c3"
       },
       "frozenLayout": {
         "commit": "84635cae431733535685ec1a59b557f717764efa",
@@ -1903,7 +2339,77 @@
             ]
           }
         },
-        "boundary": "Every rectangle, transform, outline, icon byte, position and size is frozen. Only the palette may vary."
+        "boundary": "All ten rectangles, transforms, outlines, full-canvas crop, spacing and palette values remain frozen. Remove only the Header icon; retain the Search icon and all Search export pixels.",
+        "acceptedBaseline": {
+          "commit": "7818086b4da30597240d08818cacc4ebb15a6a80",
+          "manifest": "frontend/public/design-media/c41-app-store/manifest.json",
+          "manifestSha256": "6966350e9db9743e32a05781b42f76285e6a77915eb9c26978ab32b5a04f394d",
+          "assets": [
+            {
+              "file": "sorted-header-a-3840x1646.png",
+              "slot": "header",
+              "sha256": "4cd3f3148e8a0853bbdb0dfd741094fcb2220a8bfe6fa8a4225d9114c6904bc2",
+              "rgbSha256": "a9f8beb88c801190801ca3eaedf8971016e1be0935923e9e61a112cee9ee2903"
+            },
+            {
+              "file": "sorted-header-b-3840x1646.png",
+              "slot": "header",
+              "sha256": "3db3bd6f6d0d3fa891cb15aa34bf0d214fda67746f24b50c3e2c72622b62de1f",
+              "rgbSha256": "6a16e25606fc2e615b18884d923383e4f45e58e2c7a7a7ca0fe5cf3c9ed2d8b4"
+            },
+            {
+              "file": "sorted-header-c-3840x1646.png",
+              "slot": "header",
+              "sha256": "4d80b2e789d3cfa0078d2476e08749468296bfbecea973034065c4ccb11ee803",
+              "rgbSha256": "68136c02f64583c325e9f8da15cca3c55ef3eab4efd8fc72b1ab71406da8e646"
+            },
+            {
+              "file": "sorted-search-a-1920x1280.png",
+              "slot": "search",
+              "sha256": "d1e5beff2563ba62ffbf4da4c30c05bfb74c7b2cf2bec953d8cf3c22a03283f9",
+              "rgbSha256": "65b30d10a08c9e0bb18ebde16acf929df516c9b9f4845fbe25807c27a790beb6"
+            },
+            {
+              "file": "sorted-search-a-3840x2560.png",
+              "slot": "search",
+              "sha256": "a59e57cc55159430d3d660c876c06c6244d141afadbabcc12804acf25785d3c3",
+              "rgbSha256": "89da553cf196b1769a5f6164821094c8d80db2094c326364ff5fb9c967b29a01"
+            },
+            {
+              "file": "sorted-search-b-1920x1280.png",
+              "slot": "search",
+              "sha256": "67635caf484954f71d56a7e7c84fea9f7ae5adda3b4693dd6220c7408f933b0f",
+              "rgbSha256": "8375bdd7bc33cfca628e7200402ab2ceb00800248354e52f3caf00f160ed08da"
+            },
+            {
+              "file": "sorted-search-b-3840x2560.png",
+              "slot": "search",
+              "sha256": "286a41e575c52122f12f0e47678e20d106222486564f01b502a1fbba765e0d44",
+              "rgbSha256": "6a95cdbefce1ed6a2ec1e3e44524df85338ac048b692cedf9f3eb05eebd951de"
+            },
+            {
+              "file": "sorted-search-c-1920x1280.png",
+              "slot": "search",
+              "sha256": "61eac33e024a8d3469fd2fcb8e7e9640507fede062cc205d8f4fc2f5d53eacc0",
+              "rgbSha256": "811c71af89d19e78156c27898f256a1ca70915f0df94903b66482b7e15838666"
+            },
+            {
+              "file": "sorted-search-c-3840x2560.png",
+              "slot": "search",
+              "sha256": "1c30dc3424b895093b018a20ef46aa545ec4279e77041e48623118327bf109b2",
+              "rgbSha256": "695a1e53bed01547de573a7854a35124b1d0f48dcf346ea8d8c4bbd3fad23b7d"
+            }
+          ]
+        },
+        "headerRemoval": {
+          "allowedBounds": [
+            2101,
+            521,
+            2705,
+            1126
+          ],
+          "change": "Remove the Header icon and its outline only. Its former area returns to the unchanged stage background."
+        }
       },
       "iconProvenance": {
         "reference": "marketing/c41-app-store/layout-reference.json",
@@ -1913,7 +2419,7 @@
         "purpose": "frozen original icon and layout provenance"
       },
       "modeIndependent": true,
-      "origin": "local Chrome restored original composition capture",
+      "origin": "local Chrome capture; Header icon removed, surrounding composition preserved",
       "size": [
         1920,
         1280
@@ -1924,8 +2430,8 @@
       "file": "sorted-search-c-3840x2560.png",
       "width": 3840,
       "height": 2560,
-      "bytes": 155381,
-      "sha256": "1c30dc3424b895093b018a20ef46aa545ec4279e77041e48623118327bf109b2",
+      "bytes": 157871,
+      "sha256": "f449d0bbd084d81a758cc923f9ef4ff4f5e8f5600577b348acdf6f1d801d71d0",
       "slot": "search",
       "variant": "c",
       "background": "#3c4664",
@@ -1970,21 +2476,21 @@
         "safeAreaOccupiedByKeyBoxes": 0.3627342098663705
       },
       "sourceHashes": {
-        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "51ca5fa8ae9fdf4de86c9c42de081f406b753de883e74a1d2980b9a928f31d93",
-        "frontend/app/design/app-store-creative/CreativeReview.tsx": "289c9dd54dc78d5ad36160f205fe7feaf9f9dca35ec738481077878c9b33e90f",
-        "frontend/app/design/app-store-creative/catalog.ts": "55bce9c1d0767e57e6329b4c7bc631fc376627d1b52275a4280a3c6a5774b59f",
+        "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "24f7fd321773e666f82083af04c6bab9e879a6f62eed5aca95b29e46a6ff5b7f",
+        "frontend/app/design/app-store-creative/CreativeReview.tsx": "7fa9d6a4ecba784deac85963260397e65f2d2ed4825480aa9c708244f811ebfb",
+        "frontend/app/design/app-store-creative/catalog.ts": "23a07cb1ff9be9b85715e1cb97343931acc50c571cb20a2e9307831ad2401d37",
         "frontend/app/design/app-store-creative/creative.module.css": "5dfdcb964239632d2cf8b2391b830012761e753d14dbdfcd1dca3d2b17f77879",
         "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
         "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
         "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
         "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
         "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-        "marketing/c41-app-store/export_assets.py": "a66c94c811a8de56cfbbaca0a3d40639296ff17615bf3cf4ca5d02c7f4453b25",
-        "marketing/c41-app-store/layout-reference.json": "2bc5883c7bb1c614141a9fdd3b5a14d304454bf2136e952fc7e49c767a35d4b2",
+        "marketing/c41-app-store/export_assets.py": "04d0219da26a6ce4afd6cf6f2a591b58bc8c5ef50c09287272bdb44e0b887da6",
+        "marketing/c41-app-store/layout-reference.json": "96ecd692b86abc60f34ef07c297aaf5a957a18c47f68e39320f62656314aa95f",
         "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-        "marketing/c41-app-store/validate_assets.py": "e8a32f2b446623260d7d5736c77b2bedc209b038b65cd2ff21ca1b0812843fea",
-        "marketing/c41-app-store/verify_gallery.py": "fdc86f05368520dc8ef2f5a590d954cc71669b99b10a29ec840a8155184c7878",
-        "marketing/c41-app-store/verify_production.py": "8497269f5305a8c66911e1927f8b28b557051aeac0f8551c8a883466622ff9e2"
+        "marketing/c41-app-store/validate_assets.py": "d52507ae8a3a79d71aeebf0cee46223236937e29a3ef4c822323632857259e5a",
+        "marketing/c41-app-store/verify_gallery.py": "7bafacd19ec9564ead75d4da29ce544eaa417b7eb45c15d6c04fb1175759fa46",
+        "marketing/c41-app-store/verify_production.py": "bbb65f2043aa99e576f0913ceb9a7f21364d497547214aaeb58d860a4df2c1c3"
       },
       "frozenLayout": {
         "commit": "84635cae431733535685ec1a59b557f717764efa",
@@ -2147,7 +2653,77 @@
             ]
           }
         },
-        "boundary": "Every rectangle, transform, outline, icon byte, position and size is frozen. Only the palette may vary."
+        "boundary": "All ten rectangles, transforms, outlines, full-canvas crop, spacing and palette values remain frozen. Remove only the Header icon; retain the Search icon and all Search export pixels.",
+        "acceptedBaseline": {
+          "commit": "7818086b4da30597240d08818cacc4ebb15a6a80",
+          "manifest": "frontend/public/design-media/c41-app-store/manifest.json",
+          "manifestSha256": "6966350e9db9743e32a05781b42f76285e6a77915eb9c26978ab32b5a04f394d",
+          "assets": [
+            {
+              "file": "sorted-header-a-3840x1646.png",
+              "slot": "header",
+              "sha256": "4cd3f3148e8a0853bbdb0dfd741094fcb2220a8bfe6fa8a4225d9114c6904bc2",
+              "rgbSha256": "a9f8beb88c801190801ca3eaedf8971016e1be0935923e9e61a112cee9ee2903"
+            },
+            {
+              "file": "sorted-header-b-3840x1646.png",
+              "slot": "header",
+              "sha256": "3db3bd6f6d0d3fa891cb15aa34bf0d214fda67746f24b50c3e2c72622b62de1f",
+              "rgbSha256": "6a16e25606fc2e615b18884d923383e4f45e58e2c7a7a7ca0fe5cf3c9ed2d8b4"
+            },
+            {
+              "file": "sorted-header-c-3840x1646.png",
+              "slot": "header",
+              "sha256": "4d80b2e789d3cfa0078d2476e08749468296bfbecea973034065c4ccb11ee803",
+              "rgbSha256": "68136c02f64583c325e9f8da15cca3c55ef3eab4efd8fc72b1ab71406da8e646"
+            },
+            {
+              "file": "sorted-search-a-1920x1280.png",
+              "slot": "search",
+              "sha256": "d1e5beff2563ba62ffbf4da4c30c05bfb74c7b2cf2bec953d8cf3c22a03283f9",
+              "rgbSha256": "65b30d10a08c9e0bb18ebde16acf929df516c9b9f4845fbe25807c27a790beb6"
+            },
+            {
+              "file": "sorted-search-a-3840x2560.png",
+              "slot": "search",
+              "sha256": "a59e57cc55159430d3d660c876c06c6244d141afadbabcc12804acf25785d3c3",
+              "rgbSha256": "89da553cf196b1769a5f6164821094c8d80db2094c326364ff5fb9c967b29a01"
+            },
+            {
+              "file": "sorted-search-b-1920x1280.png",
+              "slot": "search",
+              "sha256": "67635caf484954f71d56a7e7c84fea9f7ae5adda3b4693dd6220c7408f933b0f",
+              "rgbSha256": "8375bdd7bc33cfca628e7200402ab2ceb00800248354e52f3caf00f160ed08da"
+            },
+            {
+              "file": "sorted-search-b-3840x2560.png",
+              "slot": "search",
+              "sha256": "286a41e575c52122f12f0e47678e20d106222486564f01b502a1fbba765e0d44",
+              "rgbSha256": "6a95cdbefce1ed6a2ec1e3e44524df85338ac048b692cedf9f3eb05eebd951de"
+            },
+            {
+              "file": "sorted-search-c-1920x1280.png",
+              "slot": "search",
+              "sha256": "61eac33e024a8d3469fd2fcb8e7e9640507fede062cc205d8f4fc2f5d53eacc0",
+              "rgbSha256": "811c71af89d19e78156c27898f256a1ca70915f0df94903b66482b7e15838666"
+            },
+            {
+              "file": "sorted-search-c-3840x2560.png",
+              "slot": "search",
+              "sha256": "1c30dc3424b895093b018a20ef46aa545ec4279e77041e48623118327bf109b2",
+              "rgbSha256": "695a1e53bed01547de573a7854a35124b1d0f48dcf346ea8d8c4bbd3fad23b7d"
+            }
+          ]
+        },
+        "headerRemoval": {
+          "allowedBounds": [
+            2101,
+            521,
+            2705,
+            1126
+          ],
+          "change": "Remove the Header icon and its outline only. Its former area returns to the unchanged stage background."
+        }
       },
       "iconProvenance": {
         "reference": "marketing/c41-app-store/layout-reference.json",
@@ -2157,14 +2733,14 @@
         "purpose": "frozen original icon and layout provenance"
       },
       "modeIndependent": true,
-      "origin": "local Chrome restored original composition capture"
+      "origin": "local Chrome capture; Header icon removed, surrounding composition preserved"
     }
   ],
   "packs": [
     {
       "file": "sorted-app-store-creative-options.zip",
-      "sha256": "fd11a6453842926faa7f374a4cba2d47fb2836dab822cea783e48bb57dd63e17",
-      "bytes": 942976,
+      "sha256": "4c9918defe778d2759e0c1afcc0a168b1334d6ef9d9763961c6d4f5518411c94",
+      "bytes": 863924,
       "members": [
         "sorted-header-a-3840x1646.png",
         "sorted-header-b-3840x1646.png",
@@ -2230,21 +2806,21 @@
       }
     },
     "sourceHashes": {
-      "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "51ca5fa8ae9fdf4de86c9c42de081f406b753de883e74a1d2980b9a928f31d93",
-      "frontend/app/design/app-store-creative/CreativeReview.tsx": "289c9dd54dc78d5ad36160f205fe7feaf9f9dca35ec738481077878c9b33e90f",
-      "frontend/app/design/app-store-creative/catalog.ts": "55bce9c1d0767e57e6329b4c7bc631fc376627d1b52275a4280a3c6a5774b59f",
+      "frontend/app/design/app-store-creative/CreativeCanvas.tsx": "24f7fd321773e666f82083af04c6bab9e879a6f62eed5aca95b29e46a6ff5b7f",
+      "frontend/app/design/app-store-creative/CreativeReview.tsx": "7fa9d6a4ecba784deac85963260397e65f2d2ed4825480aa9c708244f811ebfb",
+      "frontend/app/design/app-store-creative/catalog.ts": "23a07cb1ff9be9b85715e1cb97343931acc50c571cb20a2e9307831ad2401d37",
       "frontend/app/design/app-store-creative/creative.module.css": "5dfdcb964239632d2cf8b2391b830012761e753d14dbdfcd1dca3d2b17f77879",
       "frontend/app/design/app-store-creative/page.tsx": "753172bec4f1be354c28841f1b8e66c722411c7a527f94460b6a8bb74e6cac87",
       "frontend/app/globals.css": "0f6fce7cae5c9c3228b90432a17c03c13df7eeeba1ba0ffe9273bd4c538a965b",
       "frontend/app/layout.tsx": "20b1a06157cdde176e507284236b4103017559d32844fbf19a2df5cdfcec2662",
       "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
       "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
-      "marketing/c41-app-store/export_assets.py": "a66c94c811a8de56cfbbaca0a3d40639296ff17615bf3cf4ca5d02c7f4453b25",
-      "marketing/c41-app-store/layout-reference.json": "2bc5883c7bb1c614141a9fdd3b5a14d304454bf2136e952fc7e49c767a35d4b2",
+      "marketing/c41-app-store/export_assets.py": "04d0219da26a6ce4afd6cf6f2a591b58bc8c5ef50c09287272bdb44e0b887da6",
+      "marketing/c41-app-store/layout-reference.json": "96ecd692b86abc60f34ef07c297aaf5a957a18c47f68e39320f62656314aa95f",
       "marketing/c41-app-store/specs.json": "3aaa33d67f5ca3f1c5dd996eea14c1646acf7c9d842e8920668c4ea10ec28dfc",
-      "marketing/c41-app-store/validate_assets.py": "e8a32f2b446623260d7d5736c77b2bedc209b038b65cd2ff21ca1b0812843fea",
-      "marketing/c41-app-store/verify_gallery.py": "fdc86f05368520dc8ef2f5a590d954cc71669b99b10a29ec840a8155184c7878",
-      "marketing/c41-app-store/verify_production.py": "8497269f5305a8c66911e1927f8b28b557051aeac0f8551c8a883466622ff9e2"
+      "marketing/c41-app-store/validate_assets.py": "d52507ae8a3a79d71aeebf0cee46223236937e29a3ef4c822323632857259e5a",
+      "marketing/c41-app-store/verify_gallery.py": "7bafacd19ec9564ead75d4da29ce544eaa417b7eb45c15d6c04fb1175759fa46",
+      "marketing/c41-app-store/verify_production.py": "bbb65f2043aa99e576f0913ceb9a7f21364d497547214aaeb58d860a4df2c1c3"
     },
     "frozenLayout": {
       "commit": "84635cae431733535685ec1a59b557f717764efa",
@@ -2407,7 +2983,77 @@
           ]
         }
       },
-      "boundary": "Every rectangle, transform, outline, icon byte, position and size is frozen. Only the palette may vary."
+      "boundary": "All ten rectangles, transforms, outlines, full-canvas crop, spacing and palette values remain frozen. Remove only the Header icon; retain the Search icon and all Search export pixels.",
+      "acceptedBaseline": {
+        "commit": "7818086b4da30597240d08818cacc4ebb15a6a80",
+        "manifest": "frontend/public/design-media/c41-app-store/manifest.json",
+        "manifestSha256": "6966350e9db9743e32a05781b42f76285e6a77915eb9c26978ab32b5a04f394d",
+        "assets": [
+          {
+            "file": "sorted-header-a-3840x1646.png",
+            "slot": "header",
+            "sha256": "4cd3f3148e8a0853bbdb0dfd741094fcb2220a8bfe6fa8a4225d9114c6904bc2",
+            "rgbSha256": "a9f8beb88c801190801ca3eaedf8971016e1be0935923e9e61a112cee9ee2903"
+          },
+          {
+            "file": "sorted-header-b-3840x1646.png",
+            "slot": "header",
+            "sha256": "3db3bd6f6d0d3fa891cb15aa34bf0d214fda67746f24b50c3e2c72622b62de1f",
+            "rgbSha256": "6a16e25606fc2e615b18884d923383e4f45e58e2c7a7a7ca0fe5cf3c9ed2d8b4"
+          },
+          {
+            "file": "sorted-header-c-3840x1646.png",
+            "slot": "header",
+            "sha256": "4d80b2e789d3cfa0078d2476e08749468296bfbecea973034065c4ccb11ee803",
+            "rgbSha256": "68136c02f64583c325e9f8da15cca3c55ef3eab4efd8fc72b1ab71406da8e646"
+          },
+          {
+            "file": "sorted-search-a-1920x1280.png",
+            "slot": "search",
+            "sha256": "d1e5beff2563ba62ffbf4da4c30c05bfb74c7b2cf2bec953d8cf3c22a03283f9",
+            "rgbSha256": "65b30d10a08c9e0bb18ebde16acf929df516c9b9f4845fbe25807c27a790beb6"
+          },
+          {
+            "file": "sorted-search-a-3840x2560.png",
+            "slot": "search",
+            "sha256": "a59e57cc55159430d3d660c876c06c6244d141afadbabcc12804acf25785d3c3",
+            "rgbSha256": "89da553cf196b1769a5f6164821094c8d80db2094c326364ff5fb9c967b29a01"
+          },
+          {
+            "file": "sorted-search-b-1920x1280.png",
+            "slot": "search",
+            "sha256": "67635caf484954f71d56a7e7c84fea9f7ae5adda3b4693dd6220c7408f933b0f",
+            "rgbSha256": "8375bdd7bc33cfca628e7200402ab2ceb00800248354e52f3caf00f160ed08da"
+          },
+          {
+            "file": "sorted-search-b-3840x2560.png",
+            "slot": "search",
+            "sha256": "286a41e575c52122f12f0e47678e20d106222486564f01b502a1fbba765e0d44",
+            "rgbSha256": "6a95cdbefce1ed6a2ec1e3e44524df85338ac048b692cedf9f3eb05eebd951de"
+          },
+          {
+            "file": "sorted-search-c-1920x1280.png",
+            "slot": "search",
+            "sha256": "61eac33e024a8d3469fd2fcb8e7e9640507fede062cc205d8f4fc2f5d53eacc0",
+            "rgbSha256": "811c71af89d19e78156c27898f256a1ca70915f0df94903b66482b7e15838666"
+          },
+          {
+            "file": "sorted-search-c-3840x2560.png",
+            "slot": "search",
+            "sha256": "1c30dc3424b895093b018a20ef46aa545ec4279e77041e48623118327bf109b2",
+            "rgbSha256": "695a1e53bed01547de573a7854a35124b1d0f48dcf346ea8d8c4bbd3fad23b7d"
+          }
+        ]
+      },
+      "headerRemoval": {
+        "allowedBounds": [
+          2101,
+          521,
+          2705,
+          1126
+        ],
+        "change": "Remove the Header icon and its outline only. Its former area returns to the unchanged stage background."
+      }
     },
     "iconProvenance": {
       "reference": "marketing/c41-app-store/layout-reference.json",

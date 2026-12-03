@@ -1,45 +1,38 @@
 {
   "item": "C41",
-  "revision": "restore-colours-only",
+  "revision": "header-without-icon",
   "date": "2026-12-03",
-  "status": "Current original-layout fidelity, artifact and production checks passed. Mandatory repository finish is recorded separately on the C41 board.",
-  "latestUserFeedback": "The previous design was much better; the request was mainly colour tweaks.",
-  "brief": "Restore the full earlier Fall into place composition and vary only the palette. The latest direct user correction supersedes the older interpreted removal instruction.",
+  "status": "Current Header-only fidelity, root visual, independent review, export and production checks passed. Mandatory repository finish follows the reviewed commit and is recorded on the C41 board.",
+  "latestUserFeedback": "Almost there, I don\u2019t think we need the icon in the header",
+  "brief": "Remove only the Header artwork icon. Preserve all surrounding geometry, crop, spacing and the three existing palettes. Search Results remains pixel-identical.",
   "skills": [
     "impeccable",
     "web-design-guidelines"
   ],
-  "context": "Product/design context and craft floor read directly. Impeccable launcher/detector unavailable earlier in this session; no automated detector pass claimed.",
+  "context": "Product/design context and craft floor read directly. Impeccable launcher/detector unavailable earlier in the session; no automated detector pass claimed. Fresh ordinary implementation reviewer substitutes for unavailable specialist role.",
   "reference": {
-    "commit": "84635cae431733535685ec1a59b557f717764efa",
-    "variant": "a",
-    "name": "Fall into place",
-    "frozenElements": "All10 surrounding rectangles/outlines and transforms, full-canvas crop, original app-icon bytes, icon positions and sizes."
-  },
-  "paletteChanges": {
-    "a": {
-      "background": "#1e293b",
-      "field": "#28374c",
-      "deep": "#374a60",
-      "line": "#425366"
+    "originalCommit": "84635cae431733535685ec1a59b557f717764efa",
+    "acceptedBaseline": "7818086b4da30597240d08818cacc4ebb15a6a80",
+    "approvedRemoval": {
+      "allowedBounds": [
+        2101,
+        521,
+        2705,
+        1126
+      ],
+      "change": "Remove the Header icon and its outline only. Its former area returns to the unchanged stage background."
     },
-    "b": {
-      "background": "#334155",
-      "field": "#3d4f66",
-      "deep": "#4c627a",
-      "line": "#576b80"
-    },
-    "c": {
-      "background": "#3c4664",
-      "field": "#465475",
-      "deep": "#556789",
-      "line": "#60708f"
+    "preservedFiles": {
+      "frontend/app/design/app-store-creative/creative.module.css": "5dfdcb964239632d2cf8b2391b830012761e753d14dbdfcd1dca3d2b17f77879",
+      "frontend/public/brand/sorted-logo-tile.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99",
+      "frontend/public/design-media/c41-app-store/brand-icon.svg": "997f17906fc43afbf19f76ff9d76ea21a360bb3c8b7430ac9c045b18e891bc99"
     }
   },
   "visualReview": {
     "status": "root pass",
-    "scope": "Original-versus-colours comparison; all6 current native safe crops and390px full masters;6 completegallery captures at320/390/1440, both review themes and placements.",
-    "layoutProof": "Both original dark masters matched restored references pixel-for-pixel:0 differingpixels for Header and Search.",
+    "scope": "All three native Header and Search safe crops, all six 390px full masters, accepted-before/current-after Header comparison and six complete 320/390/1440 gallery captures across both themes and placements.",
+    "headerPixelProof": "All three Header differences confined to [2102,523,2704,1125]. Zero differing pixels outside removed icon bounds; former icon area is uniform unchanged stage background.",
+    "searchPixelProof": "All six Search native and derivative images have zero differing pixels against accepted baseline.",
     "dividerGaps": {
       "headingPhone320and390": [
         20,
@@ -59,26 +52,26 @@
       "childMargins": 0,
       "bothThemes": true
     },
-    "limitations": "Browser emulated viewports and page-background comparisons, not a physical phone or App Store Connect Preview."
+    "limitations": "Browser-emulated viewports and page-background comparisons, not a physical phone or App Store Connect Preview."
   },
   "checks": {
-    "exports": "passed:9 opaqueRGB assets, frozen geometry, original icon bytes and boxes, current hashes, exact ZIP bytes and derivative scaling",
-    "layoutProof": "passed:2 old golden-master pixel matches, pinned source/CSS and image hashes",
-    "productionBuild": "passed:optimizedstandalone Next build and TypeScript",
-    "productionBrowser": "passed:6 native masters in2modes=12 pixelmatches, both saved themes restoredunchanged",
-    "browser": "passed:24 full/safe cases,11 exactdownloads and168 measured heading/identity bands. Reconfirmation completed successfully using the unchanged captures.",
+    "exports": "passed:9 RGB assets, frozen ten-rectangle geometry and palettes, correct Header/Search icon presence, unchanged official icon bytes, exact ZIP bytes and derivative scaling",
+    "layoutProof": "passed:Header-only deletion for all three accepted palettes and original reference; full Search equality for all six accepted exports and original reference",
+    "productionBuild": "passed:optimised standalone Next build and TypeScript",
+    "productionBrowser": "passed:12 native pixel matches; both saved themes restored unchanged; no browser errors",
+    "browser": "passed:24 responsive cases,11 exact downloads,168 measured heading/identity bands",
     "scopedESLint": "passed",
-    "designIndexAndStale": "passed:65previews",
-    "mandatoryFinish": "Run after the reviewedcommit by scripts/session.sh finish C41 --uat-review; result recorded on C41 board."
+    "designIndexAndStale": "passed:65 previews",
+    "mandatoryFinish": "Run after reviewed commit with scripts/session.sh finish C41 --uat-review; outcome recorded on C41 board."
   },
   "independentReview": {
     "disposition": "ship",
     "role": "Fresh ordinary implementation-model reviewer substituting for unavailable specialist role",
-    "scope": "Latest direct user correction, pinned old composition, original/restored proof pairs, current source, all native crops and390px masters, six gallery viewports and measured evidence.",
+    "scope": "Latest exact feedback, narrow source diff, original/accepted baseline proofs, all native sheets and six current responsive captures, accessibility and G474 metrics.",
     "materialFindings": [],
-    "fidelity": "No frozen-layout drift. Reference mode uses the same SVG and markup, changing only four palette variables. Both golden masters match with0 pixel differences; every normal candidate retains the same geometry, crop, spacing and original icon bytes.",
-    "paletteAssessment": "A is the closest and least disruptive refinement to the accepted dark original. B and C remain optional palette choices; C is cooler/bluer.",
-    "boundary": "Full current visual/source fidelity review; mandatory repository finish remains root-owned and is recorded on the board after commit."
+    "briefFit": "Header-only icon deletion; surrounding ten-shape composition and three palettes preserved. Search and contextual app icon retained.",
+    "fidelity": "All three Header differences confined to actual bounds [2102,523,2704,1125], with zero surrounding pixel changes. Former icon area is uniform stage background. All six Search exports remain pixel-identical to accepted baseline; historical Search remains equal to84635.",
+    "boundary": "No fixes, rebuild or recapture required. Mandatory repository finish is root-owned; App Store Connect Preview remains Kevin\u2019s final upload check."
   },
   "evidence": {
     "review": "marketing/c41-app-store/review.json",

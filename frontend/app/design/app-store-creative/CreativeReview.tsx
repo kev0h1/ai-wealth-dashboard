@@ -5,7 +5,7 @@ import { useEffect, useRef, type CSSProperties } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import CreativeCanvas from "./CreativeCanvas";
-import { assetFile, FORMATS, MEDIA, OPTIONS, SLOTS, THEMES, VARIANTS, type Slot, type Theme } from "./catalog";
+import { artworkAlt, assetFile, FORMATS, MEDIA, OPTIONS, SLOTS, THEMES, VARIANTS, type Slot, type Theme } from "./catalog";
 import styles from "./creative.module.css";
 
 const VIEWS = ["safe", "full", "small"] as const;
@@ -61,8 +61,8 @@ export default function CreativeReview() {
     <header className={styles.galleryHeader}>
       <Link className={styles.back} href="/design">Back to design previews</Link>
       <h1>Original design, new colours</h1>
-      <p>The earlier falling-stacks design, restored. Its shapes, spacing and app icon stay the same. Compare colour refinements on white and black App Store pages.</p>
-      <p className={styles.status}>Colour refinement · C41 · 3 December 2026</p>
+      <p>The falling-stacks design, with the icon removed from the Header. The shapes, spacing and colours stay the same. Search Results keeps its app icon.</p>
+      <p className={styles.status}>Header refinement · C41 · 3 December 2026</p>
     </header>
 
     <div className={styles.controls}>
@@ -92,7 +92,7 @@ export default function CreativeReview() {
                 <figcaption>{context === "light" ? "White page" : "Black page"}</figcaption>
                 <div className={`${styles.storePage} ${context === "light" ? styles.whitePage : styles.blackPage}`}>
                   <div data-c41-artwork-frame className={`${styles.artView} ${view === "safe" ? styles.crop : ""} ${view === "small" ? styles.small : ""}`} style={view === "safe" ? crop : undefined}>
-                    <img data-c41-artwork-image src={`${MEDIA}/${file}`} alt={option.alt} width={format.width} height={format.height} loading={value === "a" ? "eager" : "lazy"} fetchPriority={value === "a" ? "high" : "auto"} />
+                    <img data-c41-artwork-image src={`${MEDIA}/${file}`} alt={artworkAlt(slot, value)} width={format.width} height={format.height} loading={value === "a" ? "eager" : "lazy"} fetchPriority={value === "a" ? "high" : "auto"} />
                   </div>
                   <div data-c41-symmetric-band="context-identity" data-c41-preview-only className={styles.storeIdentity}>
                     <img data-c41-context-icon src="/brand/sorted-logo-tile.svg" alt="" aria-hidden="true" width={1024} height={1024} />
@@ -127,7 +127,7 @@ export default function CreativeReview() {
       </div>
     </section>
     <footer className={styles.footer}>
-      <p>The previous falling-stacks composition is restored with its original angled bars, outlines and app icon. Only the palette varies. No wording or fine print appears inside the artwork.</p>
+      <p>The Header keeps the angled bars and outlines without the app icon. Search Results is unchanged. No wording or fine print appears inside the artwork.</p>
       <p>No balances, customer data or financial outcome claims. Open banking is provided by Finexer Ltd. AURIQ LTD acts as its agent.</p>
     </footer>
   </main>;

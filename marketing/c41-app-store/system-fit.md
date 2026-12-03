@@ -1,31 +1,29 @@
-# C41 restored composition: system fit
+# C41 Header without icon: system fit
 
-## Scope and current direction
+## Scope and direction
 
-C41 returns to the complete original **Fall into place** composition at the user's direct instruction. That instruction supersedes the earlier interpreted request to remove the icon and simplify the field: the previous design was preferred, with colour adjustment as the only requested change. This is a palette-only comparison, not a new composition or a production-surface redesign.
+The user has approved one narrow correction: remove the app icon from Header artwork. This follows the restored Fall into place direction without reopening its composition. Header keeps all ten original decorative bars and outlines, their geometry, transforms, crop and spacing, along with the existing Deep navy, Slate and Blue slate palette choices. Search Results and its icon remain untouched.
 
-The frozen composition keeps the original app-icon tile, all ten decorative rectangles and outlines, their full-bleed field, and every original transform, position and spacing. The Header tile remains 600 × 600px at x `2103`, y `523.5`; the Search tile remains 900 × 900px at x `2044`, y `830`. Original auxiliary safe-area rules remain intact. No typography, new accent, additional geometry or recreated icon is introduced.
+This is not a new visual system or a colour round. The genuine Sorted app tile remains below the artwork in the preview-only external App Store page context, where it explains the real listing order. It does not return to Header export, and no text, substitute icon, gradient or additional geometry is introduced.
 
-Only the existing candidates vary: Deep navy, Slate and Blue slate alter the background and three neutral field tones. The gallery retains its white and black external App Store context pairs and the single nine-asset pack. Those page contexts are review examples, not a change to the product's Mist Canvas or Midnight Canvas.
+## Fidelity and brand boundary
 
-## Brand-source boundary
+Historical original-`84635` evidence continues to require complete Search equality. All six Search PNGs, including its original icon and geometry, must remain pixel-identical to baseline `7818086b4da30597240d08818cacc4ebb15a6a80`. Header is unchanged outside the explicit approved removal rectangle `[2101,521,2705,1126]`; inside it, the output must be a uniform unchanged palette background.
 
-The official original app-icon tile is reused unchanged, including its byte-level artwork and the lower-bar gradient inside it. That gradient is a user-pinned source-asset exception, not a new campaign or decorative gradient. It is not extended to the artwork field, text or any production surface.
-
-The field is the restored original composition rather than an attempt to derive a new logo from its bars. Its retained full-bleed geometry may be more expressive than a production screen because this is App Store brand artwork, but it keeps the existing falling-stacks identity and slate character. The user-pinned original composition takes precedence over generic design suggestions and older, superseded comments.
+The original lower-bar gradient remains confined to the official tile used by Search and the preview context. It is source artwork, not a new decorative gradient. The frozen slate composition preserves C22's familiar brand character while the Header omission avoids repeated iconography in the listing.
 
 ## Gallery and accessibility fit
 
-The review gallery continues to use C22 Figtree and slate neutrals, with labelled, URL-backed controls for placement, review page and artwork view; selected states, skip navigation, visible keyboard focus and named downloads remain part of the review surface. The two external page contexts show each candidate's same exported PNG as a comparison aid, not alternate theme exports. G474 applies to the placement-heading band and the preview-only context identity rows.
+The gallery retains C22 Figtree and slate neutrals, separate labelled navigation for placement, review context and artwork view, URL-backed selection, keyboard focus, skip navigation and named downloads. White and black contexts remain external App Store examples and do not change the product's own canvas. Their below-image identity rows retain the genuine icon, independently of the Header export.
 
-## Required evidence boundary
+G474 continues to apply to the placement-heading band and six preview-only context identity rows. Their complete content blocks, including padding, line height, child margins and following gaps, require balanced measurement in both shell themes at phone and desktop widths.
 
-The private layout reference now matches both original Header and Search PNG goldens exactly, with zero differing pixels under the same renderer and original palette. Every palette keeps the ten rectangles and transforms, official icon bytes and native boxes frozen. All nine RGB exports, hashes, ZIP and derivatives pass; 24 gallery cases and 11 downloads pass. The gallery's first shell command was interrupted only after a complete successful packet, then all assertions were reconfirmed against the existing unchanged captures with exit 0.
+## Verified evidence and preserved drift
 
-Across 168 measured G474 bands, the heading measured 20/20px on phones and 19/20px on desktop; context identity rows measured 20/20px throughout. Child margins are zero, the heading following gap is 12px and identity rows have no following gap. Production confirms six masters in both modes, 12 pixel matches, and restoration of both saved themes. Build, TypeScript, scoped ESLint, design-index (65 previews) and stale checks pass. A fresh full independent fidelity review returned ship with no material findings: A is closest to, and least disruptive of, the original; B and C remain optional palettes.
+Current `header-without-icon` verification passed: all nine opaque RGB exports and exact ZIP bytes; all three Header changes confined to the former icon, with zero surrounding differences; and all six Search images identical to the accepted baseline. The root and fresh independent reviewer inspected the current native sheets, before/after comparison and six complete responsive captures. The independent disposition is ship, with no material findings or further visual changes.
 
-No UI edits followed the captures and no new user image was supplied. Mandatory normal finish remains pending and will be recorded on the board after commit.
+The gallery passed 24 responsive cases and 11 exact downloads. Across 168 G474 bands, phone headings measured 20/20px, desktop headings 19/20px and all context identity rows 20/20px. Child margins are zero; the heading following gap is 12px and identity rows have no following gap. Production passed 12 native pixel matches and both saved-theme restorations without browser errors. Build, TypeScript, scoped ESLint and both design-index/stale checks passed for 65 previews.
 
-## Preserved sidecars and observed drift
+No UI edits followed the captures. Mandatory session finish is recorded separately on the C41 board after commit. PRODUCT.md, DESIGN.md and production components remain outside scope. The Impeccable launcher and detector were unavailable earlier; manual product/design context and craft-floor review were used without claiming a detector pass.
 
-PRODUCT.md, DESIGN.md and production components remain outside this round's scope. The Impeccable launcher and detector were unavailable earlier, so supplied product and design context was read manually and standard fresh agents substitute for unavailable specialist roles. Existing DESIGN.md frontmatter still names a system-ui typography stack while its normative prose and the current application use Figtree; that pre-existing documentation drift is recorded without repair.
+Existing DESIGN.md frontmatter still names a system-ui typography stack while its normative prose and the current application use Figtree. This pre-existing documentation drift is recorded without repair.
