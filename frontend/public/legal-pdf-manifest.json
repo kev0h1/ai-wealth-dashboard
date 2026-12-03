@@ -5,15 +5,15 @@
       "pdf": "frontend/public/TERMS.pdf",
       "source": "frontend/content/terms.md",
       "source_sha256": "38aaf484e46e3ba290a1395ab648fe67bd96da2ed3996124f0d8e5765c91457e",
-      "exported": "2026-12-01",
+      "exported": "2026-12-03",
       "pages": 8,
       "mcp_connector": "off"
     },
     {
       "pdf": "frontend/public/PRIVACY.pdf",
       "source": "frontend/content/privacy.md",
-      "source_sha256": "7be548e3ec047c8277217ba4bf43e9ae007400ff91beb278887eb1e6bf8d86e4",
-      "exported": "2026-12-01",
+      "source_sha256": "fd458a67b90da6776aaa856e145b5498cc895eb564d360c248defeb4b01cd383",
+      "exported": "2026-12-03",
       "pages": 8,
       "mcp_connector": "off"
     },
@@ -21,15 +21,15 @@
       "pdf": "TERMS.pdf",
       "source": "TERMS.md",
       "source_sha256": "2ec55c3bcee2aaa2392e87630448c71406845067a76081c33af2867908a74d9f",
-      "exported": "2026-12-01",
+      "exported": "2026-12-03",
       "pages": 7,
       "mcp_connector": "full-text"
     },
     {
       "pdf": "PRIVACY.pdf",
       "source": "PRIVACY.md",
-      "source_sha256": "eaacde530b5611c4e7c5695fb6fc6f3c283b7c440e72a9079e09c8e51f19d9ce",
-      "exported": "2026-12-01",
+      "source_sha256": "ca077627e2c421a1b478e5e57c6ee549dfc1291286295709b04ac72b9a50d91c",
+      "exported": "2026-12-03",
       "pages": 7,
       "mcp_connector": "full-text"
     },
@@ -37,7 +37,7 @@
       "pdf": "SECURITY.pdf",
       "source": "SECURITY.md",
       "source_sha256": "b98723a2f322c7c4e0887d3894ef3e2b8903fca34b2ef2aff7548bcfd4665972",
-      "exported": "2026-12-01",
+      "exported": "2026-12-03",
       "pages": 17,
       "mcp_connector": "full-text"
     }
