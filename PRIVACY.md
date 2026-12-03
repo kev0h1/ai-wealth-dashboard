@@ -98,6 +98,7 @@ We share data with the following sub-processors, who process it on our behalf un
 | Tavily | Web search, used for merchant and product identification |
 | Logo.dev | Provides brand logos; receives brand domain names only, never customer data |
 | postcodes.io | Converts a postcode to an approximate location |
+| Postmark (ActiveCampaign LLC) or Resend (Plus Five Five, Inc.), whichever email provider we have configured | Sends the one-time sign-in code email: receives your email address and the code, and is sent nothing else |
 | Google | Sign-in, and push notification delivery on Android |
 | Apple | Sign in with Apple, and push notification delivery on iOS |
 | Expo | Push notification delivery relay |

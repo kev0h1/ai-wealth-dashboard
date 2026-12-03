@@ -195,6 +195,8 @@ DEMO_ALLOWED = {
     ("PUT", "/allocations/{allocation_id}/period-override"): _R9,
     ("POST", "/auth/apple/native"): _R12,
     ("POST", "/auth/demo/login"): _R12,
+    ("POST", "/auth/email/request"): _R12,
+    ("POST", "/auth/email/verify"): _R12,
     ("POST", "/auth/google/native"): _R12,
     ("POST", "/auth/logout"): _R13,
     ("POST", "/auth/mobile/poll"): _R12,

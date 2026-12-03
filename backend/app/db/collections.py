@@ -565,6 +565,14 @@ safe_to_spend_history_col = db["safe_to_spend_history"]
 # by `app.core.auth.current_user` on every session-branch request.
 session_tombstones_col = db["session_tombstones"]
 
+# A197: email sign-in. `email_signin_codes`: one document per email, `_id` an
+# HMAC of the normalised email (never the address), holding only an HMAC of the
+# current 6-digit code, expires_at (TTL), attempts and used. `email_signin_audit`:
+# append-only {at, action, outcome, email_hash, ip}, never the code or the
+# address, reaped by a TTL index. Neither carries a `user_id`.
+email_signin_codes_col = db["email_signin_codes"]
+email_signin_audit_col = db["email_signin_audit"]
+
 # ── Erasure manifest (A101) ─────────────────────────────────────────────
 # app.services.retention.erase_user used to walk every `*_col` attribute
 # on this module via `dir()` at runtime to decide what to sweep when a
@@ -665,6 +673,9 @@ ERASURE_MANIFEST = frozenset({
     # erase action itself masks the erased person's own entries (see
     # app.routers.ops_people), which is the only per-person scrub it needs.
     "ops_audit_col",
+    # A197: hashed email only, no `user_id`; codes live 10 minutes (TTL) and the
+    # audit rows 90 days (TTL), so erase_user's sweep deliberately matches nothing.
+    "email_signin_codes_col", "email_signin_audit_col",
 })
 
 # A99/A101: these five collections lost their `*_col` binding when A98
