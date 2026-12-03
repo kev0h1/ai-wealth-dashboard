@@ -58,8 +58,8 @@ async def _post(url: str, payload: dict, headers: dict) -> None:
     try:
         async with httpx.AsyncClient(timeout=_TIMEOUT) as client:
             resp = await client.post(url, json=payload, headers=headers)
-    except httpx.HTTPError as exc:
-        raise EmailSendError(f"transport {type(exc).__name__}") from None
+    except httpx.HTTPError:
+        raise EmailSendError("transport error") from None
     if resp.status_code >= 300:
         raise EmailSendError(f"provider status {resp.status_code}")
 
