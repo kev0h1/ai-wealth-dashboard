@@ -8,6 +8,7 @@ import { invalidateOpenBankingAccess } from "@/lib/openBankingAccess";
 import { trialCancelLine, trialDisclosureLine, trialHeadline, trialTermsLine } from "@/lib/billingCopy";
 import { usePurchaseChannel, PURCHASE_UNAVAILABLE_SENTENCE } from "@/lib/nativeAuth";
 import { describeProductLookup, errorKind, reportStoreDiagnostic, storePriceState } from "@/lib/storePriceState";
+import { isOfferedBillingPeriod, offeredSubscriptionProductIds, type OfferedBillingPeriod } from "@/lib/subscriptionOffers";
 import {
   loadPlayConfig, loadPlaySubscriptionProducts, openManagePlaySubscriptions, purchasePlaySubscription,
   restorePlayPurchases, type PlayBillingConfig, type PlayProductView,
@@ -24,6 +25,7 @@ import type {
 } from "@wealth/shared";
 
 type PaidTier = Exclude<SubscriptionTier, "statements">;
+type OfferedPeriodDetail = SubscriptionBillingPeriodDetail & { id: OfferedBillingPeriod };
 type Tier = {
   id: SubscriptionTier;
   name: string;
@@ -63,31 +65,24 @@ const TIERS: Tier[] = [
   },
 ];
 
-// Fallback only — used when an older API payload doesn't send
-// `info.billing_periods` yet (B22 added it). A live payload drives the
-// period buttons entirely off `info.billing_periods[selectedTier]`. Lists
-// only the currently-enabled periods (B27, 2026-09-12: three_months
-// dropped) — SubscriptionBillingPeriod itself stays a superset because
-// `billing_prices_gbp` still carries a three_months column as reference
-// data, but nothing offered to a user should include it.
-const FALLBACK_PERIODS: { id: SubscriptionBillingPeriod; months: number }[] = [
+// Older API payloads without billing_periods use the current offer list.
+// Historical periods remain in SubscriptionBillingPeriod for account
+// readings, but B63 permits only monthly and annual purchase choices.
+const FALLBACK_PERIODS: { id: OfferedBillingPeriod; months: number }[] = [
   { id: "monthly", months: 1 },
-  { id: "six_months", months: 6 },
   { id: "annual", months: 12 },
 ];
 
-// Short button headline and the sentence-form renewal words, both display
-// concerns only — every price/saving figure comes from the server. Partial
-// because they only need to cover the currently-enabled periods above;
-// every lookup site falls back to something sensible if a period turns up
-// that isn't listed here.
+// Button labels cover current offers. Renewal words also describe managed
+// historical plans; every price and saving figure still comes from the server.
 const SHORT_LABELS: Partial<Record<SubscriptionBillingPeriod, string>> = {
   monthly: "Monthly",
-  six_months: "6 months",
   annual: "Yearly",
 };
 const RENEWAL_WORDS: Partial<Record<SubscriptionBillingPeriod, string>> = {
   monthly: "every month",
+  // Read-only descriptions of managed legacy plans, never purchase choices.
+  three_months: "every 3 months",
   six_months: "every 6 months",
   annual: "every year",
 };
@@ -142,9 +137,11 @@ function tierPrice(info: SubscriptionInfo, tier: SubscriptionTier, period: Subsc
  * the same shape from `billing_prices_gbp`/`prices_gbp` against a fixed
  * period list for an older API payload that predates `billing_periods` —
  * that fallback has no discount data, so its saving is always £0. */
-function periodDetailsFor(info: SubscriptionInfo, tier: SubscriptionTier): SubscriptionBillingPeriodDetail[] {
+function periodDetailsFor(info: SubscriptionInfo, tier: SubscriptionTier): OfferedPeriodDetail[] {
   const fromApi = info.billing_periods?.[tier];
-  if (fromApi && fromApi.length > 0) return fromApi;
+  if (fromApi && fromApi.length > 0) {
+    return fromApi.filter((item): item is OfferedPeriodDetail => isOfferedBillingPeriod(item.id));
+  }
   return FALLBACK_PERIODS.map(({ id, months }) => {
     const total = tierPrice(info, tier, id);
     const perMonth = Number.isFinite(total) ? Math.round((total / months) * 100) / 100 : Number.NaN;
@@ -211,17 +208,24 @@ export default function PlanPicker({
 }) {
   const current = info.tier;
   const [selected, setSelected] = useState<SubscriptionTier>(() => context === "onboarding" ? "statements" : (info?.tier ?? "statements"));
-  const [period, setPeriod] = useState<SubscriptionBillingPeriod>(info?.billing_period ?? "monthly");
+  const [period, setPeriod] = useState<OfferedBillingPeriod>(() => isOfferedBillingPeriod(info.billing_period) ? info.billing_period : "monthly");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  const hasPaidSubscription = info.has_paid_subscription === true;
+  const managedPaidSubscription = hasPaidSubscription && ["active", "trialing", "past_due"].includes(info.status);
   const chosen = TIERS.find((tier) => tier.id === selected) ?? TIERS[0];
   const periods = useMemo(() => periodDetailsFor(info, selected), [info, selected]);
   const chosenPeriod = periods.find((item) => item.id === period) ?? periods[0];
   const effectivePeriod = chosenPeriod?.id ?? period;
-  const total = chosenPeriod?.total ?? Number.NaN;
+  const showingLegacyPlan = context === "settings" && managedPaidSubscription && selected === current
+    && (info.billing_period === "six_months" || info.billing_period === "three_months");
+  const displayedPeriod = showingLegacyPlan ? info.billing_period! : effectivePeriod;
+  const total = showingLegacyPlan
+    ? (info.billing_prices_gbp?.[current]?.[displayedPeriod] ?? info.billing_periods?.[current]?.find(item => item.id === displayedPeriod)?.total ?? Number.NaN)
+    : (chosenPeriod?.total ?? Number.NaN);
   const priceReady = Number.isFinite(total) && total > 0;
-  const renewalWords = RENEWAL_WORDS[effectivePeriod] ?? "each period";
+  const renewalWords = RENEWAL_WORDS[displayedPeriod] ?? "each period";
   const trialDays = info.trial_days ?? 14;
   // B22: which periods carry the trial is server-decided (Kevin-flippable,
   // app.core.subscription.SUBSCRIPTION_TRIAL_PERIODS) — no longer hardcoded
@@ -239,8 +243,6 @@ export default function PlanPicker({
   // never labelled "Current plan".
   const isDefaultTier = info.is_default_tier === true;
   const currentLabel = isDefaultTier ? "Your plan today, by default" : "Current plan";
-  const hasPaidSubscription = info.has_paid_subscription === true;
-  const managedPaidSubscription = hasPaidSubscription && ["active", "trialing", "past_due"].includes(info.status);
   // C21: an Apple-sourced plan never goes to the Stripe portal (that account
   // does not exist); it is managed in iOS Settings.
   // C24: likewise a Google Play plan is managed in Google Play, never Stripe.
@@ -311,7 +313,7 @@ export default function PlanPicker({
         if (!live) return;
         setPlayCfg(config);
         if (!config.enabled) { setPlayState("failed"); return; }
-        const ids = Object.entries(config.products ?? {}).filter(([key]) => !key.startsWith("penny_")).map(([, id]) => id);
+        const ids = offeredSubscriptionProductIds(config.products);
         const views = await loadPlaySubscriptionProducts(ids);
         if (!live) return;
         reportStoreDiagnostic("playProductsLoaded", describeProductLookup(ids, Object.keys(views)), "android");
@@ -342,7 +344,7 @@ export default function PlanPicker({
         if (!live) return;
         setIap(config);
         if (!config.enabled) { setIapState("failed"); return; }
-        const ids = Object.entries(config.products).filter(([key]) => !key.startsWith("penny_")).map(([, id]) => id);
+        const ids = offeredSubscriptionProductIds(config.products);
         const views = await loadStoreProducts(ids);
         if (!live) return;
         reportStoreDiagnostic("iapProductsLoaded", describeProductLookup(ids, Object.keys(views)), "ios");
@@ -360,12 +362,12 @@ export default function PlanPicker({
     return () => { live = false; };
   }, [storekit, reloadNonce]);
 
-  const selectedStoreKey = selected === "statements" ? null : storeProductKey(selected, effectivePeriod);
+  const selectedStoreKey = selected === "statements" || !chosenPeriod ? null : storeProductKey(selected, effectivePeriod);
   const selectedStoreView = selectedStoreKey && iap ? storeProducts[iap.products[selectedStoreKey]] : undefined;
   const storeBuy = storekit && !billingChangeInPortal && !appleManaged && selected !== "statements";
   const storeReady = Boolean(iap?.enabled && iap.purchase_allowed && iapState === "ready" && selectedStoreView);
 
-  const selectedPlayKey = selected === "statements" ? null : storeProductKey(selected, effectivePeriod);
+  const selectedPlayKey = selected === "statements" || !chosenPeriod ? null : storeProductKey(selected, effectivePeriod);
   const selectedPlayView = selectedPlayKey && playCfg?.products ? playProducts[playCfg.products[selectedPlayKey]] : undefined;
   // G294: loading only while the store is still being asked; a finished call
   // with no entry for the selected product is unavailable, not loading.
@@ -611,7 +613,7 @@ export default function PlanPicker({
   const accessEnds = info.status === "trialing" ? trialEnds : accountDate(info.renews_at);
   const renewsOn = accountDate(info.renews_at);
 
-  const periodControls = selected !== "statements" && !billingChangeInPortal && !appleManaged && !playManaged && (purchasingAllowed || inAppBuy) && (
+  const periodControls = selected !== "statements" && periods.length > 0 && !billingChangeInPortal && !appleManaged && !playManaged && (purchasingAllowed || inAppBuy) && (
     <section aria-label="Billing period" className="py-1">
       <h3 className="mb-2 text-sm font-semibold text-slate-900 dark:text-slate-100">Billing period</h3>
       <div role="radiogroup" aria-label="Billing period" className="flex flex-wrap gap-2">
@@ -680,12 +682,12 @@ export default function PlanPicker({
             <strong className={`text-[19px] ${selected !== "statements" && (inAppBuy || priceReady) ? "money tabular-nums" : ""}`}>{selected === "statements" ? "Free" : inAppBuy ? (inAppView?.priceString ?? ((storeBuy ? storePrice : playPrice) === "unavailable" ? "Price unavailable" : "…")) : priceReady ? money(total) : "Price unavailable"}</strong>
             {selected !== "statements" && (inAppBuy || priceReady) && <span className="text-sm">{renewalWords}</span>}
           </p>
-          {selected !== "statements" && !inAppBuy && priceReady && chosenPeriod && chosenPeriod.id !== "monthly" && <>
+          {selected !== "statements" && !showingLegacyPlan && !inAppBuy && priceReady && chosenPeriod && chosenPeriod.id !== "monthly" && <>
             {chosenPeriod.saving_gbp > 0 && <p className="text-xs text-slate-600 dark:text-slate-300"><MoneyCopy text={`Save ${money(chosenPeriod.saving_gbp)} against monthly`} /></p>}
             <p className="text-xs text-slate-600 dark:text-slate-300"><MoneyCopy text={`${money(chosenPeriod.per_month_gbp)} equivalent per month`} /></p>
           </>}
-          {selected !== "statements" && !purchasingAllowed && !inAppBuy && <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">Web plan price for comparison only.</p>}
-          {billingChangeInPortal && <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">Comparison price, not a change to your current renewal. Billing confirms any change.</p>}
+          {selected !== "statements" && !showingLegacyPlan && !purchasingAllowed && !inAppBuy && <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">Web plan price for comparison only.</p>}
+          {billingChangeInPortal && !showingLegacyPlan && <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">Comparison price, not a change to your current renewal. Billing confirms any change.</p>}
         </div>
         {inAppBuy && inAppView?.freeTrial && <div className="mt-3">
           <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">{inAppView.freeTrial.periodText} free trial</p>
