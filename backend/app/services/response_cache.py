@@ -60,6 +60,7 @@ from fastapi.encoders import jsonable_encoder
 
 from app.core import timeutil
 from app.db.collections import response_cache_col
+from app.db.scoped import ended_in_scope
 from app.services import data_version
 
 logger = logging.getLogger(__name__)
@@ -178,7 +179,12 @@ async def snapshot(uid: str) -> int:
 
 async def aget(name: str, uid: str, ttl: float = TTL_SECONDS) -> Any | None:
     """Memory, then Mongo. Populates memory on a Mongo hit so a repeat call
-    in the same process is free."""
+    in the same process is free.
+
+    F40: inside /mcp while any of the user's accounts has an ended consent, a
+    stored response was built from all of them, so it is never served."""
+    if ended_in_scope():
+        return None
     version = await data_version.current(uid)
     entry = _caches.get(name, {}).get(uid)
     if _memory_fresh(entry, version=version, ttl=ttl):
@@ -227,7 +233,12 @@ async def aput(name: str, uid: str, payload: Any, *, version: int) -> None:
     matches uid's version right now. See module docstring's write contract
     for the race this closes. A version mismatch is not an error — it just
     means the write is stale before it happens, so it's silently skipped
-    (logged at DEBUG)."""
+    (logged at DEBUG).
+
+    F40: never written inside /mcp while an account is ended, so a payload
+    computed without it cannot reach the cache the app's own screens read."""
+    if ended_in_scope():
+        return
     fresh_version = await data_version.current(uid, fresh=True)
     if fresh_version != version:
         logger.debug(

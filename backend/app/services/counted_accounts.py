@@ -17,6 +17,7 @@ from bson import ObjectId
 from app.core.config import mask_email
 from fastapi import HTTPException
 
+from app.db.scoped import ended_in_scope
 from app.db.collections import (
     accounts_col, yapily_accounts_col, manual_accounts_col,
     allocations_col, commitments_col,
@@ -42,7 +43,14 @@ def connection_ended(doc: dict | None) -> bool:
     when a consent is dead. Offline and manual accounts never carry that
     status, so they are unaffected. The balance of such an account is frozen
     at the last sync and must not be pooled or offered anywhere."""
-    return bool(doc) and doc.get("status") == "expired"
+    if not doc:
+        return False
+    if doc.get("status") == "expired":
+        return True
+    # F40: inside /mcp, an account whose consent has ended by its expiry
+    # timestamp or status counts as ended even before the sweep flags it.
+    ended = ended_in_scope()
+    return bool(ended) and str(doc.get("_id") or doc.get("id") or "") in ended
 
 
 def is_excluded(doc: dict | None) -> bool:
@@ -70,6 +78,8 @@ async def excluded_account_docs(uid: str) -> list[dict]:
                 continue
             seen.add(sid)
             out.append({"id": sid, "name": doc.get("name") or "Account"})
+    for sid in sorted(ended_in_scope() - seen):  # F40: ended by timestamp, hidden by the scoped read
+        out.append({"id": sid, "name": "Account"})
     return out
 
 
@@ -80,7 +90,7 @@ async def ended_account_ids(uid: str) -> set[str]:
     for col in _COLLECTIONS:
         async for doc in col.find({"user_id": uid, "status": "expired"}, {"_id": 1}):
             out.add(str(doc["_id"]))
-    return out
+    return out | set(ended_in_scope())  # F40
 
 
 async def excluded_account_ids(uid: str) -> set[str]:
