@@ -15,7 +15,7 @@ interface Props {
   onBack: () => void;
   onSignedIn: (signal: AbortSignal) => Promise<SessionOutcome>;
   services?: EmailSignInServices;
-  // Preview uses a local session sink; production persists through auth.ts.
+  // Tests can supply a local session sink; the app persists through auth.ts.
   persistToken?: (token: string) => Promise<unknown>;
 }
 

@@ -32,13 +32,6 @@ type PreviewRoute = {
 
 const ROUTES: PreviewRoute[] = [
   {
-    slug: "email-sign-in",
-    name: "Email sign-in · A198",
-    description: "One proposal in the existing sign-in style: email, a typed 6-digit code or the demo password. Resend, expiry and recovery states use synthetic responses only. Enter appreview@auriqltd.co.uk for the password step. No email is sent and no session is created.",
-    states: [{ label: "Normal", value: "default" }, { label: "Wrong code", value: "error" }, { label: "Expired", value: "expired" }, { label: "Rate limited", value: "limited" }, { label: "Offline", value: "offline" }, { label: "Session unavailable", value: "session" }],
-    group: "current",
-  },
-  {
     slug: "marketing-phones",
     name: "Marketing kit with iPhone and Android frames · C22",
     description:
