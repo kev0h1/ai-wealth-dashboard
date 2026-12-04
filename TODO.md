@@ -1476,7 +1476,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
 - [ ] **F41. MCP free text: merchant names only from Sorted's cleaned merchant name (never a raw bank description), and the transaction-row filter also drops partial, mixed or single transaction-like entries** [owner: claude] [priority: p1]
 - [ ] **F42. MCP debt output: remove payoff scenarios, extra-to-clear, balance-transfer routes and interest-saved figures from connector responses, and add a 'Sorted provides facts, not advice' instruction for assistants** [owner: claude] [priority: p1]
 - [ ] **F43. Written assessments of Anthropic and OpenAI as MCP assistant providers for Finexer: contracting entity for UK consumers by plan, processing location, retention, training defaults and opt-outs, transfer mechanism, with cited sources, for Kevin's sign-off** [owner: claude] [priority: p1]
-- [ ] **F44. Privacy Policy sections 3, 6 and 8, DPIA connector section, and Terms section 14 AIS complaint escalation to Finexer, as requested in Finexer's round-2 review** [owner: claude]
+- [ ] **F44. Privacy Policy sections 3, 6 and 8, DPIA connector section, and Terms section 14 AIS complaint escalation to Finexer, as requested in Finexer's round-2 review** [owner: claude] [priority: p1]
 - [ ] **F45. Customer notice of material policy changes, backend: record policy versions and send existing customers an email (via Resend) and an in-app notice with a summary and links before a change takes effect** [owner: claude]
 - [ ] **F46. In-app notice for material policy changes: show the summary and links to the updated Privacy Policy and Terms once per change, dismissible** [owner: codex]
 
