@@ -1,16 +1,16 @@
 # A201 email branding and sender-avatar plan
 
-Status, 4 December 2026: planning and preview only. The production sender remains `Sorted <signin@auriqltd.co.uk>` through Resend. No DNS, certificate, account or sending change is authorised by this document.
+Status, 4 December 2026: Kevin approved A, Quiet card, in chat. The approved layout is implemented in `backend/app/templates/email_signin.html` and sent alongside the original plain text by `backend/app/services/email_provider.py`. The sender remains `Sorted <signin@auriqltd.co.uk>` through Resend, with Postmark also retaining both formats. The temporary design preview is retired in this fold-in. DNS, certificate purchases and account settings are separate decisions.
 
 ## Keep the two logo jobs separate
 
-The HTML email previews use the existing production asset `https://wealth.auriqltd.co.uk/icons/icon-192.png`. That image is part of the message body, is not a tracking pixel, and can be fetched by a mail client or its image proxy. It does not set the inbox sender avatar. An unauthenticated HEAD request returned `200 image/png` on 4 December 2026. Recheck before the sender is changed.
+The HTML email uses the existing production asset `https://wealth.auriqltd.co.uk/icons/icon-192.png`. That image is part of the message body, is not a tracking pixel, and can be fetched by a mail client or its image proxy. It does not set the inbox sender avatar. An unauthenticated HEAD request returned `200 image/png` again during the fold-in on 4 December 2026. No recipient or sign-in code appears in the asset URL.
 
 The avatar beside the sender in a recipient's inbox is chosen by that recipient's mailbox provider. For a sender-controlled, broadly recognised result, the route is BIMI: authenticated mail, a published BIMI DNS record, a secure public SVG Tiny PS logo and a certificate evidence file. Google requires a VMC or CMC, DMARC with `p=quarantine` or `p=reject` and `pct=100`, a BIMI-capable HTTPS server, and a PEM record for Gmail. [Google's current BIMI setup guide](https://knowledge.workspace.google.com/admin/security/set-up-bimi)
 
 ## Recommendation
 
-Start with the email template and its plain-text alternative. After it is approved and Resend's authentication is verified, make a separate business decision about BIMI.
+Use the approved email template and its plain-text alternative. After Resend's authentication is verified, make a separate business decision about BIMI.
 
 For the Gmail result Kevin asked for, obtain a VMC if the Sorted logo is a registered trademark in a supported jurisdiction. A VMC is Google's recommended route, has the broadest support and enables Gmail's authenticated checkmark. [Google's certificate requirements](https://knowledge.workspace.google.com/admin/security/set-up-bimi)
 
@@ -37,9 +37,15 @@ A Google account profile photograph is not a reliable alternative. Google docume
 5. Select VMC or CMC only after the trademark position and issuer eligibility are documented. Buy the certificate, then publish the certificate URL in the BIMI TXT record. Illustrative syntax only, not a DNS change to apply unchecked: `default._bimi.auriqltd.co.uk TXT "v=BIMI1;l=;a=https://wealth.auriqltd.co.uk/bimi/sorted.pem"`. Gmail requires the PEM reference; the `l` field is empty because the mark is embedded in that PEM. Keep an expiry and renewal owner, since certificate terms are short-lived. DigiCert states a maximum validity of 397 days. [Google's TXT-record example](https://knowledge.workspace.google.com/admin/security/add-a-bimi-txt-record-to-your-domain-detailed-steps) and [DigiCert validity guidance](https://www.digicert.com/tls-ssl/verified-mark-certificates)
 6. Validate DNS, HTTPS assets and delivered authentication headers before relying on appearance. Leave the HTML-logo implementation unchanged while this happens.
 
-## Acceptance checklist for the chosen email preview and future live test
+## Delivery checks
 
-No real delivery test has run. The current phase contains two frontend-only previews; it does not switch the production sender.
+No real mail-client delivery test has run. Local template and provider-payload checks are separate from Gmail, Apple Mail and Outlook verification. The HTML has inline light styles, automatic dark-mode enhancement and Outlook's fixed-width fallback. A client that removes head styles retains the readable light baseline; clients that automatically invert colours still need checking in the actual app.
+
+Both providers receive the original plain text explicitly alongside HTML, rather than relying on an automatically generated fallback. Resend uses `html` and `text`; Postmark uses `HtmlBody` and `TextBody`. [Resend send API](https://resend.com/docs/api-reference/emails/send-email), [Postmark email API](https://postmarkapp.com/developer/api/email-api).
+
+Postmark tracking remains disabled per message. Resend controls open and click tracking per domain, disabled by default. A read-only API check on 4 December 2026 confirmed `auriqltd.co.uk` is verified in `eu-west-1`, with `open_tracking=false` and `click_tracking=false`. No settings were changed. The authored HTML contains one first-party logo image and no tracking pixel. [Resend domain tracking settings](https://resend.com/blog/introducing-custom-tracking-domain).
+
+Fold-in verification: 48 focused sign-in and email-template tests passed. The actual backend-rendered HTML matches approved A apart from renamed fixture markers and removed B-only styles. Headless Chrome checks at 320px, 390px and 1440px passed in light and dark, including selectable code text, blocked-image readability and the head-styles-removed baseline. Secondary text contrast is at least 7.58:1. Identity clearance is 24/23.5px across its collapsed border; code clearance is 20/20px, meeting the 1px symmetry rule. The independent implementation and rendered-output review passed. These checks do not claim real mail-client compatibility.
 
 - Gmail web and mobile: light and dark inbox and opened-message views; correct From, Reply-To, subject, large six-digit code, icon alternative text, and plain-text part. Record whether any avatar is mailbox-selected or BIMI-selected.
 - Apple Mail on current macOS and iOS/iPadOS: light and dark system appearance; opened-message rendering, remote-image privacy behaviour, code readability and plain-text part. Treat a missing avatar as expected until the provider-side BIMI prerequisites are satisfied.
