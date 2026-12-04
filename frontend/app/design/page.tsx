@@ -32,6 +32,14 @@ type PreviewRoute = {
 
 const ROUTES: PreviewRoute[] = [
   {
+    slug: "sign-in-email",
+    name: "Branded sign-in code email · A201",
+    description: "Two email proposals with the existing sign-in wording, a large selectable code, the Sorted icon and a plain-text fallback. Compare both themes and images hidden, and download the HTML. Browser previews only; real mail-client checks follow Kevin's choice. Production sending is unchanged.",
+    states: [{ label: "Images shown", value: "email" }, { label: "Images hidden", value: "images-off" }, { label: "Plain text", value: "plain" }],
+    variants: [{ label: "A · Quiet card", value: "a" }, { label: "B · Plain letter", value: "b" }],
+    group: "current",
+  },
+  {
     slug: "marketing-phones",
     name: "Marketing kit with iPhone and Android frames · C22",
     description:
