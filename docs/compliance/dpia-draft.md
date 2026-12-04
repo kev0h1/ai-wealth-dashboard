@@ -135,7 +135,7 @@ For each activity: purpose; data; lawful-basis OPTIONS (not a choice; the specia
 
 ### 2.11 AI assistant connector (MCP, F3, F22 to F37, F44)
 
-Status: the connector is off in production and must stay off until this section, PRIVACY.md sections 3, 6 and 8 (v1.3) and the provider assessment (F43, `docs/compliance/mcp-provider-assessment-2026-12.md` on its branch until merged) are signed off by Kevin and the compliance adviser.
+Status: the connector is off in production and must stay off until this section, PRIVACY.md sections 3, 6 and 8 (v1.3) and the provider assessment (F43, `docs/compliance/mcp-provider-assessment-2026-12.md`) are signed off by Kevin and the compliance adviser.
 
 - Purpose: let the user connect their own AI assistant (Claude or ChatGPT) to read their Sorted figures, on the user's instruction and for no other purpose.
 - Data subjects and data: Sorted users who connect an assistant. Only the groups the user ticks on the consent screen, from `accounts:read`, `plans:read` and `insights:read` (`backend/app/routers/mcp.py`, `V1_SCOPES`). The data is what Sorted already holds from the user's Finexer connection. No individual transaction rows are returned under any scope; account numbers, sort codes, IBANs, card numbers and bank consent identifiers are removed before output (`backend/app/services/mcp_mask.py`).
@@ -146,7 +146,7 @@ Status: the connector is off in production and must stay off until this section,
 - Necessity and proportionality: per-scope selection by the user, no transaction rows, read-only (cannot move money or change settings), deny-by-default for any assistant not on the allowlist.
 - Risks: data already shared cannot be recalled; provider training or retention on figures about the user's finances; assistant mistakes presented as advice; an assistant (or injected text in bank data) driving repeated calls.
 - Mitigations: allowlist and exact redirect matching; scope selection and per-tool scope filtering; masking and no transaction rows; rate limits (60 per minute per principal, 500 per day soft cap, 600 per minute per client, 240 per minute for cheap methods: `backend/app/core/config.py`); 90-day audit log of every request, viewable and revocable in Settings under Connected assistants (`MCP_AUDIT_TTL_DAYS`); disclosure in PRIVACY.md section 6 and on the consent screen. These bound volume and scope, not what a provider does with data already shared.
-- Residual risk and gaps: provider training, retention and transfer position unverified (above); sign-off block in F43 blank; behaviour of F40, F41 and F42 (further tool and free-text limits) is not described here until merged.
+- Residual risk and gaps: provider training, retention and transfer position unverified (above); sign-off block in F43 blank; behaviour added by F40, F41 and F42 (further tool and free-text limits) is not described here and should be reviewed against this section.
 
 ## 3. Sub-processors and recipients (from PRIVACY.md section 7)
 
