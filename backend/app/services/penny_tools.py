@@ -2399,7 +2399,7 @@ async def _exec_get_upcoming_bills(uid: str) -> dict:
         ],
         "upcoming_income": [
             {
-                "name": _mcp_name(i.get("display_name"), i.get("name"), "Income"),  # F41
+                "name": _mcp_only_name(i.get("name"), i.get("display_name"), "Income"),  # F41
                 "amount": _money(i.get("amount")),
                 "expected_date": i.get("expected_date"),
                 "days_away": i.get("days_away"),
@@ -2414,7 +2414,7 @@ async def _exec_get_upcoming_bills(uid: str) -> dict:
         # from `upcoming_income` so Penny can say pay arrived; never a forecast.
         "observed_income": [
             {
-                "name": i.get("name"),
+                "name": _mcp_only_name(i.get("name"), i.get("display_name"), "Income"),  # F41
                 "display_name": i.get("display_name"),
                 "amount": _money(i.get("amount")),
                 "expected_date": i.get("expected_date"),
@@ -8870,6 +8870,13 @@ def _mcp_name(clean, raw, neutral: str = "Other"):
     if _MCP_CALL.get():
         return clean or neutral
     return clean or raw
+
+
+def _mcp_only_name(raw, clean, neutral: str):
+    """In-app: the raw field exactly as before. MCP: the cleaned label, else neutral."""
+    if _MCP_CALL.get():
+        return clean or neutral
+    return raw
 
 
 async def execute_tool_for_mcp(uid: str, name: str, args: dict) -> dict:

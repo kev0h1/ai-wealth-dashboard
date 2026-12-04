@@ -95,3 +95,9 @@ def test_series_keys_dropped_for_connector():
     assert out == {"series": [{"name": "Netflix"}]}
     out = mask_output("get_upcoming_bills", {"upcoming_bills": [{"name": "Rent", "key": "RAW REF"}]})
     assert out == {"upcoming_bills": [{"name": "Rent"}]}
+
+
+def test_income_names_in_app_raw_mcp_clean():
+    assert penny_tools._mcp_only_name("RAW PAYER 7", "Acme Ltd", "Income") == "RAW PAYER 7"
+    assert _mcp(penny_tools._mcp_only_name, "RAW PAYER 7", "Acme Ltd", "Income") == "Acme Ltd"
+    assert _mcp(penny_tools._mcp_only_name, "RAW PAYER 7", None, "Income") == "Income"
