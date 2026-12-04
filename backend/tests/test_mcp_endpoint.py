@@ -337,8 +337,19 @@ def test_tools_list_descriptions_carry_verdict_fidelity_for_verdict_bearing_tool
 
 # ── tools/call: happy path, masking, audit ──────────────────────────────
 
+def _no_ended_accounts(monkeypatch):
+    """F40: tools/call resolves ended-consent accounts from the database first;
+    these tests have no database, so the user has none."""
+    import app.services.mcp_consent as mcp_consent
+
+    async def none(uid, now=None):
+        return set()
+    monkeypatch.setattr(mcp_consent, "ended_account_ids_now", none)
+
+
 def test_tools_call_runs_execute_tool_and_returns_masked_json_text(monkeypatch):
     _patch_subscription(monkeypatch)
+    _no_ended_accounts(monkeypatch)
     audit = _patch_audit(monkeypatch)
 
     async def fake_execute_tool(uid, name, args):
