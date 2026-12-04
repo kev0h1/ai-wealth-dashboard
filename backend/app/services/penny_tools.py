@@ -3507,7 +3507,7 @@ async def _exec_get_spend_verdict(uid: str, period_offset: int) -> dict:
             "closed": period.get("closed"),
         },
         "state": verdict.get("state"),
-        "reading": _translate_move_jargon(reading) if reading else reading,
+        "reading": _mcp_reading(_translate_move_jargon(reading) if reading else reading),
         "moved_total": _money(verdict.get("moved_total")),
         "unresolved_total": _money(verdict.get("unresolved_total")),
         "unresolved_material": verdict.get("unresolved_material"),
@@ -8870,6 +8870,14 @@ def _mcp_name(clean, raw, neutral: str = "Other"):
     if _MCP_CALL.get():
         return clean or neutral
     return clean or raw
+
+
+def _mcp_reading(reading):
+    """In-app: unchanged. MCP: the bills-at-risk sentence names a bill that can
+    derive from bank text, so it says "a bill" instead."""
+    if _MCP_CALL.get() and isinstance(reading, str):
+        return re.sub(r"your .+? bill on", "a bill on", reading)
+    return reading
 
 
 def _mcp_cause(causes: list) -> list:

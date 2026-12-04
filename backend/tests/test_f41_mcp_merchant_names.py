@@ -142,3 +142,10 @@ def test_spend_verdict_cause_names_neutral_over_mcp():
     assert penny_tools._mcp_cause(causes) == causes
     out = _mcp(penny_tools._mcp_cause, causes)
     assert CANARY not in json.dumps(out) and out[0]["amount"] == "£5"
+
+
+def test_reading_bill_name_neutral_over_mcp():
+    text = f"Bang on pace. At this pace, your {CANARY} bill on Fri 5 Dec gets tight. Worth a look."
+    assert penny_tools._mcp_reading(text) == text
+    out = _mcp(penny_tools._mcp_reading, text)
+    assert CANARY not in out and "a bill on Fri 5 Dec gets tight" in out
