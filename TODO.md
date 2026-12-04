@@ -1506,6 +1506,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
 - [ ] **F46. In-app notice for material policy changes: show the summary and links to the updated Privacy Policy and Terms once per change, dismissible** [owner: codex] [priority: p2]
   - note (2026-12-04, claude): Frontend half of the backend policy-change notice item. Merge after it. Calm, plain notice in existing styles; no em dashes, British English; independent reviewer checks against DESIGN.md.
   - note (2026-12-04, claude): Follows F45.
+  - note (2026-12-04, claude): F46 API contract (from F45). GET /policy-notice (signed in) -> {notice: null | {id, documents:[privacy|terms], version, effective_date (YYYY-MM-DD), summary, links:[{document,label,url}]}}; newest published notice not yet acknowledged. POST /policy-notice/{id}/acknowledge -> {acknowledged:true}, idempotent, 404 if unknown/unpublished. Dismiss = acknowledge; show once per change. Demo user always gets null. Plain text summary, no HTML.
 
 ## G. Design and copy follow-ups
 
