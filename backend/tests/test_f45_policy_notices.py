@@ -80,15 +80,34 @@ def env(monkeypatch):
     monkeypatch.setattr(config, "POLICY_NOTICE_ENABLED", True)
     monkeypatch.setattr(config, "DEMO_LOGIN_EMAIL", "demo@example.com")
 
-    async def real_ids():
-        return list(USERS) + ["not-an-email"]
+    from datetime import datetime, timedelta
+    from app.core.session_revocation import _key
+    now = datetime.utcnow()  # naive-ok: stored naive UTC
+    profiles = Col()
+    for u in USERS + ["erased@example.com", "resignup@example.com", "not-an-email"]:
+        profiles.docs[u] = {"_id": u, "last_active_at": now - timedelta(days=30)}
+    profiles.docs["resignup@example.com"]["last_active_at"] = now
+    tombs = Col()
+    for u in ("erased@example.com", "resignup@example.com"):
+        tombs.docs[_key(u)] = {"_id": _key(u), "not_before": now - timedelta(days=1)}
+
+    class Profiles:
+        def find(self, q=None, proj=None):
+            docs = list(profiles.docs.values())
+            class It:
+                def __aiter__(s):
+                    async def g():
+                        for d in docs: yield dict(d)
+                    return g()
+            return It()
+
+    monkeypatch.setattr(svc, "user_profiles_col", Profiles())
+    monkeypatch.setattr(cols, "session_tombstones_col", tombs)
 
     async def revoked(email):
         return email == "revoked@example.com"
 
-    import app.services.broadcast as bc
     import app.core.allowlist as al
-    monkeypatch.setattr(bc, "_real_user_ids", real_ids)
     monkeypatch.setattr(al, "is_access_revoked", revoked)
     monkeypatch.setattr(svc, "BATCH_PAUSE_SECONDS", 0)
     return type("E", (), {"notices": notices, "receipts": receipts, "prov": prov})
@@ -128,7 +147,7 @@ def test_validation(env):
 def test_dry_run_counts_and_sends_nothing(env):
     n = _create()
     out = run(router.publish_notice(n["id"], router.PublishIn(dry_run=True), OWNER))
-    assert out == {"dry_run": True, "recipients": 3, "to_email": 3, "already_emailed": 0}
+    assert out == {"dry_run": True, "recipients": 4, "to_email": 4, "already_emailed": 0}
     assert env.prov.sent == [] and env.receipts.docs == {}
     assert run(svc.get_notice(n["id"]))["published_at"] is None
     assert run(svc.active_notice_for("alice@example.com")) is None  # draft never shown
@@ -148,10 +167,10 @@ def test_real_publish_needs_confirm_and_flag(env, monkeypatch):
 def test_send_is_idempotent_and_skips_ineligible(env):
     n = _create()
     out = run(router.publish_notice(n["id"], router.PublishIn(dry_run=False, confirm=True), OWNER))
-    assert out["emailed"] == 3 and out["failed"] == 0 and out["remaining"] == 0
-    assert sorted(m["to"] for m in env.prov.sent) == ["alice@example.com", "bob@example.com", "carol@example.com"]
+    assert out["emailed"] == 4 and out["failed"] == 0 and out["remaining"] == 0
+    assert sorted(m["to"] for m in env.prov.sent) == ["alice@example.com", "bob@example.com", "carol@example.com", "resignup@example.com"]
     again = run(router.publish_notice(n["id"], router.PublishIn(dry_run=False, confirm=True), OWNER))
-    assert again["emailed"] == 0 and len(env.prov.sent) == 3
+    assert again["emailed"] == 0 and len(env.prov.sent) == 4
     body = env.prov.sent[0]
     assert "—" not in body["text"] and "—" not in body["html"]
     base = config.APP_URL.rstrip("/")
@@ -163,17 +182,17 @@ def test_failure_retried_without_double_send(env):
     n = _create()
     env.prov.fail = {"bob@example.com"}
     out = run(router.publish_notice(n["id"], router.PublishIn(dry_run=False, confirm=True), OWNER))
-    assert out["emailed"] == 2 and out["failed"] == 1
+    assert out["emailed"] == 3 and out["failed"] == 1
     env.prov.fail = set()
     out = run(router.publish_notice(n["id"], router.PublishIn(dry_run=False, confirm=True), OWNER))
     assert out["emailed"] == 1
-    assert sorted(m["to"] for m in env.prov.sent) == ["alice@example.com", "bob@example.com", "carol@example.com"]
+    assert sorted(m["to"] for m in env.prov.sent) == ["alice@example.com", "bob@example.com", "carol@example.com", "resignup@example.com"]
 
 
 def test_per_call_cap_leaves_remaining(env):
     n = _create()
     out = run(svc.publish(n["id"], dry_run=False, max_emails=2, batch_size=1, pause=0))
-    assert out["emailed"] == 2 and out["remaining"] == 1
+    assert out["emailed"] == 2 and out["remaining"] == 2
 
 
 def test_no_provider_still_publishes_in_app(env, monkeypatch):
@@ -205,7 +224,7 @@ def test_ack_before_email_does_not_block_email_claim(env):
     run(router.publish_notice(n["id"], router.PublishIn(dry_run=False, confirm=True), OWNER))
     # an ack by a user who was never emailed (e.g. joined later) gets a receipt; no double email
     run(router.acknowledge_policy_notice(n["id"], {"email": "dave@example.com"}))
-    assert len(env.prov.sent) == 3
+    assert len(env.prov.sent) == 4
 
 
 def test_erasure_covers_receipts():
@@ -215,3 +234,24 @@ def test_erasure_covers_receipts():
     run(receipts.insert_one({"_id": "n:bob@example.com", "user_id": "bob@example.com"}))
     r = run(receipts.delete_many({"user_id": "alice@example.com"}))
     assert r.deleted_count == 1 and list(receipts.docs) == ["n:bob@example.com"]
+
+
+def test_f47_every_live_account_holder_no_bank_needed(env, monkeypatch):
+    import app.services.broadcast as bc
+
+    async def boom():
+        raise AssertionError("broadcast pool must not decide recipients")
+    monkeypatch.setattr(bc, "_real_user_ids", boom)
+    ids = run(svc.live_account_holder_ids())
+    assert ids == ["alice@example.com", "bob@example.com", "carol@example.com", "resignup@example.com"]
+    for gone in ("demo@example.com", "revoked@example.com", "erased@example.com", "not-an-email", "deleted@example.com"):
+        assert gone not in ids
+
+
+def test_f47_access_state_error_fails_closed(env, monkeypatch):
+    import app.core.allowlist as al
+
+    async def bad(email):
+        raise RuntimeError("db down")
+    monkeypatch.setattr(al, "is_access_revoked", bad)
+    assert run(svc.live_account_holder_ids()) == []
