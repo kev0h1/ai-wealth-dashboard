@@ -29,7 +29,11 @@ class PublishIn(BaseModel):
 
 
 def _bad(exc: svc.NoticeError) -> HTTPException:
-    return HTTPException(409 if "switched off" in str(exc) else 400, str(exc))
+    if "switched off" in str(exc):
+        return HTTPException(409, "Policy notices are switched off")
+    return HTTPException(
+        400, "Invalid notice: documents must be privacy and/or terms, with a version, a summary and a YYYY-MM-DD effective date"
+    )
 
 
 @router.post("/ops/policy-notices")
