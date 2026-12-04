@@ -63,7 +63,7 @@ def links_for(documents: list[str]) -> list[dict]:
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(timezone.utc)  # naive-ok: aware UTC persisted timestamp, never user-facing day copy
 
 
 async def create_notice(*, documents: list[str], version: str, effective_date: str, summary: str, created_by: str) -> dict:
