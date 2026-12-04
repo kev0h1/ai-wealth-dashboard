@@ -1,7 +1,7 @@
 # Privacy Policy
 
-**Last updated:** 2026-11-06
-**Version:** 1.1
+**Last updated:** 2026-12-04
+**Version:** 1.2
 
 This Privacy Policy explains how we collect, use, share and protect your personal data when you use our personal finance app, Sorted. It is written for UK residents aged 18 or over. Please read it alongside any in-app consent screens you are shown when you connect a bank account.
 
@@ -97,7 +97,7 @@ We share data with the following sub-processors, who process it on our behalf un
 | Tavily | Web search, used for merchant and product identification |
 | Logo.dev | Provides brand logos; receives brand domain names only, never customer data |
 | postcodes.io | Converts a postcode to an approximate location |
-| Postmark (ActiveCampaign LLC) or Resend (Plus Five Five, Inc.), whichever email provider we have configured | Sends the one-time sign-in code email: receives your email address and the code, and is sent nothing else |
+| Resend (Plus Five Five, Inc.) | Email delivery for sign-in: receives your email address and the content of the sign-in email (including the one-time code), and is sent nothing else |
 | Google | Sign-in, and push notification delivery on Android |
 | Apple | Sign in with Apple, and push notification delivery on iOS |
 | Expo | Push notification delivery relay |
@@ -115,7 +115,7 @@ We may also disclose data where required by law, for example in response to a va
 
 Our database and application hosting are located in the EU, which is covered by the UK's data adequacy regulations, so no additional safeguard is required for those transfers.
 
-Some AI providers we use (see Section 5 and Section 7) process data in the United States. Where this happens, the transfer is protected under the UK International Data Transfer Agreement (IDTA) or the EU Standard Contractual Clauses with the UK Addendum, as appropriate.
+Some AI providers we use (see Section 5 and Section 7), and our email provider Resend, may process data outside the UK, including in the United States. Where this happens, the transfer is protected under the UK International Data Transfer Agreement (IDTA) or the EU Standard Contractual Clauses with the UK Addendum, as appropriate.
 
 ## 9. How long we keep data
 
