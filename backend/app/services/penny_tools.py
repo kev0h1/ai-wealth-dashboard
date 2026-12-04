@@ -4465,7 +4465,7 @@ async def _exec_get_insights(uid: str) -> dict:
                 # serializer) that this tool used to drop.
                 "triggered_by": [
                     {
-                        "merchant": t.get("display_name"),
+                        "merchant": _mcp_only_name(t.get("display_name"), None, "Payment"),  # F41: stored insight names derive from raw text, so neutral over MCP
                         "monthly_amount": t.get("monthly_amount"),
                         "occurrences": t.get("occurrences"),
                     }
@@ -5322,7 +5322,7 @@ async def _exec_get_fill_candidates(uid: str, account_id_or_name: str | None) ->
         "account_name": display_account_name(account.name),
         "candidates": [
             {
-                "display_name": c.get("display_name"),
+                "display_name": _mcp_only_name(c.get("display_name"), c.get("merchant_label"), "Payment"),  # F41
                 "last_amount": _money(c.get("last_amount")),
                 "last_date": c.get("last_date"),
                 "occurrences_90d": c.get("occurrences_90d"),
