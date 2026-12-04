@@ -172,6 +172,7 @@ _TOOL_DROP_KEYS: dict[str, set[str]] = {
     # F41: `key` is the raw-derived series key (normalised bank text); the connector shows only the label.
     "get_upcoming_bills": {"key"},
     "get_recurring_payments": {"key"},
+    "get_safe_to_spend": {"key"},  # income_evidence item series key
 }
 
 # Tool-specific (parent_key, child_key) pairs dropped anywhere in that

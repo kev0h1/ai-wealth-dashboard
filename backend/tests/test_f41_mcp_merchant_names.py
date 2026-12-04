@@ -124,3 +124,14 @@ def test_plan_dest_bill_labels_neutral_over_mcp():
     in_app = penny_tools._shape_plan_dest(dest)
     assert CANARY in json.dumps(in_app)
     assert CANARY not in json.dumps(_mcp(penny_tools._shape_plan_dest, dest))
+
+
+def test_action_route_query_stripped_over_mcp_only():
+    item = {"id": "1", "type": "move", "action": {"label": "x", "route": "/upcoming?day=2026-01-02&bill=RAW%20KEY"}}
+    assert "bill=" in penny_tools._shape_companion_item(item)["action"]["route"]
+    assert _mcp(penny_tools._shape_companion_item, item)["action"]["route"] == "/upcoming"
+
+
+def test_safe_to_spend_income_key_dropped():
+    out = mask_output("get_safe_to_spend", {"income_evidence": {"x": {"items": [{"key": CANARY, "payer": "Income"}]}}})
+    assert CANARY not in json.dumps(out)

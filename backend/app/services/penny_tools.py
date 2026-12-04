@@ -2222,7 +2222,7 @@ def _income_evidence_for_tool(sts: dict) -> dict | None:
             item_total_pence += item_pence
             items.append({
                 "key": item.get("key"),
-                "payer": item.get("payer"),
+                "payer": _mcp_only_name(item.get("payer"), None, "Income"),  # F41
                 "amount": _incoming_money(item["amount"]),
                 "expected_date": item.get("expected_date"),
                 "account_id": item.get("account_id"),
@@ -4576,7 +4576,7 @@ def _shape_payday_plan(item: dict) -> dict:
 def _shape_action(action: dict | None) -> dict | None:
     if not action:
         return None
-    return {"label": _mcp_only_name(action.get("label"), None, None), "route": action.get("route")}  # F41
+    return {"label": _mcp_only_name(action.get("label"), None, None), "route": _mcp_route(action.get("route"))}  # F41
 
 
 def _shape_companion_item(item: dict) -> dict:
@@ -8870,6 +8870,13 @@ def _mcp_name(clean, raw, neutral: str = "Other"):
     if _MCP_CALL.get():
         return clean or neutral
     return clean or raw
+
+
+def _mcp_route(route):
+    """In-app: unchanged. MCP: the path only, since a query can carry a raw-derived bill key."""
+    if _MCP_CALL.get() and isinstance(route, str):
+        return route.split("?", 1)[0]
+    return route
 
 
 def _mcp_only_name(raw, clean, neutral: str):
