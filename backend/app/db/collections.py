@@ -485,6 +485,18 @@ broadcasts_col          = db["broadcasts"]
 # broadcasts_col.
 broadcast_receipts_col  = db["broadcast_receipts"]
 
+# F45: material policy change notices. `policy_notices_col` holds one doc per
+# notice the owner composed ({_id (uuid4 hex), documents (["privacy","terms"]),
+# version, effective_date (ISO date), summary, created_at, created_by,
+# published_at (null = draft, never shown in-app), emails_sent/emails_failed
+# counters}). Holds no user data. `policy_notice_receipts_col` is one doc per
+# (notice, user): `_id` = "{notice_id}:{user_id}" so a unique-key insert is the
+# per-recipient idempotency guard; {notice_id, user_id, email_status
+# ("pending"|"sent"|"failed"), email_sent_at, acknowledged_at}. Per-user, so it
+# is in ERASURE_MANIFEST and swept by `user_id`.
+policy_notices_col          = db["policy_notices"]
+policy_notice_receipts_col  = db["policy_notice_receipts"]
+
 # F2: OAuth 2.1 authorisation server (app/routers/oauth.py) for the /mcp
 # connector — dynamic client registration, PKCE authorization codes, and
 # opaque access/refresh tokens. See that module's own docstring for the
@@ -625,6 +637,7 @@ ERASURE_MANIFEST = frozenset({
     "bot_credential_uses_col", "bot_credential_unknown_col", "response_cache_col",
     "llm_usage_col", "llm_global_usage_col", "mcp_calls_col",
     "mcp_call_counters_col", "broadcasts_col", "broadcast_receipts_col",
+    "policy_notices_col", "policy_notice_receipts_col",
     "oauth_clients_col", "oauth_codes_col", "oauth_tokens_col",
     "safe_to_spend_history_col", "session_tombstones_col",
     "income_payer_attachments_col",
