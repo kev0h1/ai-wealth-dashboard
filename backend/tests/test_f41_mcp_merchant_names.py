@@ -135,3 +135,10 @@ def test_action_route_query_stripped_over_mcp_only():
 def test_safe_to_spend_income_key_dropped():
     out = mask_output("get_safe_to_spend", {"income_evidence": {"x": {"items": [{"key": CANARY, "payer": "Income"}]}}})
     assert CANARY not in json.dumps(out)
+
+
+def test_spend_verdict_cause_names_neutral_over_mcp():
+    causes = [{"name": CANARY, "amount": "£5"}]
+    assert penny_tools._mcp_cause(causes) == causes
+    out = _mcp(penny_tools._mcp_cause, causes)
+    assert CANARY not in json.dumps(out) and out[0]["amount"] == "£5"

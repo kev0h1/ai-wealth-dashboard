@@ -3553,7 +3553,7 @@ async def _exec_get_spend_verdict(uid: str, period_offset: int) -> dict:
                 "category": n.get("category"),
                 "spent": _money(n.get("spent")),
                 "multiple": n.get("multiple"),
-                "cause": n.get("cause") or [],
+                "cause": _mcp_cause(n.get("cause") or []),
                 "consequence_line": (n.get("consequence_line") or {}).get("text"),
             }
             for n in (verdict.get("notables") or [])
@@ -4458,8 +4458,8 @@ async def _exec_get_insights(uid: str) -> dict:
         result["insights"] = [
             {
                 "rank": i + 1, "id": d.get("insight_id"),  # B60: the id a propose_*_insight reference accepts
-                "title": (s := _serialize_insight(d))["title"] or "",
-                "summary": s["body"] or "",
+                "title": _mcp_only_name((s := _serialize_insight(d))["title"] or "", None, "Saving idea"),  # F41: stored text names merchants; tool is off while tips are off
+                "summary": _mcp_only_name(s["body"] or "", None, ""),
                 # Enrichment pass, 2026-08-27: why-fields the insights
                 # engine already computes (savings_insights.py's own
                 # serializer) that this tool used to drop.
@@ -8870,6 +8870,13 @@ def _mcp_name(clean, raw, neutral: str = "Other"):
     if _MCP_CALL.get():
         return clean or neutral
     return clean or raw
+
+
+def _mcp_cause(causes: list) -> list:
+    """In-app: unchanged. MCP: cause names derive from bank text, so keep the amounts only."""
+    if _MCP_CALL.get():
+        return [{**{k: v for k, v in c.items() if k != "name"}, "name": "Payment"} if isinstance(c, dict) else c for c in causes]
+    return causes
 
 
 def _mcp_route(route):
