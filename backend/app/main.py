@@ -37,7 +37,7 @@ from app.db.collections import (
     bot_credential_uses_col, bot_credential_unknown_col, bot_credentials_col,
     billing_customers_col, billing_events_col, apple_account_tokens_col,
     play_purchases_col, play_account_ids_col,
-    broadcasts_col, broadcast_receipts_col,
+    broadcasts_col, broadcast_receipts_col, policy_notices_col, policy_notice_receipts_col,
     safe_to_spend_history_col,
     session_tombstones_col,
     email_signin_codes_col,
@@ -58,7 +58,7 @@ from app.routers import (
     checkpoints, card_terms, debt_plan as debt_plan_router, grow, can_i,
     commitments, spend_verdict, tax, allocations, money_shape,
     penny_chip, penny_conversations, ops, ops_people, ops_people_subscription, api_docs, admin_usage, admin_allowlist, billing as billing_router,
-    mcp as mcp_router, oauth as oauth_router, broadcast as broadcast_router,
+    mcp as mcp_router, oauth as oauth_router, broadcast as broadcast_router, policy_notices as policy_notices_router,
     diagnostics, uat_trial_reset, play_billing as play_billing_router, filed_transfers,
 )
 
@@ -137,6 +137,7 @@ def _routers(
         billing_router.router,
         play_billing_router.router,
         broadcast_router.router,
+        policy_notices_router.router,
         diagnostics.router,
         filed_transfers.router,
     ]
@@ -652,6 +653,8 @@ async def _create_indexes():
     # per-recipient idempotency guard, so no extra unique index is needed
     # for that. Same TTL bound as broadcasts_col above.
     await _ensure_index(broadcast_receipts_col, [("user_id", 1), ("read_at", 1)])
+    await _ensure_index(policy_notice_receipts_col, [("user_id", 1), ("notice_id", 1)])
+    await _ensure_index(policy_notices_col, [("published_at", -1)])
     await _ensure_index(broadcast_receipts_col,
         "sent_at", expireAfterSeconds=365 * 24 * 3600, name="broadcast_receipts_ttl"
     )

@@ -272,6 +272,12 @@ EMAIL_PROVIDER_API_KEY = (os.getenv("EMAIL_PROVIDER_API_KEY") or "").strip()
 EMAIL_FROM = (os.getenv("EMAIL_FROM") or "").strip()
 EMAIL_REPLY_TO = (os.getenv("EMAIL_REPLY_TO") or "").strip()
 
+# F45: material policy change notices. Off unless POLICY_NOTICE_ENABLED is set;
+# while off the owner can still compose a notice and run a dry run, but
+# publishing (the in-app notice and every email) is refused. Nothing ever sends
+# automatically.
+POLICY_NOTICE_ENABLED = _parse_flag(os.getenv("POLICY_NOTICE_ENABLED"))
+
 # B48: optional LLM phrasing of a composed savings tip. Off by default: the
 # tip is composed deterministically from the shared research plus the user's
 # own figures. When on, one OpenRouter call per tip rewords that text (no
