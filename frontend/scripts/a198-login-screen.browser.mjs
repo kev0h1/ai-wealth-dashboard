@@ -126,6 +126,7 @@ try {
   for (const platform of ["web", "ios", "android"]) {
     await open(`enabled=1&platform=${platform}`); await browser.waitFor(`!!(${emailButton})`);
     assert.match(await text(), /Continue with Google/);
+    assert.equal(await browser.evaluate(`(()=>{const s=(${emailButton}).querySelector('svg[data-phosphor-icon="envelope-simple"]');return !!s&&s.getAttribute('aria-hidden')==='true'&&s.getAttribute('width')==='20'&&s.getAttribute('fill')==='currentColor'})()`), true, "A200: email button carries a decorative 20px Phosphor envelope in currentColor");
     assert.equal(await browser.evaluate("!!Array.from(document.querySelectorAll('button')).find(b=>b.textContent.includes('Apple'))"), platform === "ios");
   }
 

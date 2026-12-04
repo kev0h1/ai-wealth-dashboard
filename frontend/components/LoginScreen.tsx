@@ -6,6 +6,7 @@ import { isNativePlatform, isIOSNative, nativeGoogleLogin, nativeAppleLogin, can
 import { AGENT_DISCLOSURE, SUPPORT_EMAIL, TRADING_NAME_DISCLOSURE } from "@/lib/regulatoryCopy";
 import { createRunGuard, derivePhase, type LoginPhase, type ResumingLogin } from "@/lib/signInPhase";
 import { FailedNotice, SigningInPanel, UnreachablePanel } from "@/components/SignInProgress";
+import { Mail } from "@/lib/phosphorIcons";
 import EmailSignIn from "@/components/EmailSignIn";
 import { fetchEmailSignInEnabled } from "@/lib/emailSignIn";
 
@@ -234,8 +235,9 @@ export default function LoginScreen({ error, onSignedIn, resuming, onCancelResum
               ref={emailButtonRef}
               type="button"
               onClick={() => setEmailOpen(true)}
-              className="mt-3 flex min-h-[52px] w-full items-center justify-center rounded-2xl border-2 border-slate-200 bg-white px-4 py-3.5 text-sm font-medium text-slate-700 hover:bg-slate-50 active:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600 dark:focus-visible:ring-offset-slate-800"
+              className="mt-3 flex min-h-[52px] w-full items-center justify-center gap-3 rounded-2xl border-2 border-slate-200 bg-white px-4 py-3.5 text-sm font-medium text-slate-700 hover:bg-slate-50 active:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 dark:border-slate-600 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600 dark:focus-visible:ring-offset-slate-800"
             >
+              <Mail size={20} aria-hidden="true" />
               Continue with email
             </button>
           )}
