@@ -133,6 +133,21 @@ For each activity: purpose; data; lawful-basis OPTIONS (not a choice; the specia
 - Recipients: Apple (App Store Server Notifications) and Google (Play Developer API) as platform operators, Stripe for web billing; AURIQ LTD stores the mappings in MongoDB Atlas.
 - Retention: not defined in repository documents for billing events (`billing_events_col` is in the erasure manifest; the period for statutory financial records is a question).
 
+### 2.11 AI assistant connector (MCP, F3, F22 to F37, F44)
+
+Status: the connector is off in production and must stay off until this section, PRIVACY.md sections 3, 6 and 8 (v1.3) and the provider assessment (F43, `docs/compliance/mcp-provider-assessment-2026-12.md`) are signed off by Kevin and the compliance adviser.
+
+- Purpose: let the user connect their own AI assistant (Claude or ChatGPT) to read their Sorted figures, on the user's instruction and for no other purpose.
+- Data subjects and data: Sorted users who connect an assistant. Only the groups the user ticks on the consent screen, from `accounts:read`, `plans:read` and `insights:read` (`backend/app/routers/mcp.py`, `V1_SCOPES`). The data is what Sorted already holds from the user's Finexer connection. No individual transaction rows are returned under any scope; account numbers, sort codes, IBANs, card numbers and bank consent identifiers are removed before output (`backend/app/services/mcp_mask.py`).
+- Recipients: the assistant's provider (Anthropic, OpenAI), an independent party under the user's own agreement with it, not a Sorted sub-processor (PRIVACY.md sections 6, 7 and 8). Only assistants on the allowlist can connect (`backend/app/data/mcp_client_allowlist.json`, exact redirect URIs, F24).
+- Lawful basis: the user's explicit instruction (PRIVACY.md section 3). FOR THE COMPLIANCE ADVISER TO CONFIRM: whether this is best framed as consent, contract or legitimate interests, and whether Sorted is a controller, joint controller or only the originator of a user-directed disclosure.
+- Transfers: the providers' own processing may be outside the UK, including in the United States. UK contracting entity, controller entity and transfer mechanism (UK Addendum, Data Privacy Framework) for each provider are not verified in F43. FOR KEVIN AND THE ADVISER TO CONFIRM; PRIVACY.md section 8 deliberately names no mechanism.
+- Training and retention at the provider: set by the provider and the user's plan, not by Sorted. Consumer plans at both providers can use conversations for training unless the user opts out (F43). Anthropic says raw connector content is excluded from training; OpenAI states nothing on connector data in the pages F43 read. PRIVACY.md section 6 tells the user to check these settings.
+- Necessity and proportionality: per-scope selection by the user, no transaction rows, read-only (cannot move money or change settings), deny-by-default for any assistant not on the allowlist.
+- Risks: data already shared cannot be recalled; provider training or retention on figures about the user's finances; assistant mistakes presented as advice; an assistant (or injected text in bank data) driving repeated calls.
+- Mitigations: allowlist and exact redirect matching; scope selection and per-tool scope filtering; masking and no transaction rows; rate limits (60 per minute per principal, 500 per day soft cap, 600 per minute per client, 240 per minute for cheap methods: `backend/app/core/config.py`); 90-day audit log of every request, viewable and revocable in Settings under Connected assistants (`MCP_AUDIT_TTL_DAYS`); disclosure in PRIVACY.md section 6 and on the consent screen. These bound volume and scope, not what a provider does with data already shared.
+- Residual risk and gaps: provider training, retention and transfer position unverified (above); sign-off block in F43 blank; behaviour added by F40, F41 and F42 (further tool and free-text limits) is not described here and should be reviewed against this section.
+
 ## 3. Sub-processors and recipients (from PRIVACY.md section 7)
 
 Finexer LTD (open banking); MongoDB Atlas (database, EU Frankfurt); Railway (application hosting, EU West); Vercel (web hosting); Cloudflare R2 (encrypted backups); GitHub (runs the nightly backup job); OpenRouter (AI gateway to Amazon Bedrock, Google, Anthropic or Microsoft Azure); Tavily (web search); Logo.dev (brand logos, receives brand domain names only); postcodes.io (postcode to approximate location); Google (sign-in, Android push); Apple (Sign in with Apple, iOS push); Expo (push relay); Sentry (error monitoring, only if enabled).
@@ -173,6 +188,7 @@ Note: SECURITY.md section 6 has no Penny conversations row (it lists only "AI ch
 | R7 | New billing identifiers and processors not in the policy (2.10) | for the specialist | none yet (not live) | the specialist to decide whether PRIVACY.md section 7 needs updating before launch |
 | R8 | US transfers via model providers (2.7) | for the specialist | IDTA or SCCs per PRIVACY.md section 8 | transfer risk assessment not found in repo (unverified) |
 | R9 | Behaviour traits and Penny speak to a vulnerable customer (gambling, debt) | for the specialist | tone rules ("without judgement"), no scoring | no vulnerable-customer procedure found in the repo |
+| R10 | Assistant provider keeps, trains on or transfers data a user shares through the connector (2.11) | for the specialist | allowlist, scope selection, masking, no transaction rows, disclosure | provider terms and UK transfer mechanism unverified (F43) |
 
 I have not scored likelihood or severity; that belongs to the assessor.
 

@@ -2,7 +2,7 @@
 # Privacy Policy
 
 **Last updated:** 2026-12-04
-**Version:** 1.2
+**Version:** 1.3
 
 This Privacy Policy explains how we collect, use, share and protect your personal data when you use our personal finance app, Sorted. It is written for UK residents aged 18 or over. Please read it alongside any in-app consent screens you are shown when you connect a bank account.
 
@@ -40,6 +40,10 @@ We use your data to provide, secure and improve the service. Under UK GDPR, we r
 
 - **Explicit consent**: for accessing your open banking data (account and transaction information) via our banking data providers. You give this consent when you connect a bank account, and you can withdraw it at any time (see Section 4 and Section 10).
 - **Performance of a contract**: for the core functionality of the app: showing your accounts, categorising spending, building budgets, tracking bills, debt and savings, and providing the AI assistant, once you have connected a bank account or created an account with us.
+<!-- mcp-connector:start -->
+- **Sharing with an AI assistant you connect**: when you connect an assistant (see Section 6), your explicit instruction is the basis on which we share the groups of information you tick with that assistant's provider. You choose the assistant and the groups, and you can withdraw by disconnecting it at any time in Settings. We do not share this data with an assistant for any other reason.
+<!-- F44 ADVISER CONFIRMATION: the lawful basis wording for connector sharing (explicit instruction, aligned with the explicit-consent basis above, versus consent, contract or legitimate interests) is a draft for the compliance adviser to confirm before the connector is enabled in production. -->
+<!-- mcp-connector:end -->
 - **Legitimate interests**: for security, fraud prevention and improving the service (for example, understanding which features are used so we can make the app more reliable and useful). We only rely on this basis where our interests are not overridden by your rights and interests.
 
 We do not use your data for marketing purposes, and we do not use your open banking data for advertising.
@@ -74,12 +78,13 @@ You can also connect your own AI assistant to read your Sorted data through a co
 - **What it cannot read.** It cannot read your individual transactions, account numbers, sort codes, IBANs, card numbers or bank consent identifiers. These are removed before anything leaves Sorted.
 - **What it cannot do.** The connector is read-only. It cannot move money, change your settings or make any changes in Sorted.
 - **Who receives the data.** Your chosen assistant provider, for example Anthropic or OpenAI, receives it, at your instruction, under your own agreement with them. They are not our sub-processor, and we do not control what they do with it once they have it. Their retention, training and international processing rules may differ from ours, may involve processing outside the UK, and are outside our control. Please check their own privacy terms before you connect.
+- **Training and retention at the assistant provider.** Assistant providers may, on some plans, use conversations to improve their models unless you opt out in the assistant's own settings, and may keep conversations for a period set by them, including conversations that contain your Sorted data or what the assistant says about it. This is set by the provider and the plan you hold, not by Sorted, and it can differ between consumer and business plans. Please check the assistant's data and privacy settings, and your opt-outs, before you connect.
 - **Data already shared cannot be recalled.** Disconnecting stops any further access, but it cannot remove information the assistant has already received or that its provider has kept.
 - **Assistants can make mistakes.** What an assistant tells you, including anything based on your Sorted data, may be wrong, and it is not advice from Sorted (see Section 6 of our Terms).
 - **Activity log.** We keep a record of every connector request, including which tool was used, when, and by which assistant, and you can view it from Settings under Connected assistants. We keep this log for 90 days, after which each request record is deleted automatically; it does not affect your monthly usage count, which we keep separately for billing purposes.
 - **How to stop.** You can disconnect an assistant at any time in Settings under Connected assistants, which ends its access straight away. We can also revoke a connection if we believe it is being misused, and an assistant's access stops working if we remove it from our reviewed list.
 
-Our lawful basis for this processing is your explicit instruction, in the same way as the explicit consent basis described in Section 3: you choose to connect an assistant and which groups of information it may read, and you can withdraw that at any time by disconnecting it.
+Our lawful basis for this processing is your explicit instruction, in the same way as the explicit consent basis described in Section 3 (see the connector item in Section 3): you choose to connect an assistant and which groups of information it may read, and you can withdraw that at any time by disconnecting it.
 <!-- mcp-connector:end -->
 
 ## 7. Who we share data with
@@ -117,6 +122,11 @@ We may also disclose data where required by law, for example in response to a va
 Our database and application hosting are located in the EU, which is covered by the UK's data adequacy regulations, so no additional safeguard is required for those transfers.
 
 Some AI providers we use (see Section 5 and Section 7) may process data outside the UK, including in the United States. Where this happens, the transfer is protected under the UK International Data Transfer Agreement (IDTA) or the EU Standard Contractual Clauses with the UK Addendum, as appropriate.
+
+<!-- mcp-connector:start -->
+If you connect an AI assistant (see Section 6), the data you allow it to read is sent to that assistant's provider at your instruction. Anthropic (Claude) and OpenAI (ChatGPT) are independent providers under your own agreement with them, not our sub-processors, and the data leaves Sorted over a secure connection. They may process it outside the UK, including in the United States. Sorted does not make that transfer under its own contracts with them and cannot choose or verify the safeguards they use, which are theirs to provide. We have not confirmed which transfer mechanism each provider relies on for UK users, and we do not say that any particular mechanism applies. Please read each provider's own privacy terms before you connect.
+<!-- F44 ADVISER CONFIRMATION: the transfer position for assistant providers, including the contracting entity for UK users and the mechanism each provider uses (UK Addendum or Data Privacy Framework), is not verified (see docs/compliance/mcp-provider-assessment-2026-12.md on item F43); Kevin and the compliance adviser to confirm before this section is relied on. -->
+<!-- mcp-connector:end -->
 
 Our email provider Resend, Inc. (USA) processes sign-in emails in the EU (Ireland), which is covered by the UK's data adequacy regulations. Resend and its sub-processors may transfer data to the United States. These transfers are covered by Standard Contractual Clauses (with the UK Addendum).
 
