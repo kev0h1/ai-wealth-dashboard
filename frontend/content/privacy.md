@@ -97,7 +97,7 @@ We share data with the following sub-processors, who process it on our behalf un
 | Tavily | Web search, used for merchant and product identification |
 | Logo.dev | Provides brand logos; receives brand domain names only, never customer data |
 | postcodes.io | Converts a postcode to an approximate location |
-| Resend (Plus Five Five, Inc.) | Email delivery for sign-in: receives your email address and the content of the sign-in email (including the one-time code), and is sent nothing else |
+| Resend (Plus Five Five, Inc.) | Email delivery for sign-in: receives your email address and the content of the sign-in email (including the one-time code), and is sent nothing else. Sign-in emails are sent from Resend's EU region in Ireland (eu-west-1) under Resend's data processing addendum |
 | Google | Sign-in, and push notification delivery on Android |
 | Apple | Sign in with Apple, and push notification delivery on iOS |
 | Expo | Push notification delivery relay |
@@ -115,7 +115,9 @@ We may also disclose data where required by law, for example in response to a va
 
 Our database and application hosting are located in the EU, which is covered by the UK's data adequacy regulations, so no additional safeguard is required for those transfers.
 
-Some AI providers we use (see Section 5 and Section 7), and our email provider Resend, may process data outside the UK, including in the United States. Where this happens, the transfer is protected under the UK International Data Transfer Agreement (IDTA) or the EU Standard Contractual Clauses with the UK Addendum, as appropriate.
+Some AI providers we use (see Section 5 and Section 7) may process data outside the UK, including in the United States. Where this happens, the transfer is protected under the UK International Data Transfer Agreement (IDTA) or the EU Standard Contractual Clauses with the UK Addendum, as appropriate.
+
+Our email provider Resend sends sign-in emails from its EU region in Ireland (eu-west-1), which is covered by the UK's data adequacy regulations, under its data processing addendum. Resend may use sub-processors under that addendum, with appropriate safeguards in place.
 
 ## 9. How long we keep data
 
