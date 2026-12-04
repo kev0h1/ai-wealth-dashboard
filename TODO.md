@@ -1485,6 +1485,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
 - [ ] **F45. Customer notice of material policy changes, backend: record policy versions and send existing customers an email (via Resend) and an in-app notice with a summary and links before a change takes effect** [owner: claude] [priority: p2]
   - note (2026-12-04, claude): No mechanism exists today (no policy version field or acceptance record; routers/broadcast.py is built for offers). Add a policy-change notice record, an admin trigger, the email via the A197 email sender, an API for the in-app notice, respect notification preferences where lawful. Needed before the connector policy changes go live. The in-app notice UI is the codex item that follows.
 - [ ] **F46. In-app notice for material policy changes: show the summary and links to the updated Privacy Policy and Terms once per change, dismissible** [owner: codex] [priority: p2]
+  - note (2026-12-04, claude): Frontend half of the backend policy-change notice item. Merge after it. Calm, plain notice in existing styles; no em dashes, British English; independent reviewer checks against DESIGN.md.
 
 ## G. Design and copy follow-ups
 
