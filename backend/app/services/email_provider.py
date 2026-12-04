@@ -12,6 +12,7 @@ from typing import Protocol
 import httpx
 
 from app.core import config
+from app.services.email_templates import signin_code_html
 
 _TIMEOUT = 10.0
 
@@ -21,7 +22,7 @@ class EmailSendError(Exception):
 
 
 class EmailProvider(Protocol):
-    async def send(self, *, to: str, subject: str, text: str) -> None: ...
+    async def send(self, *, to: str, subject: str, text: str, html: str | None = None) -> None: ...
 
 
 class PostmarkProvider:
@@ -30,7 +31,7 @@ class PostmarkProvider:
     def __init__(self, api_key: str, sender: str, reply_to: str = ""):
         self._key, self._from, self._reply_to = api_key, sender, reply_to
 
-    async def send(self, *, to: str, subject: str, text: str) -> None:
+    async def send(self, *, to: str, subject: str, text: str, html: str | None = None) -> None:
         payload = {
             "From": self._from, "To": to, "Subject": subject,
             "TextBody": text, "MessageStream": "outbound",
@@ -38,6 +39,8 @@ class PostmarkProvider:
         }
         if self._reply_to:
             payload["ReplyTo"] = self._reply_to
+        if html is not None:
+            payload["HtmlBody"] = html
         await _post(self.URL, payload, {"X-Postmark-Server-Token": self._key, "Accept": "application/json"})
 
 
@@ -47,10 +50,12 @@ class ResendProvider:
     def __init__(self, api_key: str, sender: str, reply_to: str = ""):
         self._key, self._from, self._reply_to = api_key, sender, reply_to
 
-    async def send(self, *, to: str, subject: str, text: str) -> None:
+    async def send(self, *, to: str, subject: str, text: str, html: str | None = None) -> None:
         payload = {"from": self._from, "to": [to], "subject": subject, "text": text}
         if self._reply_to:
             payload["reply_to"] = self._reply_to
+        if html is not None:
+            payload["html"] = html
         await _post(self.URL, payload, {"Authorization": f"Bearer {self._key}"})
 
 
@@ -111,7 +116,7 @@ async def send_code_email(to: str, code: str, minutes: int) -> bool:
         return False
     subject, body = code_email(code, minutes)
     try:
-        await provider.send(to=to, subject=subject, text=body)
+        await provider.send(to=to, subject=subject, text=body, html=signin_code_html(code, minutes))
         return True
     except EmailSendError as exc:
         logging.warning("Email sign-in: send failed (%s)", exc)

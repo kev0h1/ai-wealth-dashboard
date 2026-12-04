@@ -82,8 +82,8 @@ class FakeProvider:
     def __init__(self):
         self.sent = []
 
-    async def send(self, *, to, subject, text):
-        self.sent.append({"to": to, "subject": subject, "text": text})
+    async def send(self, *, to, subject, text, html=None):
+        self.sent.append({"to": to, "subject": subject, "text": text, "html": html})
 
 
 class _Req:
