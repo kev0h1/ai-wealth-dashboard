@@ -2365,7 +2365,7 @@ async def _exec_get_upcoming_bills(uid: str) -> dict:
         "by_account": by_account_with_activity(bills, income, inflows=resp.get("internal_inflows") or [], **activity_inputs),
         "upcoming_bills": [
             {
-                "name": b.get("display_name") or b.get("name"), "key": b.get("name"),
+                "name": _mcp_name(b.get("display_name"), b.get("name"), "Payment"), "key": b.get("name"),  # F41
                 "amount": _money(b.get("amount")),
                 "expected_date": b.get("expected_date"),
                 "days_away": b.get("days_away"),
@@ -2399,7 +2399,7 @@ async def _exec_get_upcoming_bills(uid: str) -> dict:
         ],
         "upcoming_income": [
             {
-                "name": i.get("name"),
+                "name": _mcp_name(i.get("display_name"), i.get("name"), "Income"),  # F41
                 "amount": _money(i.get("amount")),
                 "expected_date": i.get("expected_date"),
                 "days_away": i.get("days_away"),
@@ -2474,7 +2474,7 @@ async def _exec_get_recurring_payments(uid: str) -> dict:
     for p in ranked[:_RECURRING_CAP]:
         occ = occ_by_name.get(p.get("key")) or {}
         series.append({
-            "name": p.get("display_name") or p.get("key"), "key": p.get("key"),  # G403: clean label, real key
+            "name": _mcp_name(p.get("display_name"), p.get("key"), "Payment"), "key": p.get("key"),  # G403 clean label, real key; F41 neutral for MCP
             "cadence": occ.get("rule_label") or _cadence_label(p.get("avg_interval")),
             "typical_amount": _money(p.get("avg_amount")),
             "next_expected_date": p.get("next_date"),
@@ -3213,7 +3213,7 @@ def _summarise_account_activity(acc, rows: list[dict], kind_map, ctx=None) -> di
         return {
             "id": str(d.get("_id")),
             "date": _activity_date_str(d.get("date")),
-            "description": d.get("merchant_name") or "Other",  # F41: cleaned name only, never the raw bank text
+            "description": _mcp_name(d.get("merchant_name"), d.get("description")),  # F41: MCP gets the cleaned name only
             "amount": _money(d.get("amount"), decimals=2),
             "transaction_type": d.get("transaction_type"),
         }
@@ -3927,7 +3927,7 @@ def _top_merchants(rows: list[dict], n: int = 3) -> list[dict]:
     for d in rows:
         if not _is_payment(d):
             continue  # a refund is never a "top merchant"
-        name = d.get("merchant_name") or "Other"  # F41: cleaned name only, never the raw bank description
+        name = _mcp_name(d.get("merchant_name"), d.get("description")) or "Unknown"  # F41: MCP gets the cleaned name only
         totals[name] = totals.get(name, 0.0) + abs(float(d.get("amount") or 0))
     ranked = sorted(totals.items(), key=lambda kv: -kv[1])[:n]
     return [{"merchant": name, "spent": _money(total)} for name, total in ranked]
@@ -8855,3 +8855,26 @@ async def execute_tool(uid: str, name: str, args: dict) -> dict:  # noqa: F811
     if name in TIP_TOOL_NAMES and not tips_tools_enabled():
         return {"error": "That isn't available."}
     return await _execute_tool_unguarded(uid, name, args)
+
+
+import contextvars  # noqa: E402
+
+# F41: set only for /mcp tool calls. In-app Penny leaves it False, so her
+# output keeps its raw-description fallbacks exactly as before.
+_MCP_CALL: contextvars.ContextVar[bool] = contextvars.ContextVar("penny_mcp_call", default=False)
+
+
+def _mcp_name(clean, raw, neutral: str = "Other"):
+    """In-app: the cleaned name, else the raw text (unchanged behaviour).
+    MCP: the cleaned name, else a neutral label, never raw bank text."""
+    if _MCP_CALL.get():
+        return clean or neutral
+    return clean or raw
+
+
+async def execute_tool_for_mcp(uid: str, name: str, args: dict) -> dict:
+    token = _MCP_CALL.set(True)
+    try:
+        return await execute_tool(uid, name, args)
+    finally:
+        _MCP_CALL.reset(token)

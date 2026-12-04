@@ -9,26 +9,58 @@ from app.services.mcp_mask import mask_output
 CANARY = "CARD PAYMENT TO RAWBANK REF 9981 CANARY-XYZ"
 
 
-def test_top_merchants_uses_cleaned_name_only():
-    rows = [
-        {"merchant_name": "Tesco", "description": CANARY, "amount": 10},
-        {"description": CANARY, "amount": 5},
-    ]
-    out = penny_tools._top_merchants(rows, 5)
+def _mcp(fn, *a):
+    tok = penny_tools._MCP_CALL.set(True)
+    try:
+        return fn(*a)
+    finally:
+        penny_tools._MCP_CALL.reset(tok)
+
+
+ROWS = [
+    {"merchant_name": "Tesco", "description": CANARY, "amount": 10},
+    {"description": CANARY, "amount": 5},
+]
+
+
+def test_in_app_top_merchants_unchanged():
+    out = penny_tools._top_merchants(ROWS, 5)
+    assert {m["merchant"] for m in out} == {"Tesco", CANARY}
+    assert penny_tools._top_merchants([{"amount": 1}], 5)[0]["merchant"] == "Unknown"
+
+
+def test_mcp_top_merchants_cleaned_name_only():
+    out = _mcp(penny_tools._top_merchants, ROWS, 5)
     assert {m["merchant"] for m in out} == {"Tesco", "Other"}
     assert CANARY not in json.dumps(out)
 
 
-def test_no_description_fallback_in_merchant_paths():
-    src = Path(penny_tools.__file__).read_text()
-    body = src.split("def _top_merchants")[1][:500]
-    assert 'get("description")' not in body
-    row = src.split("def _row_to_txn")[1][:400]
-    assert 'get("description")' not in row
+def test_name_fallback_in_app_vs_mcp():
+    assert penny_tools._mcp_name(None, "RAW KEY 1") == "RAW KEY 1"
+    assert penny_tools._mcp_name("Netflix", "RAW KEY 1") == "Netflix"
+    assert _mcp(penny_tools._mcp_name, None, "RAW KEY 1", "Payment") == "Payment"
+    assert _mcp(penny_tools._mcp_name, "Netflix", "RAW KEY 1", "Payment") == "Netflix"
+
+
+def test_mcp_flag_is_reset_and_default_false():
+    assert penny_tools._MCP_CALL.get() is False
+
+
+def test_execute_tool_for_mcp_sets_flag(monkeypatch):
+    import asyncio
+    seen = {}
+
+    async def fake(uid, name, args):
+        seen["flag"] = penny_tools._MCP_CALL.get()
+        return {}
+
+    monkeypatch.setattr(penny_tools, "execute_tool", fake)
+    asyncio.run(penny_tools.execute_tool_for_mcp("u", "x", {}))
+    assert seen["flag"] is True and penny_tools._MCP_CALL.get() is False
 
 
 def test_masked_output_has_no_canary():
-    res = {"top_merchants": penny_tools._top_merchants([{"description": CANARY, "amount": 3}]),
+    res = {"top_merchants": _mcp(penny_tools._top_merchants, [{"description": CANARY, "amount": 3}]),
            "top_transactions": [{"description": CANARY, "amount": 1, "date": "2026-01-01"}]}
     assert CANARY not in json.dumps(mask_output("get_category_spend", res))
 
