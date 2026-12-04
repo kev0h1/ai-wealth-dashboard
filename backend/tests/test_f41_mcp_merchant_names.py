@@ -101,3 +101,19 @@ def test_income_names_in_app_raw_mcp_clean():
     assert penny_tools._mcp_only_name("RAW PAYER 7", "Acme Ltd", "Income") == "RAW PAYER 7"
     assert _mcp(penny_tools._mcp_only_name, "RAW PAYER 7", "Acme Ltd", "Income") == "Acme Ltd"
     assert _mcp(penny_tools._mcp_only_name, "RAW PAYER 7", None, "Income") == "Income"
+
+
+def test_today_brief_free_text_omitted_over_mcp_only():
+    item = {"id": "1", "type": "move", "headline": f"Pay {CANARY}", "body": f"{CANARY} is due",
+            "action": {"label": f"Cover {CANARY}", "route": "/upcoming"}}
+    in_app = penny_tools._shape_companion_item(item)
+    assert in_app["headline"] == f"Pay {CANARY}" and in_app["action"]["label"] == f"Cover {CANARY}"
+    over_mcp = _mcp(penny_tools._shape_companion_item, item)
+    assert CANARY not in json.dumps(over_mcp)
+    assert over_mcp["action"]["route"] == "/upcoming"
+
+
+def test_unresolved_largest_dropped_for_spend_verdict():
+    res = {"unresolved": {"count": 2, "largest": {"display_name": CANARY, "amount": "£5", "date": "2026-01-01"}}}
+    out = mask_output("get_spend_verdict", res)
+    assert out == {"unresolved": {"count": 2}}

@@ -4576,15 +4576,15 @@ def _shape_payday_plan(item: dict) -> dict:
 def _shape_action(action: dict | None) -> dict | None:
     if not action:
         return None
-    return {"label": action.get("label"), "route": action.get("route")}
+    return {"label": _mcp_only_name(action.get("label"), None, None), "route": action.get("route")}  # F41
 
 
 def _shape_companion_item(item: dict) -> dict:
     shaped: dict = {
         "id": item.get("id"),
         "type": item.get("type"),
-        "headline": item.get("headline"),
-        "body": item.get("body"),
+        "headline": _mcp_only_name(item.get("headline"), None, None),  # F41: brief text embeds bill/income names, omitted over MCP
+        "body": _mcp_only_name(item.get("body"), None, None),
         "estimated": bool(item.get("estimated", False)),
     }
     action = _shape_action(item.get("action"))
@@ -4613,11 +4613,11 @@ def _shape_companion_item(item: dict) -> dict:
             shaped["amount"] = _money(item.get("amount"))
             shaped["sources_safe"] = item.get("sources_safe")
             if item.get("residual") is not None:
-                shaped["residual"] = item["residual"]
+                shaped["residual"] = _mcp_only_name(item["residual"], None, None)  # F41
             if item.get("income_note") is not None:
-                shaped["income_note"] = item["income_note"]
+                shaped["income_note"] = _mcp_only_name(item["income_note"], None, None)  # F41
             if item.get("overflow_note") is not None:
-                shaped["overflow_note"] = item["overflow_note"]
+                shaped["overflow_note"] = _mcp_only_name(item["overflow_note"], None, None)  # F41
     elif t == "payday_plan":
         shaped.update(_shape_payday_plan(item))
     return shaped
