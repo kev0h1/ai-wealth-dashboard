@@ -1478,6 +1478,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
 - [ ] **F43. Written assessments of Anthropic and OpenAI as MCP assistant providers for Finexer: contracting entity for UK consumers by plan, processing location, retention, training defaults and opt-outs, transfer mechanism, with cited sources, for Kevin's sign-off** [owner: claude]
 - [ ] **F44. Privacy Policy sections 3, 6 and 8, DPIA connector section, and Terms section 14 AIS complaint escalation to Finexer, as requested in Finexer's round-2 review** [owner: claude]
 - [ ] **F45. Customer notice of material policy changes, backend: record policy versions and send existing customers an email (via Resend) and an in-app notice with a summary and links before a change takes effect** [owner: claude]
+- [ ] **F46. In-app notice for material policy changes: show the summary and links to the updated Privacy Policy and Terms once per change, dismissible** [owner: codex]
 
 ## G. Design and copy follow-ups
 
