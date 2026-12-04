@@ -1513,7 +1513,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
   - note (2026-12-04, claude): Frontend half of the backend policy-change notice item. Merge after it. Calm, plain notice in existing styles; no em dashes, British English; independent reviewer checks against DESIGN.md.
   - note (2026-12-04, claude): Follows F45.
   - note (2026-12-04, claude): F46 API contract (from F45). GET /policy-notice (signed in) -> {notice: null | {id, documents:[privacy|terms], version, effective_date (YYYY-MM-DD), summary, links:[{document,label,url}]}}; newest published notice not yet acknowledged. POST /policy-notice/{id}/acknowledge -> {acknowledged:true}, idempotent, 404 if unknown/unpublished. Dismiss = acknowledge; show once per change. Demo user always gets null. Plain text summary, no HTML.
-- [ ] **F47. Policy-change emails go to every Sorted account holder, not only users with a connected bank account (F45 follow-up)** [owner: claude] [priority: p2]
+- [ ] **F47. Policy-change emails go to every Sorted account holder, not only users with a connected bank account (F45 follow-up)** [owner: claude] [priority: p2] [state: in-progress] [branch: feature-F47-policy-change-emails-go]
   - note (2026-12-04, claude): Kevin 2026-12-04: send material policy-change notices by email to everyone with a Sorted account; F45 currently emails only users with at least one account, others get the in-app notice only. Treat as a service message (contractual notice of changes, not marketing), so it does not depend on marketing or notification preferences; never send to deleted or erased accounts, skip the demo account, and keep the in-app notice for everyone. Tests with synthetic users. Related: F45, F46.
 
 ## G. Design and copy follow-ups
