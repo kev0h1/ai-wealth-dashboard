@@ -154,7 +154,8 @@ def test_send_is_idempotent_and_skips_ineligible(env):
     assert again["emailed"] == 0 and len(env.prov.sent) == 3
     body = env.prov.sent[0]
     assert "—" not in body["text"] and "—" not in body["html"]
-    assert "https://wealth.auriqltd.co.uk/privacy" in body["text"] and "/terms" in body["html"]
+    base = config.APP_URL.rstrip("/")
+    assert f"{base}/privacy" in body["text"] and f"{base}/terms" in body["html"]
     assert "login" not in body["text"].lower().replace("log in", "")
 
 
