@@ -12,7 +12,7 @@
     {
       "pdf": "frontend/public/PRIVACY.pdf",
       "source": "frontend/content/privacy.md",
-      "source_sha256": "994720c2d27ac9f835590fb0df231cc361851f338903f7eb30e0efb39895c107",
+      "source_sha256": "370c06df0a26c5fd398249f326c5345c360de8f9a5f0435eb4eef46ba672692d",
       "exported": "2026-12-04",
       "pages": 8,
       "mcp_connector": "off"
@@ -28,7 +28,7 @@
     {
       "pdf": "PRIVACY.pdf",
       "source": "PRIVACY.md",
-      "source_sha256": "31407812c5c3c863b2fd0ec6c6701b643865ef11474dc3b146f5491621168115",
+      "source_sha256": "5f075aa73cf7dafed291cef5245936f2f0d8a62e012ff99b2150f7a67a86d71e",
       "exported": "2026-12-04",
       "pages": 7,
       "mcp_connector": "full-text"
