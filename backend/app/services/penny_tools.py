@@ -8876,7 +8876,7 @@ def _mcp_reading(reading):
     """In-app: unchanged. MCP: the bills-at-risk sentence names a bill that can
     derive from bank text, so it says "a bill" instead."""
     if _MCP_CALL.get() and isinstance(reading, str):
-        return re.sub(r"your .+? bill on", "a bill on", reading)
+        return re.sub(r"(?s)your .* bill on (?=[^.]*gets tight)", "a bill on ", reading)
     return reading
 
 
