@@ -269,6 +269,9 @@ DEMO_ALLOWED = {
     ("POST", "/mirror/choice"): _R9,
     ("DELETE", "/oauth/connections/{client_id}"): _R0,
     ("POST", "/offers/{receipt_id}/dismiss"): _R9,
+    ("POST", "/ops/policy-notices"): _R10,  # F45
+    ("POST", "/ops/policy-notices/{notice_id}/publish"): _R10,  # F45
+    ("POST", "/policy-notice/{notice_id}/acknowledge"): _R9,  # F45: own acknowledgement; the demo is never shown a notice
     ("POST", "/ops/docs-session"): _R10,
     ("POST", "/ops/go-live/items/{item_id}"): _R10,
     ("POST", "/ops/go-live/questions/{q}"): _R10,
