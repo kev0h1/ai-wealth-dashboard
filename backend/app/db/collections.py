@@ -2,6 +2,7 @@
 from motor.motor_asyncio import AsyncIOMotorClient
 from app.core.config import MONGO_DB, MONGO_URI
 from app.db.guard import make_guarded_client_class
+from app.db.scoped import AccountScopedCollection, CashflowCacheCollection, DerivedCacheCollection
 
 # Cap the pool per process. The web and worker run as separate Railway
 # services, each opening its own client; on Atlas M0 (500-connection cap)
@@ -19,8 +20,8 @@ db     = _mongo[MONGO_DB]
 
 # TrueLayer
 connections_col         = db["connections"]
-accounts_col            = db["accounts"]
-transactions_col        = db["transactions"]
+accounts_col            = AccountScopedCollection(db, "accounts", field="_id")  # F40: hides ended-consent accounts inside /mcp only
+transactions_col        = AccountScopedCollection(db, "transactions", field="account_id")  # F40
 
 # User data
 preferences_col         = db["preferences"]
@@ -61,18 +62,18 @@ statement_uploads_col       = db["statement_uploads"]
 
 # Yapily
 yapily_consents_col     = db["yapily_consents"]
-yapily_accounts_col     = db["yapily_accounts"]
-yapily_transactions_col = db["yapily_transactions"]
+yapily_accounts_col     = AccountScopedCollection(db, "yapily_accounts", field="_id")  # F40
+yapily_transactions_col = AccountScopedCollection(db, "yapily_transactions", field="account_id")  # F40
 
 # Savings insights
-savings_insights_col    = db["savings_insights"]
+savings_insights_col = DerivedCacheCollection(db, "savings_insights")  # F40: bypassed inside /mcp while an account is ended
 savings_labels_col      = db["savings_insight_labels"]
 
 # Debt repayment plans
-debt_plans_col          = db["debt_plans"]
+debt_plans_col = DerivedCacheCollection(db, "debt_plans")  # F40: bypassed inside /mcp while an account is ended
 # G492: one durable, worker-computed repayment-progress snapshot per user.
 # Unlike response_cache, readers never compute this result on a miss.
-card_plan_progress_col  = db["card_plan_progress"]
+card_plan_progress_col = DerivedCacheCollection(db, "card_plan_progress")  # F40: bypassed inside /mcp while an account is ended
 
 # Card terms (per-user confirmed APR/promo facts) + shared product-rate cache
 card_terms_col          = db["card_terms"]
@@ -164,16 +165,16 @@ play_account_ids_col   = db["play_account_ids"]
 apple_account_tokens_col = db["apple_account_tokens"]
 
 # Cashflow cache (computed after sync, read at page load)
-cashflow_cache_col      = db["cashflow_cache"]
+cashflow_cache_col      = CashflowCacheCollection(db, "cashflow_cache")  # F40: ended accounts filtered out inside /mcp only
 
 # Money shape cache (per-pay-period Fixed/Moved/Free/Left breakdown,
 # computed after sync, read at page load — see app/services/money_shape.py)
-money_shape_cache_col   = db["money_shape_cache"]
+money_shape_cache_col = DerivedCacheCollection(db, "money_shape_cache")  # F40: bypassed inside /mcp while an account is ended
 
 # G493 overspending engine: stored per-user result (`_id` = uid, computed at sync,
 # app/services/overspending.py) and the user's asked "one-off" answers (one doc
 # per user and period end, `_id` = "{uid}:{period_end}").
-overspending_cache_col  = db["overspending_cache"]
+overspending_cache_col = DerivedCacheCollection(db, "overspending_cache")  # F40: bypassed inside /mcp while an account is ended
 overspending_ack_col    = db["overspending_ack"]
 
 # Upcoming payment overrides (user-edits to forecast dates/amounts)
@@ -256,10 +257,10 @@ provider_logos_col     = db["provider_logos"]
 # point in app/routers/analytics.py::_build_cashflow_response. See
 # app/services/pending_transactions.py for the full doctrine (ingestion,
 # supersession-on-settle, sweep).
-pending_transactions_col = db["pending_transactions"]
+pending_transactions_col = AccountScopedCollection(db, "pending_transactions", field="account_id")  # F40
 
 # Behavioural portrait cache (The Mirror)
-behaviour_portrait_col  = db["behaviour_portraits"]
+behaviour_portrait_col = DerivedCacheCollection(db, "behaviour_portraits")  # F40: bypassed inside /mcp while an account is ended
 
 # Month-close needle history
 needle_history_col      = db["needle_history"]

@@ -164,6 +164,16 @@ _SENSITIVE_KEYS = {
     "token", "access_token", "refresh_token",
 }
 
+# F42: advice-like figures (payoff scenarios, extra-to-clear amounts,
+# balance-transfer routes, interest-saved style projections). Dropped by key
+# name at any depth for every tool, MCP only: Penny in-app calls the
+# executors directly and never passes through this module, so it keeps them.
+_ADVICE_KEYS = {
+    "scenario_b", "extra_to_clear", "transfer_routes", "refinance_options",
+    "interest_saved", "net_saving", "break_even_weeks", "months_sooner",
+    "savings_estimate",
+}
+
 # Tool-specific keys dropped anywhere in that tool's own result tree.
 _TOOL_DROP_KEYS: dict[str, set[str]] = {
     "get_account_activity": {"top_transactions", "first_transaction", "last_transaction"},
@@ -206,6 +216,9 @@ def _walk(node, tool_name: str, dropped: list, sanitised: list, parent_key: str 
         for key, value in node.items():
             key_l = key.lower() if isinstance(key, str) else key
             if key_l in _SENSITIVE_KEYS:
+                dropped.append(key)
+                continue
+            if key_l in _ADVICE_KEYS:
                 dropped.append(key)
                 continue
             if key in extra_drop:
