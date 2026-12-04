@@ -1474,6 +1474,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
   - note (2026-12-01, claude): Added frames/real A (email cropped), B (as captured), C-1/C-2 (every money figure solid-boxed) and README rows for Claude A/B/C (2026-12-01). Independent audit passed: no email, no legible figure, B pixel-identical, metadata stripped.
 - [ ] **F40. MCP: every connector tool excludes an account from the moment its AIS consent is withdrawn, expires or lapses, including cached summaries** [owner: claude]
 - [ ] **F41. MCP free text: merchant names only from Sorted's cleaned merchant name (never a raw bank description), and the transaction-row filter also drops partial, mixed or single transaction-like entries** [owner: claude]
+- [ ] **F42. MCP debt output: remove payoff scenarios, extra-to-clear, balance-transfer routes and interest-saved figures from connector responses, and add a 'Sorted provides facts, not advice' instruction for assistants** [owner: claude]
 
 ## G. Design and copy follow-ups
 
