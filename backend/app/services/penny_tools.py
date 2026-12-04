@@ -3213,7 +3213,7 @@ def _summarise_account_activity(acc, rows: list[dict], kind_map, ctx=None) -> di
         return {
             "id": str(d.get("_id")),
             "date": _activity_date_str(d.get("date")),
-            "description": d.get("merchant_name") or d.get("description"),
+            "description": d.get("merchant_name") or "Other",  # F41: cleaned name only, never the raw bank text
             "amount": _money(d.get("amount"), decimals=2),
             "transaction_type": d.get("transaction_type"),
         }
@@ -3927,7 +3927,7 @@ def _top_merchants(rows: list[dict], n: int = 3) -> list[dict]:
     for d in rows:
         if not _is_payment(d):
             continue  # a refund is never a "top merchant"
-        name = d.get("merchant_name") or d.get("description") or "Unknown"
+        name = d.get("merchant_name") or "Other"  # F41: cleaned name only, never the raw bank description
         totals[name] = totals.get(name, 0.0) + abs(float(d.get("amount") or 0))
     ranked = sorted(totals.items(), key=lambda kv: -kv[1])[:n]
     return [{"merchant": name, "spent": _money(total)} for name, total in ranked]
