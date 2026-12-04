@@ -2,7 +2,7 @@
 from motor.motor_asyncio import AsyncIOMotorClient
 from app.core.config import MONGO_DB, MONGO_URI
 from app.db.guard import make_guarded_client_class
-from app.db.scoped import AccountScopedCollection, DerivedCacheCollection
+from app.db.scoped import AccountScopedCollection, CashflowCacheCollection, DerivedCacheCollection
 
 # Cap the pool per process. The web and worker run as separate Railway
 # services, each opening its own client; on Atlas M0 (500-connection cap)
@@ -165,7 +165,7 @@ play_account_ids_col   = db["play_account_ids"]
 apple_account_tokens_col = db["apple_account_tokens"]
 
 # Cashflow cache (computed after sync, read at page load)
-cashflow_cache_col      = db["cashflow_cache"]
+cashflow_cache_col      = CashflowCacheCollection(db, "cashflow_cache")  # F40: ended accounts filtered out inside /mcp only
 
 # Money shape cache (per-pay-period Fixed/Moved/Free/Left breakdown,
 # computed after sync, read at page load — see app/services/money_shape.py)

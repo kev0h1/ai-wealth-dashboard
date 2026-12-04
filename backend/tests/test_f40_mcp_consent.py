@@ -17,7 +17,7 @@ from motor.motor_asyncio import AsyncIOMotorCollection
 
 import app.db.collections as dbc
 from app.db import scoped
-from app.db.scoped import AccountScopedCollection, DerivedCacheCollection
+from app.db.scoped import AccountScopedCollection, CashflowCacheCollection, DerivedCacheCollection
 from app.services import mcp_consent as mc
 
 NOW = datetime(2026, 12, 4, 12, 0, 0)
@@ -231,6 +231,8 @@ def _rebind(client):
     for k, o in originals.items():
         if isinstance(o, AccountScopedCollection):
             new[id(o)] = AccountScopedCollection(new_db, o.name, field=o._scope_field)
+        elif isinstance(o, CashflowCacheCollection):
+            new[id(o)] = CashflowCacheCollection(new_db, o.name)
         elif isinstance(o, DerivedCacheCollection):
             new[id(o)] = DerivedCacheCollection(new_db, o.name)
         else:
@@ -410,3 +412,54 @@ def test_left_to_spend_and_upcoming_drop_ended_accounts(world):
 def _tool_unscoped(uid, name, args=None):
     from app.services.penny_tools import execute_tool
     return _run(execute_tool(uid, name, args or {}))
+
+
+def test_cashflow_cache_filters_ended_series_drops_blobs_and_is_not_polluted(world):
+    uid = f"f40-{uuid4().hex[:8]}@example.test"
+    ids = _seed(uid)
+
+    async def go():
+        await dbc.cashflow_cache_col.insert_one({
+            "_id": uid, "bnpl_commitments": [], "avg_daily_spend": 0,
+            "recurring_spend": [
+                {"key": "Gym", "avg_amount": 20, "account_id": ids["lapsed"]},
+                {"key": "Rent", "avg_amount": 500, "account_id": ids["live"]},
+                {"key": "Manual bill", "avg_amount": 5},
+            ],
+            "monthly_cf": {"data": {"income": 9999}, "computed_at": datetime.utcnow(), "version": 1},
+            "total_baselines": {"90": {"x": 1}},
+        })
+        async with mc.mcp_scope(uid):
+            inside = await dbc.cashflow_cache_col.find_one({"_id": uid})
+            await dbc.cashflow_cache_col.update_one({"_id": uid}, {"$set": {"monthly_cf": {"data": {"income": 1}}}})
+        outside = await dbc.cashflow_cache_col.find_one({"_id": uid})
+        return inside, outside
+
+    inside, outside = _run(go())
+    assert [s["key"] for s in inside["recurring_spend"]] == ["Rent", "Manual bill"]
+    assert "monthly_cf" not in inside and "total_baselines" not in inside
+    assert len(outside["recurring_spend"]) == 3 and outside["monthly_cf"]["data"] == {"income": 9999}
+
+
+def test_recurring_payments_tool_omits_ended_accounts_series(world):
+    from app.routers.analytics import PATTERNS_VERSION
+    uid = f"f40-{uuid4().hex[:8]}@example.test"
+    ids = _seed(uid)
+
+    async def prep():
+        await dbc.preferences_col.insert_one({"user_id": uid, "pay_period_config": {"type": "calendar_month"}})
+        await dbc.cashflow_cache_col.insert_one({
+            "_id": uid, "patterns_version": PATTERNS_VERSION, "bnpl_commitments": [], "recurring_income": [],
+            "avg_daily_spend": 0,
+            "recurring_spend": [
+                {"key": "GYM ENDED", "avg_amount": 20.0, "avg_interval": 30, "next_date": "2026-12-20",
+                 "account_id": ids["lapsed"], "account_name": "Lapsed Current", "category": "Fitness"},
+                {"key": "RENT LIVE", "avg_amount": 500.0, "avg_interval": 30, "next_date": "2026-12-20",
+                 "account_id": ids["live"], "account_name": "Live Current", "category": "Rent"},
+            ],
+        })
+    _run(prep())
+    plain = str(_tool_unscoped(uid, "get_recurring_payments"))
+    text = str(_tool(uid, "get_recurring_payments"))
+    assert "GYM ENDED" in plain and "RENT LIVE" in plain  # the series exist for the app
+    assert "GYM ENDED" not in text and "RENT LIVE" in text

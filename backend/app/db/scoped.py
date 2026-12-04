@@ -144,3 +144,40 @@ class DerivedCacheCollection(AsyncIOMotorCollection):
         if ended_in_scope():
             return None
         return await super().find_one_and_update(*args, **kwargs)
+
+
+# Blobs stored on the cashflow cache doc that aggregate over ALL of a user's
+# accounts (6h monthly figures, spend baselines, shape profiles). Recomputed
+# from the scoped transaction view instead while an account is ended.
+_CASHFLOW_ALL_ACCOUNT_BLOBS = ("monthly_cf", "total_baselines", "shape_profiles")
+
+
+class CashflowCacheCollection(DerivedCacheCollection):
+    """The cashflow cache doc is read for per-account lists (recurring series,
+    BNPL, income) and for all-account blobs. Inside the connector scope a read
+    returns the doc with those blobs removed and every list of per-account
+    entries filtered to accounts that are not ended; writes are swallowed (as
+    in DerivedCacheCollection) so nothing computed without an ended account
+    reaches the app's own screens. `find` stays unscoped (id listing only)."""
+
+    def find(self, *args, **kwargs):
+        return AsyncIOMotorCollection.find(self, *args, **kwargs)
+
+    async def count_documents(self, filter, *args, **kwargs):
+        return await AsyncIOMotorCollection.count_documents(self, filter, *args, **kwargs)
+
+    async def find_one(self, *args, **kwargs):
+        doc = await AsyncIOMotorCollection.find_one(self, *args, **kwargs)
+        ended = ended_in_scope()
+        if not ended or not isinstance(doc, dict):
+            return doc
+        doc = dict(doc)
+        for key in _CASHFLOW_ALL_ACCOUNT_BLOBS:
+            doc.pop(key, None)
+        for key, value in list(doc.items()):
+            if isinstance(value, list) and any(isinstance(i, dict) and "account_id" in i for i in value):
+                doc[key] = [
+                    i for i in value
+                    if not (isinstance(i, dict) and str(i.get("account_id") or "") in ended)
+                ]
+        return doc
