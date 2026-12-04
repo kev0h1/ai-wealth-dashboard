@@ -4501,7 +4501,7 @@ def _shape_plan_dest(dest: dict | None) -> dict | None:
         "needs_by": dest.get("needs_by"),
         "needs_by_last": dest.get("needs_by_last"),
         "bills": [
-            {"label": b.get("label"), "amount": _money(b.get("amount"))}
+            {"label": _mcp_only_name(b.get("label"), None, "Payment"), "amount": _money(b.get("amount"))}
             for b in (dest.get("bills") or [])
         ],
         "is_overdraft": bool(dest.get("is_overdraft", False)),

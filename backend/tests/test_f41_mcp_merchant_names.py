@@ -117,3 +117,10 @@ def test_unresolved_largest_dropped_for_spend_verdict():
     res = {"unresolved": {"count": 2, "largest": {"display_name": CANARY, "amount": "£5", "date": "2026-01-01"}}}
     out = mask_output("get_spend_verdict", res)
     assert out == {"unresolved": {"count": 2}}
+
+
+def test_plan_dest_bill_labels_neutral_over_mcp():
+    dest = {"name": "Bills", "bills": [{"label": CANARY, "amount": 5}]}
+    in_app = penny_tools._shape_plan_dest(dest)
+    assert CANARY in json.dumps(in_app)
+    assert CANARY not in json.dumps(_mcp(penny_tools._shape_plan_dest, dest))
