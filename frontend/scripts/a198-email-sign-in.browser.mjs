@@ -14,7 +14,7 @@ const out = await mkdtemp(path.join(tmpdir(), "a198-email-browser-"));
 const entry = `
 import React from "react";
 import { createRoot } from "react-dom/client";
-import EmailSignIn from "./app/design/email-sign-in/EmailSignIn";
+import EmailSignIn from "./components/EmailSignIn";
 
 window.fixture = { requests: [], verifies: [], passwords: [], persists: [], sessions: 0, token: null, pending: null, mode: "code", sessionOutcome: "ok" };
 const later = (kind) => new Promise(resolve => { window.fixture.pending = { kind, resolve }; });
