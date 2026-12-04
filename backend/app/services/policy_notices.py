@@ -7,9 +7,9 @@ Nothing sends automatically; POLICY_NOTICE_ENABLED gates every real publish.
 Legal basis assumption (for Kevin to confirm): a material change to the Privacy
 Policy or Terms is a service message about the contract, not marketing, so
 marketing and offer opt-outs do not suppress it. Recipients are limited to
-signed-up users with real account data and an email-shaped id (the user id is
-their verified sign-in email); revoked users, the demo identity and erased
-accounts (no data left) are skipped. No tracking, no sign-in link, public links only.
+signed-up users (a user profile) with an email-shaped id (the user id is
+their verified sign-in email); F47: every live account holder with a profile,
+bank connected or not; revoked users, the demo identity and erased accounts are skipped. No tracking, no sign-in link, public links only.
 
 Idempotency: a receipt `_id` = "{notice_id}:{user_id}" is claimed before the send.
 A claimed-but-unconfirmed ("pending") receipt is never re-sent (at most once);
@@ -27,7 +27,7 @@ from pymongo.errors import DuplicateKeyError
 
 from app.core import config
 from app.core.demo import is_demo_user
-from app.db.collections import policy_notice_receipts_col, policy_notices_col
+from app.db.collections import policy_notice_receipts_col, policy_notices_col, user_profiles_col
 from app.services import email_provider
 from app.services.email_templates import policy_notice_html
 
@@ -100,21 +100,51 @@ def public_notice(doc: dict) -> dict:
     }
 
 
-async def _candidate_ids() -> list[str]:
-    from app.core.allowlist import is_access_revoked
-    from app.services.broadcast import _real_user_ids
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
 
-    out = []
-    for uid in await _real_user_ids():
-        if "@" not in uid or is_demo_user(uid):
+
+async def _is_erased(uid: str, profile: dict) -> bool:
+    """True while a deletion/sweep session tombstone covers this id and the
+    profile shows no activity since (a later re-signup is a live account)."""
+    from app.core.session_revocation import _key
+    from app.core.timeutil import as_utc
+    from app.db import collections as _cols
+
+    tomb = await _cols.session_tombstones_col.find_one({"_id": _key(uid)})
+    if not tomb:
+        return False
+    not_before = as_utc(tomb.get("not_before"))
+    if not_before is None:
+        return True
+    seen = as_utc(profile.get("last_active_at"))
+    return seen is None or seen < not_before
+
+
+async def live_account_holder_ids() -> list[str]:
+    """F47: every live Sorted account holder, whether or not a bank is
+    connected. A user_profiles doc exists once someone has signed in; the id
+    is their email. Excludes the demo identity, revoked users and erased
+    accounts (fail closed on any unreadable state). Bots have no email or
+    profile so never qualify. Deliberately separate from
+    broadcast._real_user_ids (offers), which other features rely on."""
+    from app.core.allowlist import is_access_revoked
+
+    out: list[str] = []
+    async for doc in user_profiles_col.find({}, {"_id": 1, "last_active_at": 1}):
+        uid = doc.get("_id")
+        if not isinstance(uid, str) or not _EMAIL_RE.match(uid) or is_demo_user(uid):
             continue
         try:
-            if await is_access_revoked(uid):
+            if await is_access_revoked(uid) or await _is_erased(uid, doc):
                 continue
         except Exception:
-            continue  # fail closed: do not email on an unreadable access state
+            continue
         out.append(uid)
-    return out
+    return sorted(out)
+
+
+async def _candidate_ids() -> list[str]:
+    return await live_account_holder_ids()
 
 
 def _email_content(doc: dict) -> tuple[str, str, str]:
