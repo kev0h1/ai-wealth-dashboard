@@ -194,7 +194,7 @@ async def publish(notice_id: str, *, dry_run: bool, max_emails: int = MAX_EMAILS
         sent += 1
     await policy_notices_col.update_one(
         {"_id": notice_id},
-        {"$set": {"emails_sent": doc.get("emails_sent", 0) + sent, "emails_failed": doc.get("emails_failed", 0) + failed}},
+        {"$inc": {"emails_sent": sent, "emails_failed": failed}},
     )
     return {"dry_run": False, "published": True, "emailed": sent, "failed": failed,
             "remaining": len(todo) - len(batch) + failed}

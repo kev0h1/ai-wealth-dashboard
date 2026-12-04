@@ -45,7 +45,10 @@ class Col:
     async def update_one(self, q, u):
         for d in self.docs.values():
             if _match(d, q):
-                d.update(u.get("$set", {})); return type("R", (), {"matched_count": 1})()
+                d.update(u.get("$set", {}))
+                for k, v in u.get("$inc", {}).items():
+                    d[k] = d.get(k, 0) + v
+                return type("R", (), {"matched_count": 1})()
         return type("R", (), {"matched_count": 0})()
     async def find_one_and_update(self, q, u, **kw):
         for d in self.docs.values():
