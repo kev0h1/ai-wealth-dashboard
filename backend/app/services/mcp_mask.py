@@ -169,6 +169,9 @@ _TOOL_DROP_KEYS: dict[str, set[str]] = {
     "get_account_activity": {"top_transactions", "first_transaction", "last_transaction"},
     # G334: the Penny-only card block; the connector gets the plain result.
     "plan_consolidation": {"_move_plan"},
+    # F41: `key` is the raw-derived series key (normalised bank text); the connector shows only the label.
+    "get_upcoming_bills": {"key"},
+    "get_recurring_payments": {"key"},
 }
 
 # Tool-specific (parent_key, child_key) pairs dropped anywhere in that

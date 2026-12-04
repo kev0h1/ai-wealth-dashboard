@@ -56,3 +56,10 @@ def test_aggregates_unaffected():
     res = {"top_merchants": [{"merchant": "Tesco", "spent": "£10"}],
            "series": [{"name": "Netflix", "typical_amount": "£10", "next_expected_date": "2026-02-01"}]}
     assert mask_output("t", res) == res
+
+
+def test_series_keys_dropped_for_connector():
+    out = mask_output("get_recurring_payments", {"series": [{"name": "Netflix", "key": "NETFLIX COM 8812"}]})
+    assert out == {"series": [{"name": "Netflix"}]}
+    out = mask_output("get_upcoming_bills", {"upcoming_bills": [{"name": "Rent", "key": "RAW REF"}]})
+    assert out == {"upcoming_bills": [{"name": "Rent"}]}
