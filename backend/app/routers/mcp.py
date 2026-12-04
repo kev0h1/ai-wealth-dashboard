@@ -61,7 +61,7 @@ from app.core.timeutil import as_utc
 from app.core.mcp_client_allowlist import verified_client_for_id
 from app.db.collections import mcp_call_counters_col, mcp_calls_col, oauth_tokens_col
 from app.services.mcp_mask import mask_output_and_count
-from app.services.penny_tools import TOOL_SCHEMAS, execute_tool, tips_tools_enabled, TIP_TOOL_NAMES, visible_tool_schemas; from app.services.mcp_consent import run_scoped  # F40 (one line: the leak allowlist keys on line numbers)
+from app.services.penny_tools import TOOL_SCHEMAS, execute_tool_for_mcp as execute_tool, tips_tools_enabled, TIP_TOOL_NAMES, visible_tool_schemas; from app.services.mcp_consent import run_scoped  # F40, F41 (one line: the leak allowlist keys on line numbers)
 
 logger = logging.getLogger(__name__)
 

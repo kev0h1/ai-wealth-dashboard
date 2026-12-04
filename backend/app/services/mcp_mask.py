@@ -14,7 +14,8 @@ regardless of which tool ran:
    `app.core.models.Account` does carry `account_number`/`sort_code`
    fields even though today's `_exec_get_accounts` never serialises them,
    so this is defence in depth, not a no-op.
-2. Any LIST of transaction-shaped dicts is dropped, anywhere in the tree,
+2. Any LIST containing ANY transaction-shaped dict (F41: partial or mixed
+   lists too), and any single transaction-shaped dict value, is dropped, anywhere in the tree,
    for every tool. "Transaction-shaped" means a dict carrying a
    description/merchant name AND an amount AND a date, the row shape of an
    actual bank transaction. This is what turns `get_account_activity`'s
@@ -178,6 +179,10 @@ _TOOL_DROP_KEYS: dict[str, set[str]] = {
     "get_account_activity": {"top_transactions", "first_transaction", "last_transaction"},
     # G334: the Penny-only card block; the connector gets the plain result.
     "plan_consolidation": {"_move_plan"},
+    # F41: `key` is the raw-derived series key (normalised bank text); the connector shows only the label.
+    "get_upcoming_bills": {"key"},
+    "get_recurring_payments": {"key"},
+    "get_safe_to_spend": {"key"},  # income_evidence item series key
 }
 
 # Tool-specific (parent_key, child_key) pairs dropped anywhere in that
@@ -188,18 +193,19 @@ _TOOL_NESTED_DROPS: dict[str, set[tuple[str, str]]] = {
 }
 
 
+_TXN_NAME_KEYS = frozenset({"description", "merchant", "merchant_name", "narrative", "reference", "payee", "counterparty"})
+_TXN_AMOUNT_KEYS = frozenset({"amount"})
+_TXN_DATE_KEYS = frozenset({"date", "booking_date", "posted_at", "timestamp"})
+
+
 def _is_transaction_shaped(item) -> bool:
-    """A dict counts as one bank-transaction row if it carries a
-    description/merchant name AND an amount AND a date. Category/merchant
-    aggregates in this codebase never carry all three under exactly these
-    key names (they use `expected_date`, `last_date`, `monthly_amount`,
-    `spent`, etc instead), which is what keeps this rule from also
-    sweeping up the legitimate aggregates every read tool otherwise
-    returns."""
+    """A dict counts as one bank-transaction row if it carries a name/text
+    key AND an amount AND a date. Category/merchant aggregates never carry
+    all three (they use `expected_date`, `last_date`, `spent`, etc)."""
     if not isinstance(item, dict):
         return False
-    has_name = "description" in item or "merchant" in item
-    return has_name and "amount" in item and "date" in item
+    keys = {k.lower() for k in item if isinstance(k, str)}
+    return bool(keys & _TXN_NAME_KEYS) and bool(keys & _TXN_AMOUNT_KEYS) and bool(keys & _TXN_DATE_KEYS)
 
 
 def _walk(node, tool_name: str, dropped: list, sanitised: list, parent_key: str | None):
@@ -221,7 +227,8 @@ def _walk(node, tool_name: str, dropped: list, sanitised: list, parent_key: str 
             if parent_key is not None and (parent_key, key) in nested_drop:
                 dropped.append(key)
                 continue
-            if isinstance(value, list) and value and all(_is_transaction_shaped(v) for v in value):
+            # F41: ANY transaction-shaped item drops the whole list (partial or mixed), and a single transaction-shaped dict is dropped too.
+            if (isinstance(value, list) and any(_is_transaction_shaped(v) for v in value)) or _is_transaction_shaped(value):
                 dropped.append(key)
                 continue
             out[key] = _walk(value, tool_name, dropped, sanitised, key)

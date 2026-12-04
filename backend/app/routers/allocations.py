@@ -982,6 +982,7 @@ async def fill_candidates(account_id: str = Query(...), user: dict = Depends(cur
         candidates.append({
             "series_key":        key,
             "display_name":      _txn_display_name(latest) or key,
+            "merchant_label":    clean_name((latest.get("merchant_name") or "").strip()) or None,  # F41: cleaned merchant name only (MCP)
             "last_amount":       round(abs(float(latest.get("amount", 0) or 0)), 2),
             "last_date":         (latest["date"].date() if isinstance(latest["date"], datetime) else latest["date"]).isoformat(),
             "occurrences_90d":   len(members),

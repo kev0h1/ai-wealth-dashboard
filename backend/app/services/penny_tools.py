@@ -2222,7 +2222,7 @@ def _income_evidence_for_tool(sts: dict) -> dict | None:
             item_total_pence += item_pence
             items.append({
                 "key": item.get("key"),
-                "payer": item.get("payer"),
+                "payer": _mcp_only_name(item.get("payer"), None, "Income"),  # F41
                 "amount": _incoming_money(item["amount"]),
                 "expected_date": item.get("expected_date"),
                 "account_id": item.get("account_id"),
@@ -2365,7 +2365,7 @@ async def _exec_get_upcoming_bills(uid: str) -> dict:
         "by_account": by_account_with_activity(bills, income, inflows=resp.get("internal_inflows") or [], **activity_inputs),
         "upcoming_bills": [
             {
-                "name": b.get("display_name") or b.get("name"), "key": b.get("name"),
+                "name": _mcp_name(b.get("display_name"), b.get("name"), "Payment"), "key": b.get("name"),  # F41
                 "amount": _money(b.get("amount")),
                 "expected_date": b.get("expected_date"),
                 "days_away": b.get("days_away"),
@@ -2399,7 +2399,7 @@ async def _exec_get_upcoming_bills(uid: str) -> dict:
         ],
         "upcoming_income": [
             {
-                "name": i.get("name"),
+                "name": _mcp_only_name(i.get("name"), i.get("display_name"), "Income"),  # F41
                 "amount": _money(i.get("amount")),
                 "expected_date": i.get("expected_date"),
                 "days_away": i.get("days_away"),
@@ -2414,7 +2414,7 @@ async def _exec_get_upcoming_bills(uid: str) -> dict:
         # from `upcoming_income` so Penny can say pay arrived; never a forecast.
         "observed_income": [
             {
-                "name": i.get("name"),
+                "name": _mcp_only_name(i.get("name"), i.get("display_name"), "Income"),  # F41
                 "display_name": i.get("display_name"),
                 "amount": _money(i.get("amount")),
                 "expected_date": i.get("expected_date"),
@@ -2474,7 +2474,7 @@ async def _exec_get_recurring_payments(uid: str) -> dict:
     for p in ranked[:_RECURRING_CAP]:
         occ = occ_by_name.get(p.get("key")) or {}
         series.append({
-            "name": p.get("display_name") or p.get("key"), "key": p.get("key"),  # G403: clean label, real key
+            "name": _mcp_name(p.get("display_name"), p.get("key"), "Payment"), "key": p.get("key"),  # G403 clean label, real key; F41 neutral for MCP
             "cadence": occ.get("rule_label") or _cadence_label(p.get("avg_interval")),
             "typical_amount": _money(p.get("avg_amount")),
             "next_expected_date": p.get("next_date"),
@@ -3213,7 +3213,7 @@ def _summarise_account_activity(acc, rows: list[dict], kind_map, ctx=None) -> di
         return {
             "id": str(d.get("_id")),
             "date": _activity_date_str(d.get("date")),
-            "description": d.get("merchant_name") or d.get("description"),
+            "description": _mcp_name(d.get("merchant_name"), d.get("description")),  # F41: MCP gets the cleaned name only
             "amount": _money(d.get("amount"), decimals=2),
             "transaction_type": d.get("transaction_type"),
         }
@@ -3507,7 +3507,7 @@ async def _exec_get_spend_verdict(uid: str, period_offset: int) -> dict:
             "closed": period.get("closed"),
         },
         "state": verdict.get("state"),
-        "reading": _translate_move_jargon(reading) if reading else reading,
+        "reading": _mcp_reading(_translate_move_jargon(reading) if reading else reading),
         "moved_total": _money(verdict.get("moved_total")),
         "unresolved_total": _money(verdict.get("unresolved_total")),
         "unresolved_material": verdict.get("unresolved_material"),
@@ -3553,7 +3553,7 @@ async def _exec_get_spend_verdict(uid: str, period_offset: int) -> dict:
                 "category": n.get("category"),
                 "spent": _money(n.get("spent")),
                 "multiple": n.get("multiple"),
-                "cause": n.get("cause") or [],
+                "cause": _mcp_cause(n.get("cause") or []),
                 "consequence_line": (n.get("consequence_line") or {}).get("text"),
             }
             for n in (verdict.get("notables") or [])
@@ -3927,7 +3927,7 @@ def _top_merchants(rows: list[dict], n: int = 3) -> list[dict]:
     for d in rows:
         if not _is_payment(d):
             continue  # a refund is never a "top merchant"
-        name = d.get("merchant_name") or d.get("description") or "Unknown"
+        name = _mcp_name(d.get("merchant_name"), d.get("description")) or "Unknown"  # F41: MCP gets the cleaned name only
         totals[name] = totals.get(name, 0.0) + abs(float(d.get("amount") or 0))
     ranked = sorted(totals.items(), key=lambda kv: -kv[1])[:n]
     return [{"merchant": name, "spent": _money(total)} for name, total in ranked]
@@ -4458,14 +4458,14 @@ async def _exec_get_insights(uid: str) -> dict:
         result["insights"] = [
             {
                 "rank": i + 1, "id": d.get("insight_id"),  # B60: the id a propose_*_insight reference accepts
-                "title": (s := _serialize_insight(d))["title"] or "",
-                "summary": s["body"] or "",
+                "title": _mcp_only_name((s := _serialize_insight(d))["title"] or "", None, "Saving idea"),  # F41: stored text names merchants; tool is off while tips are off
+                "summary": _mcp_only_name(s["body"] or "", None, ""),
                 # Enrichment pass, 2026-08-27: why-fields the insights
                 # engine already computes (savings_insights.py's own
                 # serializer) that this tool used to drop.
                 "triggered_by": [
                     {
-                        "merchant": t.get("display_name"),
+                        "merchant": _mcp_only_name(t.get("display_name"), None, "Payment"),  # F41: stored insight names derive from raw text, so neutral over MCP
                         "monthly_amount": t.get("monthly_amount"),
                         "occurrences": t.get("occurrences"),
                     }
@@ -4501,7 +4501,7 @@ def _shape_plan_dest(dest: dict | None) -> dict | None:
         "needs_by": dest.get("needs_by"),
         "needs_by_last": dest.get("needs_by_last"),
         "bills": [
-            {"label": b.get("label"), "amount": _money(b.get("amount"))}
+            {"label": _mcp_only_name(b.get("label"), None, "Payment"), "amount": _money(b.get("amount"))}
             for b in (dest.get("bills") or [])
         ],
         "is_overdraft": bool(dest.get("is_overdraft", False)),
@@ -4576,15 +4576,15 @@ def _shape_payday_plan(item: dict) -> dict:
 def _shape_action(action: dict | None) -> dict | None:
     if not action:
         return None
-    return {"label": action.get("label"), "route": action.get("route")}
+    return {"label": _mcp_only_name(action.get("label"), None, None), "route": _mcp_route(action.get("route"))}  # F41
 
 
 def _shape_companion_item(item: dict) -> dict:
     shaped: dict = {
         "id": item.get("id"),
         "type": item.get("type"),
-        "headline": item.get("headline"),
-        "body": item.get("body"),
+        "headline": _mcp_only_name(item.get("headline"), None, None),  # F41: brief text embeds bill/income names, omitted over MCP
+        "body": _mcp_only_name(item.get("body"), None, None),
         "estimated": bool(item.get("estimated", False)),
     }
     action = _shape_action(item.get("action"))
@@ -4613,11 +4613,11 @@ def _shape_companion_item(item: dict) -> dict:
             shaped["amount"] = _money(item.get("amount"))
             shaped["sources_safe"] = item.get("sources_safe")
             if item.get("residual") is not None:
-                shaped["residual"] = item["residual"]
+                shaped["residual"] = _mcp_only_name(item["residual"], None, None)  # F41
             if item.get("income_note") is not None:
-                shaped["income_note"] = item["income_note"]
+                shaped["income_note"] = _mcp_only_name(item["income_note"], None, None)  # F41
             if item.get("overflow_note") is not None:
-                shaped["overflow_note"] = item["overflow_note"]
+                shaped["overflow_note"] = _mcp_only_name(item["overflow_note"], None, None)  # F41
     elif t == "payday_plan":
         shaped.update(_shape_payday_plan(item))
     return shaped
@@ -5322,7 +5322,7 @@ async def _exec_get_fill_candidates(uid: str, account_id_or_name: str | None) ->
         "account_name": display_account_name(account.name),
         "candidates": [
             {
-                "display_name": c.get("display_name"),
+                "display_name": _mcp_only_name(c.get("display_name"), c.get("merchant_label"), "Payment"),  # F41
                 "last_amount": _money(c.get("last_amount")),
                 "last_date": c.get("last_date"),
                 "occurrences_90d": c.get("occurrences_90d"),
@@ -8855,3 +8855,55 @@ async def execute_tool(uid: str, name: str, args: dict) -> dict:  # noqa: F811
     if name in TIP_TOOL_NAMES and not tips_tools_enabled():
         return {"error": "That isn't available."}
     return await _execute_tool_unguarded(uid, name, args)
+
+
+import contextvars  # noqa: E402
+
+# F41: set only for /mcp tool calls. In-app Penny leaves it False, so her
+# output keeps its raw-description fallbacks exactly as before.
+_MCP_CALL: contextvars.ContextVar[bool] = contextvars.ContextVar("penny_mcp_call", default=False)
+
+
+def _mcp_name(clean, raw, neutral: str = "Other"):
+    """In-app: the cleaned name, else the raw text (unchanged behaviour).
+    MCP: the cleaned name, else a neutral label, never raw bank text."""
+    if _MCP_CALL.get():
+        return clean or neutral
+    return clean or raw
+
+
+def _mcp_reading(reading):
+    """In-app: unchanged. MCP: the bills-at-risk sentence names a bill that can
+    derive from bank text, so it says "a bill" instead."""
+    if _MCP_CALL.get() and isinstance(reading, str):
+        return re.sub(r"(?s)your .* bill on (?=[^.]*gets tight)", "a bill on ", reading)
+    return reading
+
+
+def _mcp_cause(causes: list) -> list:
+    """In-app: unchanged. MCP: cause names derive from bank text, so keep the amounts only."""
+    if _MCP_CALL.get():
+        return [{**{k: v for k, v in c.items() if k != "name"}, "name": "Payment"} if isinstance(c, dict) else c for c in causes]
+    return causes
+
+
+def _mcp_route(route):
+    """In-app: unchanged. MCP: the path only, since a query can carry a raw-derived bill key."""
+    if _MCP_CALL.get() and isinstance(route, str):
+        return route.split("?", 1)[0]
+    return route
+
+
+def _mcp_only_name(raw, clean, neutral: str):
+    """In-app: the raw field exactly as before. MCP: the cleaned label, else neutral."""
+    if _MCP_CALL.get():
+        return clean or neutral
+    return raw
+
+
+async def execute_tool_for_mcp(uid: str, name: str, args: dict) -> dict:
+    token = _MCP_CALL.set(True)
+    try:
+        return await execute_tool(uid, name, args)
+    finally:
+        _MCP_CALL.reset(token)

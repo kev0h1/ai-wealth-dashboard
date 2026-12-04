@@ -17,6 +17,12 @@ from app.services import penny_period
 from app.services.account_names import display_account_name
 from app.services.pay_period import get_pay_period_for_date
 
+
+def _mcp_call() -> bool:
+    from app.services.penny_tools import _MCP_CALL  # lazy: penny_tools imports this module
+    return _MCP_CALL.get()
+
+
 logger = logging.getLogger(__name__)
 
 HOW_TO_EDIT = "Ask me to change it, or open Upcoming in the app."
@@ -77,7 +83,7 @@ async def exec_get_set_asides(uid: str) -> dict:
             "usual_per_period": _money(a.get("amount_per_period")),
             "filled": _money(a.get("filled_this_period")),
             "remaining": _money(a.get("remaining")),
-            "fill_account": names.get(fill_id) or a.get("fill_display_name") or None,
+            "fill_account": names.get(fill_id) or (None if _mcp_call() else a.get("fill_display_name")) or None,  # F41: the stored fill label can be bank text
             "status": _status(a),
             "repeats": a.get("recurrence") != "once",
         })
