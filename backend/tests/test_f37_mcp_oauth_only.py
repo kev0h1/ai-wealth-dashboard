@@ -74,6 +74,11 @@ def test_allowlisted_oauth_token_still_works_with_scopes_and_logging(world, monk
     raw = _access_token(world, ALICE)  # scopes: accounts:read only (F22)
     audit, ran = [], []
 
+    async def no_ended(uid, now=None):  # F40: no database here, so no ended-consent accounts
+        return set()
+
+    monkeypatch.setattr("app.services.mcp_consent.ended_account_ids_now", no_ended)
+
     async def fake_exec(uid, name, args):
         ran.append((uid, name))
         return {"accounts": []}
