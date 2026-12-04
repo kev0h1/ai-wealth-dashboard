@@ -22,13 +22,13 @@ Scope: the Sorted connector (F3, F22 to F37) is read-only, off in production, an
 | Field | Finding | Source |
 |---|---|---|
 | Contracting entity, UK consumers | Not verified: Kevin to confirm. The terms name "Anthropic Ireland, Limited" (27/29 Orwell Road, Rathgar, Dublin 6) for consumers in the EEA or Switzerland. The page did not clearly name an entity for the UK. | S1 |
-| Controller for UK/EEA personal data | "Anthropic Ireland, Limited" is controller for European Region residents (privacy policy section 9). Whether the UK is inside "European Region" is Not verified: Kevin to confirm. | S2 |
+| Controller for UK/EEA personal data | "Anthropic Ireland, Limited" is controller for European Region residents (privacy policy section 9). The page read describes the controller as covering residents of the EEA, UK and Switzerland, so the UK appears to be covered; the terms contracting entity for the UK remains unconfirmed above. | S2 |
 | Governing law | Irish law for EEA/Switzerland consumers (section 14). UK position Not verified: Kevin to confirm. | S1 |
 | Processing location | Data may be transferred to "our servers in the US, or to other countries outside the European Economic Area". No UK or EU-only processing option found. | S2 section 5 |
 | Retention | Personal data kept "for as long as reasonably necessary" (section 6). Model improvement on: de-identified data up to 5 years in training pipelines. Model improvement off: Not verified: Kevin to confirm (specific period not stated). Safety-flagged: inputs and outputs up to 2 years, classification scores up to 7 years. | S2, S3 |
 | Deleted chats | Removed from history immediately and deleted from back-end storage within 30 days. | S2 section 4, S3 |
 | Training default and opt-out | Consumer chats may be used for training "unless you opt out through your account settings" (setting called "Model Improvement", in Privacy Settings). Default state: the training article does not state it; the terms wording implies on. Safety-flagged and reported content may be used regardless of opt-out. Incognito chats are not used. | S1 section 4, S2 section 2, S4 |
-| Transfer mechanism | "adequacy decisions" and "Standard contractual clauses" for EEA/UK transfers. Whether the UK Addendum or the Data Privacy Framework is used: Not verified: Kevin to confirm. | S2 section 5 |
+| Transfer mechanism | "adequacy decisions", "Standard contractual clauses" and derogations. Whether the UK Addendum or the Data Privacy Framework is used: Not verified: Kevin to confirm. | S2 section 5 |
 | Connector (MCP) data | Custom remote MCP connectors are available on Free, Pro, Max, Ultra, Team and Enterprise plans. Anthropic says raw content from connectors (for example Google Drive or MCP servers) is excluded from training, while content the user copies into a chat may be included. The privacy policy says Claude "may send your Inputs, Outputs, and instructions to Third-Party Services". Retention specific to connector tool results: Not verified: Kevin to confirm. Anthropic places vetting responsibility on the user: "Only connect Claude to servers built and hosted by organizations and applications you trust." | S4, S2 sections 1 and 3, S5 |
 | Consumer versus business | Consumer Terms point API keys and developer offerings to Commercial Terms. Team and Enterprise training and retention terms: Not verified: Kevin to confirm. | S1 |
 
@@ -51,22 +51,22 @@ Scope: the Sorted connector (F3, F22 to F37) is read-only, off in production, an
 
 1. Data leaves the UK to US-based provider processing under both providers' own terms. The mechanism is SCCs or adequacy for both, with UK-specific detail unconfirmed (open question).
 2. Training is on by default for consumer plans at both providers, with an opt-out. Anthropic says raw connector content is excluded from training; OpenAI states nothing on connector data in the pages read. Users who do not opt out may have what they paste or what the assistant writes about their finances used for training.
-3. The UK contracting and controller entities are unclear for Anthropic and inconsistent between the terms and privacy policy for OpenAI. Kevin and his adviser should confirm before sign-off.
+3. The UK contracting entity is unclear for Anthropic (its privacy policy names Anthropic Ireland as controller for the UK, but the terms name no UK entity) and inconsistent between the terms and privacy policy for OpenAI. Kevin and his adviser should confirm before sign-off.
 4. Retention of connector tool results inside chats follows chat retention (30 days after deletion at both, longer for safety-flagged content). Flagged Anthropic content can be kept 2 to 7 years.
 5. Sorted cannot recall data once shared (stated in the consent card and policy wording, see `docs/compliance/finexer-mcp-policy-wording-2026-11.md`).
 
 ## What Sorted's controls mitigate (code checked 2026-12-04)
 
 - Allowlist (F24): only Claude and ChatGPT, matched on exact redirect URIs, re-verified on each use; removing an entry stops registered clients (`backend/app/core/mcp_client_allowlist.py:75-86`, `backend/app/routers/oauth.py:18-22`).
-- Scopes (F22): tools are limited to `accounts:read`, `plans:read`, `insights:read`, each tool mapped to a scope, and unlisted tools fail at import (`backend/app/routers/mcp.py:124`, `138-175`, `407-408`). The user ticks which groups to grant.
+- Scopes (F22): tools are limited to `accounts:read`, `plans:read`, `insights:read`, each tool mapped to a scope, and a tool missing a scope entry fails at import (`backend/app/routers/mcp.py:124`, `138`, `175`), with scope filtering at tool listing (`407-408`). The user ticks which groups to grant.
 - No transaction rows: v1 never returns raw transaction rows under any scope (`mcp.py:120-123`).
-- Masking: `mask_output_and_count` strips account numbers, sort codes and IBANs and drops transaction-shaped lists before output leaves (`backend/app/services/mcp_mask.py:4-25`, `161`).
+- Masking: `mask_output_and_count` (`mcp_mask.py:234`) strips account numbers, sort codes and IBANs and drops transaction-shaped lists before output leaves (`backend/app/services/mcp_mask.py:4-25`, `161`).
 - Limits (F31/F37): per-principal burst 60 per minute, daily soft cap 500, per-client burst 600 per minute, cheap methods 240 per minute (`backend/app/core/config.py:357-364`; enforcement `mcp.py:272-313`). These bound volume, not what a provider does with data already shared.
 - Not mitigated: provider retention, training, location and transfer rules, which are the provider's own. The mitigation is disclosure (F25/F35 wording) and the user's own choice and opt-out.
 
 ## Open questions for Kevin and his compliance adviser
 
-1. Which Anthropic entity contracts with and is controller for UK consumers?
+1. Which Anthropic entity contracts with UK consumers (the privacy policy names Anthropic Ireland as controller)?
 2. Which OpenAI entity is UK controller, given OpenAI OpCo, LLC in the terms and OpenAI Ireland in the privacy policy?
 3. UK Addendum or Data Privacy Framework coverage for each provider.
 4. Retention of MCP tool results and training treatment of OpenAI connector data.
