@@ -28,12 +28,7 @@ class PublishIn(BaseModel):
     confirm: bool = False
 
 
-def _bad(exc: svc.NoticeError) -> HTTPException:
-    if "switched off" in str(exc):
-        return HTTPException(409, "Policy notices are switched off")
-    return HTTPException(
-        400, "Invalid notice: documents must be privacy and/or terms, with a version, a summary and a YYYY-MM-DD effective date"
-    )
+_INVALID = "Invalid notice: documents must be privacy and/or terms, with a version, a summary and a YYYY-MM-DD effective date"
 
 
 @router.post("/ops/policy-notices")
@@ -44,8 +39,8 @@ async def create_notice(body: NoticeIn, user: dict = Depends(current_user)):
             documents=body.documents, version=body.version,
             effective_date=body.effective_date, summary=body.summary, created_by=actor,
         )
-    except svc.NoticeError as exc:
-        raise _bad(exc)
+    except svc.NoticeError:
+        raise HTTPException(400, _INVALID)
     return {**svc.public_notice(doc), "published": False}
 
 
@@ -56,10 +51,12 @@ async def publish_notice(notice_id: str, body: PublishIn, user: dict = Depends(c
         raise HTTPException(400, "confirm is required for a real publish")
     try:
         return await svc.publish(notice_id, dry_run=body.dry_run)
-    except svc.NoticeError as exc:
-        if str(exc) == "not found":
-            raise HTTPException(404, "Not found")
-        raise _bad(exc)
+    except svc.NoticeNotFound:
+        raise HTTPException(404, "Not found")
+    except svc.NoticeDisabled:
+        raise HTTPException(409, "Policy notices are switched off")
+    except svc.NoticeError:
+        raise HTTPException(400, _INVALID)
 
 
 @router.get("/policy-notice")

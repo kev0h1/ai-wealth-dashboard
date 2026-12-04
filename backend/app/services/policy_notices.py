@@ -44,7 +44,15 @@ _ISO_DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
 class NoticeError(Exception):
-    """Safe to show to the owner."""
+    """Invalid notice input."""
+
+
+class NoticeNotFound(NoticeError):
+    pass
+
+
+class NoticeDisabled(NoticeError):
+    pass
 
 
 def links_for(documents: list[str]) -> list[dict]:
@@ -158,14 +166,14 @@ async def publish(notice_id: str, *, dry_run: bool, max_emails: int = MAX_EMAILS
                   batch_size: int = BATCH_SIZE, pause: float = BATCH_PAUSE_SECONDS) -> dict:
     doc = await get_notice(notice_id)
     if doc is None:
-        raise NoticeError("not found")
+        raise NoticeNotFound("not found")
     candidates = await _candidate_ids()
     todo = [u for u in candidates if not await _already_emailed(notice_id, u)]
     if dry_run:
         return {"dry_run": True, "recipients": len(candidates), "to_email": len(todo),
                 "already_emailed": len(candidates) - len(todo)}
     if not config.POLICY_NOTICE_ENABLED:
-        raise NoticeError("policy notices are switched off (POLICY_NOTICE_ENABLED)")
+        raise NoticeDisabled("policy notices are switched off (POLICY_NOTICE_ENABLED)")
     if doc.get("published_at") is None:
         await policy_notices_col.update_one({"_id": notice_id}, {"$set": {"published_at": _now()}})
     provider = email_provider.get_provider()
