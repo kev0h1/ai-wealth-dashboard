@@ -1177,7 +1177,7 @@ export default function HomePage() {
     (pinnedCards.includes("fuel") || pinnedCards.includes("groceries") || Boolean(homePinnedWidget && homeTxns.length > 0));
   // G214 (approved B): every other sync marks the hero's last known figure.
   // A genuine first sync has no figure yet and keeps FirstSyncCard instead.
-  const heroSync = heroSyncingInfo({
+  const bankHeroSync = heroSyncingInfo({
     status: syncStatus,
     refreshing: syncing,
     refreshFailed,
@@ -1193,7 +1193,7 @@ export default function HomePage() {
   // An acknowledged forecast edit is a quiet background refresh, using the
   // existing hero treatment. It deliberately has no start time, so it never
   // turns into a bank-sync stall or invents a new status label.
-  const displayedHeroSync = heroSync ?? (upcomingPending
+  const heroSync = bankHeroSync ?? (upcomingPending
     ? { kind: "background" as const, asOf: safeToSpend?.status === "ok" ? safeToSpend.last_synced ?? null : null }
     : undefined);
   // A67: does this plan include connecting a bank at all? Resolved off to
@@ -1397,7 +1397,7 @@ export default function HomePage() {
                   coverMoveVisible={coverMoveVisible}
                   coverMoveReserves={coverMoveReserves}
                   coverMoveDestinations={coverMoveDestinations}
-                  syncing={displayedHeroSync}
+                  syncing={heroSync ?? undefined}
                   onSyncRetry={() => { void (refreshFailed ? handleSync() : handleSyncRetry()); }}
                 />
               )}
@@ -1483,7 +1483,7 @@ export default function HomePage() {
               totalAccountCount={accounts.length + investmentAccounts.length}
               pinnedIds={pinnedIds}
               availabilitySnapshot={{
-                status: displayedHeroSync ? (displayedHeroSync.failed || displayedHeroSync.stalled ? "failed" : "loading")
+                status: heroSync ? (heroSync.failed || heroSync.stalled ? "failed" : "loading")
                   : accountsStatus !== "ready" ? accountsStatus
                   : availabilityFresh ? todayStatus : todayStatus === "failed" ? "failed" : "loading",
                 positions: accountEligibility,
