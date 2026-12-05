@@ -2,7 +2,7 @@
 from motor.motor_asyncio import AsyncIOMotorClient
 from app.core.config import MONGO_DB, MONGO_URI
 from app.db.guard import make_guarded_client_class
-from app.db.scoped import AccountScopedCollection, CashflowCacheCollection, DerivedCacheCollection
+from app.db.scoped import AccountScopedCollection, DedupedTransactionsCollection, CashflowCacheCollection, DerivedCacheCollection
 
 # Cap the pool per process. The web and worker run as separate Railway
 # services, each opening its own client; on Atlas M0 (500-connection cap)
@@ -21,7 +21,7 @@ db     = _mongo[MONGO_DB]
 # TrueLayer
 connections_col         = db["connections"]
 accounts_col            = AccountScopedCollection(db, "accounts", field="_id")  # F40: hides ended-consent accounts inside /mcp only
-transactions_col        = AccountScopedCollection(db, "transactions", field="account_id")  # F40
+transactions_col        = DedupedTransactionsCollection(db, "transactions", field="account_id")  # F40 + A204: hides rows marked duplicate_of from every read
 
 # User data
 preferences_col         = db["preferences"]
