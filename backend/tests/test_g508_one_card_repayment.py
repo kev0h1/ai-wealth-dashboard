@@ -142,3 +142,17 @@ def test_unknown_amount_statement_keeps_the_one_off_not_a_second_provisional_row
     bills = attribute_card_bills([_oneoff("British Airways Amex payment", amount=500.0), _learned()], [BA])
     applied, _ = apply_statement_bills(bills, stmt, ACCOUNTS, TODAY, END)
     assert [b["amount"] for b in applied] == [500.0]
+
+
+def test_an_issuer_name_alone_is_not_a_card_payment():
+    nat_card = {"_id": "nat", "name": "NatWest Credit Card", "provider": "natwest", "type": "credit_card",
+                "subtype": "CREDIT_CARD", "balance": -900}
+    mortgage = _oneoff("NatWest mortgage", amount=700.0)
+    savings = _learned(name="NatWest Savings", amount=200.0)
+    payoff = _oneoff("NatWest card pay off", amount=300.0)
+    series = _learned(name="NatWest 12345", amount=250.0)
+    out = attribute_card_bills([mortgage, savings, payoff, series], [nat_card])
+    assert out[0].get("card_dest_account_id") is None
+    assert out[1].get("card_dest_account_id") is None and not out[1].get("is_card_repayment")
+    assert out[2]["card_dest_account_id"] == "nat"
+    assert out[3]["card_dest_account_id"] == "nat" and out[3]["is_card_repayment"] is True

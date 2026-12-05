@@ -107,6 +107,24 @@ def _day(bill: dict) -> date | None:
         return None
 
 
+_CUES = {"pay", "paying", "off", "payment", "repayment", "card", "balance", "clear", "statement"}
+
+
+def _repayment_shaped(bill: dict, text: str) -> bool:
+    """An issuer's name alone is not proof of a card payment ("NatWest mortgage").
+    A planned one-off needs a repayment word next to the issuer; a learned series
+    must be the issuer's own name (optionally with a card tail), nothing else."""
+    norm = _norm(text)
+    issuer = _issuer_of(norm)
+    if not issuer:
+        return False
+    words = set(norm.split())
+    if bill.get("planned"):
+        return bool(words & _CUES)
+    leftover = {w for w in words if not w.isdigit() and w not in _issuer_words(issuer) and w not in _GENERIC}
+    return not leftover
+
+
 def _candidate_bill(bill: dict) -> bool:
     """A planned one-off, or a learned movement/debt series, with no card yet."""
     if bill.get("card_dest_account_id") or bill.get("is_credit_card"):
@@ -129,6 +147,9 @@ def attribute_card_bills(bills: list[dict], cards: list[dict]) -> list[dict]:
             out.append(bill)
             continue
         text = f"{bill.get('display_name') or ''} {bill.get('name') or ''}"
+        if not _repayment_shaped(bill, text):
+            out.append(bill)
+            continue
         try:
             amount = abs(float(bill.get("amount")))
         except (TypeError, ValueError):
