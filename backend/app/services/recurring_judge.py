@@ -162,7 +162,8 @@ def _build_prompt(series: dict, acct: dict | None) -> str:
         f"Evidence:\n{json.dumps(payload, indent=2, default=str)}\n\n"
         "Reply with STRICT JSON only, no other text: "
         '{"recurring": true or false, "confidence": 0 to 1, "reason": "<one plain sentence, '
-        'no em-dashes, safe to show the user>"}'
+        'no em-dashes, safe to show the user>", "anomalous_amounts": [<amounts of any occurrences that are '
+        'one-offs rather than part of the series, empty list if none>]}'
     )
 
 
@@ -221,6 +222,39 @@ def pop_model_work_pending(uid: str) -> bool:
     return False
 
 
+def _clean_amounts(raw) -> list[float]:
+    """G509: the judge's anomalous occurrence amounts, as positive rounded floats."""
+    out: list[float] = []
+    for a in raw if isinstance(raw, list) else []:
+        try:
+            v = round(abs(float(a)), 2)
+        except (TypeError, ValueError):
+            continue
+        if v > 0 and v not in out:
+            out.append(v)
+    return out
+
+
+def anomalous_amounts_by_key(series_list: list[dict], verdicts: dict[str, dict]) -> dict[str, list[float]]:
+    """G509: for every KEPT series the judge said is recurring but flagged one-off
+    amounts in, `{key: amounts}` -- the caller re-detects that key without those
+    charges. Only amounts actually present in the series count, and never so
+    many that fewer than 2 occurrences would remain."""
+    out: dict[str, list[float]] = {}
+    for s in series_list:
+        v = verdicts.get(s["key"])
+        if not v or v.get("recurring") is False:
+            continue
+        flagged = _clean_amounts(v.get("anomalous_amounts"))
+        if not flagged:
+            continue
+        occ = [round(float(o.get("amount", 0)), 2) for o in (s.get("occurrences_detail") or [])]
+        hit = [a for a in flagged if a in occ]
+        if hit and sum(1 for a in occ if a not in hit) >= 2:
+            out[s["key"]] = hit
+    return out
+
+
 async def _call_llm_judge(series: dict, acct: dict | None, uid: str) -> dict | None:
     if not OPENROUTER_API_KEY or not _model_calls_allowed:
         return None
@@ -245,6 +279,7 @@ async def _call_llm_judge(series: dict, acct: dict | None, uid: str) -> dict | N
             "recurring": bool(verdict["recurring"]),
             "confidence": float(verdict.get("confidence", 0.5)),
             "reason": str(verdict.get("reason", "")).strip(),
+            "anomalous_amounts": _clean_amounts(verdict.get("anomalous_amounts")),
         }
     except Exception as e:
         logger.info("recurring_judge: judge call failed, failing open: %s", e)
@@ -304,6 +339,7 @@ async def judge_suspect_series(uid: str, series_list: list[dict], account_map: d
             "recurring": result["recurring"],
             "confidence": result["confidence"],
             "reason": result["reason"],
+            "anomalous_amounts": result.get("anomalous_amounts") or [],
             "judged_at": datetime.now(),
         }
         try:
