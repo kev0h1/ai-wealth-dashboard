@@ -8,6 +8,9 @@ from test_g440_transfer_timing import ACCOUNTS, IDENTITY, KINDS, _pair, _classif
 from test_g403_card_repayment_link import BANK, NOW, acct, link, row
 from app.services.spending import find_own_move_ids, find_pending_transfer_ids
 import app.routers.analytics as analytics
+from tests.a204_noop import no_reissue_dedupe  # noqa: F401  (A204)
+import pytest as _pytest_a204
+pytestmark = _pytest_a204.mark.usefixtures("no_reissue_dedupe")
 
 
 def _coded(pair, code):
