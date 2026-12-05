@@ -103,8 +103,6 @@ def same_transaction(a: dict, b: dict) -> Optional[str]:
     if rba is not None and rbb is not None and rba != rbb:
         return None
     ida, idb = a.get("bank_txn_id"), b.get("bank_txn_id")
-    if ida and idb and ida != idb:
-        return None
     da, db_ = a.get("date"), b.get("date")
     same_slot = (
         isinstance(da, datetime) and isinstance(db_, datetime)
@@ -113,9 +111,10 @@ def same_transaction(a: dict, b: dict) -> Optional[str]:
         and a.get("transaction_type") == b.get("transaction_type")
     )
     if rba is not None and rbb is not None and same_slot:
-        return "running_balance"
+        return "running_balance"  # rule 1: equal balances decide, whatever the bank ids say
     if ida and idb:
-        return "bank_txn_id"
+        # rule 2 (a balance is null): the bank's own ids decide
+        return "bank_txn_id" if ida == idb else None
     if same_slot and (_ref_set(a) & _ref_set(b)):
         return "reference"
     return None
@@ -173,7 +172,9 @@ async def find_existing_match(col, account_id: str, tdoc: dict, txn_id: str, pay
 
 async def record_alias(col, kept: dict, txn_id: str, tdoc: dict) -> None:
     """Remember the re-issued id on the kept row and fill gaps only."""
-    set_fields = {k: tdoc[k] for k in ("bank_txn_id", "bank_code", "payment_ref", "running_balance") if tdoc.get(k) and not kept.get(k)}
+    set_fields = {k: tdoc[k] for k in ("bank_txn_id", "bank_code", "payment_ref") if tdoc.get(k) and not kept.get(k)}
+    if tdoc.get("running_balance") is not None and kept.get("running_balance") is None:
+        set_fields["running_balance"] = tdoc["running_balance"]
     update: dict = {"$addToSet": {"finexer_aliases": txn_id}}
     if set_fields:
         update["$set"] = set_fields

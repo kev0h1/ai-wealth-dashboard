@@ -1414,6 +1414,9 @@ async def _upsert_finexer_transactions(
             await mark_stale(user_id)
 
 
+SUPERSEDE_FRESH_FOR = timedelta(hours=72)
+
+
 async def _superseded_by_newer_consent(local_doc: dict, consent_id: str, this_consent: Optional[dict]) -> bool:
     """A207: ONE live consent ingests a bank account. When the account is
     currently owned by another consent that is still authorised and NEWER than
@@ -1426,6 +1429,12 @@ async def _superseded_by_newer_consent(local_doc: dict, consent_id: str, this_co
         return False
     other = await finexer_consents_col.find_one({"_id": other_id})
     if not other or other.get("status") != "authorized":
+        return False
+    # The newer consent must be actually serving the account: the account doc is
+    # stamped on every pass of the consent that owns it, so a stale stamp means
+    # that consent is failing or no longer lists it, and this one keeps ingesting.
+    touched = local_doc.get("updated_at")
+    if not isinstance(touched, datetime) or datetime.utcnow() - touched > SUPERSEDE_FRESH_FOR:  # naive-ok: Mongo UTC convention
         return False
     return _consent_order(other) > _consent_order(this_consent or {"_id": consent_id})
 

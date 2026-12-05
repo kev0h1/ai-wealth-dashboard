@@ -32,8 +32,9 @@ def test_genuine_20_pair_an_hour_apart_with_different_balances_is_never_merged()
     assert td.same_transaction(dict(a, bank_txn_id="x"), dict(b, bank_txn_id="x")) is None
     ref = "17C1F17E5A2B4C3D9E8F7A6B5C4D3E2F"
     assert td.same_transaction(dict(a, description=ref), dict(b, description=ref)) is None
-    # a different bank id never merges even with equal balances
-    assert td.same_transaction(dict(a, bank_txn_id="x"), dict(b, running_balance=500.0, bank_txn_id="y")) is None
+    # rule 1: equal balances decide even when the bank ids differ; with a null balance different ids stay distinct
+    assert td.same_transaction(dict(a, bank_txn_id="x"), dict(b, running_balance=500.0, bank_txn_id="y")) == "running_balance"
+    assert td.same_transaction(dict(a, bank_txn_id="x", running_balance=None), dict(b, bank_txn_id="y", running_balance=None)) is None
 
 
 def test_repulled_salary_with_equal_balance_is_merged_and_kept_row_is_oldest():
@@ -134,12 +135,16 @@ def test_two_live_consents_on_one_account_only_the_newest_ingests(monkeypatch):
         {"_id": "c-new", "status": "authorized", "created_at": datetime(2026, 11, 1)},
         {"_id": "c-dead", "status": "expired", "created_at": datetime(2026, 12, 1)},
     ]))
-    run = lambda doc, cid: asyncio.run(fs._superseded_by_newer_consent(doc, cid, fs.finexer_consents_col.docs[cid]))  # noqa: E731
+    fresh = datetime.utcnow()
+    run = lambda doc, cid: asyncio.run(fs._superseded_by_newer_consent({"updated_at": fresh, **doc}, cid, fs.finexer_consents_col.docs[cid]))  # noqa: E731
     assert run({"connection_id": "c-new"}, "c-old") is True       # older consent is superseded, skipped
     assert run({"connection_id": "c-old"}, "c-new") is False      # newer takes over
     assert run({"connection_id": "c-new"}, "c-new") is False
     assert run({"connection_id": "c-dead"}, "c-old") is False     # a dead owner never blocks
     assert run({}, "c-old") is False
+    # the newer consent has not touched the account for days: it is not serving it, the older keeps ingesting
+    stale = {"connection_id": "c-new", "updated_at": datetime(2026, 1, 1)}
+    assert asyncio.run(fs._superseded_by_newer_consent(stale, "c-old", fs.finexer_consents_col.docs["c-old"])) is False
 
 
 def test_listing_for_the_script_never_calls_a_bank_sync_route(monkeypatch):
