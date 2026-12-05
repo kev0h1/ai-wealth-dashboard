@@ -23,7 +23,7 @@ def test_count_fields_counts_presence_only():
 def test_sync_logs_one_line_per_provider_with_counts_and_no_values(monkeypatch, caplog):
     h._wire_sync(monkeypatch, h.Col([]), None)
 
-    async def _upsert(txns, account_id, user_id, identity=None):
+    async def _upsert(txns, account_id, user_id, identity=None, **_kw):
         return [], []
 
     async def _providers(counter=None):
@@ -46,7 +46,7 @@ def test_sync_logs_one_line_per_provider_with_counts_and_no_values(monkeypatch, 
 def test_raw_row_logs_are_keys_only_with_no_values(monkeypatch, caplog):
     h._wire_sync(monkeypatch, h.Col([]), None)
 
-    async def _upsert(txns, account_id, user_id, identity=None):
+    async def _upsert(txns, account_id, user_id, identity=None, **_kw):
         return [], []
 
     monkeypatch.setattr(fs, "_upsert_finexer_transactions", _upsert)

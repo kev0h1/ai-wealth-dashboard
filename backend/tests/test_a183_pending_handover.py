@@ -158,7 +158,7 @@ def _sync_harness(monkeypatch, client, booked_new, pending_rows):
     sink: list = []
     h._wire_sync(monkeypatch, h.Col([]), None)
 
-    async def _upsert(txns, account_id, user_id, identity=None):
+    async def _upsert(txns, account_id, user_id, identity=None, **_kw):
         if any(t.get("status") == "pending" for t in txns):
             return [], list(pending_rows)
         return list(booked_new), []

@@ -89,7 +89,7 @@ def test_count_fields_includes_bank_code():
 def test_sync_log_line_includes_bank_code_count_and_no_values(monkeypatch, caplog):
     h._wire_sync(monkeypatch, h.Col([]), None)
 
-    async def _upsert(txns, account_id, user_id, identity=None):
+    async def _upsert(txns, account_id, user_id, identity=None, **_kw):
         return [], []
 
     monkeypatch.setattr(fs, "_upsert_finexer_transactions", _upsert)
