@@ -344,6 +344,14 @@ const ROUTES: PreviewRoute[] = [
     states: [{ label: "Try it", value: "" }],
   },
   {
+    slug: "card-bill-date",
+    name: "This statement’s due date and the card rule · G512",
+    description: "Two statement-date editors: A Bill details with independent amount and date saves, B a focused due-date step. The usual due rule is a separate card setting. Fictional save/refusal, hidden balance and missing-statement examples, using shared sheet and calendar controls. No live API or bank changes.",
+    states: [{ label: "Default", value: "default" }, { label: "Saved date", value: "saved" }, { label: "Save error", value: "error" }, { label: "Server refusal", value: "collision" }, { label: "Hidden balances", value: "hidden" }, { label: "Unknown date", value: "unknown" }, { label: "No statement", value: "none" }],
+    variants: [{ label: "A · Bill details", value: "a" }, { label: "B · Focused date", value: "b" }],
+    group: "current",
+  },
+  {
     slug: "card-terms-sheet",
     name: "card-terms-sheet",
     description:
