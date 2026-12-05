@@ -3,7 +3,6 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "check:g512-card-bill-date": "node scripts/g512-card-bill-date.test.mjs",
     "check:f46-policy-notice": "node --no-warnings --experimental-loader ./scripts/_tsx-loader.mjs scripts/f46-policy-notice.test.mjs",
     "check:f46-policy-notice-browser": "node scripts/f46-policy-notice.browser.mjs",
     "check:b63-subscription-offers": "node --no-warnings --experimental-loader ./scripts/_tsx-loader.mjs scripts/b63-subscription-offers.test.mjs",
@@ -270,6 +269,7 @@
     "check:g394-bank-icons": "node --no-warnings --experimental-loader ./scripts/_tsx-loader.mjs scripts/g394-bank-icons.test.mjs",
     "check:g412-card-details": "node scripts/g412-card-details.test.mjs",
     "check:g412-card-sections": "node --no-warnings --experimental-loader ./scripts/_tsx-loader.mjs scripts/g412-card-sections.test.mjs",
+    "check:g512-card-bill-date": "node scripts/g512-card-bill-date.test.mjs",
     "check:g444-card-bill-edit": "node --no-warnings --experimental-loader ./scripts/_tsx-loader.mjs scripts/g444-card-bill-edit.test.mjs",
     "check:g441-card-bill-unknown": "node --no-warnings --experimental-loader ./scripts/_tsx-loader.mjs scripts/g441-card-bill-unknown.test.mjs",
     "check:g419-card-payment": "node --no-warnings --experimental-loader ./scripts/_tsx-loader.mjs scripts/g419-card-payment.test.mjs",
