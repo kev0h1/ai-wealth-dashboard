@@ -82,12 +82,13 @@ export function CardBillAmountEdit({ cardId, onCancel, onDone, onSaved, services
   }
   const clear = () => { if (!selectedStatementValid) return; void request.run(() => withUpcomingMutationTarget(mutationTarget, () => forSelectedStatement(() => statementKey ? services.clearCardStatementAmount(cardId, bill?.statement_close) : services.clearCardStatementAmount(cardId))), onDone ?? onCancel, "The amount could not be cleared. Try again.", finish); };
   const note = "text-xs leading-5 text-slate-600 dark:text-slate-400";
+  const unavailableMessage = bill?.payment_method !== "full" ? "This card bill is not paid in full from a statement, so there is no statement amount to enter here." : "This card bill is not available to edit.";
   return <BalancesHiddenContext.Provider value={hidden}><form id={formId} onSubmit={save} className="space-y-6">
     <div><h3 className="text-sm font-semibold">Card bill</h3><p className={`mt-1 ${note}`}>This is the card bill, not a second payment to add to it. It does not change a bank payment, and the payment still counts as paid when it leaves your account.</p></div>
     {bill === undefined && <p role="status" className={note}>Loading the card bill…</p>}
     {bill === null && <p role="alert" className="text-sm leading-6">We could not load this card bill. It has not been changed.</p>}
     {bill && !selectedStatementValid && <p role="alert" className="text-sm leading-6">This statement is no longer available to edit. Refresh Upcoming and choose the current bill.</p>}
-    {bill && selectedStatementValid && !canEnterStatementAmount(bill) && !canEditDate && <p className="text-sm leading-6">{bill.payment_method !== "full" ? "This card bill is not paid in full from a statement, so there is no statement amount to enter here." : "This card bill is not available to edit."}</p>}
+    {bill && selectedStatementValid && !canEnterStatementAmount(bill) && !canEditDate && <p className="text-sm leading-6">{unavailableMessage}</p>}
     {bill && selectedStatementValid && (canEnterStatementAmount(bill) || canEditDate) && <div className={`${cardStyles.surface} space-y-4`}>
       <fieldset disabled={request.busy || request.needsRefresh} className="min-w-0 space-y-4">
         {canEnterStatementAmount(bill) && <><StatementAmountEntry bill={bill} hidden={hidden} disabled={request.busy} value={typed} onChange={(value) => { setTyped(value); setAmountSaved(false); }} />
