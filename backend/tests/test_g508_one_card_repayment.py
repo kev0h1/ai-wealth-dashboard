@@ -150,9 +150,80 @@ def test_an_issuer_name_alone_is_not_a_card_payment():
     mortgage = _oneoff("NatWest mortgage payment", amount=700.0)
     savings = _learned(name="NatWest Savings", amount=200.0)
     payoff = _oneoff("NatWest card pay off", amount=300.0)
-    series = _learned(name="NatWest 12345", amount=250.0)
+    series = _learned(name="NatWest card 12345", amount=250.0)
     out = attribute_card_bills([mortgage, savings, payoff, series], [nat_card])
     assert out[0].get("card_dest_account_id") is None
     assert out[1].get("card_dest_account_id") is None and not out[1].get("is_card_repayment")
     assert out[2]["card_dest_account_id"] == "nat"
     assert out[3]["card_dest_account_id"] == "nat" and out[3]["is_card_repayment"] is True
+
+
+NAT = {"_id": "nat", "name": "NatWest Credit Card", "provider": "natwest", "type": "credit_card",
+       "subtype": "CREDIT_CARD", "balance": -900}
+
+ADVERSARIAL = ["NatWest loan clear", "NatWest overdraft clear", "NatWest mortgage clear",
+               "Mortgage pay off NatWest", "Clear NatWest car loan", "Amex mortgage repay",
+               "NatWest ISA clear", "NatWest rent repay", "Barclaycard HP clear"]
+
+
+def test_non_card_debt_words_are_never_attributed():
+    for name in ADVERSARIAL:
+        out = attribute_card_bills([_oneoff(name, amount=300.0)], [NAT, BA, {**CORP, "provider": "barclaycard"}])
+        assert out[0].get("card_dest_account_id") is None, name
+
+
+def test_bare_current_account_issuer_is_not_a_card_but_a_card_term_is():
+    for name in ("NatWest", "NatWest pay off", "NatWest clear"):
+        assert attribute_card_bills([_learned(name=name, amount=200.0)], [NAT])[0].get("card_dest_account_id") is None
+        assert attribute_card_bills([_oneoff(name, amount=200.0)], [NAT])[0].get("card_dest_account_id") is None
+    assert attribute_card_bills([_oneoff("NatWest card pay off", amount=200.0)], [NAT])[0]["card_dest_account_id"] == "nat"
+    # Kevin's production name still resolves, because American Express only issues cards.
+    assert attribute_card_bills([_learned()], [BA, CORP])[0]["card_dest_account_id"] == "ba"
+
+
+def test_a_300_loan_one_off_survives_a_natwest_statement_bill():
+    loan = _oneoff("NatWest loan clear", amount=300.0, day="2026-12-09")
+    bills = attribute_card_bills([loan], [NAT])
+    stmt = {"nat": {**_statement(), "payment_remaining": 450.0}}
+    accounts = {**ACCOUNTS, "nat": NAT}
+    applied, _ = apply_statement_bills(bills, stmt, accounts, TODAY, END)
+    assert sorted(b["amount"] for b in applied) == [300.0, 450.0]
+
+
+def test_planned_create_stores_only_the_callers_own_card(monkeypatch):
+    import asyncio
+
+    import pytest
+    from fastapi import HTTPException
+
+    import app.routers.planned as planned
+
+    class Cur:
+        def __init__(self, docs): self.docs = docs
+        async def to_list(self, _): return self.docs
+
+    class Accts:
+        def find(self, q): return Cur([d for d in [BA] if q.get("user_id") == "me"])
+        async def find_one(self, *a, **k): return {"_id": "cash"}
+
+    class Planned:
+        docs = []
+        async def insert_one(self, doc):
+            self.docs.append(doc)
+            return type("R", (), {"inserted_id": "x"})()
+
+    async def snap(uid): return {"status": "ok", "safe_to_spend": 1, "state": "ok"}
+    async def inval(uid): return None
+    import app.routers.analytics as analytics
+    monkeypatch.setattr(planned, "accounts_col", Accts())
+    monkeypatch.setattr(planned, "planned_expenses_col", Planned())
+    monkeypatch.setattr(analytics, "get_cached_safe_to_spend", snap)
+    monkeypatch.setattr(planned.response_cache, "ainvalidate", inval)
+    monkeypatch.setattr(planned.timeutil, "user_today", lambda *_: TODAY)
+    body = {"name": "Card", "amount": 100, "date": "2026-12-20"}
+
+    res = asyncio.run(planned.create_planned_expense({**body, "card_dest_account_id": "ba"}, {"email": "me"}))
+    assert res["planned"]["card_dest_account_id"] == "ba"
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(planned.create_planned_expense({**body, "card_dest_account_id": "ba"}, {"email": "someone-else"}))
+    assert exc.value.status_code == 404

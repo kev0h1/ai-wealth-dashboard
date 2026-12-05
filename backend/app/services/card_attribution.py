@@ -110,6 +110,35 @@ def _day(bill: dict) -> date | None:
 _CUES = {"off", "repay", "repayment", "clear"}
 
 
+# Words that mark a payment as something other than a card repayment. Any of them
+# anywhere in the name blocks attribution outright.
+NON_CARD_WORDS = frozenset({
+    "mortgage", "loan", "loans", "overdraft", "car", "finance", "hp", "rent", "isa", "lisa", "savings", "saving",
+    "saver", "pot", "pots", "pension", "invest", "investment", "insurance", "tax", "lease", "bnpl",
+})
+
+# Issuers that only issue cards. A name of any other issuer (NatWest, Barclays,
+# HSBC, Lloyds, Chase) also runs current accounts and loans, so it needs a card
+# term in the name before it can mean a card.
+CARD_ONLY_ISSUERS = frozenset({"american_express", "barclaycard"})
+
+
+def _card_identified(norm: str, issuer: str, cards: list[dict]) -> bool:
+    """The CARD is identifiable from the name: a card-only issuer, a card term
+    ("card", "credit"), or a word or 4+ digit run that appears in one of the
+    issuer's card names (a nickname or last digits)."""
+    words = set(norm.split())
+    if issuer in CARD_ONLY_ISSUERS or {"card", "cards", "credit"} & words:
+        return True
+    skip = _issuer_words(issuer) | _GENERIC | _CUES
+    named = {w for w in words if w not in skip and (len(w) >= 4 or w.isdigit() and len(w) >= 4)}
+    for c in cards:
+        if is_credit_card_account(c) and _card_issuer(c) == issuer:
+            if named & {t for f in ("nickname", "name") for t in _norm(c.get(f)).split()}:
+                return True
+    return False
+
+
 def _repayment_shaped(bill: dict, text: str) -> bool:
     """An issuer's name alone is not proof of a card payment ("NatWest mortgage").
     A planned one-off needs a repayment word next to the issuer; a learned series
@@ -119,6 +148,8 @@ def _repayment_shaped(bill: dict, text: str) -> bool:
     if not issuer:
         return False
     words = set(norm.split())
+    if words & NON_CARD_WORDS:
+        return False
     if bill.get("planned"):
         return bool(words & _CUES) or ({"pay", "paying"} & words and "card" in words)
     leftover = {w for w in words if not w.isdigit() and w not in _issuer_words(issuer) and w not in _GENERIC}
@@ -147,7 +178,8 @@ def attribute_card_bills(bills: list[dict], cards: list[dict]) -> list[dict]:
             out.append(bill)
             continue
         text = f"{bill.get('display_name') or ''} {bill.get('name') or ''}"
-        if not _repayment_shaped(bill, text):
+        _issuer = _issuer_of(_norm(text))
+        if not _repayment_shaped(bill, text) or not _card_identified(_norm(text), _issuer, cards):
             out.append(bill)
             continue
         try:
