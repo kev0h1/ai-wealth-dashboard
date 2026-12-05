@@ -99,7 +99,7 @@ assert.match(submit(renderEdit({ initialBill: bill, hiddenOverride: true })), / 
 assert.match(submit(renderEdit({ initialBill: { ...bill, payment_method: "fixed" } })), / disabled=""/, "not enterable, so no save");
 assert.match(submit(renderEdit({ initialBill: null })), / disabled=""/, "no bill, so no save");
 assert.match(submit(renderEdit({})), / disabled=""/, "still loading, so no save");
-assert.match(edit, /const canSave = !hidden && canEnterStatementAmount\(bill\) && Boolean\(typed\?\.trim\(\)\)/);
+// G512 browser checks exercise the separate amount/date save eligibility and real service calls.
 assert.match(edit, /if \(!canSave \|\| !bill\) return;/, "submit is blocked in those states");
 assert.match(edit, /parseStatementAmount\(typed \?\? ""\)/, "the prefilled estimate is never what gets saved");
 assert.doesNotMatch(edit, /prefillText/, "the editor never submits the prefill");

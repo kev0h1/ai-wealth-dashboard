@@ -118,7 +118,7 @@ export default function UpcomingDetailFlow(props: UpcomingDetailFlowProps) {
         footer: <PaymentActions payment={payment} navigation={navigation} />,
       };
       if (payment.cardId && !payment.planned) return { title: "Edit card bill", subtitle: payment.model.name,
-        body: <CardBillAmountEdit key={payment.id} cardId={payment.cardId} services={services?.cardBill} onCancel={navigation.back} onDone={leavePayment(navigation, navigation.back)} onSaved={saved} renderActions={actionsInFooter} />,
+        body: <CardBillAmountEdit key={payment.id} cardId={payment.cardId} statementKey={payment.editor.name} statementOccurrenceDate={payment.editor.occurrence_id ?? (payment.editor.edited ? null : payment.editor.original_date ?? payment.editor.expected_date)} initialDueDate={payment.editor.original_date ?? payment.editor.expected_date} services={services?.cardBill} onCancel={navigation.back} onDone={leavePayment(navigation, navigation.back)} onSaved={saved} renderActions={actionsInFooter} />,
       };
       return { title: payment.planned ? "Edit planned payment" : "Edit prediction", subtitle: payment.model.name,
         body: payment.planned
