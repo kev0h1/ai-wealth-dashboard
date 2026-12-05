@@ -1605,18 +1605,28 @@ def _num(v):
         return None
 
 
-def resolve_card_balance(entries) -> dict:
+_INTERIM_OWED_PROVIDERS = ("natwest", "rbs", "ulster", "barclaycard", "barclays")
+
+
+def resolve_card_balance(entries, provider=None) -> dict:
     """A205: the stored balance and credit limit for a card from EVERY Finexer
     balance item. Returns {"balance", "credit_limit", "route", "notes", "items"}.
 
-    owed (positive pounds) is taken, in order, from: (interim) the interim
-    item's current, abs; (limit_minus_available) the credit limit minus
-    `available` on the item carrying that limit; (previous) abs(current) of the
-    first actual item (the pre-A205 rule, kept as the fallback). The first two
-    must pass the sanity check owed >= 0 and, when a limit is known, owed <=
-    limit. Available credit is never read as owed. credit_limit is the
-    overdraft.limit of any item with overdraft.type credit (actual preferred).
-    `notes` and `items` carry no amounts (log material only)."""
+    owed (positive pounds) is taken, in order, from:
+      1. limit_minus_available: the credit limit minus `available` on the item
+         carrying that limit (credit_limit = overdraft.limit, type credit, from
+         any item, actual preferred);
+      2. interim_debit: an interim item whose current is NEGATIVE (a debit);
+      3. interim_documented: a POSITIVE interim current, only for a documented
+         provider (NatWest group, Barclaycard) and only when no limit is known
+         (a positive interim is otherwise indistinguishable from available credit);
+      4. previous: abs(current) of the first actual item, the pre-A205 rule,
+         kept unchanged as the conservative fallback (cards with no limit and
+         no usable interim behave exactly as before).
+    Routes 1 and 2 must pass owed >= 0 and, with a limit, owed <= limit. A
+    positive balance is never abs()-ed into owed on routes 1 to 3; when the
+    interim and limit routes disagree by more than GBP 1, the limit route wins
+    and the disagreement is noted. `notes` and `items` carry no amounts."""
     entries = [e for e in (entries or []) if isinstance(e, dict)]
     notes: list = []
     items = [
@@ -1639,26 +1649,36 @@ def resolve_card_balance(entries) -> dict:
     def sane(owed):
         return owed is not None and owed >= 0 and (limit is None or owed <= limit + 0.01)
 
-    cand_i = abs(_num(interim.get("current"))) if interim is not None else None
     cand_l = None
     if carrier is not None and _num(carrier.get("available")) is not None:
         cand_l = limit - _num(carrier.get("available"))
-    if cand_i is not None and not sane(cand_i):
-        notes.append("interim_failed_sanity")
-        cand_i = None
-    if cand_l is not None and not sane(cand_l):
-        notes.append("limit_minus_available_failed_sanity")
-        cand_l = None
+        if not sane(cand_l):
+            notes.append("limit_minus_available_failed_sanity")
+            cand_l = None
+    icur = _num(interim.get("current")) if interim is not None else None
+    cand_i = None
+    if icur is not None and icur < 0:
+        cand_i = -icur
+        if not sane(cand_i):
+            notes.append("interim_failed_sanity")
+            cand_i = None
+    elif icur is not None and icur > 0:
+        notes.append("interim_positive")
     if cand_i is not None and cand_l is not None and abs(cand_i - cand_l) > 1.0:
         notes.append("interim_and_limit_disagree")
 
-    if cand_i is not None:
-        owed, route = cand_i, "interim"
-    elif cand_l is not None:
+    if cand_l is not None:
         owed, route = cand_l, "limit_minus_available"
+    elif cand_i is not None:
+        owed, route = cand_i, "interim_debit"
+    elif (icur is not None and icur > 0 and limit is None
+          and str(provider or "").lower() in _INTERIM_OWED_PROVIDERS):
+        owed, route = icur, "interim_documented"
     else:
         route = "previous"
         owed = abs(_num(actual.get("current")) or 0.0) if actual else 0.0
+        if limit is None:
+            notes.append("no_limit_unbounded")
         if actual is not None and _num(actual.get("current")) is not None \
                 and _num(actual.get("current")) == _num(actual.get("available")) and owed > 0:
             notes.append("current_equals_available_suspect")
@@ -2113,7 +2133,7 @@ async def sync_finexer_consent(
                     if is_card:
                         # A205: every item is read; owed comes from interim or
                         # limit minus available (see resolve_card_balance).
-                        resolved = resolve_card_balance(bal_entries)
+                        resolved = resolve_card_balance(bal_entries, provider_code)
                         balance = resolved["balance"]
                         card_limit_resolved = resolved["credit_limit"]
                         card_diag.update({"route": resolved["route"], "notes": resolved["notes"],

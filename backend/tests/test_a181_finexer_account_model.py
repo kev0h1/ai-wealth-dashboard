@@ -200,8 +200,8 @@ def _amex():
 
 
 @pytest.mark.parametrize("entries,owed,limit,route", [
-    (_barclaycard(), -3023.46, 3500.0, "interim"),
-    (_natwest(), -1200.0, 3000.0, "interim"),
+    (_barclaycard(), -3023.46, 3500.0, "limit_minus_available"),
+    (_natwest(), -1200.0, 3000.0, "limit_minus_available"),
     (_amex(), -1000.0, 5000.0, "limit_minus_available"),
 ])
 def test_card_owed_from_interim_or_limit_minus_available(entries, owed, limit, route):
@@ -221,7 +221,7 @@ def test_limit_on_interim_item_is_stored():
     from app.services.finexer_sync import resolve_card_balance
     r = resolve_card_balance([{"type": "actual", "current": 100.0, "available": 900.0},
                               {"type": "interim", "current": -100.0, "overdraft": {"limit": 1000, "type": "credit"}}])
-    assert r["credit_limit"] == 1000.0 and r["balance"] == -100.0
+    assert r["credit_limit"] == 1000.0 and r["balance"] == -100.0 and r["route"] == "interim_debit"
 
 
 def test_available_credit_is_never_owed_when_limit_known():
@@ -233,13 +233,51 @@ def test_available_credit_is_never_owed_when_limit_known():
 
 def test_sanity_failure_falls_back_and_logs():
     from app.services.finexer_sync import resolve_card_balance
-    # interim beyond the limit is rejected; limit-minus-available is used
+    # interim debit beyond the limit is rejected; limit-minus-available is used
     r = resolve_card_balance([{"type": "actual", "current": 500.0, "available": 500.0, "overdraft": CREDIT},
                               {"type": "interim", "current": -9000.0}])
     assert r["route"] == "limit_minus_available" and "interim_failed_sanity" in r["notes"]
     # nothing usable: previous rule, with a note
     r = resolve_card_balance([{"type": "actual", "current": 7000.0, "available": 4000.0, "overdraft": CREDIT}])
     assert r["route"] == "previous" and r["balance"] == -7000.0 and "previous_exceeds_limit" in r["notes"]
+
+
+def test_positive_interim_with_limit_is_available_credit_not_owed():
+    from app.services.finexer_sync import resolve_card_balance
+    r = resolve_card_balance([{"type": "actual", "current": 476.54, "available": 476.54, "overdraft": CREDIT},
+                              {"type": "interim", "current": 476.54}], provider="barclaycard")
+    assert r["balance"] == pytest.approx(-3023.46) and r["route"] == "limit_minus_available"
+    assert "interim_positive" in r["notes"]
+
+
+def test_positive_interim_without_limit_unknown_provider_uses_previous_rule():
+    from app.services.finexer_sync import resolve_card_balance
+    # conservative fallback: unchanged pre-A205 rule from the actual item, flagged unbounded
+    r = resolve_card_balance([{"type": "actual", "current": 300.0, "available": 700.0},
+                              {"type": "interim", "current": 700.0}], provider="somebank")
+    assert r["route"] == "previous" and r["balance"] == -300.0 and "no_limit_unbounded" in r["notes"]
+
+
+def test_positive_interim_without_limit_documented_provider_is_owed():
+    from app.services.finexer_sync import resolve_card_balance
+    r = resolve_card_balance([{"type": "actual", "current": 300.0, "available": 700.0},
+                              {"type": "interim", "current": 1200.0}], provider="natwest")
+    assert r["route"] == "interim_documented" and r["balance"] == -1200.0
+
+
+def test_interim_debit_and_limit_disagree_prefers_limit():
+    from app.services.finexer_sync import resolve_card_balance
+    r = resolve_card_balance([{"type": "actual", "current": 900.0, "available": 900.0, "overdraft": CREDIT},
+                              {"type": "interim", "current": -1000.0}])
+    assert r["route"] == "limit_minus_available" and r["balance"] == pytest.approx(-2600.0)
+    assert "interim_and_limit_disagree" in r["notes"]
+
+
+def test_interim_debit_without_available_on_limit_item():
+    from app.services.finexer_sync import resolve_card_balance
+    r = resolve_card_balance([{"type": "actual", "current": 1.0, "overdraft": CREDIT},
+                              {"type": "interim", "current": -250.0}])
+    assert r["route"] == "interim_debit" and r["balance"] == -250.0
 
 
 def test_no_limit_no_interim_keeps_previous_rule():
@@ -266,7 +304,7 @@ def test_card_shape_log_has_both_items_and_no_amounts(monkeypatch, recomputes, c
     with caplog.at_level(logging.INFO, logger="app.services.finexer_sync"):
         _call("acc1")
     line = next(r.getMessage() for r in caplog.records if "balance rule (A205)" in r.getMessage())
-    assert "route=interim" in line and "actual:" in line and "interim:" in line
+    assert "route=limit_minus_available" in line and "actual:" in line and "interim:" in line
     assert "3023" not in line and "476" not in line and "3500" not in line
 
 
