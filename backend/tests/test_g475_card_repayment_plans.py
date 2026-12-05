@@ -111,10 +111,13 @@ def _bill(name, amount, card=None, **extra):
 
 def test_a_plan_removes_the_cards_learned_payment_and_keeps_everything_else():
     bills = [_bill("American Express 20001", 200, "card"), _bill("American Express 20002", 90, "card2"),
-             _bill("COUNCIL TAX", 150), _bill("one-off", 40, "card", planned=True)]
+             _bill("COUNCIL TAX", 150), _bill("one-off", 40, "card", planned=True),
+             _bill("dentist", 40, None, planned=True)]
     kept, dropped = crp.replace_planned_card_bills(bills, {"card"})
-    assert [b["name"] for b in dropped] == ["American Express 20001"]
-    assert [b["name"] for b in kept] == ["American Express 20002", "COUNCIL TAX", "one-off"]
+    # G508: a one-off attributed to the planned card is the same repayment, so it goes too;
+    # an unattributed one-off is never guessed at.
+    assert [b["name"] for b in dropped] == ["American Express 20001", "one-off"]
+    assert [b["name"] for b in kept] == ["American Express 20002", "COUNCIL TAX", "dentist"]
 
 
 def test_a_plan_removes_the_statement_estimate_for_that_card_only():
