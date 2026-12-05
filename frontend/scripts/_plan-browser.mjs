@@ -42,6 +42,11 @@ export async function openBrowser({origin,output}) {
     const {sessionId}=await send("Target.attachToTarget",{targetId,flatten:true});
     const call=(method,params)=>send(method,params,sessionId);
     await call("Page.enable");await call("Runtime.enable");await call("Network.enable");
+    // Keep this target active across headless navigations. A background target
+    // can otherwise remain blank until the readiness check has timed out.
+    await call("Emulation.setFocusEmulationEnabled",{enabled:true});
+    await call("Page.bringToFront");
+    await call("Network.setCacheDisabled",{cacheDisabled:true});
     await call("Network.setBlockedURLs",{urls:["*/api/*","https://*"]});
     await call("Emulation.setEmulatedMedia",{features:[{name:"prefers-reduced-motion",value:"reduce"}]});
     const evaluate=async expression=>{
@@ -58,6 +63,7 @@ export async function openBrowser({origin,output}) {
       await call("Emulation.setTouchEmulationEnabled",{enabled:width<600});
     };
     const navigate=async(route,ready)=>{
+      await call("Page.bringToFront");
       await call("Page.navigate",{url:"about:blank"});await waitFor("location.href==='about:blank'");
       await call("Page.navigate",{url:origin+route});await waitFor(ready);await settle();
     };
