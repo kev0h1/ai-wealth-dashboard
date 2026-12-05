@@ -15,6 +15,7 @@ ids of accounts whose AIS consent is withdrawn, expired or lapsed (see
 With the variable unset (every non-MCP request, the worker, the tests that
 do not opt in) every method falls straight through to Motor, unchanged.
 """
+from contextlib import contextmanager
 from contextvars import ContextVar
 
 from bson import ObjectId
@@ -22,6 +23,9 @@ from motor.motor_asyncio import AsyncIOMotorCollection
 from pymongo.results import DeleteResult, InsertOneResult, UpdateResult
 
 _ENDED: ContextVar = ContextVar("mcp_ended_account_ids", default=None)
+# A204: set True (see `include_duplicates`) by the few callers that must see
+# rows marked `duplicate_of`: ingest bookkeeping, the clean-up script, ops inspect.
+_SHOW_DUPLICATES: ContextVar = ContextVar("txn_show_duplicates", default=False)
 
 
 def set_ended(ids):
@@ -86,6 +90,56 @@ class AccountScopedCollection(AsyncIOMotorCollection):
         ended = ended_in_scope()
         if ended:
             pipeline = [{"$match": {self._scope_field: {"$nin": _id_forms(ended)}}}, *pipeline]
+        return super().aggregate(pipeline, *args, **kwargs)
+
+
+_NOT_DUPLICATE = {"duplicate_of": {"$exists": False}}
+
+
+@contextmanager
+def include_duplicates():
+    """A204: let reads on the transactions collection see rows marked
+    `duplicate_of` for the duration of the block."""
+    token = _SHOW_DUPLICATES.set(True)
+    try:
+        yield
+    finally:
+        _SHOW_DUPLICATES.reset(token)
+
+
+class DedupedTransactionsCollection(AccountScopedCollection):
+    """A204: the one read-side guard for duplicate transactions. Every read
+    (find, find_one, count_documents, distinct, aggregate) on this collection
+    excludes rows carrying `duplicate_of` (a row the clean-up script or ingest
+    identified as the same bank transaction as an older, kept row), so no
+    reader (spend verdict, income, money shape, overspending, Upcoming, Left
+    to spend, MCP) has to remember to filter. Writes are untouched. Callers
+    that must see them wrap the read in `include_duplicates()`."""
+
+    @staticmethod
+    def _live(f):
+        if _SHOW_DUPLICATES.get():
+            return f
+        base = _as_filter(f)
+        return dict(_NOT_DUPLICATE) if not base else {"$and": [base, dict(_NOT_DUPLICATE)]}
+
+    def find(self, *args, **kwargs):
+        args = (self._live(args[0] if args else kwargs.pop("filter", None)),) + tuple(args[1:])
+        return super().find(*args, **kwargs)
+
+    async def find_one(self, *args, **kwargs):
+        args = (self._live(args[0] if args else kwargs.pop("filter", None)),) + tuple(args[1:])
+        return await super().find_one(*args, **kwargs)
+
+    async def count_documents(self, filter, *args, **kwargs):
+        return await super().count_documents(self._live(filter), *args, **kwargs)
+
+    async def distinct(self, key, filter=None, *args, **kwargs):
+        return await super().distinct(key, self._live(filter), *args, **kwargs)
+
+    def aggregate(self, pipeline, *args, **kwargs):
+        if not _SHOW_DUPLICATES.get():
+            pipeline = [{"$match": dict(_NOT_DUPLICATE)}, *pipeline]
         return super().aggregate(pipeline, *args, **kwargs)
 
 

@@ -26,6 +26,9 @@ from app.services.spending import (
 from test_transfer_pairs import (
     D0, UID, FakeCol, _fake_get_category_kinds, _fake_user_identity, _run_apply_rules_bulk, _t,
 )
+from tests.a204_noop import no_reissue_dedupe  # noqa: F401  (A204)
+import pytest as _pytest_a204
+pytestmark = _pytest_a204.mark.usefixtures("no_reissue_dedupe")
 
 KINDS = CategoryKinds(dict(BUILTIN_CATEGORY_KINDS))
 TOKENS = ["jordan", "blake"]

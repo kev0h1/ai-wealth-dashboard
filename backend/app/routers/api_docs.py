@@ -30,7 +30,7 @@ from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
 from fastapi.responses import HTMLResponse, JSONResponse
 
 from app.core import bot_credentials, ratelimit
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 
 from itsdangerous import URLSafeTimedSerializer
 
@@ -39,9 +39,11 @@ from app.core.auth import DOCS_SESSION_PATH, user_from_session_token
 from app.core.session_revocation import is_revoked
 from app.core.config import SESSION_SECRET, mask_email, resolve_owner_email, serializer
 from app.db.collections import (
-    card_terms_col, preferences_col, recurring_judge_col, transactions_col,
+    accounts_col, card_terms_col, preferences_col, recurring_judge_col, transactions_col,
     upcoming_overrides_col, upcoming_rules_col,
 )
+
+from app.db.scoped import include_duplicates
 
 router = APIRouter(tags=["owner-docs"])
 log = logging.getLogger("app.api_docs")
@@ -185,7 +187,7 @@ def scrub(value: Any, depth: int = 0) -> Any:
                 continue
             if _SECRET_KEY_RE.search(ks):
                 out[ks] = "[redacted]"
-            elif ks in _ID_KEYS or ks.lower().endswith("_id"):
+            elif ks in _ID_KEYS or ks.lower().endswith("_id") or ks == "duplicate_of":
                 out[ks] = _mask_id(v) if v is not None else None
             else:
                 out[ks] = scrub(v, depth + 1)
@@ -207,6 +209,9 @@ def scrub(value: Any, depth: int = 0) -> Any:
 _TXN_FIELDS = (
     "_id", "date", "amount", "currency", "description", "merchant", "merchant_name",
     "category", "subcategory", "transaction_type", "account_id", "pending", "status",
+    # A204: what you need to see a re-issued-id duplicate. ids are masked to
+    # their last 4 characters by scrub() (any key ending _id, plus duplicate_of).
+    "bank_txn_id", "bank_code", "first_seen", "duplicate_of", "duplicate_reason",
 )
 _PAY_FIELDS = ("pay_period_config", "payday_buffer")
 
@@ -237,6 +242,9 @@ COLLECTIONS: dict[str, dict] = {
         "col": transactions_col, "uid_field": "user_id", "fields": _TXN_FIELDS,
         "filters": {"account_id": "account_id", "category": "category",
                     "from_date": ("date", "$gte"), "to_date": ("date", "$lte")},
+        # A204: transactions.date is a datetime, so a YYYY-MM-DD filter must be
+        # compared as one (to_date inclusive of its whole day).
+        "datetime_filters": True, "show_duplicates": True, "join_connection": True,
         "sort": [("date", -1)],
     },
 }
@@ -300,6 +308,16 @@ async def inspect_collection(
             raise HTTPException(400, f"{name} must be YYYY-MM-DD")
         target = spec["filters"][name]
         if isinstance(target, tuple):
+            if spec.get("datetime_filters") and name in ("from_date", "to_date"):
+                try:
+                    day = datetime.strptime(value, "%Y-%m-%d")
+                except ValueError:
+                    raise HTTPException(400, f"{name} must be YYYY-MM-DD")
+                if name == "to_date":
+                    query.setdefault(target[0], {})["$lt"] = day + timedelta(days=1)
+                else:
+                    query.setdefault(target[0], {})[target[1]] = day
+                continue
             query.setdefault(target[0], {})[target[1]] = value
         else:
             query[target] = value
@@ -307,9 +325,24 @@ async def inspect_collection(
     projection = None
     if spec["fields"]:
         projection = {f: 1 for f in spec["fields"]}
-    cursor = spec["col"].find(query, projection)
-    if spec["sort"]:
-        cursor = cursor.sort(spec["sort"])
-    docs = await cursor.limit(limit_n).to_list(limit_n)
+    if spec.get("show_duplicates"):
+        with include_duplicates():
+            cursor = spec["col"].find(query, projection)
+            if spec["sort"]:
+                cursor = cursor.sort(spec["sort"])
+            docs = await cursor.limit(limit_n).to_list(limit_n)
+    else:
+        cursor = spec["col"].find(query, projection)
+        if spec["sort"]:
+            cursor = cursor.sort(spec["sort"])
+        docs = await cursor.limit(limit_n).to_list(limit_n)
+    if spec.get("join_connection") and docs:
+        # A204: the bank link (consent) the row's account sits on, masked like
+        # every other *_id by scrub().
+        ids = list({d.get("account_id") for d in docs if d.get("account_id")})
+        links = {a["_id"]: a.get("connection_id") for a in await accounts_col.find({"_id": {"$in": ids}}, {"connection_id": 1}).to_list(len(ids))}
+        for d in docs:
+            if links.get(d.get("account_id")):
+                d["connection_id"] = links[d["account_id"]]
     log.info("owner inspect: %s collection=%s returned=%d", mask_email(owner), collection, len(docs))
     return {"collection": collection, "count": len(docs), "limit": limit_n, "documents": [scrub(d) for d in docs]}

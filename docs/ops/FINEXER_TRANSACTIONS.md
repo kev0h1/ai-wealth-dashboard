@@ -246,3 +246,50 @@ Code meanings (UK Open Banking `ProprietaryBankTransactionCode` as passed throug
 | FT | Funds transfer |
 
 Other banks may differ: a bank may use other codes (for example `CHG` for a charge, `INT` for interest, `ATM`, `POS` or `DEB` for card spend), different spellings, or send none. Treat an unknown or absent code as "no information" and fall back to the existing behaviour; never treat a code as proof on its own. Phase 2 of A194 uses the code to lead classification (DD is never an own transfer; BP, FP, STO and FT make a row an own-transfer candidate only, with the G438 and G440 name, pair and timing rules still deciding).
+
+## Re-issued transaction ids and duplicate clean-up (A204)
+
+Finexer can re-fetch an account's history under new transaction ids (a re-pull
+around 25-26 Nov 2026 doubled 30 Oct to 24 Nov). The rule lives in
+`backend/app/services/txn_dedupe.py` and is shared by ingest and the clean-up.
+
+- Same local account only. Match 1: `bank_txn_id` equal, at any date, across
+  consents and re-pulls. Match 2 (fallback): same calendar day, same amount,
+  same `transaction_type` and a shared long payment reference (16+ letters or
+  digits with at least two of each kind, from the description or Finexer
+  `reference`; the copy must be a later fetch than the kept row and each kept
+  row is claimed by one copy only). A
+  row with no such reference is never fallback-matched, and two rows with
+  different `bank_txn_id`s are always distinct. Pending rows are never matched.
+- The oldest row (earliest `first_seen`) is kept with its categories and edits.
+  At ingest a match inserts nothing and adds the new id to the kept row's
+  `finexer_aliases`. The clean-up marks the newer row `duplicate_of: <kept _id>`
+  (with `duplicate_reason`, `duplicate_marked_at`). Nothing is ever deleted.
+- Read side: `transactions_col` (`app/db/scoped.py`, `DedupedTransactionsCollection`)
+  adds `duplicate_of $exists false` to every `find`, `find_one`, `count_documents`,
+  `distinct` and `aggregate`, so every reader (spend verdict, income rows, money
+  shape, overspending, Upcoming, Left to spend, MCP) skips marked rows. Writes are
+  untouched. `include_duplicates()` opts a read back in (ops inspect, the script).
+- `/ops/inspect/recent_transactions` now returns `bank_txn_id`, `bank_code`,
+  `first_seen`, `duplicate_of` and `connection_id` (the account's bank link), all
+  masked to their last 4 characters by the H164 rules, includes marked rows, and
+  filters `from_date` / `to_date` as datetimes (`to_date` covers its whole day).
+
+### Running the clean-up (Kevin)
+
+`backend/scripts/a204_mark_duplicate_transactions.py`. Dry run first, on UAT
+then production, from `backend/` with that environment's `MONGO_URI`; `MONGO_DB`
+must be set explicitly or the script refuses to run:
+
+```
+MONGO_DB=<name> .venv/bin/python scripts/a204_mark_duplicate_transactions.py            # dry run
+MONGO_DB=<name> .venv/bin/python scripts/a204_mark_duplicate_transactions.py --user-id <uid>   # one user
+MONGO_DB=<name> .venv/bin/python scripts/a204_mark_duplicate_transactions.py --report /tmp/a204.json
+MONGO_DB=<name> .venv/bin/python scripts/a204_mark_duplicate_transactions.py --apply
+```
+
+The dry run prints counts and masked id pairs only (no amounts or descriptions)
+and writes nothing; `--report` saves the full pairs. Check the counts against
+`/ops/inspect/recent_transactions` before `--apply`. A second run finds nothing
+new. `--apply` marks rows and invalidates the user's cashflow caches. To undo a
+mark, unset `duplicate_of` on that row.

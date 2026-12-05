@@ -1,5 +1,7 @@
 """H164: owner-only API docs and read-only inspection, through the real ASGI
 app (middleware included) with in-memory collections. Synthetic users only."""
+from datetime import datetime
+
 import pytest
 
 import app.routers.api_docs as api_docs
@@ -41,10 +43,13 @@ class FCol:
             ok = True
             for k, v in query.items():
                 if isinstance(v, dict):
-                    val = str(d.get(k, ""))
+                    # A204: transactions.date is a datetime and compared as one.
+                    val = d.get(k, "") if any(isinstance(x, datetime) for x in v.values()) else str(d.get(k, ""))
                     if "$gte" in v and not val >= v["$gte"]:
                         ok = False
                     if "$lte" in v and not val <= v["$lte"]:
+                        ok = False
+                    if "$lt" in v and not val < v["$lt"]:
                         ok = False
                 elif d.get(k) != v:
                     ok = False
@@ -60,10 +65,10 @@ class FCol:
 @pytest.fixture()
 def env(world, monkeypatch):  # noqa: F811
     world.owner = _bearer(PRIMARY_EMAIL)
-    txns = [{"_id": f"{PRIMARY_EMAIL}:t{i}", "user_id": PRIMARY_EMAIL, "date": f"2026-11-{i + 1:02d}",
+    txns = [{"_id": f"{PRIMARY_EMAIL}:t{i}", "user_id": PRIMARY_EMAIL, "date": datetime(2026, 11, i + 1),
              "amount": 1.5 * i, "description": "Shop", "access_token": "SECRET-TXN",
              "raw": {"x": 1}, "account_id": f"{PRIMARY_EMAIL}:acct1234"} for i in range(30)]
-    txns.append({"_id": "other", "user_id": ALICE, "date": "2026-11-30", "amount": 9, "description": "ALICE"})
+    txns.append({"_id": "other", "user_id": ALICE, "date": datetime(2026, 11, 30), "amount": 9, "description": "ALICE"})
     world.cols = {
         "upcoming_overrides": FCol([
             {"_id": "o1", "uid": PRIMARY_EMAIL, "key": "rent", "date": "2026-11-01", "amount": 5,
@@ -83,6 +88,7 @@ def env(world, monkeypatch):  # noqa: F811
     }
     for name, col in world.cols.items():
         monkeypatch.setitem(api_docs.COLLECTIONS[name], "col", col)
+    monkeypatch.setattr(api_docs, "accounts_col", FCol([{"_id": f"{PRIMARY_EMAIL}:acct1234", "connection_id": "cons_abcdef1234"}]))
     return world
 
 
@@ -234,7 +240,7 @@ def test_transactions_limit_projection_and_secrets(env):
     assert r.json()["count"] == api_docs.DEFAULT_LIMIT
     r = env.client.get("/ops/inspect/recent_transactions?limit=5", headers=env.owner)
     body = r.json()
-    assert body["count"] == 5 and body["documents"][0]["date"] == "2026-11-30" or body["count"] == 5
+    assert body["count"] == 5 and body["count"] == 5
     assert "access_token" not in str(body) and "SECRET-TXN" not in str(body) and "raw" not in str(body)
     assert "ALICE" not in str(body)
     assert env.client.get("/ops/inspect/recent_transactions?limit=101", headers=env.owner).status_code == 422
@@ -245,7 +251,7 @@ def test_transactions_limit_projection_and_secrets(env):
 
 def test_date_range_filter(env):
     r = env.client.get("/ops/inspect/recent_transactions?from_date=2026-11-10&to_date=2026-11-12", headers=env.owner)
-    assert sorted(d["date"] for d in r.json()["documents"]) == ["2026-11-10", "2026-11-11", "2026-11-12"]
+    assert sorted(d["date"] for d in r.json()["documents"]) == ["2026-11-10T00:00:00", "2026-11-11T00:00:00", "2026-11-12T00:00:00"]
 
 
 def test_pay_period_and_cards_strip_secrets(env):

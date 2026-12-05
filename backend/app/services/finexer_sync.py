@@ -28,7 +28,7 @@ from app.db.collections import (
     accounts_col, transactions_col,
 )
 from app.services.categorisation import rule_categorise_directed, user_identity, is_own_transfer, canonical_merchant_key
-from app.services import looks_paid
+from app.services import looks_paid, txn_dedupe
 from app.services.notifications import notify_after_sync
 from app.services.pending_transactions import (
     drop_handed_over, remove_handed_over_pending, replace_pending_for_account,
@@ -1392,6 +1392,11 @@ async def _upsert_finexer_walk(
     new_txns = []
     pending_rows = []
     now = datetime.utcnow()  # naive-ok: persisted first-seen bank timestamp
+    # A204: ids in this payload are distinct rows of one fetch; ids already
+    # stored or aliased skip the match lookup entirely.
+    payload_ids = [t.get("id") or t.get("transaction_id") or t.get("reference") for t in txns]
+    payload_ids = [i for i in payload_ids if isinstance(i, str) and i]
+    stored_ids, aliased_ids = await txn_dedupe.known_ids(transactions_col, account_id, payload_ids)
     for txn in txns:
         # Defensive field mapping — exact names TBD until first sandbox login
         txn_id = (
@@ -1494,6 +1499,21 @@ async def _upsert_finexer_walk(
 
         if state.get("dedupe") and await _reconnect_duplicate(txn_id, tdoc, account_id, state["dedupe"]):
             continue
+
+        # A204: Finexer re-issued this transaction under a new id. Match the
+        # bank's own id (any date, any consent) or the payment-reference
+        # fallback against a kept row and record the alias instead of inserting.
+        refs = sorted(txn_dedupe.reference_tokens(txn.get("reference"), description))
+        if refs:
+            tdoc["payment_ref"] = refs[0]
+        if txn_id in aliased_ids and txn_id not in stored_ids:
+            continue
+        if txn_id not in stored_ids:
+            kept = await txn_dedupe.find_existing_match(transactions_col, account_id, tdoc, txn_id, payload_ids)
+            if kept is not None:
+                await txn_dedupe.record_alias(transactions_col, kept, txn_id, tdoc)
+                state["aliased"] = state.get("aliased", 0) + 1
+                continue
 
         # BEFORE image (None on insert) so a material update to an existing
         # row is told apart from a no-op re-pull (G177).

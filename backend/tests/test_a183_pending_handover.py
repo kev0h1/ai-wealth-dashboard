@@ -10,6 +10,9 @@ import app.services.finexer_sync as fs
 import app.services.own_account_transfers as oat
 import app.services.pending_transactions as pt
 from tests.test_a183_counterparty import FakeAccounts, FakeTxns, UID
+from tests.a204_noop import no_reissue_dedupe  # noqa: F401  (A204)
+import pytest as _pytest_a204
+pytestmark = _pytest_a204.mark.usefixtures("no_reissue_dedupe")
 
 ACC = "cur"
 D = datetime(2026, 10, 30, 9)

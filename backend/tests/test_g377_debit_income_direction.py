@@ -4,6 +4,9 @@ import asyncio
 from datetime import datetime
 
 from app.services.categorisation import rule_categorise_directed
+from tests.a204_noop import no_reissue_dedupe  # noqa: F401  (A204)
+import pytest as _pytest_a204
+pytestmark = _pytest_a204.mark.usefixtures("no_reissue_dedupe")
 
 
 class _Transactions:

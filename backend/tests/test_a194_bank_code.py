@@ -11,6 +11,9 @@ import app.services.own_account_transfers as oat
 from app.routers.transactions import _doc_to_tx
 from tests import test_a176_bank_sync as h
 from tests.test_a183_counterparty import FakeAccounts, FakeTxns, OWN, UID
+from tests.a204_noop import no_reissue_dedupe  # noqa: F401  (A204)
+import pytest as _pytest_a204
+pytestmark = _pytest_a204.mark.usefixtures("no_reissue_dedupe")
 
 # Shaped like the raw HSBC row: signed amount, lowercase currency, null
 # reference/merchant/category, status booked and a metadata object.
