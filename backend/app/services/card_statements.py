@@ -573,11 +573,25 @@ def apply_statement_bills(
     unknown = {aid for aid, bill in statements.items() if bill.get("status") == "amount_unknown"}
     known = resolved | unknown
     provisional_done: set[str] = set()
+    # G508: a planned one-off attributed to a card with a defined bill is the
+    # same repayment (statement bill first, then one-off, then learned). A card
+    # whose amount is unknown keeps its one-off instead of a provisional learned
+    # amount, so the card is still deducted once.
+    oneoff_cards = {str(b.get("card_dest_account_id") or "") for b in raw_bills if b.get("planned")}
     kept = []
     for original in raw_bills:
-        aid = statement_card_for_bill(original, statements, known)
-        if aid not in known or original.get("planned"):
+        if original.get("planned"):
+            pcard = str(original.get("card_dest_account_id") or "")
+            pday = _day(original.get("expected_date"))
+            if pcard in resolved and pday and abs((pday - date.fromisoformat(statements[pcard]["payment_due"])).days) <= 14:
+                continue
             kept.append(original)
+            continue
+        aid = statement_card_for_bill(original, statements, known)
+        if aid not in known:
+            kept.append(original)
+            continue
+        if aid in unknown and aid in oneoff_cards:
             continue
         # An unclosed NEXT statement has no exact bill yet. Preserve its
         # existing learned estimate, re-anchored to the user's due rule,

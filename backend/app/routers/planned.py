@@ -14,6 +14,8 @@ from app.db.collections import (
     yapily_accounts_col,
 )
 from app.services import response_cache
+from app.services.account_kinds import is_credit_card_account
+from app.services.card_attribution import resolve_card_for_bill
 
 router = APIRouter(tags=["planned"])
 
@@ -68,6 +70,19 @@ async def create_planned_expense(body: dict, user: dict = Depends(current_user))
         if not acct_doc:
             raise HTTPException(404, "Account not found")
 
+    # ── Which card this pays off (optional, G508) ───────────────────────────
+    # A chosen card must be the user's own credit card; otherwise the name is
+    # resolved only when it fits exactly one card. Ambiguous names stay unset.
+    card_dest_account_id: str | None = None
+    card_docs = [d for d in await accounts_col.find({"user_id": uid}).to_list(None) if is_credit_card_account(d)]
+    chosen = body.get("card_dest_account_id")
+    if chosen:
+        if not any(str(d["_id"]) == str(chosen) for d in card_docs):
+            raise HTTPException(404, "Card not found")
+        card_dest_account_id = str(chosen)
+    else:
+        card_dest_account_id, _status, _ids = resolve_card_for_bill({"name": name, "amount": amount, "planned": True}, card_docs)
+
     # ── BEFORE snapshot ──────────────────────────────────────────────────────
     from app.routers.analytics import get_cached_safe_to_spend
     before = await get_cached_safe_to_spend(uid)
@@ -82,6 +97,7 @@ async def create_planned_expense(body: dict, user: dict = Depends(current_user))
         "created_at":     datetime.now(),
         "status":         "planned",
         "matched_txn_id": None,
+        "card_dest_account_id": card_dest_account_id,
     }
     result = await planned_expenses_col.insert_one(doc)
     inserted_id = result.inserted_id
@@ -108,6 +124,7 @@ async def create_planned_expense(body: dict, user: dict = Depends(current_user))
             "amount":     amount,
             "date":       expense_date.isoformat(),
             "account_id": account_id,
+            "card_dest_account_id": card_dest_account_id,
             "status":     "planned",
             # Penny Agent Mode v1 origin badge (owner decision, 2026-08-30):
             # None here — a plain POST /planned save is never Penny-originated

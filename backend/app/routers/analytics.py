@@ -4848,6 +4848,8 @@ async def _build_cashflow_response(cached: dict, uid: str | None = None, prefs: 
                 "rule_label":      None,
                 "planned":         True,
                 "planned_id":      str(pdoc["_id"]),
+                # G508: which card this one-off pays, when known (rules 3 over 4).
+                "card_dest_account_id": str(pdoc["card_dest_account_id"]) if pdoc.get("card_dest_account_id") else None,
                 "pending":         pending,
                 "days_past_due":   (today_d - pdate_d).days if pending else 0,
                 "original_date":   pdate_d.isoformat() if display_d != pdate_d else None,
@@ -4911,6 +4913,18 @@ async def _build_cashflow_response(cached: dict, uid: str | None = None, prefs: 
             },
         })
 
+    # G508: name each learned card repayment and planned one-off after the one
+    # card it pays, when the name fits exactly one. The statement and plan
+    # replacement below, and the one-off over learned rule, all work by card.
+    if uid and any(b.get("planned") or b.get("kind") == MOVEMENT or b.get("category") in ("Transfer", "Debt") for b in raw_bills):
+        try:
+            from app.services import card_attribution
+            _attr_cards = [a for a in await accounts_col.find({"user_id": uid}).to_list(None) if is_credit_card_account(a)]
+            if _attr_cards:
+                raw_bills = card_attribution.attribute_card_bills(raw_bills, _attr_cards)
+        except Exception:
+            logger.exception("card attribution failed for %s", mask_email(uid))
+
     # G412: optional dated card instructions enter at this single choke
     # point. Home, Upcoming, cover/payday plans and Penny all consume these
     # same occurrences. Undated cards keep their learned fallback unchanged.
@@ -4961,10 +4975,21 @@ async def _build_cashflow_response(cached: dict, uid: str | None = None, prefs: 
                     raw_bills, set(_card_plans), statement_bills or None,
                 )
                 _bill_occ_dates.extend(
-                    (_date.fromisoformat(b["expected_date"]), -b["amount"]) for b in _plan_replaced
+                    (_date.fromisoformat(b["expected_date"]), -b["amount"]) for b in _plan_replaced if not b.get("planned")
                 )
         except Exception:
             logger.exception("card repayment plans could not be checked for %s", mask_email(uid))
+
+    # G508: rule 3 over rule 4: a planned one-off for a card replaces that card's
+    # learned prediction in the same cycle (never both).
+    try:
+        from app.services import card_attribution
+        raw_bills, _oneoff_replaced = card_attribution.replace_learned_by_oneoffs(raw_bills)
+        _bill_occ_dates.extend(
+            (_date.fromisoformat(b["expected_date"]), -b["amount"]) for b in _oneoff_replaced
+        )
+    except Exception:
+        logger.exception("one-off card repayment replacement failed")
 
     # G504: bills the live balance already reflects although no transaction is stored.
     raw_looks_paid_bills: list = []
