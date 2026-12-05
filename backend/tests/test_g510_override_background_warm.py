@@ -59,6 +59,7 @@ def h(monkeypatch):
     s.store = {}
 
     monkeypatch.setattr(analytics, "upcoming_overrides_col", s.overrides)
+    monkeypatch.setattr(analytics, "upcoming_rules_col", _Col())
     monkeypatch.setattr(analytics, "cashflow_cache_col", _Col([{"_id": UID, "recurring_spend": [{"key": KEY, "avg_interval": 7}]}]))
     analytics._override_warm.clear()
 
@@ -248,7 +249,8 @@ def test_request_path_miss_after_an_edit_uses_stale_raws_and_current_overrides_w
     The check must then re-resolve the stored raw ids against the saved overrides, no build."""
     h.block = False
     h.stale[(analytics._SERIES_ROWS_CACHE, UID)] = {KEY: [
-        {"occurrence_id": d, "date": d, "edited": False} for d in ("2026-12-04", "2026-12-11", "2026-12-18")]}
+        {"occurrence_id": d, "date": d, "edited": False} for d in ("2026-12-04", "2026-12-11", "2026-12-18")],
+        analytics._SIG_KEY: {KEY: analytics._pattern_sig({"key": KEY, "avg_interval": 7}, [])}}
 
     async def go():
         # Edit the 18th to the 12th (one): saved, version bumped, store now a miss.
@@ -388,3 +390,18 @@ def test_real_version_pinned_aput_skips_rows_built_across_a_newer_edit(h, monkey
         await analytics._drain_override_warm()
     asyncio.run(go())
     assert writes == [] and not rc._caches.get(analytics._SERIES_ROWS_CACHE)
+
+
+def test_stale_rows_are_ignored_after_the_pattern_or_a_rule_changed(h):
+    """A sync or apply-rule/clear-rule moves the raw dates; re-resolving old raws would miss a neighbour."""
+    h.block = False
+    h.stale[(analytics._SERIES_ROWS_CACHE, UID)] = {KEY: [
+        {"occurrence_id": d, "date": d, "edited": False} for d in ("2026-12-04", "2026-12-11", "2026-12-18")],
+        analytics._SIG_KEY: {KEY: analytics._pattern_sig({"key": KEY, "avg_interval": 14}, [])}}  # built from another pattern
+
+    async def go():
+        with pytest.raises(analytics.HTTPException):
+            await _edit(new_date="2026-12-07")  # build path: its rows catch the collision
+        assert h.rows_builds == 1
+    asyncio.run(go())
+    assert analytics._SIG_KEY in h.store[(analytics._SERIES_ROWS_CACHE, UID)]

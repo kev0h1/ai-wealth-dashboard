@@ -3951,8 +3951,8 @@ def _schedule_override_warm(uid: str) -> None:
 
 
 async def _override_warm_loop(uid: str, state: dict) -> None:
-    from app.services import warmup
     try:
+        from app.services import warmup
         while True:
             state["dirty"] = False
             try:
@@ -4012,6 +4012,26 @@ def _series_rows_by_name(resp: dict) -> dict[str, list[dict]]:
     return out
 
 
+_SIG_KEY = "\x00sig"
+
+
+def _pattern_sig(pat: dict, rule_docs: list[dict]) -> str:
+    """What decides a series' raw occurrence dates: its stored pattern fields and any saved rule.
+    A stored row set whose signature differs from the current one is not re-resolvable."""
+    parts = [str(pat.get(f)) for f in ("next_date", "avg_interval", "monthly_anchor")]
+    parts += sorted(json.dumps(r.get("schedule"), sort_keys=True, default=str) for r in rule_docs if saved_key_applies(r.get("key"), pat.get("key")))
+    return hashlib.sha1("|".join(parts).encode()).hexdigest()
+
+
+async def _series_payload(resp: dict, cached: dict, uid: str) -> dict:
+    """Series rows by name, plus the signature of each series' pattern and rule they were built from."""
+    by_name = _series_rows_by_name(resp)
+    rule_docs = await upcoming_rules_col.find({"uid": uid}).to_list(None)
+    pats = list(cached.get("recurring_spend", [])) + list(cached.get("recurring_income", []))
+    by_name[_SIG_KEY] = {p["key"]: _pattern_sig(p, rule_docs) for p in pats if p.get("key")}
+    return by_name
+
+
 async def _store_series_rows(uid: str) -> None:
     """Build the per-series occurrence rows once, under a version pinned first,
     so the G503 collision check can read them instead of building a response."""
@@ -4020,7 +4040,7 @@ async def _store_series_rows(uid: str) -> None:
     if not cached:
         return
     resp = await _build_cashflow_response(cached, uid=uid)
-    await response_cache.aput(_SERIES_ROWS_CACHE, uid, _series_rows_by_name(resp), version=v)
+    await response_cache.aput(_SERIES_ROWS_CACHE, uid, await _series_payload(resp, cached, uid), version=v)
 
 
 async def _series_rows(uid: str, key: str, cached: dict | None) -> list[dict]:
@@ -4032,27 +4052,31 @@ async def _series_rows(uid: str, key: str, cached: dict | None) -> list[dict]:
        raw date is stable across edits, so its raw ids are re-resolved against
        the current saved overrides, which is exactly what the build does for
        dates and the edited flag.
-    3. Only a user with nothing stored at all (never warmed) pays for a build,
-       which also fills the store."""
+    3. Only a user with nothing stored, or whose pattern or rule for this series
+       changed since (a sync, apply-rule, clear-rule: the raw dates moved), pays
+       for a build, which also refills the store."""
     hit = await response_cache.aget(_SERIES_ROWS_CACHE, uid)
     if hit is not None:
         return list(hit.get(key) or [])
     stale = await response_cache.astale(_SERIES_ROWS_CACHE, uid)
-    if stale is not None:
-        raws = sorted({d for d in (_ov_parse(r.get("occurrence_id")) for r in (stale.get(key) or [])) if d})
-        if not raws:
-            return []
-        pat = next((p for p in (cached or {}).get("recurring_spend", []) + (cached or {}).get("recurring_income", []) if p.get("key") == key), None)
-        interval = float((pat or {}).get("avg_interval") or 30)
-        overrides = await upcoming_overrides_col.find({"uid": uid}).to_list(None)
-        resolved = resolve_series_occurrences(raws, (pat or {}).get("avg_amount") or 0, interval, overrides, saved_key_applies, key)
-        return [{"occurrence_id": r["raw"], "date": r["final"], "edited": r["edited"]} for r in resolved]
+    pat = next((p for p in (cached or {}).get("recurring_spend", []) + (cached or {}).get("recurring_income", []) if p.get("key") == key), None)
+    if stale is not None and pat is not None:
+        # Only when the series' pattern and rule are the ones the rows were built from: a sync or a
+        # rule change moves the raw dates, and then the build below is the only honest answer.
+        rule_docs = await upcoming_rules_col.find({"uid": uid}).to_list(None)
+        if (stale.get(_SIG_KEY) or {}).get(key) == _pattern_sig(pat, rule_docs):
+            raws = sorted({d for d in (_ov_parse(r.get("occurrence_id")) for r in (stale.get(key) or [])) if d})
+            if not raws:
+                return []
+            overrides = await upcoming_overrides_col.find({"uid": uid}).to_list(None)
+            resolved = resolve_series_occurrences(raws, pat.get("avg_amount") or 0, float(pat.get("avg_interval") or 30), overrides, saved_key_applies, key)
+            return [{"occurrence_id": r["raw"], "date": r["final"], "edited": r["edited"]} for r in resolved]
     if not cached:
         return []
     v = await response_cache.snapshot(uid)
-    by_name = _series_rows_by_name(await _build_cashflow_response(cached, uid=uid))
-    await response_cache.aput(_SERIES_ROWS_CACHE, uid, by_name, version=v)
-    return by_name.get(key, [])
+    resp = await _build_cashflow_response(cached, uid=uid)
+    await response_cache.aput(_SERIES_ROWS_CACHE, uid, await _series_payload(resp, cached, uid), version=v)
+    return _series_rows_by_name(resp).get(key, [])
 
 
 @router.post("/cashflow/edit-upcoming")
@@ -4333,7 +4357,7 @@ async def _build_cashflow_response(cached: dict, uid: str | None = None, prefs: 
     v = await response_cache.snapshot(uid)
     resp = await _build_cashflow_response_impl(cached, uid=uid, prefs=prefs)
     try:
-        sink["rows"] = (v, _series_rows_by_name(resp))
+        sink["rows"] = (v, await _series_payload(resp, cached, uid))
     except Exception:
         logger.exception("series sink capture failed for %s", uid)
     return resp
