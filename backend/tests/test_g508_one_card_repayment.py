@@ -1,0 +1,144 @@
+"""G508: one card repayment is never deducted twice.
+
+Per card and period the repayment that counts is the first that exists: plan,
+statement bill, planned one-off attributed to the card, learned prediction.
+Synthetic data in the shape Kevin saw on production (2026-12-05): a one-off
+"Amex pay off", a statement bill for the BA-style card, and a learned
+"American Express 32000" series with no card link. The same pipeline order as
+`_build_cashflow_response` is composed here from the real functions.
+"""
+from datetime import date
+
+from app.services import card_repayment_plans as crp
+from app.services.card_attribution import (
+    attribute_card_bills,
+    replace_learned_by_oneoffs,
+    resolve_card,
+)
+from app.services.card_statements import apply_statement_bills
+
+TODAY = date(2026, 12, 5)
+END = date(2026, 12, 31)
+
+BA = {"_id": "ba", "name": "British Airways American Express C", "provider": "amex",
+      "type": "credit_card", "subtype": "CREDIT_CARD", "balance": -2845.39}
+CORP = {"_id": "corp", "name": "Corporate Amex", "provider": "amex",
+        "type": "credit_card", "subtype": "CREDIT_CARD", "balance": -708.93}
+PAYER = {"_id": "cash", "name": "Everyday", "provider": "barclays", "type": "bank",
+         "subtype": "TRANSACTION", "balance": 1000, "include_in_safe_to_spend": True}
+ACCOUNTS = {"ba": BA, "corp": CORP, "cash": PAYER}
+
+
+def _statement(card="ba", due="2026-12-09", remaining=2845.39):
+    return {"statement_close": "2026-11-15", "statement_start": "2026-10-16", "payment_due": due,
+            "next_payment_due": "2027-01-09", "payment_remaining": remaining,
+            "payment_account_id": "cash", "payment_method": "full", "status": "estimated"}
+
+
+def _oneoff(name="Amex pay off", amount=708.93, day="2026-12-09", **extra):
+    return {"name": name, "amount": amount, "expected_date": day, "account_id": "cash", "category": "Planned",
+            "kind": "expense", "planned": True, "planned_id": "p1", **extra}
+
+
+def _learned(name="American Express 32000", amount=2280.33, day="2026-12-11", **extra):
+    return {"name": name, "amount": amount, "expected_date": day, "account_id": "cash",
+            "category": "Transfer", "kind": "movement", **extra}
+
+
+def _pipeline(bills, statements=None, plans=()):
+    """The order `_build_cashflow_response` applies the replacement rules."""
+    bills = attribute_card_bills(bills, [BA, CORP])
+    if statements:
+        bills, _ = apply_statement_bills(bills, statements, ACCOUNTS, TODAY, END)
+    if plans:
+        bills, _ = crp.replace_planned_card_bills(bills, set(plans), statements or None)
+    bills, _ = replace_learned_by_oneoffs(bills)
+    return bills
+
+
+def _total(bills):
+    return round(sum(b["amount"] for b in bills), 2)
+
+
+def test_name_resolution_unique_ambiguous_and_distinguishing_word():
+    only_ba = [BA]
+    assert resolve_card("American Express 32000", only_ba)[:2] == ("ba", "unique")
+    cid, status, ids = resolve_card("Amex pay off", [BA, CORP])
+    assert (cid, status, sorted(ids)) == (None, "ambiguous", ["ba", "corp"])
+    assert resolve_card("Corporate Amex pay off", [BA, CORP])[:2] == ("corp", "unique")
+    assert resolve_card("Tesco", [BA, CORP])[1] == "none"
+
+
+def test_a_card_owing_less_than_the_payment_is_not_a_candidate():
+    # 2,280.33 cannot repay a card that owes 708.93, so the series is BA's.
+    assert resolve_card("American Express 32000", [BA, CORP], amount=2280.33)[:2] == ("ba", "unique")
+
+
+def test_production_shape_counts_the_ba_repayment_once():
+    bills = [_oneoff(), _learned()]
+    out = _pipeline(bills, {"ba": _statement()})
+    amounts = sorted(b["amount"] for b in out)
+    # The statement bill (2,845.39) is the only BA repayment; the 32000 series is replaced.
+    assert 2280.33 not in amounts
+    assert amounts.count(2845.39) == 1
+    # The ambiguous "Amex pay off" one-off is left alone (counted once as its own row).
+    assert amounts.count(708.93) == 1
+    assert _total(out) == round(2845.39 + 708.93, 2)
+    one_off = next(b for b in out if b.get("planned"))
+    assert one_off["card_attribution"] == "ambiguous" and sorted(one_off["card_candidates"]) == ["ba", "corp"]
+
+
+def test_two_amex_cards_with_nothing_distinguishing_replaces_nothing():
+    # Both cards could owe 2,280.33 here, so the series stays and is flagged.
+    rich_corp = {**CORP, "balance": -3000}
+    bills = attribute_card_bills([_learned()], [BA, rich_corp])
+    assert bills[0].get("card_dest_account_id") is None
+    assert bills[0]["card_attribution"] == "ambiguous"
+    applied, _ = apply_statement_bills(bills, {"ba": _statement()}, ACCOUNTS, TODAY, END)
+    assert any(b["name"] == "American Express 32000" for b in applied)
+
+
+def test_one_off_attributed_to_a_card_replaces_its_learned_series_in_the_same_cycle():
+    solo = attribute_card_bills([_oneoff("Corporate Amex pay off"), _learned(amount=300.0)], [CORP])
+    kept, dropped = replace_learned_by_oneoffs(solo)
+    assert [b["name"] for b in dropped] == ["American Express 32000"]
+    assert [b["name"] for b in kept] == ["Corporate Amex pay off"]
+
+
+def test_one_off_far_from_the_learned_series_is_a_different_cycle():
+    solo = attribute_card_bills([_oneoff("Corporate Amex pay off", day="2026-12-09"),
+                                 _learned(amount=300.0, day="2027-01-20")], [CORP])
+    kept, dropped = replace_learned_by_oneoffs(solo)
+    assert dropped == [] and len(kept) == 2
+
+
+def test_statement_bill_replaces_an_attributed_one_off_in_its_cycle():
+    bills = [_oneoff("British Airways Amex payment", amount=500.0)]
+    out = _pipeline(bills, {"ba": _statement()})
+    assert [b["amount"] for b in out] == [2845.39]
+
+
+def test_plan_over_statement_over_one_off_over_learned_counts_one_row():
+    bills = [_oneoff("British Airways Amex payment", amount=500.0), _learned(name="American Express 32000")]
+    bills = attribute_card_bills(bills, [BA])
+    stmt = {"ba": _statement()}
+    after_statement, _ = apply_statement_bills(bills, stmt, ACCOUNTS, TODAY, END)
+    assert [b["amount"] for b in after_statement] == [2845.39]
+    # The plan then replaces the statement bill, the one-off and the learned series: nothing double counts.
+    kept, dropped = crp.replace_planned_card_bills(bills + after_statement, {"ba"}, stmt)
+    assert kept == []
+    assert len(dropped) == len(bills + after_statement)
+
+
+def test_plan_drops_an_attributed_one_off_but_not_an_unattributed_one():
+    attributed = {**_oneoff(), "card_dest_account_id": "ba"}
+    plain = _oneoff("Dentist")
+    kept, dropped = crp.replace_planned_card_bills([attributed, plain], {"ba"})
+    assert kept == [plain] and dropped == [attributed]
+
+
+def test_unknown_amount_statement_keeps_the_one_off_not_a_second_provisional_row():
+    stmt = {"ba": {**_statement(), "status": "amount_unknown", "payment_remaining": None}}
+    bills = attribute_card_bills([_oneoff("British Airways Amex payment", amount=500.0), _learned()], [BA])
+    applied, _ = apply_statement_bills(bills, stmt, ACCOUNTS, TODAY, END)
+    assert [b["amount"] for b in applied] == [500.0]
