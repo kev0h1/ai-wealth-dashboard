@@ -516,6 +516,11 @@ def _series_is_stale(last_date, cadence_days: float, today) -> bool:
     return (today - last).days > max(2 * float(cadence_days or 30), STALE_MIN_DAYS)
 
 
+def _ai_prediction_is_stale(pred: dict, today) -> bool:
+    """G509: a single-charge AI prediction whose charge is older than two cycles has stopped."""
+    return _series_is_stale(pred["last_date"], pred.get("avg_interval") or 30, today)
+
+
 def _split_by_dominant_amount(items: list) -> list[list]:
     """Return the real series inside one key's charges (see CLUSTER_TOL)."""
     def _dd(t):
@@ -3037,17 +3042,22 @@ async def _compute_cashflow_patterns(uid: str) -> dict:
     if _anomalies:
         # G509: the judge kept the series but named one-off charges inside it; re-detect
         # that key without them so amount, cadence and next date come from the real series.
+        # A split key holds several series under one key: re-detect each flagged key ONCE.
         _redo = []
+        _redone: set[str] = set()
         for _r in recurring_spend:
             _bad = _anomalies.get(_r["key"])
             if not _bad:
                 _redo.append(_r)
                 continue
+            if _r["key"] in _redone:
+                continue
+            _redone.add(_r["key"])
             _rows = [t for t in debits_180 if series_key(t) == _r["key"]
                      and round(abs(float(t.get("amount", 0))), 2) not in _bad]
             _again = _detect_recurring(_rows, trusted_categories=trusted, today=_today, is_income=False,
                                        pay_period_config=pay_period_config, reversal_credits=credits_180)
-            _redo.extend(_again or [_r])
+            _redo.extend(_again or [x for x in recurring_spend if x["key"] == _r["key"]])
         recurring_spend = _redo
     # Balance-aware card-repayment projection (steps 2+3): for every series
     # `_learn_card_repayment_destinations` linked to a card, cap/override its
@@ -3179,7 +3189,7 @@ async def _compute_cashflow_patterns(uid: str) -> dict:
             for r in recurring_spend
         )
         # G509: a single charge older than two cycles has stopped; never project it.
-        _stale = _series_is_stale(pred["last_date"], pred.get("avg_interval") or 30, _today)
+        _stale = _ai_prediction_is_stale(pred, _today)
         if pred["key"] not in heuristic_keys and pred["key"] not in dismissed and not dup and not _stale:
             recurring_spend.append(pred)
 

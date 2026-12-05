@@ -78,8 +78,19 @@ def test_stale_series_stop_projecting():
 
 
 def test_ai_single_charge_prediction_older_than_two_cycles_is_dropped():
-    src = open(analytics.__file__).read()
-    assert "_series_is_stale(pred[\"last_date\"]" in src  # guard sits on the AI prediction path
+    squarespace = {"key": "SQUARESPACE", "avg_interval": 30.0, "last_date": datetime(2026, 9, 7)}
+    fresh = {"key": "NEW", "avg_interval": 30.0, "last_date": datetime(2026, 11, 20)}
+    assert analytics._ai_prediction_is_stale(squarespace, TODAY)
+    assert not analytics._ai_prediction_is_stale(fresh, TODAY)
+
+
+def test_split_key_keeps_every_series_when_detected_again_without_an_anomaly():
+    rows = []
+    for m in (8, 9, 10, 11):
+        rows += [tx("GOOGLE SERVICES", date(2026, m, 3), 1.99), tx("GOOGLE SERVICES", date(2026, m, 11), 9.99),
+                 tx("GOOGLE SERVICES", date(2026, m, 20), 18.99), tx("GOOGLE SERVICES", date(2026, 10, 15), 55.0)]
+    again = detect([r for r in rows if r["amount"] != 55.0])
+    assert sorted(r["avg_amount"] for r in again) == [1.99, 9.99, 18.99]
 
 
 def test_judge_anomalies_name_only_present_amounts_and_keep_two():
