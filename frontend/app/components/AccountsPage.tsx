@@ -2396,7 +2396,7 @@ export default function AccountsPage() {
     }
 
     return (
-      <div className="min-h-dvh pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-8 lg:max-w-5xl lg:mx-auto" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+      <div className="min-h-dvh pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-8 lg:max-w-5xl lg:mx-auto" style={{ paddingTop: "var(--page-safe-top, env(safe-area-inset-top, 0px))" }}>
         <div className="px-4 pt-4">
           <button type="button" onClick={handleBack} className="mb-4 flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 dark:text-slate-300 dark:hover:text-white">
             <ArrowLeft size={18} aria-hidden="true" />Accounts
@@ -2761,7 +2761,7 @@ export default function AccountsPage() {
   }
 
   return (
-    <div className="min-h-dvh pb-[calc(max(env(safe-area-inset-bottom,0px),10px)+96px)] lg:pb-28" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+    <div className="min-h-dvh pb-[calc(max(env(safe-area-inset-bottom,0px),10px)+96px)] lg:pb-28" style={{ paddingTop: "var(--page-safe-top, env(safe-area-inset-top, 0px))" }}>
       {/* G391 A keeps the directory header and adjacent G389 Refresh/Add.
           Account and investment detail own their view once opened. */}
       {(tab === "Banks" || investmentAccounts.length === 0) && (

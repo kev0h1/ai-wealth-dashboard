@@ -207,7 +207,7 @@ function SpendSkeleton() {
   return (
     <div
       className="mx-auto min-h-dvh max-w-xl pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-8"
-      style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}
+      style={{ paddingTop: "var(--page-safe-top, env(safe-area-inset-top, 0px))" }}
       aria-hidden="true"
     >
       <SpendHeroSkeleton />
@@ -1252,7 +1252,7 @@ export default function SpendPage() {
   // the real page) is on screen, unaffected by this branch.
   if (firstSync.pending || firstSync.active) {
     return (
-      <div className="mx-auto min-h-dvh max-w-xl px-4 pb-[calc(9rem+env(safe-area-inset-bottom,0px))] pt-5 lg:pb-8" style={{ paddingTop: "max(1.25rem, env(safe-area-inset-top, 0px))" }}>
+      <div className="mx-auto min-h-dvh max-w-xl px-4 pb-[calc(9rem+env(safe-area-inset-bottom,0px))] pt-5 lg:pb-8" style={{ paddingTop: "max(1.25rem, var(--page-safe-top, env(safe-area-inset-top, 0px)))" }}>
         <h1 className="mb-5 text-xl font-bold text-slate-900 dark:text-slate-100">Spend</h1>
         {firstSync.pending ? <FirstSyncStatus error={firstSync.error} figuresError={firstSync.figuresError} onRetry={() => { void firstSync.refresh(); }} /> : (
           <FirstSyncCard
@@ -1271,7 +1271,7 @@ export default function SpendPage() {
   }
 
   return (
-    <div className="mx-auto min-h-dvh max-w-6xl px-4 pb-[calc(9rem+env(safe-area-inset-bottom,0px))] pt-5 sm:px-6 lg:px-8 lg:pb-8" style={{ paddingTop: "max(1.25rem, env(safe-area-inset-top, 0px))" }}>
+    <div className="mx-auto min-h-dvh max-w-6xl px-4 pb-[calc(9rem+env(safe-area-inset-bottom,0px))] pt-5 sm:px-6 lg:px-8 lg:pb-8" style={{ paddingTop: "max(1.25rem, var(--page-safe-top, env(safe-area-inset-top, 0px)))" }}>
       <SpendPeriodBar
         verdict={verdict}
         periodLabel={verdict ? periodLabelFromVerdict(verdict, formatPeriodLocal(periodStart, periodEnd)) : formatPeriodLocal(periodStart, periodEnd)}

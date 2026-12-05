@@ -319,7 +319,7 @@ function MirrorContent() {
   }
 
   return (
-    <div className="min-h-dvh pb-[calc(9rem+env(safe-area-inset-bottom,0px))] text-slate-900 dark:text-slate-100 lg:pb-8" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+    <div className="min-h-dvh pb-[calc(9rem+env(safe-area-inset-bottom,0px))] text-slate-900 dark:text-slate-100 lg:pb-8" style={{ paddingTop: "var(--page-safe-top, env(safe-area-inset-top, 0px))" }}>
       <main className="mx-auto max-w-[1080px] px-4 pb-2 pt-6">
         <header className="max-w-2xl">
           <button type="button" onClick={() => fromSpend ? router.push("/spend?view=period") : goBack(router)} className="mb-2 inline-flex min-h-11 items-center gap-1.5 rounded-lg text-sm font-medium text-slate-600 active:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 dark:text-slate-300">

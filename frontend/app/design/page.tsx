@@ -32,14 +32,6 @@ type PreviewRoute = {
 
 const ROUTES: PreviewRoute[] = [
   {
-    slug: "policy-notice",
-    name: "Material policy change notice · F46",
-    description: "Two calm notices above app content: A Quiet card and B Flat panel. Summary, effective date, updated policy links and Dismiss. Fictional fixtures only, including a failed dismissal, long copy and a newer change. Both themes; no live policy or acknowledgement requests.",
-    states: [{ label: "Both documents", value: "both" }, { label: "Privacy only", value: "privacy" }, { label: "Terms only", value: "terms" }, { label: "Long summary", value: "long" }, { label: "Dismiss fails once", value: "save-error" }, { label: "No notice", value: "none" }],
-    variants: [{ label: "A · Quiet card", value: "a" }, { label: "B · Flat panel", value: "b" }],
-    group: "current",
-  },
-  {
     slug: "marketing-phones",
     name: "Marketing kit with iPhone and Android frames · C22",
     description:

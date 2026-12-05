@@ -91,7 +91,7 @@ function LoadingState({ embedded }: { embedded: boolean }) {
   if (embedded) return spinner;
 
   return (
-    <div className="min-h-dvh pb-32 lg:pb-12" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+    <div className="min-h-dvh pb-32 lg:pb-12" style={{ paddingTop: "var(--page-safe-top, env(safe-area-inset-top, 0px))" }}>
       {spinner}
     </div>
   );
@@ -360,7 +360,7 @@ export default function TaxPage({
   if (embedded) return canvas;
 
   return (
-    <div className="min-h-dvh pb-32 lg:pb-12" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+    <div className="min-h-dvh pb-32 lg:pb-12" style={{ paddingTop: "var(--page-safe-top, env(safe-area-inset-top, 0px))" }}>
       <a
         href="#tax-main"
         className="sr-only fixed left-3 top-3 z-[100] rounded-xl bg-white px-4 py-3 font-semibold text-slate-950 shadow-lg focus:not-sr-only focus:outline-none focus:ring-2 focus:ring-indigo-500 dark:bg-slate-800 dark:text-white"

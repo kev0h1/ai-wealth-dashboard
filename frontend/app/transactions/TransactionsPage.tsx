@@ -632,7 +632,7 @@ export default function TransactionsPage() {
   }
 
   return (
-    <div className="min-h-dvh pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-8 lg:max-w-2xl lg:mx-auto" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+    <div className="min-h-dvh pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-8 lg:max-w-2xl lg:mx-auto" style={{ paddingTop: "var(--page-safe-top, env(safe-area-inset-top, 0px))" }}>
       {/* Sticky back header — same convention as ReceiptsPage.tsx (the app's
           other single-column drill-in): pinned via `sticky top-0 z-10` with
           a translucent page-background fill + backdrop-blur so scrolled
