@@ -131,6 +131,7 @@ def test_cashflow_bump_is_awaited(monkeypatch):
         return None
 
     monkeypatch.setattr(data_version, "bump", bump)
+    monkeypatch.setattr(data_version, "bump_confirmed", bump)
     monkeypatch.setattr(data_version, "current", current)
     monkeypatch.setattr(data_version, "bump_soon", bump_soon)
     monkeypatch.setattr(analytics, "cashflow_cache_col", Col())
