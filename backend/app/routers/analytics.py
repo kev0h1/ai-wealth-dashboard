@@ -3538,6 +3538,12 @@ async def dismiss_recurring(body: dict, user: dict = Depends(current_user)):
         },
         upsert=True,
     )
+    # G510: this rebuild stays awaited. The dismissal filter is applied when the
+    # stored forecast is computed, and about 19 other readers (committed spend,
+    # pace, debt plan, card statements, Penny tools) use that stored doc directly,
+    # so replying before it lands would let them show a dismissed series as live.
+    # AI predictions are kept (clear_ai_cache=False), so it is a transaction read
+    # plus pattern pass, not a model call.
     await compute_and_cache_cashflow(uid, clear_ai_cache=False)
     return _ok_after_override(await _refresh_after_override(uid))
 
