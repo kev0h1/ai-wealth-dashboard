@@ -18,6 +18,7 @@
     "check:g467-penny-placeholder": "node scripts/g467-penny-placeholder.test.mjs",
     "check:c49-play-publish": "node scripts/c49-play-publish.test.mjs",
     "check:c22-play-assets": "python3 ../marketing/c22-phones/validate_assets.py",
+    "check:a206-owner-sign-in": "node scripts/a206-owner-sign-in.test.mjs",
     "check:a198-email-sign-in": "node scripts/a198-email-sign-in.test.mjs",
     "check:a198-email-sign-in-browser": "node scripts/a198-email-sign-in.browser.mjs",
     "check:a198-login-screen": "node scripts/a198-login-screen.browser.mjs",

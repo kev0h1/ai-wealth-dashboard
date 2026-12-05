@@ -1,8 +1,6 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
-import LoginScreen from "@/components/LoginScreen";
 import StoreBadges from "@/components/StoreBadges";
 
 // The web-only shell (backlog A10). AuthProvider.tsx renders this in place
@@ -13,18 +11,7 @@ import StoreBadges from "@/components/StoreBadges";
 // (that belongs to the AI adviser alone, see DESIGN.md's Penny Gradient
 // Rule), just the mark, the verdict-style headline, one supporting line,
 // the store badges, and a quiet footer.
-//
-// "Owner sign-in" swaps this shell for the real LoginScreen in place, kept
-// as local component state rather than a prop, so this component works
-// identically whether AuthProvider renders it for a locked-out visitor or
-// the /design/app-only preview renders it standalone.
 export default function AppOnlyPage() {
-  const [showSignIn, setShowSignIn] = useState(false);
-
-  if (showSignIn) {
-    return <LoginScreen error={null} />;
-  }
-
   return (
     <div className="min-h-dvh flex flex-col items-center justify-center gap-7 px-6 py-12 text-center bg-[#f0f2f7] dark:bg-[#0f172a]">
       <div className="w-20 h-20 rounded-2xl overflow-hidden shadow-sm">
@@ -47,19 +34,12 @@ export default function AppOnlyPage() {
 
       <StoreBadges />
 
-      <footer className="mt-4 flex flex-col items-center gap-3">
+      <footer className="mt-4">
         <div className="flex items-center gap-3 text-xs text-slate-400 dark:text-slate-500">
           <Link href="/terms" className="hover:underline">Terms</Link>
           <span aria-hidden="true">&middot;</span>
           <Link href="/privacy" className="hover:underline">Privacy</Link>
         </div>
-        <button
-          type="button"
-          onClick={() => setShowSignIn(true)}
-          className="text-[11px] text-slate-400 dark:text-slate-600 hover:underline active:scale-95 transition-transform motion-reduce:transition-none"
-        >
-          Owner sign-in
-        </button>
       </footer>
     </div>
   );
