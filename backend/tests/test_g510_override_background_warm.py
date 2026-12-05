@@ -14,6 +14,7 @@ import app.routers.analytics as analytics
 import app.services.warmup as warmup
 from app.services import data_version
 
+_REAL_BUILD = analytics._build_cashflow_response
 UID = "fixture-user@example.com"
 USER = {"email": UID}
 KEY = "EXAMPLE RENT"
@@ -29,6 +30,14 @@ class _Col:
     async def update_one(self, filt, update, upsert=False):
         self.docs = [d for d in self.docs if not all(d.get(k) == v for k, v in filt.items())]
         self.docs.append({**filt, **(update.get("$set") or {})})
+
+    def find(self, q=None):
+        docs = list(self.docs)
+
+        class _Cur:
+            async def to_list(self, n):
+                return docs
+        return _Cur()
 
     async def delete_many(self, q):
         self.docs = []
@@ -86,12 +95,18 @@ def h(monkeypatch):
     async def aput(name, uid, payload, *, version):
         s.store[(name, uid)] = payload
 
+    s.stale = {}
+
+    async def astale(name, uid):
+        return s.stale.get((name, uid))
+
     async def snapshot(uid):
         return s.version
 
     monkeypatch.setattr(analytics.response_cache, "ainvalidate", ainvalidate)
     monkeypatch.setattr(analytics.response_cache, "aget", aget)
     monkeypatch.setattr(analytics.response_cache, "aput", aput)
+    monkeypatch.setattr(analytics.response_cache, "astale", astale)
     monkeypatch.setattr(analytics.response_cache, "snapshot", snapshot)
     monkeypatch.setattr(data_version, "current", current)
     monkeypatch.setattr(warmup, "warm_user", warm)
@@ -226,3 +241,150 @@ def test_background_warm_refills_the_series_rows(h):
 async def _run_skip_and_drain(h):
     await _skip("2026-12-11")
     await analytics._drain_override_warm()
+
+
+def test_request_path_miss_after_an_edit_uses_stale_raws_and_current_overrides_without_a_build(h):
+    """Every override bumps the version, so the stored rows read as a miss right after an edit.
+    The check must then re-resolve the stored raw ids against the saved overrides, no build."""
+    h.block = False
+    h.stale[(analytics._SERIES_ROWS_CACHE, UID)] = {KEY: [
+        {"occurrence_id": d, "date": d, "edited": False} for d in ("2026-12-04", "2026-12-11", "2026-12-18")]}
+
+    async def go():
+        # Edit the 18th to the 12th (one): saved, version bumped, store now a miss.
+        h.overrides.docs.append({"uid": UID, "key": KEY, "date": "2026-12-18", "scope": "one", "new_date": "2026-12-12", "new_amount": None})
+        # The 11th row is 1 day from the edited 12th row, which is edited so it is exempt;
+        # moving the 4th to the 17th (13 days from 11th... gap is 3.5 days) is fine and no build runs.
+        assert (await _edit_on("2026-12-04", new_date="2026-12-17"))["ok"] is True
+        # The edited row sits at the 12th now: a move of the 4th next to it is not refused for it,
+        # but a move next to the unedited 11th is.
+        with pytest.raises(analytics.HTTPException):
+            await _edit_on("2026-12-04", new_date="2026-12-10")
+        await analytics._drain_override_warm()
+    asyncio.run(go())
+    assert h.rows_builds == 1  # only the background refill, never the request path
+
+
+def _edit_on(day, **kw):
+    return analytics.edit_upcoming({"key": KEY, "date": day, "scope": "one", **kw}, USER)
+
+
+def test_warm_build_deposits_rows_so_there_is_no_second_build(h, monkeypatch):
+    h.block = False
+    impl_calls = []
+
+    async def impl(cached, uid=None, prefs=None):
+        impl_calls.append(uid)
+        return {"upcoming_bills": [
+            {"name": KEY, "occurrence_id": d, "expected_date": d, "original_date": None, "edited": False}
+            for d in ("2026-12-04", "2026-12-11")], "upcoming_income": []}
+
+    async def warm_with_build(uid, include_cover_plan=True):
+        h.warm_started += 1
+        await analytics._build_cashflow_response({"_id": uid}, uid=uid)  # what today / safe-to-spend do inside a warm
+        return {}
+
+    monkeypatch.setattr(analytics, "_build_cashflow_response", _REAL_BUILD)
+    monkeypatch.setattr(analytics, "_build_cashflow_response_impl", impl)
+    monkeypatch.setattr(warmup, "warm_user", warm_with_build)
+
+    async def go():
+        await _skip("2026-12-11")
+        await analytics._drain_override_warm()
+    asyncio.run(go())
+    assert impl_calls == [UID]  # one build in the whole warm, none extra for the series rows
+    assert [r["occurrence_id"] for r in h.store[(analytics._SERIES_ROWS_CACHE, UID)][KEY]] == ["2026-12-04", "2026-12-11"]
+
+
+def test_edit_waits_for_a_pre_edit_inflight_warm_then_runs_its_own(h, monkeypatch):
+    """A warm that began before the edit is let finish, then a fresh one runs (it cannot hold post-edit figures)."""
+    h.block = False
+    order = []
+    gate = asyncio.Event()
+
+    async def go():
+        async def prior_body():
+            order.append("prior-start")
+            await gate.wait()
+            order.append("prior-end")
+        prior = asyncio.ensure_future(prior_body())
+        monkeypatch.setattr(warmup, "_inflight", {UID: prior}, raising=False)
+
+        real_warm = warmup.warm_user
+
+        async def tracked(uid, include_cover_plan=True):
+            order.append("own-warm")
+            return await real_warm(uid, include_cover_plan)
+        monkeypatch.setattr(warmup, "warm_user", tracked)
+        await asyncio.sleep(0)
+        await _skip("2026-12-11")
+        await asyncio.sleep(0.01)
+        assert order == ["prior-start"]  # our warm is waiting behind the pre-edit one
+        gate.set()
+        await analytics._drain_override_warm()
+        assert order == ["prior-start", "prior-end", "own-warm"]
+    asyncio.run(go())
+
+
+def test_cancelling_the_loop_does_not_cancel_the_shared_inflight_warm(h, monkeypatch):
+    async def go():
+        gate = asyncio.Event()
+
+        async def prior_body():
+            await gate.wait()
+        prior = asyncio.ensure_future(prior_body())
+        monkeypatch.setattr(warmup, "_inflight", {UID: prior}, raising=False)
+        await asyncio.sleep(0)
+        await _skip("2026-12-11")
+        await asyncio.sleep(0.01)
+        task = analytics._override_warm[UID]["task"]
+        task.cancel()
+        await asyncio.gather(task, return_exceptions=True)
+        assert not prior.cancelled() and not prior.done()
+        gate.set()
+        await prior
+    asyncio.run(go())
+
+
+def test_real_version_pinned_aput_skips_rows_built_across_a_newer_edit(h, monkeypatch):
+    """Uses the real snapshot/aput (only the Mongo collection and the version counter are faked):
+    an edit landing while the warm's build runs bumps the version, so the build's rows are stale
+    before they are written and must be dropped, never stored as current."""
+    import app.services.response_cache as rc
+    writes = []
+
+    class _RC:
+        async def replace_one(self, filt, doc, upsert=False):
+            writes.append(doc)
+
+        async def find_one(self, *a, **k):
+            return None
+
+    async def fresh_current(uid, fresh=False):
+        return h.version
+
+    async def impl(cached, uid=None, prefs=None):
+        h.version += 1  # an edit lands while the build is running
+        return {"upcoming_bills": [
+            {"name": KEY, "occurrence_id": "2026-12-04", "expected_date": "2026-12-04", "original_date": None, "edited": False}],
+            "upcoming_income": []}
+
+    async def warm_with_build(uid, include_cover_plan=True):
+        await analytics._build_cashflow_response({"_id": uid}, uid=uid)
+        return {}
+
+    monkeypatch.setattr(analytics, "_build_cashflow_response", _REAL_BUILD)
+    monkeypatch.setattr(analytics, "_build_cashflow_response_impl", impl)
+    monkeypatch.setattr(analytics.response_cache, "snapshot", rc.snapshot)
+    monkeypatch.setattr(analytics.response_cache, "aput", rc.aput)
+    monkeypatch.setattr(rc, "response_cache_col", _RC())
+    monkeypatch.setattr(rc.data_version, "current", fresh_current)
+    monkeypatch.setattr(warmup, "warm_user", warm_with_build)
+    rc._caches.clear()
+
+    async def go():
+        h.block = False
+        await _skip("2026-12-11")
+        await analytics._drain_override_warm()
+    asyncio.run(go())
+    assert writes == [] and not rc._caches.get(analytics._SERIES_ROWS_CACHE)
