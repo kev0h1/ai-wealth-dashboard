@@ -15,7 +15,7 @@ from app.db.collections import (
 )
 from app.services import response_cache
 from app.services.account_kinds import is_credit_card_account
-from app.services.card_attribution import resolve_card
+from app.services.card_attribution import resolve_card_for_bill
 
 router = APIRouter(tags=["planned"])
 
@@ -81,7 +81,7 @@ async def create_planned_expense(body: dict, user: dict = Depends(current_user))
             raise HTTPException(404, "Card not found")
         card_dest_account_id = str(chosen)
     else:
-        card_dest_account_id, _status, _ids = resolve_card(name, card_docs, amount=amount)
+        card_dest_account_id, _status, _ids = resolve_card_for_bill({"name": name, "amount": amount, "planned": True}, card_docs)
 
     # ── BEFORE snapshot ──────────────────────────────────────────────────────
     from app.routers.analytics import get_cached_safe_to_spend

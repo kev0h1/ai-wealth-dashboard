@@ -114,13 +114,23 @@ _CUES = {"off", "repay", "repayment", "clear"}
 # anywhere in the name blocks attribution outright.
 NON_CARD_WORDS = frozenset({
     "mortgage", "loan", "loans", "overdraft", "car", "finance", "hp", "rent", "isa", "lisa", "savings", "saving",
-    "saver", "pot", "pots", "pension", "invest", "investment", "insurance", "tax", "lease", "bnpl",
+    "saver", "pot", "pots", "pension", "invest", "investment", "insurance", "tax", "lease", "bnpl", "union", "builder",
 })
 
 # Issuers that only issue cards. A name of any other issuer (NatWest, Barclays,
 # HSBC, Lloyds, Chase) also runs current accounts and loans, so it needs a card
 # term in the name before it can mean a card.
 CARD_ONLY_ISSUERS = frozenset({"american_express", "barclaycard"})
+
+
+def _leftover_known(norm: str, issuer: str, cards: list[dict]) -> bool:
+    """Every word of the name is the issuer, a generic or repayment word, a number,
+    or a word of one of that issuer's card names ("Amex repay mum" fails)."""
+    known = _issuer_words(issuer) | _GENERIC | _CUES
+    for c in cards:
+        if is_credit_card_account(c) and _card_issuer(c) == issuer:
+            known |= {t for f in ("nickname", "name") for t in _norm(c.get(f)).split()}
+    return all(w.isdigit() or w in known for w in norm.split())
 
 
 def _card_identified(norm: str, issuer: str, cards: list[dict]) -> bool:
@@ -167,6 +177,24 @@ def _candidate_bill(bill: dict) -> bool:
     return bill.get("kind") == "movement" or bill.get("category") in ("Transfer", "Debt")
 
 
+def resolve_card_for_bill(bill: dict, cards: list[dict]) -> tuple[str | None, str, list[str]]:
+    """The single guarded entry point: resolve a learned series or planned one-off
+    to a card only when it is repayment-shaped, free of non-card debt words and the
+    card is identifiable. Used by the cashflow build and by POST /planned."""
+    text = f"{bill.get('display_name') or ''} {bill.get('name') or ''}"
+    norm = _norm(text)
+    issuer = _issuer_of(norm)
+    if not issuer or not _repayment_shaped(bill, text) or not _card_identified(norm, issuer, cards):
+        return None, "none", []
+    if bill.get("planned") and not _leftover_known(norm, issuer, cards):
+        return None, "none", []
+    try:
+        amount = abs(float(bill.get("amount")))
+    except (TypeError, ValueError):
+        amount = None
+    return resolve_card(text, cards, amount=amount)
+
+
 def attribute_card_bills(bills: list[dict], cards: list[dict]) -> list[dict]:
     """Return `bills` with `card_dest_account_id` (and the card's display fields)
     set on every learned repayment or planned one-off whose name resolves to one
@@ -177,16 +205,7 @@ def attribute_card_bills(bills: list[dict], cards: list[dict]) -> list[dict]:
         if not _candidate_bill(bill):
             out.append(bill)
             continue
-        text = f"{bill.get('display_name') or ''} {bill.get('name') or ''}"
-        _issuer = _issuer_of(_norm(text))
-        if not _repayment_shaped(bill, text) or not _card_identified(_norm(text), _issuer, cards):
-            out.append(bill)
-            continue
-        try:
-            amount = abs(float(bill.get("amount")))
-        except (TypeError, ValueError):
-            amount = None
-        cid, status, ids = resolve_card(text, cards, amount=amount)
+        cid, status, ids = resolve_card_for_bill(bill, cards)
         if status == "unique" and cid:
             card = by_id[cid]
             from app.services.account_names import display_account_name

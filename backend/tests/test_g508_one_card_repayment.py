@@ -227,3 +227,38 @@ def test_planned_create_stores_only_the_callers_own_card(monkeypatch):
     with pytest.raises(HTTPException) as exc:
         asyncio.run(planned.create_planned_expense({**body, "card_dest_account_id": "ba"}, {"email": "someone-else"}))
     assert exc.value.status_code == 404
+
+
+def test_post_planned_uses_the_same_guards(monkeypatch):
+    import asyncio
+
+    import app.routers.analytics as analytics
+    import app.routers.planned as planned
+
+    nat_ba = [NAT, BA]
+
+    class Cur:
+        async def to_list(self, _): return nat_ba
+
+    class Accts:
+        def find(self, q): return Cur()
+        async def find_one(self, *a, **k): return {"_id": "cash"}
+
+    class Planned:
+        docs = []
+        async def insert_one(self, doc):
+            self.docs.append(doc)
+            return type("R", (), {"inserted_id": "x"})()
+
+    async def snap(uid): return {"status": "ok", "safe_to_spend": 1, "state": "ok"}
+    async def inval(uid): return None
+    monkeypatch.setattr(planned, "accounts_col", Accts())
+    monkeypatch.setattr(planned, "planned_expenses_col", Planned())
+    monkeypatch.setattr(analytics, "get_cached_safe_to_spend", snap)
+    monkeypatch.setattr(planned.response_cache, "ainvalidate", inval)
+    monkeypatch.setattr(planned.timeutil, "user_today", lambda *_: TODAY)
+    for name, expect in [("NatWest loan clear", None), ("Amex mortgage repay", None), ("Amex repay mum", None),
+                         ("NatWest credit union repay", None), ("NatWest card pay off", "nat"),
+                         ("American Express pay off", "ba")]:
+        res = asyncio.run(planned.create_planned_expense({"name": name, "amount": 300, "date": "2026-12-20"}, {"email": "me"}))
+        assert res["planned"]["card_dest_account_id"] == expect, name
