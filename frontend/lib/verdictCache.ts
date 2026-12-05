@@ -1,4 +1,5 @@
 import { api, type SpendVerdict } from "@/lib/api";
+import { upcomingUpdates } from "@/lib/upcomingUpdates";
 
 // ── Verdict cache (module level, per period offset) ──────────────────────────
 // Shared between SpendPage.tsx (the Trends tab, full verdict) and
@@ -42,6 +43,8 @@ export function invalidateVerdictCache() {
   verdictCache.clear();
   verdictInflight.clear();
 }
+
+upcomingUpdates.subscribe(invalidateVerdictCache);
 
 export function cachedVerdict(offset: number): SpendVerdict | null {
   const hit = verdictCache.get(offset);

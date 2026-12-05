@@ -7,6 +7,7 @@ import { invalidateSignalsCache } from "@/lib/signalsCache";
 import { invalidateAllEndpoints } from "@/lib/endpointCache";
 import { invalidateMiscategorisedCount } from "@/lib/miscategorisedCount";
 import { PAYDAY_DOT_CACHE_KEY } from "@/lib/paydayWindow";
+import { clearUpcomingUpdates } from "@/lib/upcomingUpdates";
 
 // G138: a deleted Barclays savings account's £100 transaction of 21 Sep kept
 // showing on Spend as an unplaced payment, counted in Out, until a hard
@@ -49,6 +50,7 @@ import { PAYDAY_DOT_CACHE_KEY } from "@/lib/paydayWindow";
 // invalidation without a React renderer, the way
 // scripts/category-mutations.test.mjs already proves the category case.
 export function invalidateAllAccountData(): void {
+  clearUpcomingUpdates();
   invalidateAccounts();
   invalidateTransactionsCache();
   clearHomeCache();

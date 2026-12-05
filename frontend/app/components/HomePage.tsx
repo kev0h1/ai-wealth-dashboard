@@ -11,6 +11,8 @@ import FirstSyncCard from "@/components/FirstSyncCard";
 import FirstSyncStatus from "@/components/FirstSyncStatus";
 import { hasHomeConnectionEvidence } from "@/lib/homeConnectionState";
 import { heroSyncingInfo, pollDelayMs, shouldPollTick } from "@/lib/syncStatusView";
+import { useUpcomingUpdates } from "@/lib/useUpcomingUpdates";
+import { upcomingFiguresPending, upcomingUpdates, responseDataVersion } from "@/lib/upcomingUpdates";
 import TransactionRow from "@/components/TransactionRow";
 import PendingPaymentsGroup from "@/components/PendingPaymentsGroup";
 import TeachingSheet from "@/components/TeachingSheet";
@@ -260,6 +262,13 @@ export default function HomePage() {
   // itself back into loadData's own body. See that effect's comment.
   const [bulkNonce, setBulkNonce] = useState(0);
   const [safeToSpend, setSafeToSpend] = useState<SafeToSpend | null>(homeCache?.safeToSpend ?? null);
+  const upcomingState = useUpcomingUpdates();
+  // Version floors travel with the two Home figures rather than with the
+  // journal globally. A newer Planning receipt must not make an unrelated
+  // warm Home snapshot look settled.
+  const safeVersionRef = useRef<number | undefined>(responseDataVersion(homeCache?.safeToSpend));
+  const todayVersionRef = useRef<number | undefined>(undefined);
+  const [todayVersion, setTodayVersion] = useState<number | undefined>(undefined);
   // Cold-load-only initial value: `true` unless a warm `homeCache` snapshot
   // already exists (see that module-level cache's own doc comment), in
   // which case there is nothing to hold for and every gate below starts
@@ -366,6 +375,38 @@ export default function HomePage() {
   // request may commit values, so an older calculation can never overwrite a
   // newer post-sync verdict.
   const loadRequestRef = useRef(0);
+  const upcomingRefreshRef = useRef(0);
+  const homeMountedRef = useRef(true);
+  useEffect(() => {
+    homeMountedRef.current = true;
+    return () => { homeMountedRef.current = false; };
+  }, []);
+
+  const acceptSafeToSpend = useCallback((value: SafeToSpend, epoch = upcomingUpdates.snapshot().epoch) => {
+    if (!upcomingUpdates.accepts("safe-to-spend", value, epoch)) return false;
+    const version = responseDataVersion(value);
+    if ((version === undefined && safeVersionRef.current !== undefined) || (version !== undefined && safeVersionRef.current !== undefined && version < safeVersionRef.current)) return false;
+    if (version !== undefined) safeVersionRef.current = version;
+    setSafeToSpend(value);
+    return true;
+  }, []);
+
+  const acceptToday = useCallback((value: Awaited<ReturnType<typeof api.getToday>>, epoch = upcomingUpdates.snapshot().epoch) => {
+    if (!upcomingUpdates.accepts("today", value, epoch)) return false;
+    const version = responseDataVersion(value);
+    if ((version === undefined && todayVersionRef.current !== undefined) || (version !== undefined && todayVersionRef.current !== undefined && version < todayVersionRef.current)) return false;
+    if (version !== undefined) {
+      todayVersionRef.current = version;
+      setTodayVersion(version);
+    }
+    setCompanionItems(value.items);
+    setAccountEligibility(value.account_eligibility ?? undefined);
+    setOverspending(value.overspending ?? null);
+    setTodayStatus("ready");
+    setTodaySettled(true);
+    setAvailabilityFresh(true);
+    return true;
+  }, []);
 
   // ── Full-page loading hold ───────────────────────────────────────────
   // The owner's call: hold the whole page until Home has settled, then
@@ -470,18 +511,10 @@ export default function HomePage() {
       // request here instead of reading off the heavy 90-day bulk fetch
       // (that one is now lazy — see the homePinnedWidget effect below).
       const live = (fn: () => void) => { if (requestId === loadRequestRef.current) fn(); };
-      const applyToday = (v: Awaited<ReturnType<typeof api.getToday>>) => {
-        setCompanionItems(v.items);
-        setAccountEligibility(v.account_eligibility ?? undefined);
-        setOverspending(v.overspending ?? null);
-        setTodayStatus("ready");
-        setTodaySettled(true);
-        setAvailabilityFresh(true);
-      };
       const accsP = getAccountsCached(force);
       const invP = cachedEndpoint(ENDPOINT.investmentAccounts.key, () => api.getInvestmentAccounts(), { force, ttlMs: ENDPOINT.investmentAccounts.ttlMs, onUpdate: (v) => live(() => setInvestmentAccounts(v)) });
-      const safeP = cachedEndpoint(ENDPOINT.safeToSpend.key, () => api.safeToSpend(), { force, ttlMs: ENDPOINT.safeToSpend.ttlMs, onUpdate: (v) => live(() => setSafeToSpend(v)) });
-      const todayP = cachedEndpoint(ENDPOINT.today.key, () => api.getToday(), { force, ttlMs: ENDPOINT.today.ttlMs, onUpdate: (v) => live(() => applyToday(v)) });
+      const safeP = cachedEndpoint(ENDPOINT.safeToSpend.key, () => api.safeToSpend(), { force, ttlMs: ENDPOINT.safeToSpend.ttlMs, onUpdate: (v) => live(() => acceptSafeToSpend(v)) });
+      const todayP = cachedEndpoint(ENDPOINT.today.key, () => api.getToday(), { force, ttlMs: ENDPOINT.today.ttlMs, onUpdate: (v) => live(() => acceptToday(v)) });
       // Awaited with the rest below so the page never settles (and
       // isFreshUser is never computed) against a stale "idle".
       const syncP = cachedEndpoint(ENDPOINT.syncStatus.key, () => api.getSyncStatus(), { force: true })
@@ -515,8 +548,7 @@ export default function HomePage() {
       safeP
         .then((v) => {
           if (requestId === loadRequestRef.current) {
-            setSafeToSpend(v);
-            setStsError(false);
+            if (acceptSafeToSpend(v)) setStsError(false);
           }
         })
         .catch(() => {
@@ -528,9 +560,9 @@ export default function HomePage() {
       todayP
         .then((v) => {
           // account_eligibility may genuinely be undefined (payload older
-          // than G110): applyToday records "ready" alongside it, see
+          // than G110): acceptToday records "ready" alongside it, see
           // `todayStatus` above and lib/spendFromAccount.ts.
-          if (requestId === loadRequestRef.current) applyToday(v);
+          if (requestId === loadRequestRef.current) acceptToday(v);
         })
         .catch(() => {
           // Still swallowed on purpose: Home has its own load-error path
@@ -604,7 +636,7 @@ export default function HomePage() {
       // runs and this skeleton would otherwise be stuck on forever.
       setTxLoading(false);
     }
-  }, []);
+  }, [acceptSafeToSpend, acceptToday]);
 
   // G146 review fix 3 (2026-09-28): handleTxUpdated below used to call the
   // whole loadData() to pick up a correction — 5 requests (accounts,
@@ -632,16 +664,60 @@ export default function HomePage() {
     cachedEndpoint(ENDPOINT.today.key, () => api.getToday(), { force: true })
       .then((v) => {
         if (requestId !== loadRequestRef.current) return;
-        setCompanionItems(v.items);
-        setAccountEligibility(v.account_eligibility ?? undefined);
-        setOverspending(v.overspending ?? null);
-        setTodayStatus("ready");
-        setAvailabilityFresh(true);
+        acceptToday(v);
       })
       .catch(() => {
         if (requestId === loadRequestRef.current) setTodayStatus("failed");
       });
-  }, []);
+  }, [acceptToday]);
+
+  // A page can mount from its warm cache while an editor elsewhere has already
+  // accepted a newer financial snapshot.  Seed only forward from that shared
+  // snapshot; it is never a reason to replace a newer displayed figure.
+  useEffect(() => {
+    const safe = upcomingUpdates.latest<SafeToSpend>("safe-to-spend");
+    if (safe) acceptSafeToSpend(safe, upcomingState.epoch);
+    const today = upcomingUpdates.latest<Awaited<ReturnType<typeof api.getToday>>>("today");
+    if (today) acceptToday(today, upcomingState.epoch);
+  }, [upcomingState.revision, upcomingState.epoch, acceptSafeToSpend, acceptToday]);
+
+  const retryUpcomingFigures = useCallback(() => {
+    const epoch = upcomingUpdates.snapshot().epoch;
+    const request = ++upcomingRefreshRef.current;
+    void Promise.all([api.safeToSpend(), api.getToday()])
+      .then(([safe, today]) => {
+        if (!homeMountedRef.current || request !== upcomingRefreshRef.current || epoch !== upcomingUpdates.snapshot().epoch) return;
+        if (acceptSafeToSpend(safe, epoch)) setStsError(false);
+        acceptToday(today, epoch);
+      })
+      .catch(() => { if (homeMountedRef.current && request === upcomingRefreshRef.current) setStsError(true); });
+  }, [acceptSafeToSpend, acceptToday]);
+
+  const upcomingRevisionRef = useRef(upcomingState.revision);
+  useEffect(() => {
+    if (upcomingRevisionRef.current === upcomingState.revision) return;
+    upcomingRevisionRef.current = upcomingState.revision;
+    const epoch = upcomingState.epoch;
+    const request = ++upcomingRefreshRef.current;
+    let cancelled = false;
+    void (async () => {
+      try {
+        // A begin may be followed by several acknowledgements.  Revalidate
+        // once the journal has no sending operation, never while a write can
+        // still move the version floor.
+        if (!await upcomingUpdates.waitForWrites(epoch) || cancelled || !homeMountedRef.current || request !== upcomingRefreshRef.current) return;
+        const [safe, today] = await Promise.all([api.safeToSpend(), api.getToday()]);
+        if (cancelled || !homeMountedRef.current || request !== upcomingRefreshRef.current || epoch !== upcomingUpdates.snapshot().epoch) return;
+        if (acceptSafeToSpend(safe, epoch)) setStsError(false);
+        acceptToday(today, epoch);
+      } catch {
+        // Keep the last verified figures.  SafeToSpendCard already has the
+        // approved warm-error treatment with a retry, rather than a skeleton.
+        if (!cancelled && homeMountedRef.current && request === upcomingRefreshRef.current) setStsError(true);
+      }
+    })();
+    return () => { cancelled = true; };
+  }, [upcomingState.revision, upcomingState.epoch, acceptSafeToSpend, acceptToday]);
 
   // The server atomically decides whether this device gets the one Home
   // heads-up. The ref makes React strict-mode's development effect replay a
@@ -1109,6 +1185,17 @@ export default function HomePage() {
       ? refreshAsOf
       : safeToSpend && safeToSpend.status === "ok" ? safeToSpend.last_synced ?? null : null,
   });
+  const upcomingPending = upcomingFiguresPending(
+    upcomingState,
+    safeToSpend,
+    todayVersion === undefined ? undefined : { data_version: todayVersion },
+  );
+  // An acknowledged forecast edit is a quiet background refresh, using the
+  // existing hero treatment. It deliberately has no start time, so it never
+  // turns into a bank-sync stall or invents a new status label.
+  const displayedHeroSync = heroSync ?? (upcomingPending
+    ? { kind: "background" as const, asOf: safeToSpend?.status === "ok" ? safeToSpend.last_synced ?? null : null }
+    : undefined);
   // A67: does this plan include connecting a bank at all? Resolved off to
   // the side, never blocking the page — see lib/openBankingAccess.ts for why
   // the pending state shows Upload Statement rather than Connect.
@@ -1301,12 +1388,16 @@ export default function HomePage() {
                   data={safeToSpend}
                   loading={stsLoading}
                   error={stsError}
-                  onRetry={() => { setStsError(false); setStsLoading(true); loadData(); }}
+                  onRetry={() => {
+                    setStsError(false);
+                    if (upcomingPending) retryUpcomingFigures();
+                    else { setStsLoading(true); loadData(); }
+                  }}
                   spendFrom={spendFrom}
                   coverMoveVisible={coverMoveVisible}
                   coverMoveReserves={coverMoveReserves}
                   coverMoveDestinations={coverMoveDestinations}
-                  syncing={heroSync ?? undefined}
+                  syncing={displayedHeroSync}
                   onSyncRetry={() => { void (refreshFailed ? handleSync() : handleSyncRetry()); }}
                 />
               )}
@@ -1392,7 +1483,7 @@ export default function HomePage() {
               totalAccountCount={accounts.length + investmentAccounts.length}
               pinnedIds={pinnedIds}
               availabilitySnapshot={{
-                status: heroSync ? (heroSync.failed || heroSync.stalled ? "failed" : "loading")
+                status: displayedHeroSync ? (displayedHeroSync.failed || displayedHeroSync.stalled ? "failed" : "loading")
                   : accountsStatus !== "ready" ? accountsStatus
                   : availabilityFresh ? todayStatus : todayStatus === "failed" ? "failed" : "loading",
                 positions: accountEligibility,
