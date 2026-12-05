@@ -131,7 +131,7 @@ def test_route_payload_builder_is_the_single_definition(monkeypatch):
 
     monkeypatch.setattr(response_cache, "aget", aget)
     monkeypatch.setattr(response_cache, "aput", aput)
-    monkeypatch.setattr(response_cache, "snapshot", snapshot)
+    monkeypatch.setattr(response_cache, "strict_snapshot", snapshot)
 
     # G493: the stored overspending doc is added on read, outside the cache
     # and outside the builder; none is stored here.
@@ -145,7 +145,7 @@ def test_route_payload_builder_is_the_single_definition(monkeypatch):
     served = asyncio.run(companion_router.get_today(0, {"email": UID}))
     built = asyncio.run(companion_router.build_today_payload(UID))
 
-    assert served == {**built, "overspending": None}
+    assert served == {**built, "overspending": None, "data_version": 1}
     assert puts and puts[0][2] == built, (
         "the payload written to the response cache must be the same one the "
         "route returns, or the next reader gets a different shape"

@@ -26,7 +26,7 @@ def env(monkeypatch):
         bumps.append(uid)
         return len(bumps)
 
-    monkeypatch.setattr(data_version, "bump", fake_bump)
+    monkeypatch.setattr(data_version, "bump_confirmed", fake_bump)
     monkeypatch.setattr(response_cache, "_caches", {"today": {UID: {"payload": {"x": 1}}}})
 
     def make(doc=None):

@@ -3671,7 +3671,7 @@ async def restore_recurring(body: dict, user: dict = Depends(current_user)):
         {"$pull": {"dismissed_recurring": key}, "$set": {"dismissed_recurring_meta": meta}},
     )
     await compute_and_cache_cashflow(uid, clear_ai_cache=False)
-    return {"ok": True}
+    return _ok_after_override(await _refresh_after_override(uid))
 
 
 # ── Undo-log: /dismissed-series ─────────────────────────────────────────
@@ -4024,14 +4024,9 @@ async def _refresh_after_override(uid: str) -> int | None:
     built. Not a bill rebuilds the stored forecast itself before calling this.
 
     The override is already written, so nothing here may fail the request."""
-    await response_cache.ainvalidate(uid)
+    version = await response_cache.ainvalidate(uid)
     _schedule_override_warm(uid)
-    try:
-        from app.services import data_version
-        return await data_version.current(uid)
-    except Exception:
-        logger.exception("override refresh: version read failed for %s", uid)
-        return None
+    return version
 
 
 def _schedule_override_warm(uid: str) -> None:
@@ -4444,8 +4439,8 @@ async def apply_rule(body: dict, user: dict = Depends(current_user)):
         {"_id": uid},
         {"$set": {"_override_rebuild": datetime.now()}},
     )
-    response_cache.invalidate(uid)
-    return {"ok": True, "label": label}
+    receipt = _ok_after_override(await _refresh_after_override(uid))
+    return {**receipt, "label": label}
 
 
 @router.post("/cashflow/clear-rule")
@@ -4460,8 +4455,7 @@ async def clear_rule(body: dict, user: dict = Depends(current_user)):
         {"_id": uid},
         {"$set": {"_override_rebuild": datetime.now()}},
     )
-    response_cache.invalidate(uid)
-    return {"ok": True}
+    return _ok_after_override(await _refresh_after_override(uid))
 
 
 async def _build_cashflow_response(cached: dict, uid: str | None = None, prefs: dict | None = None) -> dict:
@@ -5472,6 +5466,10 @@ async def _get_txn_dates_for_income_key(uid: str, key: str) -> list:
 @router.get("/cashflow")
 async def get_cashflow(user: dict = Depends(current_user)):
     uid    = user["email"]
+    # This response is rebuilt from the stored forecast on every request. Pin
+    # its version before those reads so a concurrent write cannot be labelled
+    # as if this build had seen it.
+    build_version = await response_cache.strict_snapshot(uid)
     cached = await cashflow_cache_col.find_one({"_id": uid})
 
     # E18: the request path only ever serves the stored doc. A doc a sync
@@ -5642,7 +5640,7 @@ async def get_cashflow(user: dict = Depends(current_user)):
         resp["plans_count"] = 0
         resp["plans_available"] = False
 
-    return resp
+    return response_cache.with_data_version(resp, build_version)
 
 
 def _parse_saving_amount(estimate: str | None) -> float:
@@ -6244,18 +6242,20 @@ async def cached_safe_to_spend_response(uid: str, want_series: bool = False) -> 
     if _safe_to_spend_cache_current(_cached_resp):
         return _cached_resp
 
-    v = await response_cache.snapshot(uid)
+    # The response field is a build-time floor, not a post-compute sample.
+    # Do not cache when that floor cannot be verified.
+    v = await response_cache.strict_snapshot(uid)
     result = await build_safe_to_spend_response(uid, include_series=want_series)
     # G210: never persist a "syncing" payload, so the verdict returns the
     # moment the sync lands instead of waiting out the cache.
-    if result.get("status") == "ok" and result.get("calculation_status") != "syncing":
+    if v is not None and result.get("status") == "ok" and result.get("calculation_status") != "syncing":
         await response_cache.aput(cache_name, uid, result, version=v)
         # grow.py's cached "/grow" payload embeds a period gate derived from
         # THIS endpoint's figure (via get_cached_safe_to_spend below); retire
         # it now so the next /grow read recomputes against this fresher
         # moment instead of serving an older one for up to 6h (backlog B1).
         await response_cache.adrop("grow", uid)
-    return result
+    return response_cache.with_data_version(result, v)
 
 
 @router.get("/pace/detail")

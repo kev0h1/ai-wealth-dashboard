@@ -66,6 +66,7 @@ def h(monkeypatch):
 
     async def ainvalidate(uid):
         s.version += 1
+        return s.version
 
     async def current(uid, fresh=False):
         return s.version

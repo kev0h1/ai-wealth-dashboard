@@ -104,8 +104,12 @@ class _CacheSpy:
         self.aget_calls.append((name, uid))
         return None
 
-    async def snapshot(self, uid):
+    async def strict_snapshot(self, uid):
         return 7
+
+    snapshot = strict_snapshot
+
+    with_data_version = staticmethod(response_cache.with_data_version)
 
     async def aput(self, name, uid, payload, *, version):
         self.aput_calls.append((name, uid, payload, version))
@@ -159,10 +163,11 @@ def test_today_route_now_returns_the_same_account_eligibility_snapshot(monkeypat
         },
         # G493: added on read, outside the cache.
         "overspending": None,
+        "data_version": 7,
     }
     # The enriched payload is what actually gets cached, not a stripped copy
     # (the G493 overspending key is added after the cache write).
-    cached_payload = {k: v for k, v in result.items() if k != "overspending"}
+    cached_payload = {k: v for k, v in result.items() if k not in {"overspending", "data_version"}}
     assert spy.aput_calls == [("today", "kevin", cached_payload, 7)]
 
 
@@ -192,6 +197,7 @@ def test_today_route_payday_preview_still_skips_the_response_cache(monkeypatch):
         "items": [],
         "account_eligibility": {"acc-1": {"short": False, "headroom": 12.0}},
         "overspending": None,
+        "data_version": 7,
     }
 
 

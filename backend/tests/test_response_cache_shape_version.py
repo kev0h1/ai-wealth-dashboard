@@ -195,9 +195,9 @@ def test_current_shape_round_trips_through_both_layers(monkeypatch):
         v = await response_cache.snapshot(UID)
         await response_cache.aput("today", UID, payload, version=v)
 
-        assert await response_cache.aget("today", UID) == payload  # memory layer
+        assert await response_cache.aget("today", UID) == {**payload, "data_version": v}  # memory layer
 
         _clear_memory()
-        assert await response_cache.aget("today", UID) == payload  # Mongo layer
+        assert await response_cache.aget("today", UID) == {**payload, "data_version": v}  # Mongo layer
 
     asyncio.run(go())

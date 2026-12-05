@@ -116,16 +116,17 @@ async def get_today(payday_preview: int = 0, user: dict = Depends(current_user))
     # Invalidated on dismiss and after sync. Preview requests never read
     # from or write to it — they're a one-off design/QA look at the Payday
     # Plan card, not the live today-state.
-    v = None
     if not preview:
         cached = await response_cache.aget("today", uid)
         if cached is not None:
             return await _with_overspending(cached, uid)
-        v = await response_cache.snapshot(uid)
+    # The response version describes this build, so acquire it before the
+    # builder's reads.  An unavailable version is not represented as zero.
+    v = await response_cache.strict_snapshot(uid)
     payload = await build_today_payload(uid, payday_preview=preview)
-    if not preview and payload.get("account_eligibility") is not None:
+    if not preview and v is not None and payload.get("account_eligibility") is not None:
         await response_cache.aput("today", uid, payload, version=v)
-    return await _with_overspending(payload, uid)
+    return await _with_overspending(response_cache.with_data_version(payload, v), uid)
 
 
 async def _with_overspending(payload, uid: str):

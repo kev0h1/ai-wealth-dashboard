@@ -44,7 +44,7 @@ class FakeVersionCol:
         self.docs[_id] = doc
         return dict(doc)
 
-    async def find_one(self, filt, max_time_ms=None):
+    async def find_one(self, filt, projection=None, max_time_ms=None):
         doc = self.docs.get(filt.get("_id"))
         return dict(doc) if doc else None
 
@@ -106,7 +106,7 @@ def test_version_mismatch_invalidates(monkeypatch):
     async def go():
         v = await response_cache.snapshot(UID)
         await response_cache.aput("today", UID, {"v": 1}, version=v)
-        assert await response_cache.aget("today", UID) == {"v": 1}
+        assert await response_cache.aget("today", UID) == {"v": 1, "data_version": v}
         # A write elsewhere bumps the version — the cached entry (stamped
         # with the OLD version) must stop being served, from memory or Mongo.
         await data_version.bump(UID)
@@ -149,7 +149,7 @@ def test_day_change_invalidates(monkeypatch):
     async def go():
         v = await response_cache.snapshot(UID)
         await response_cache.aput("today", UID, {"v": 1}, version=v)
-        assert await response_cache.aget("today", UID) == {"v": 1}
+        assert await response_cache.aget("today", UID) == {"v": 1, "data_version": v}
         box["day"] = "2026-09-06"
         assert await response_cache.aget("today", UID) is None
 
@@ -166,7 +166,7 @@ def test_ttl_expiry_memory_layer(monkeypatch):
     async def go():
         v = await response_cache.snapshot(UID)
         await response_cache.aput("today", UID, {"v": 1}, version=v)
-        assert await response_cache.aget("today", UID) == {"v": 1}
+        assert await response_cache.aget("today", UID) == {"v": 1, "data_version": v}
         # Isolate the MEMORY layer's TTL check: the Mongo doc's own
         # "computed_at" is a real wall-clock timestamp the mocked
         # `time.monotonic()` clock above doesn't move, so leaving it in
@@ -398,7 +398,7 @@ def test_warm_user_tolerates_one_step_failing(monkeypatch):
         result = await warmup.warm_user(UID)
         assert result["failed"] == ["grow"]
         assert "grow" not in result["warmed"]
-        assert await response_cache.aget("today", UID) == {"ok": True}
+        assert await response_cache.aget("today", UID) == {"ok": True, "data_version": 1}
         assert await response_cache.aget("grow", UID) is None
 
     asyncio.run(go())
@@ -506,7 +506,7 @@ def test_adrop_only_touches_the_named_cache(monkeypatch):
         await response_cache.adrop("grow", UID)
 
         assert await response_cache.aget("grow", UID) is None
-        assert await response_cache.aget("safe_to_spend", UID) == {"safe_to_spend": 749.0}
+        assert await response_cache.aget("safe_to_spend", UID) == {"safe_to_spend": 749.0, "data_version": v}
         assert (UID, "safe_to_spend") in cache_col.docs
 
     asyncio.run(go())

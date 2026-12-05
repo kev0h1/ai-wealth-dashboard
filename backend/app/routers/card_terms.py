@@ -977,9 +977,14 @@ async def _update_scoped_terms(uid: str, account_id: str, updates: dict, default
     insert = {key: value for key, value in insert.items() if key not in updates}
     await card_terms_col.update_one({"_id": f"{uid}:{account_id}"}, {"$set": updates, "$setOnInsert": insert}, upsert=True)
     from app.routers.analytics import _refresh_after_override
-    await _refresh_after_override(uid)
+    version = await _refresh_after_override(uid)
     fresh = await card_terms_col.find_one({"_id": f"{uid}:{account_id}"})
-    return {"status": "ok", "terms": _serialize_terms(fresh or {**insert, **updates})}
+    result = {"status": "ok", "terms": _serialize_terms(fresh or {**insert, **updates})}
+    # Keep the long-standing status/terms contract.  The optional receipt is
+    # only present when the awaited refresh established a usable floor.
+    if type(version) is int and version > 0:
+        result.update(data_version=version, refreshing=True)
+    return result
 
 
 @router.post("/card-terms/{account_id}/payment")
