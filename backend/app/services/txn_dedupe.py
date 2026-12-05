@@ -1,4 +1,22 @@
-"""A204: recognise the same bank transaction when Finexer re-issues ids.
+"""A204/A207: recognise the same bank transaction when Finexer re-issues ids.
+
+A207 RULE ORDER (same local account, same calendar day, same amount, same
+direction; this is the candidate group, every rule below runs inside it):
+
+ 1. running_balance (Finexer's bank-supplied `balance`, stored on the row):
+    both present and EQUAL means duplicate; both present and DIFFERENT means
+    genuine and the pair is never merged, whatever any other rule says (a
+    balance disagreement always wins over bank_txn_id and reference matches).
+ 2. a null running_balance on either row: the A204 bank_txn_id / payment
+    reference matches still apply (they cannot contradict a balance, because
+    rule 1 already vetoed disagreeing pairs); otherwise Finexer's own count of
+    that group per live consent (a plain GET listing, no bank refresh) decides:
+    stored live copies beyond the count are marked, keeping the row from the
+    newest live consent.
+ 3. otherwise both rows stay and the group is logged. No user prompt.
+
+The rest of this docstring is A204's original rule text, which still holds for
+the bank_txn_id and reference tiers.
 
 Finexer sometimes re-fetches an account's history under NEW transaction ids
 (a re-pull around 25-26 Nov 2026 doubled 30 Oct to 24 Nov on one account). The
@@ -63,22 +81,52 @@ def _ref_set(doc: dict) -> set:
     return refs
 
 
+def _rb(doc: dict):
+    value = doc.get("running_balance")
+    if value is None:
+        return None
+    try:
+        return round(float(value), 2)
+    except (TypeError, ValueError):
+        return None
+
+
 def same_transaction(a: dict, b: dict) -> Optional[str]:
-    """Pure rule: 'bank_txn_id', 'reference' or None for two row dicts that are
-    already known to be on the same account."""
+    """Pure rule: 'running_balance', 'bank_txn_id', 'reference' or None for two
+    row dicts already known to be on the same account. A running_balance that
+    is present on both rows and differs ALWAYS returns None (genuine)."""
+    rba, rbb = _rb(a), _rb(b)
+    if rba is not None and rbb is not None and rba != rbb:
+        return None
     ida, idb = a.get("bank_txn_id"), b.get("bank_txn_id")
-    if ida and idb:
-        return "bank_txn_id" if ida == idb else None
+    if ida and idb and ida != idb:
+        return None
     da, db_ = a.get("date"), b.get("date")
-    if not isinstance(da, datetime) or not isinstance(db_, datetime):
-        return None
-    if _day_bounds(da)[0] != _day_bounds(db_)[0]:
-        return None
-    if a.get("amount") != b.get("amount") or a.get("transaction_type") != b.get("transaction_type"):
-        return None
-    if _ref_set(a) & _ref_set(b):
+    same_slot = (
+        isinstance(da, datetime) and isinstance(db_, datetime)
+        and _day_bounds(da)[0] == _day_bounds(db_)[0]
+        and a.get("amount") == b.get("amount")
+        and a.get("transaction_type") == b.get("transaction_type")
+    )
+    if rba is not None and rbb is not None and same_slot:
+        return "running_balance"
+    if ida and idb:
+        return "bank_txn_id"
+    if same_slot and (_ref_set(a) & _ref_set(b)):
         return "reference"
     return None
+
+
+def group_key(doc: dict):
+    """(calendar day, amount, direction): the slot a count rule counts in."""
+    d = doc.get("date")
+    if not isinstance(d, datetime):
+        return None
+    try:
+        amount = round(float(doc.get("amount")), 2)
+    except (TypeError, ValueError):
+        return None
+    return (d.date(), amount, doc.get("transaction_type"))
 
 
 def keeper_order(doc: dict):
@@ -89,17 +137,17 @@ def keeper_order(doc: dict):
 async def find_existing_match(col, account_id: str, tdoc: dict, txn_id: str, payload_ids: Iterable[str]) -> Optional[dict]:
     """The kept row `tdoc` (a booked row about to be inserted under the new id
     `txn_id`) duplicates, or None. Reads only live rows (the collection hides
-    `duplicate_of` rows) and never matches a row in `payload_ids`."""
+    `duplicate_of` rows) and never matches a row in `payload_ids`. A candidate
+    whose running_balance differs from tdoc's is genuine and never matches."""
     skip = set(payload_ids) | {txn_id}
     bank_id = tdoc.get("bank_txn_id")
     if bank_id:
         rows = await col.find(
             {"account_id": account_id, "bank_txn_id": bank_id, "_id": {"$nin": list(skip)}}
         ).to_list(5)
+        rows = [r for r in rows if same_transaction(tdoc, r)]
         if rows:
             return min(rows, key=keeper_order)
-    if not reference_tokens(tdoc.get("description")) and not tdoc.get("payment_ref"):
-        return None
     start, end = _day_bounds(tdoc["date"])
     rows = await col.find({
         "account_id": account_id,
@@ -108,6 +156,11 @@ async def find_existing_match(col, account_id: str, tdoc: dict, txn_id: str, pay
         "transaction_type": tdoc["transaction_type"],
         "_id": {"$nin": list(skip)},
     }).to_list(50)
+    balanced = [r for r in rows if same_transaction(tdoc, r) == "running_balance"]
+    if balanced:
+        return min(balanced, key=keeper_order)
+    if not reference_tokens(tdoc.get("description")) and not tdoc.get("payment_ref"):
+        return None
     # Claim-once: a kept row that already has an alias is not claimed again by
     # the reference tier, so a second look-alike stays a row of its own.
     hits = [r for r in rows if same_transaction(tdoc, r) == "reference" and not r.get("finexer_aliases")]
@@ -116,7 +169,7 @@ async def find_existing_match(col, account_id: str, tdoc: dict, txn_id: str, pay
 
 async def record_alias(col, kept: dict, txn_id: str, tdoc: dict) -> None:
     """Remember the re-issued id on the kept row and fill gaps only."""
-    set_fields = {k: tdoc[k] for k in ("bank_txn_id", "bank_code", "payment_ref") if tdoc.get(k) and not kept.get(k)}
+    set_fields = {k: tdoc[k] for k in ("bank_txn_id", "bank_code", "payment_ref", "running_balance") if tdoc.get(k) and not kept.get(k)}
     update: dict = {"$addToSet": {"finexer_aliases": txn_id}}
     if set_fields:
         update["$set"] = set_fields
@@ -135,7 +188,7 @@ async def known_ids(col, account_id: str, ids: list) -> tuple:
     return stored, aliased & set(ids)
 
 
-def plan_duplicates(rows: list) -> list:
+def _pair_plan(rows: list) -> list:
     """Clean-up planner for ONE account's rows (live and already-marked ones
     alike). Returns [(kept_id, duplicate_id, reason)] for rows not yet marked.
     A row joins a group only through the shared rule; the oldest of each group
@@ -169,3 +222,73 @@ def plan_duplicates(rows: list) -> list:
         else:
             kept.append(row)
     return plan
+
+
+def plan_duplicates(rows: list) -> list:
+    """Pairwise tiers only (running_balance, bank_txn_id, reference)."""
+    return _pair_plan(rows)
+
+
+def _row_rank(row: dict, listing: list) -> int:
+    """0 for a row of the newest live consent, 1 for the next, and so on;
+    len(listing) for a row no live consent lists (an expired consent's row).
+    Uses the row's consent_id when stored, else the ids Finexer lists."""
+    ids = {row.get("_id"), *(row.get("finexer_aliases") or [])}
+    for i, entry in enumerate(listing):
+        if row.get("consent_id") == entry.get("consent_id") or ids & entry.get("ids", set()):
+            return i
+    return len(listing)
+
+
+def analyse_account(rows: list, listing: Optional[list] = None) -> dict:
+    """The full A207 decision for ONE account's rows.
+
+    `listing` is Finexer's own transaction count, newest live consent first:
+    [{"consent_id", "groups": {group_key: n}, "ids": set(ids it lists)}], or
+    None when no listing was fetched. Returns
+    {"plan": [(kept_id, dup_id, reason)], "near_misses": [...], "undecided": [...]}
+    where reason is running_balance, bank_txn_id, reference or finexer_count.
+    near_misses are same-slot groups proven genuine (running balances differ);
+    undecided groups are left whole and logged (rule 3). Pure, idempotent."""
+    plan = _pair_plan(rows)
+    marked = {d for _, d, _ in plan} | {r["_id"] for r in rows if r.get("duplicate_of")}
+    live = [r for r in rows if r["_id"] not in marked]
+    groups: dict = {}
+    for r in live:
+        key = group_key(r)
+        if key is not None:
+            groups.setdefault(key, []).append(r)
+    near, undecided = [], []
+    for key, members in groups.items():
+        if len(members) < 2:
+            continue
+        nulls = [r for r in members if _rb(r) is None]
+        if not nulls:
+            near.append({"ids": [r["_id"] for r in members], "why": "running balances differ"})
+            continue
+        counts = [e["groups"][key] for e in (listing or []) if key in e.get("groups", {})]
+        if not counts:
+            undecided.append({"ids": [r["_id"] for r in members], "why": "running balance null and no Finexer count"})
+            continue
+        extra = len(members) - max(counts)
+        if extra <= 0:
+            continue
+        ordered_all = sorted(members, key=lambda r: (_row_rank(r, listing), keeper_order(r)))
+        kept = ordered_all[0]
+        # worst-ranked, then newest, null rows go first; never a row with a balance
+        victims = sorted(nulls, key=lambda r: (-_row_rank(r, listing), _inv(keeper_order(r))))
+        victims = [v for v in victims if v is not kept][:extra]
+        if len(victims) < extra:
+            undecided.append({"ids": [r["_id"] for r in members], "why": "more copies than Finexer lists but not enough unbalanced rows to mark"})
+        for v in victims:
+            plan.append((kept["_id"], v["_id"], "finexer_count"))
+    return {"plan": plan, "near_misses": near, "undecided": undecided}
+
+
+class _inv:
+    """Reverse ordering wrapper so the newest sorts first."""
+    def __init__(self, v):
+        self.v = v
+
+    def __lt__(self, other):
+        return self.v > other.v
