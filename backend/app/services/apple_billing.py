@@ -229,12 +229,16 @@ async def _foreign_owner(uid: str, tx: dict) -> dict | None:
     from app.db.collections import subscriptions_col
 
     doc = await subscriptions_col.find_one({"provider": PROVIDER, "provider_subscription_id": str(original)})
-    if doc and doc.get("user_id") and doc.get("user_id") != uid:
+    # An owner whose subscription has already ended ("expired") no longer
+    # holds the Apple subscription, so a later purchase by another account is
+    # an ordinary new subscription for that account, not a crossgrade.
+    if doc and doc.get("user_id") and doc.get("user_id") != uid and doc.get("status") != "expired":
         return doc
     return None
 
 
-async def _flag_crossgrade(owner_uid: str, from_uid: str, tx: dict, *, now: datetime | None = None) -> None:
+async def _flag_crossgrade(owner_uid: str, from_uid: str, tx: dict, *, now: datetime | None = None,
+                           first_seen: bool = True) -> None:
     """Record on the owning account's document that its Apple subscription was
     crossgraded from another Sorted account (masked hint only), with an ops
     note: Apple still bills the new product. Nothing else on the document
@@ -247,7 +251,8 @@ async def _flag_crossgrade(owner_uid: str, from_uid: str, tx: dict, *, now: date
         await subscriptions_col.update_one(
             {"user_id": owner_uid, "provider": PROVIDER},
             {"$set": {
-                "apple_crossgrade": {"at": at, "from_hint": hint, "product_id": tx.get("productId")},
+                **({"apple_crossgrade": {"at": at, "from_hint": hint, "product_id": tx.get("productId")}} if first_seen
+                   else {"apple_crossgrade_last_seen_at": at}),
                 "ops_note": "Apple subscription was crossgraded by another Sorted account on the same Apple ID. "
                             "Apple bills the new product; the refused account was granted nothing.",
             }},
@@ -392,7 +397,7 @@ async def _dispatch(payload: dict, tx: dict | None, renewal: dict | None) -> dic
             # it is, it is applied to A, never to B, so A cannot lapse
             # silently and B is never double granted.
             owner = foreign["user_id"]
-            await _flag_crossgrade(owner, uid, tx)
+            await _flag_crossgrade(owner, uid, tx, first_seen=not foreign.get("apple_crossgrade"))
             if ntype in _CROSSGRADE_INITIAL:
                 # The crossgrade itself. A keeps its tier, except that it
                 # follows the paid product when that is HIGHER (never
@@ -552,7 +557,7 @@ async def verify_signed_transaction(uid: str, signed_transaction: str, *, now: d
             # B64: this account's token on another Sorted account's Apple
             # subscription (a crossgrade). Refused: nothing granted to this
             # account, the owner keeps its plan and is flagged.
-            await _flag_crossgrade(foreign["user_id"], uid, tx, now=now)
+            await _flag_crossgrade(foreign["user_id"], uid, tx, now=now, first_seen=not foreign.get("apple_crossgrade"))
             raise AppleAccountMismatch("transaction belongs to a different account",
                                        config.mask_email_hint(foreign["user_id"]))
 

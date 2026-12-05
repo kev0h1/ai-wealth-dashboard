@@ -89,3 +89,24 @@ def test_a_own_renewal_and_a_distinct_b_subscription_are_unaffected(env):
     assert _sub(env, OTHER)["tier"] == "standard"
     a = _sub(env, UID)
     assert a["tier"] == "lite" and "apple_crossgrade" not in a
+
+
+def test_an_expired_owner_does_not_make_a_new_purchase_a_crossgrade(env):
+    _a_holds_lite(env)
+    t1 = NOW + timedelta(seconds=10)
+    _send(env, "EXPIRED", signed=t1, tx=_tx(env, uid=UID, original="orig-A", signed=t1))
+    assert _sub(env, UID)["status"] == "expired"
+    t2 = NOW + timedelta(seconds=20)
+    _send(env, "SUBSCRIBED", signed=t2, tx=_tx(env, uid=OTHER, product="sorted.lite.monthly", original="orig-A", signed=t2))
+    assert _sub(env, OTHER)["status"] == "active"
+
+
+def test_first_crossgrade_time_is_kept_across_later_events(env):
+    _a_holds_lite(env)
+    t1 = NOW + timedelta(seconds=10)
+    _send(env, "SUBSCRIBED", signed=t1, tx=_tx(env, uid=OTHER, product="sorted.lite.annual", original="orig-A", signed=t1))
+    first = _sub(env, UID)["apple_crossgrade"]["at"]
+    t2 = NOW + timedelta(seconds=20)
+    _send(env, "DID_CHANGE_RENEWAL_STATUS", subtype="AUTO_RENEW_DISABLED", signed=t2, tx=_tx(env, uid=OTHER, original="orig-A", signed=t2))
+    a = _sub(env, UID)
+    assert a["apple_crossgrade"]["at"] == first and a["apple_crossgrade_last_seen_at"]
