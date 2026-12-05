@@ -320,6 +320,14 @@ const ROUTES: PreviewRoute[] = [
     ],
   },
   {
+    slug: "upcoming-update-feedback",
+    name: "Immediate Upcoming changes and Updating figures · G511",
+    description: "Two quiet update cues: A Inline cue and B Previous figure. Edits and dismissals change rows immediately; last calculated Home and account figures stay visible until a matching response arrives. Fictional rapid edits, older responses, save/refresh failure, short accounts and hidden balances. No live API or production changes; functional fold-in follows G510.",
+    states: [{ label: "Ready", value: "default" }, { label: "Updating", value: "updating" }, { label: "Rapid changes", value: "rapid" }, { label: "Save fails once", value: "save-error" }, { label: "Figures fail once", value: "refresh-error" }, { label: "Account short", value: "risk" }, { label: "Hidden balances", value: "hidden" }],
+    variants: [{ label: "A · Inline cue", value: "a" }, { label: "B · Previous figure", value: "b" }],
+    group: "current",
+  },
+  {
     slug: "g176-upcoming-rows",
     name: "g176-upcoming-rows",
     description:
