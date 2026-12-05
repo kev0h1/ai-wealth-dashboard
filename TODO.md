@@ -4430,6 +4430,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
 - [ ] **G511. Upcoming updates immediately after an edit or dismissal (optimistic row change) and Left to spend shows 'updating' until the background rebuild finishes** [owner: codex] [priority: p1]
   - note (2026-12-05, claude): Frontend half of G510; merge after it. Roll back with a calm error if the save fails. No em dashes, British English; independent reviewer checks against DESIGN.md.
 - [ ] **G512. Card bill sheet lets the user change the due date for that statement (an override for that bill only) and links to the card's due rule** [owner: codex] [priority: p2]
+  - note (2026-12-05, claude): Kevin 2026-12-05: 'Edit card bill' (frontend/components/upcoming/UpcomingDetailFlow.tsx ~120, CardBillAmountEdit) is amount-only; the backend already honours new_date for card-statement:<card>:<close> keys (card_statements.py apply_statement_overrides ~652-709). Post via the existing edit endpoint; check the G503 collision check copes with statement keys (no series interval) and raise it to claude if a backend change is needed. Link 'Change the due rule' to the card terms sheet. No em dashes, British English; independent reviewer checks against DESIGN.md.
 
 ## H. Repo hygiene
 
