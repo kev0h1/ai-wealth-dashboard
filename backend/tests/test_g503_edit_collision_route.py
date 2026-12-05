@@ -61,6 +61,7 @@ def harness(monkeypatch):
         return None
 
     monkeypatch.setattr(analytics, "upcoming_rules_col", _Col())
+    monkeypatch.setattr(analytics, "preferences_col", _Col([{"user_id": UID}]))
     monkeypatch.setattr(analytics.response_cache, "astale", astale)
     monkeypatch.setattr(analytics.response_cache, "aget", aget)
     monkeypatch.setattr(analytics.response_cache, "aput", aput)

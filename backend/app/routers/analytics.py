@@ -4012,24 +4012,40 @@ def _series_rows_by_name(resp: dict) -> dict[str, list[dict]]:
     return out
 
 
-_SIG_KEY = "\x00sig"
-
-
-def _pattern_sig(pat: dict, rule_docs: list[dict]) -> str:
-    """What decides a series' raw occurrence dates: its stored pattern fields and any saved rule.
-    A stored row set whose signature differs from the current one is not re-resolvable."""
-    parts = [str(pat.get(f)) for f in ("next_date", "avg_interval", "monthly_anchor")]
+def _pattern_sig(pat: dict, rule_docs: list[dict], income_streams: list | None = None) -> str:
+    """What decides a series' raw occurrence dates: its stored pattern fields, any saved rule and the
+    confirmed income schedules (preferences.income_streams). Stored rows whose signature differs from
+    the current one are not re-resolvable and force a build."""
+    parts = [str("monthly_anchor" in pat), str(pat.get("confirmed_alias"))]
+    parts += [str(pat.get(f)) for f in ("next_date", "avg_interval", "monthly_anchor")]
     parts += sorted(json.dumps(r.get("schedule"), sort_keys=True, default=str) for r in rule_docs if saved_key_applies(r.get("key"), pat.get("key")))
+    parts.append(json.dumps(income_streams or [], sort_keys=True, default=str))
     return hashlib.sha1("|".join(parts).encode()).hexdigest()
 
 
-async def _series_payload(resp: dict, cached: dict, uid: str) -> dict:
-    """Series rows by name, plus the signature of each series' pattern and rule they were built from."""
-    by_name = _series_rows_by_name(resp)
+async def _series_inputs(uid: str) -> tuple[list[dict], list | None]:
     rule_docs = await upcoming_rules_col.find({"uid": uid}).to_list(None)
-    pats = list(cached.get("recurring_spend", [])) + list(cached.get("recurring_income", []))
-    by_name[_SIG_KEY] = {p["key"]: _pattern_sig(p, rule_docs) for p in pats if p.get("key")}
-    return by_name
+    prefs_doc = await preferences_col.find_one({"user_id": uid}, {"income_streams": 1}) or {}
+    return rule_docs, prefs_doc.get("income_streams")
+
+
+async def _series_payload(resp: dict, cached: dict, uid: str) -> dict:
+    """What is stored: {"series": [{"key", "rows", "sig"}]}. A list, not a dict keyed by bill name,
+    because bill names are free text and Mongo field names must not hold dots, dollars or NULs."""
+    by_name = _series_rows_by_name(resp)
+    rule_docs, streams = await _series_inputs(uid)
+    pats = {p["key"]: p for p in list(cached.get("recurring_spend", [])) + list(cached.get("recurring_income", [])) if p.get("key")}
+    return {"series": [
+        {"key": k, "rows": rows, "sig": _pattern_sig(pats[k], rule_docs, streams) if k in pats else None}
+        for k, rows in by_name.items()
+    ]}
+
+
+def _stored_series(payload: dict | None, key: str) -> dict | None:
+    for e in (payload or {}).get("series") or []:
+        if e.get("key") == key:
+            return e
+    return None
 
 
 async def _store_series_rows(uid: str) -> None:
@@ -4057,15 +4073,16 @@ async def _series_rows(uid: str, key: str, cached: dict | None) -> list[dict]:
        for a build, which also refills the store."""
     hit = await response_cache.aget(_SERIES_ROWS_CACHE, uid)
     if hit is not None:
-        return list(hit.get(key) or [])
+        return list((_stored_series(hit, key) or {}).get("rows") or [])
     stale = await response_cache.astale(_SERIES_ROWS_CACHE, uid)
     pat = next((p for p in (cached or {}).get("recurring_spend", []) + (cached or {}).get("recurring_income", []) if p.get("key") == key), None)
-    if stale is not None and pat is not None:
-        # Only when the series' pattern and rule are the ones the rows were built from: a sync or a
-        # rule change moves the raw dates, and then the build below is the only honest answer.
-        rule_docs = await upcoming_rules_col.find({"uid": uid}).to_list(None)
-        if (stale.get(_SIG_KEY) or {}).get(key) == _pattern_sig(pat, rule_docs):
-            raws = sorted({d for d in (_ov_parse(r.get("occurrence_id")) for r in (stale.get(key) or [])) if d})
+    entry = _stored_series(stale, key)
+    if entry is not None and pat is not None:
+        # Only when the series' pattern, rule and income schedules are the ones the rows were built from: a
+        # sync, a rule change or a schedule change moves the raw dates, and then the build below is the only honest answer.
+        rule_docs, streams = await _series_inputs(uid)
+        if entry.get("sig") == _pattern_sig(pat, rule_docs, streams):
+            raws = sorted({d for d in (_ov_parse(r.get("occurrence_id")) for r in (entry.get("rows") or [])) if d})
             if not raws:
                 return []
             overrides = await upcoming_overrides_col.find({"uid": uid}).to_list(None)

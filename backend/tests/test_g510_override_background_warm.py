@@ -60,6 +60,7 @@ def h(monkeypatch):
 
     monkeypatch.setattr(analytics, "upcoming_overrides_col", s.overrides)
     monkeypatch.setattr(analytics, "upcoming_rules_col", _Col())
+    monkeypatch.setattr(analytics, "preferences_col", _Col([{"user_id": UID, "income_streams": []}]))
     monkeypatch.setattr(analytics, "cashflow_cache_col", _Col([{"_id": UID, "recurring_spend": [{"key": KEY, "avg_interval": 7}]}]))
     analytics._override_warm.clear()
 
@@ -113,6 +114,14 @@ def h(monkeypatch):
     monkeypatch.setattr(warmup, "warm_user", warm)
     monkeypatch.setattr(analytics, "_build_cashflow_response", build)
     return s
+
+
+def _stored(days, sig=None):
+    return {"series": [{"key": KEY, "sig": sig, "rows": [{"occurrence_id": d, "date": d, "edited": False} for d in days]}]}
+
+
+def _rows_of(payload):
+    return analytics._stored_series(payload, KEY)["rows"]
 
 
 def _skip(day):
@@ -204,8 +213,7 @@ def _edit(**kw):
 
 def test_collision_is_still_reported_from_stored_rows_without_a_build(h):
     h.block = False
-    h.store[(analytics._SERIES_ROWS_CACHE, UID)] = {KEY: [
-        {"occurrence_id": d, "date": d, "edited": False} for d in ("2026-12-04", "2026-12-11", "2026-12-18")]}
+    h.store[(analytics._SERIES_ROWS_CACHE, UID)] = _stored(("2026-12-04", "2026-12-11", "2026-12-18"))
 
     async def go():
         with pytest.raises(analytics.HTTPException) as e:
@@ -236,7 +244,7 @@ def test_background_warm_refills_the_series_rows(h):
     h.block = False
     asyncio.run(_run_skip_and_drain(h))
     assert h.rows_builds == 1
-    assert [r["occurrence_id"] for r in h.store[(analytics._SERIES_ROWS_CACHE, UID)][KEY]] == ["2026-12-04", "2026-12-11", "2026-12-18"]
+    assert [r["occurrence_id"] for r in _rows_of(h.store[(analytics._SERIES_ROWS_CACHE, UID)])] == ["2026-12-04", "2026-12-11", "2026-12-18"]
 
 
 async def _run_skip_and_drain(h):
@@ -248,9 +256,7 @@ def test_request_path_miss_after_an_edit_uses_stale_raws_and_current_overrides_w
     """Every override bumps the version, so the stored rows read as a miss right after an edit.
     The check must then re-resolve the stored raw ids against the saved overrides, no build."""
     h.block = False
-    h.stale[(analytics._SERIES_ROWS_CACHE, UID)] = {KEY: [
-        {"occurrence_id": d, "date": d, "edited": False} for d in ("2026-12-04", "2026-12-11", "2026-12-18")],
-        analytics._SIG_KEY: {KEY: analytics._pattern_sig({"key": KEY, "avg_interval": 7}, [])}}
+    h.stale[(analytics._SERIES_ROWS_CACHE, UID)] = _stored(("2026-12-04", "2026-12-11", "2026-12-18"), analytics._pattern_sig({"key": KEY, "avg_interval": 7}, [], []))
 
     async def go():
         # Edit the 18th to the 12th (one): saved, version bumped, store now a miss.
@@ -295,7 +301,7 @@ def test_warm_build_deposits_rows_so_there_is_no_second_build(h, monkeypatch):
         await analytics._drain_override_warm()
     asyncio.run(go())
     assert impl_calls == [UID]  # one build in the whole warm, none extra for the series rows
-    assert [r["occurrence_id"] for r in h.store[(analytics._SERIES_ROWS_CACHE, UID)][KEY]] == ["2026-12-04", "2026-12-11"]
+    assert [r["occurrence_id"] for r in _rows_of(h.store[(analytics._SERIES_ROWS_CACHE, UID)])] == ["2026-12-04", "2026-12-11"]
 
 
 def test_edit_waits_for_a_pre_edit_inflight_warm_then_runs_its_own(h, monkeypatch):
@@ -395,13 +401,31 @@ def test_real_version_pinned_aput_skips_rows_built_across_a_newer_edit(h, monkey
 def test_stale_rows_are_ignored_after_the_pattern_or_a_rule_changed(h):
     """A sync or apply-rule/clear-rule moves the raw dates; re-resolving old raws would miss a neighbour."""
     h.block = False
-    h.stale[(analytics._SERIES_ROWS_CACHE, UID)] = {KEY: [
-        {"occurrence_id": d, "date": d, "edited": False} for d in ("2026-12-04", "2026-12-11", "2026-12-18")],
-        analytics._SIG_KEY: {KEY: analytics._pattern_sig({"key": KEY, "avg_interval": 14}, [])}}  # built from another pattern
+    h.stale[(analytics._SERIES_ROWS_CACHE, UID)] = _stored(("2026-12-04", "2026-12-11", "2026-12-18"), analytics._pattern_sig({"key": KEY, "avg_interval": 14}, [], []))  # built from another pattern
 
     async def go():
         with pytest.raises(analytics.HTTPException):
             await _edit(new_date="2026-12-07")  # build path: its rows catch the collision
         assert h.rows_builds == 1
     asyncio.run(go())
-    assert analytics._SIG_KEY in h.store[(analytics._SERIES_ROWS_CACHE, UID)]
+    assert h.store[(analytics._SERIES_ROWS_CACHE, UID)]['series'][0]['sig']
+
+
+def test_stale_rows_are_ignored_after_the_income_schedules_changed(h):
+    h.block = False
+    h.stale[(analytics._SERIES_ROWS_CACHE, UID)] = _stored(("2026-12-04", "2026-12-11", "2026-12-18"), analytics._pattern_sig({"key": KEY, "avg_interval": 7}, [], [{"key": "x", "schedule": {"type": "day_of_month", "day": 1}}]))
+
+    async def go():
+        with pytest.raises(analytics.HTTPException):
+            await _edit(new_date="2026-12-07")
+        assert h.rows_builds == 1
+    asyncio.run(go())
+
+
+def test_stored_payload_is_bson_safe_for_awkward_bill_names(h):
+    """The series are a list, not a dict keyed by bill name: dots, dollars and NULs in names must encode."""
+    import bson
+    resp = {"upcoming_bills": [{"name": "A.B $C\x00D", "occurrence_id": "2026-12-04", "expected_date": "2026-12-04", "edited": False}], "upcoming_income": []}
+    cached = {"recurring_spend": [{"key": "A.B $C\x00D", "avg_interval": 7}], "recurring_income": []}
+    payload = asyncio.run(analytics._series_payload(resp, cached, UID))
+    bson.encode({"payload": payload})
