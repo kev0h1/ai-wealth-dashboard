@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "check:g512-card-bill-date": "node scripts/g512-card-bill-date.test.mjs",
     "check:f46-policy-notice": "node --no-warnings --experimental-loader ./scripts/_tsx-loader.mjs scripts/f46-policy-notice.test.mjs",
     "check:f46-policy-notice-browser": "node scripts/f46-policy-notice.browser.mjs",
     "check:b63-subscription-offers": "node --no-warnings --experimental-loader ./scripts/_tsx-loader.mjs scripts/b63-subscription-offers.test.mjs",

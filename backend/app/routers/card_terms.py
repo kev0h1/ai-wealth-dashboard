@@ -1019,6 +1019,7 @@ async def save_card_payment(account_id: str, body: CardPaymentBody, user: dict =
 class StatementAmountBody(BaseModel):
     model_config = ConfigDict(extra="forbid")
     amount: float
+    statement_close: Optional[str] = Field(default=None, pattern=r"^\d{4}-\d{2}-\d{2}$")
 
 
 @router.post("/card-terms/{account_id}/statement-amount")
@@ -1038,17 +1039,23 @@ async def save_statement_amount(account_id: str, body: StatementAmountBody, user
     if not has_statement_dates(existing):
         raise HTTPException(422, "Add the statement dates for this card first")
     close = statement_dates(timeutil.user_today(), existing)[1]
+    if body.statement_close is not None and body.statement_close != close.isoformat():
+        raise HTTPException(409, "This statement is no longer available to edit. Refresh Upcoming and choose the current bill.")
     return await _update_scoped_terms(
         uid, account_id, {"statement_amount_override": {"close_date": close.isoformat(), "amount": amount}}, {})
 
 
 @router.delete("/card-terms/{account_id}/statement-amount")
-async def clear_statement_amount(account_id: str, user: dict = Depends(current_user)):
+async def clear_statement_amount(account_id: str, user: dict = Depends(current_user), statement_close: str | None = None):
     uid = user["email"]
     await _owned_card_or_404(uid, account_id)
     existing = await card_terms_col.find_one({"_id": f"{uid}:{account_id}"})
     if not existing:
         return {"status": "ok", "terms": None}
+    if statement_close is not None:
+        from app.services.card_statements import has_statement_dates, statement_dates
+        if not has_statement_dates(existing) or statement_close != statement_dates(timeutil.user_today(), existing)[1].isoformat():
+            raise HTTPException(409, "This statement is no longer available to edit. Refresh Upcoming and choose the current bill.")
     return await _update_scoped_terms(uid, account_id, {"statement_amount_override": None}, {})
 
 

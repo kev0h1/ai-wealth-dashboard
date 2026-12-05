@@ -5150,10 +5150,10 @@ export const api = {
     post<CardPaymentMatchPreview>(`/card-terms/${encodeURIComponent(accountId)}/payment-match-preview`, body),
   saveCardPayment: (accountId: string, body: CardPaymentSaveBody) =>
     post<{ status: string; terms: CardTerms }>(`/card-terms/${encodeURIComponent(accountId)}/payment`, body),
-  saveCardStatementAmount: (accountId: string, amount: number) =>
-    post<{ status: string; terms: CardTerms }>(`/card-terms/${encodeURIComponent(accountId)}/statement-amount`, { amount }),
-  clearCardStatementAmount: (accountId: string) =>
-    del<{ status: string; terms: CardTerms | null }>(`/card-terms/${encodeURIComponent(accountId)}/statement-amount`),
+  saveCardStatementAmount: (accountId: string, amount: number, statementClose?: string) =>
+    post<{ status: string; terms: CardTerms }>(`/card-terms/${encodeURIComponent(accountId)}/statement-amount`, { amount, ...(statementClose ? { statement_close: statementClose } : {}) }),
+  clearCardStatementAmount: (accountId: string, statementClose?: string) =>
+    del<{ status: string; terms: CardTerms | null }>(`/card-terms/${encodeURIComponent(accountId)}/statement-amount${statementClose ? `?statement_close=${encodeURIComponent(statementClose)}` : ""}`),
   saveCardRates: (accountId: string, body: CardRatesSaveBody) =>
     post<{ status: string; terms: CardTerms }>(`/card-terms/${encodeURIComponent(accountId)}/rates`, body),
   saveCardTerms: (accountId: string, body: CardTermsSaveBody) =>
