@@ -88,6 +88,12 @@ def test_siblings_first_seen_together_and_second_copies_are_not_merged():
     kept_once = [row("k", 20.0, desc=f"X {REF}", seen=1), row("c1", 20.0, desc=f"X {REF}", seen=26),
                  row("c2", 20.0, desc=f"X {REF}", seen=26)]
     assert [(k, d) for k, d, _ in td.plan_duplicates(kept_once)] == [("k", "c1")]  # claim-once
+    # a second run after c1 was marked must not go on to mark c2
+    kept_once[1].update(duplicate_of="k", duplicate_reason="reference")
+    assert td.plan_duplicates(kept_once) == []
+    # a kept row that ingest already aliased is claimed too
+    aliased = [row("k", 20.0, desc=f"X {REF}", seen=1, finexer_aliases=["z"]), row("c1", 20.0, desc=f"X {REF}", seen=26)]
+    assert td.plan_duplicates(aliased) == []
 
 
 def test_plan_pairs_two_genuine_identical_rows_one_to_one():

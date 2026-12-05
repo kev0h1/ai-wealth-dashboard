@@ -143,7 +143,11 @@ def plan_duplicates(rows: list) -> list:
     ordered = sorted(rows, key=keeper_order)
     kept: list = []
     plan: list = []
-    claimed: set = set()  # claim-once for the reference tier
+    # Claim-once for the reference tier, seeded from the data so a second run
+    # plans exactly what the first left: keepers of rows already marked by the
+    # reference tier, and kept rows that already carry an ingest alias.
+    claimed: set = {r["duplicate_of"] for r in rows if r.get("duplicate_of") and r.get("duplicate_reason") == "reference"}
+    claimed |= {r["_id"] for r in rows if r.get("finexer_aliases") and not r.get("duplicate_of")}
     for row in ordered:
         if row.get("duplicate_of"):
             continue

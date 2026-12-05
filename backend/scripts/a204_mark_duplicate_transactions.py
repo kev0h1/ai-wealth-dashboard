@@ -29,7 +29,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 _FIELDS = {"_id": 1, "account_id": 1, "user_id": 1, "date": 1, "amount": 1, "transaction_type": 1,
-           "description": 1, "bank_txn_id": 1, "payment_ref": 1, "first_seen": 1, "duplicate_of": 1}
+           "description": 1, "bank_txn_id": 1, "payment_ref": 1, "first_seen": 1, "duplicate_of": 1,
+           "duplicate_reason": 1, "finexer_aliases": 1}
 
 
 def _mask(i) -> str:
