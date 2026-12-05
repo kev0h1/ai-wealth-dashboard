@@ -4429,7 +4429,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
   - note (2026-12-05, claude): Kevin 2026-12-05: edits and dismissals are slow in prod. _refresh_after_override (analytics.py ~3892) awaits response_cache.ainvalidate and a full warm_user (card_plan_progress, today, safe_to_spend, spend_verdict, miscategorised, grow, commitments) before returning; date edits also call _build_cashflow_response first for the G503 collision check. Per H145: write, bump version, return; warm via background task (warm_user is single-flight); run the collision check against the cached response or report it asynchronously. API contract for the codex item that follows (optimistic UI). Tests for response time independence and correctness after the background warm.
 - [ ] **G511. Upcoming updates immediately after an edit or dismissal (optimistic row change) and Left to spend shows 'updating' until the background rebuild finishes** [owner: codex] [priority: p1]
   - note (2026-12-05, claude): Frontend half of G510; merge after it. Roll back with a calm error if the save fails. No em dashes, British English; independent reviewer checks against DESIGN.md.
-- [ ] **G512. Card bill sheet lets the user change the due date for that statement (an override for that bill only) and links to the card's due rule** [owner: codex]
+- [ ] **G512. Card bill sheet lets the user change the due date for that statement (an override for that bill only) and links to the card's due rule** [owner: codex] [priority: p2]
 
 ## H. Repo hygiene
 
