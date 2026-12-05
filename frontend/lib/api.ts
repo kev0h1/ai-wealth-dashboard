@@ -1,6 +1,8 @@
 import { Capacitor } from "@capacitor/core";
 import { getToken } from "./auth";
 import { getInstallId } from "./installId";
+import { boundedSignal } from "./abortBound";
+import type { PolicyNotice } from "./policyNotice";
 import { isAppLocked } from "./appLock";
 import { invalidateEndpoint, TRANSACTIONS_CHANGED_KEYS } from "./endpointCache";
 import { LEGACY_BANK_AVAILABLE, LEGACY_BANK_ID } from "./legacyBankProvider";
@@ -2443,7 +2445,7 @@ function fetch(input: RequestInfo | URL, init?: RequestInit): Promise<Response> 
 // push registration, and the read-only POSTs (can-i, the cashflow, commitment,
 // schedule and spend-intent previews, card payment-match preview, receipt
 // scan), none of which move a cached figure.
-const ENDPOINT_CACHE_WRITE_EXEMPT = /\/(?:preferences|categories\/icon|penny\/(?:chat|stream|history|chip)|auth|push|telemetry|analytics\/event|can-i|cashflow\/preview-rule|commitments\/(?:schedule-)?preview|spend\/intent-preview|card-terms\/(?:extract|[^/?]+\/payment-match-preview)|baskets\/scan-receipt)(?:[/?]|$)/;
+const ENDPOINT_CACHE_WRITE_EXEMPT = /\/(?:policy-notice|preferences|categories\/icon|penny\/(?:chat|stream|history|chip)|auth|push|telemetry|analytics\/event|can-i|cashflow\/preview-rule|commitments\/(?:schedule-)?preview|spend\/intent-preview|card-terms\/(?:extract|[^/?]+\/payment-match-preview)|baskets\/scan-receipt)(?:[/?]|$)/;
 function isEndpointCacheWrite(input: RequestInfo | URL, init?: RequestInit): boolean {
   const method = (init?.method ?? (typeof Request !== "undefined" && input instanceof Request ? input.method : "GET")).toUpperCase();
   if (method === "GET" || method === "HEAD" || method === "OPTIONS") return false;
@@ -3740,6 +3742,22 @@ function linkQuery(provider?: string, native?: boolean): string {
 
 export const api = {
   health: () => get<{ status: string; truelayer_configured: boolean }>("/health"),
+  getPolicyNotice: async (): Promise<{ notice: PolicyNotice | null }> => {
+    const bound = boundedSignal(25_000);
+    try {
+      return await toJson<{ notice: PolicyNotice | null }>(await fetch(`${API_BASE}/policy-notice`, {
+        headers: authHeaders(), cache: "no-store", signal: bound.signal,
+      }));
+    } finally { bound.dispose(); }
+  },
+  acknowledgePolicyNotice: async (id: string): Promise<{ acknowledged: boolean }> => {
+    const bound = boundedSignal(15_000);
+    try {
+      return await toJson<{ acknowledged: boolean }>(await fetch(`${API_BASE}/policy-notice/${encodeURIComponent(id)}/acknowledge`, {
+        method: "POST", headers: authHeaders(), signal: bound.signal,
+      }));
+    } finally { bound.dispose(); }
+  },
   getProfile: () => get<UserProfile>("/profile"),
   updateProfile: async (full_name: string, complete = true): Promise<UserProfile> => {
     const body: Record<string, unknown> = { full_name, complete };

@@ -937,7 +937,7 @@ export default function SettingsPage() {
   const IdentityHeading = activeSection ? "h2" : "h1";
 
   return (
-    <div className="mx-auto min-h-dvh max-w-5xl px-4 pb-[calc(9rem+env(safe-area-inset-bottom,0px))] pt-6 lg:pb-12" style={{ paddingTop: "max(24px, env(safe-area-inset-top, 0px))" }}>
+    <div className="mx-auto min-h-dvh max-w-5xl px-4 pb-[calc(9rem+env(safe-area-inset-bottom,0px))] pt-6 lg:pb-12" style={{ paddingTop: "max(24px, var(--page-safe-top, env(safe-area-inset-top, 0px)))" }}>
       <div className={`grid gap-14 ${activeSection ? "lg:grid-cols-[400px_minmax(0,1fr)]" : "mx-auto max-w-xl"}`}>
       <aside className={activeSection ? "hidden lg:block" : "block"} onClickCapture={() => { if (!activeSection) directoryScrollRef.current = window.scrollY; }}>
         <IdentityHeading ref={directoryHeadingRef} tabIndex={-1} className="mb-5 text-xl font-bold text-slate-900 outline-none dark:text-slate-100">Account</IdentityHeading>

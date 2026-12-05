@@ -113,7 +113,7 @@ export default function ReceiptsPage() {
   }
 
   return (
-    <div className="min-h-dvh" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+    <div className="min-h-dvh" style={{ paddingTop: "var(--page-safe-top, env(safe-area-inset-top, 0px))" }}>
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" className="hidden" onChange={onFile} />
       <input ref={uploadRef} type="file" accept="image/*" className="hidden" onChange={onFile} />
 

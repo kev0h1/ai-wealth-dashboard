@@ -1,0 +1,45 @@
+.slot {
+  max-width: 1032px;
+  margin-inline: auto;
+  padding: calc(20px + env(safe-area-inset-top, 0px)) 16px 0;
+}
+.card {
+  --surface: #fff;
+  --ink: #0f172a;
+  --secondary: #475569;
+  --line: #cbd5e1;
+  --link: #4338ca;
+  --hover: #f1f5f9;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 1px 2px rgb(0 0 0 / .05);
+}
+:global(.dark) .card {
+  --surface: #1e293b;
+  --ink: #f1f5f9;
+  --secondary: #cbd5e1;
+  --line: #475569;
+  --link: #a5b4fc;
+  --hover: #334155;
+  box-shadow: none;
+}
+.card p, .card h2 { margin: 0; }
+.card a, .card button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.card a:focus-visible, .card button:focus-visible { outline: 2px solid #6366f1; outline-offset: 3px; }
+.card a:active, .card button:active { opacity: .7; }
+.body { padding: 16px; }
+.headingRow { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.headingRow h2 { min-width: 0; padding-block: 10px; font-size: 16px; font-weight: 700; line-height: 24px; text-wrap: pretty; }
+.dismiss { flex-shrink: 0; display: inline-flex; min-height: 44px; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: 12px; padding: 8px 12px; color: var(--secondary); font-size: 13px; font-weight: 600; cursor: pointer; }
+.dismiss:hover { background: var(--hover); }
+.dismiss:disabled { cursor: wait; opacity: .65; }
+.body .date { margin-top: 4px; color: var(--secondary); font-size: 12px; line-height: 18px; }
+.body .summary { max-width: 72ch; margin-top: 8px; font-size: 14px; line-height: 21px; white-space: pre-wrap; overflow-wrap: anywhere; text-wrap: pretty; }
+.body .error { margin-top: 12px; color: var(--secondary); font-size: 13px; line-height: 20px; }
+.documents { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 20px; padding: 16px; border-top: 1px solid var(--line); }
+.documentLink { display: inline-flex; min-height: 44px; align-items: center; border-radius: 4px; color: var(--link); font-size: 14px; font-weight: 600; line-height: 21px; text-decoration: underline; text-underline-offset: 3px; }
+.documentLink:hover { text-decoration-thickness: 2px; }
+.newTab { margin-left: 4px; color: var(--secondary); font-size: 12px; font-weight: 400; }
+@media (min-width: 768px) { .slot { max-width: 1048px; padding-inline: 24px; } }

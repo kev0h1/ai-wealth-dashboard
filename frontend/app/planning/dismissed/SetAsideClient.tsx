@@ -146,7 +146,7 @@ export default function SetAsideClient() {
   const loading = rows == null && !error;
 
   return (
-    <div className="min-h-dvh pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-8" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+    <div className="min-h-dvh pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-8" style={{ paddingTop: "var(--page-safe-top, env(safe-area-inset-top, 0px))" }}>
       <div className="px-4 pt-6 pb-2 max-w-[430px] lg:max-w-2xl mx-auto">
         <button
           onClick={() => goBack(router, "/upcoming")}

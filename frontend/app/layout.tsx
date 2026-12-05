@@ -11,6 +11,7 @@ import NativePushResync from "@/components/NativePushResync";
 import NotificationNavigator from "@/components/NotificationNavigator";
 import ThemeColor from "@/components/ThemeColor";
 import BiometricLock from "@/components/BiometricLock";
+import PolicyNotice from "@/components/PolicyNotice";
 import { TutorialProvider } from "@/components/TutorialContext";
 import TutorialOverlay from "@/components/TutorialOverlay";
 import TutorialOffer from "@/components/TutorialOffer";
@@ -165,7 +166,7 @@ export default function RootLayout({
             <PennySheetProvider>
               <div id="app-shell">
                 <BiometricLock>
-                  {children}
+                  <PolicyNotice>{children}</PolicyNotice>
                 </BiometricLock>
               </div>
             </PennySheetProvider>

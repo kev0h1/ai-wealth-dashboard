@@ -134,7 +134,7 @@ export default function PennyPage() {
       // uses now that BottomNav is mounted once in app/layout.tsx (G79)
       // rather than per-page.
       className="relative isolate min-h-dvh pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-8"
-      style={{ paddingTop: "env(safe-area-inset-top, 0px)" } as React.CSSProperties}
+      style={{ paddingTop: "var(--page-safe-top, env(safe-area-inset-top, 0px))" } as React.CSSProperties}
     >
       {/* rise-in lives on this inner content wrapper, not the outer
           min-h-dvh/isolate one above. CSS animations with a non-"none"

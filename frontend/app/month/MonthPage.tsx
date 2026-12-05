@@ -235,7 +235,7 @@ export default function MonthPage() {
       : "text-slate-900 dark:text-slate-100";
 
   return (
-    <main className="min-h-dvh pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-8" style={{ paddingTop: "env(safe-area-inset-top, 0px)" }}>
+    <main className="min-h-dvh pb-[calc(9rem+env(safe-area-inset-bottom,0px))] lg:pb-8" style={{ paddingTop: "var(--page-safe-top, env(safe-area-inset-top, 0px))" }}>
       <div className="px-4 pt-6 pb-2 max-w-2xl mx-auto space-y-8">
 
         {/* ── Header ──────────────────────────────────────────────────────── */}
