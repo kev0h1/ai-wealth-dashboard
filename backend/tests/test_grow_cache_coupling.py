@@ -46,7 +46,7 @@ class FakeVersionCol:
         self.docs[_id] = doc
         return dict(doc)
 
-    async def find_one(self, filt, max_time_ms=None):
+    async def find_one(self, filt, projection=None, max_time_ms=None):
         doc = self.docs.get(filt.get("_id"))
         return dict(doc) if doc else None
 
@@ -177,7 +177,7 @@ def test_fresh_safe_to_spend_write_retires_cached_grow_payload(monkeypatch):
         assert await response_cache.aget("grow", UID) is None
         # Safe-to-Spend's own fresh entry must survive (adrop is targeted,
         # not a version-bumping full invalidate).
-        assert await response_cache.aget("safe_to_spend", UID) == moment_b
+        assert await response_cache.aget("safe_to_spend", UID) == {**moment_b, "data_version": 0}
 
         # 4. The next /grow read recomputes and now agrees with Home: it
         #    reads the freshly cached "safe_to_spend" entry (moment_b)

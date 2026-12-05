@@ -154,6 +154,33 @@ def _stringify_keys(obj: Any) -> Any:
 _caches: dict[str, dict[str, dict]] = {}
 
 
+def _is_versioned_api_cache(name: str) -> bool:
+    """Whether this cache's HTTP response may expose its build version.
+
+    Cache payloads are deliberately generic: several are internal maps rather
+    than HTTP objects.  Keep the additive response field to the four public
+    financial reads which contract it, rather than changing every cached
+    dictionary (notably ``upcoming_series_rows``).
+    """
+    return name in {"today", "safe_to_spend", "safe_to_spend_series"} or name.startswith("spend_verdict:")
+
+
+def with_data_version(payload: Any, version: Any) -> Any:
+    """Return a copied HTTP object with a verified non-negative build version.
+
+    ``0`` is a real initial version, so it is retained.  Unknown/malformed
+    values are intentionally omitted rather than presented as zero.
+    """
+    if not isinstance(payload, dict) or type(version) is not int or version < 0:
+        return payload
+    return {**payload, "data_version": version}
+
+
+async def strict_snapshot(uid: str) -> int | None:
+    """A live, presentation-safe build-version pin, or None when unavailable."""
+    return await data_version.current_strict(uid)
+
+
 def _memory_fresh(entry: dict | None, *, version: int, ttl: float) -> bool:
     if entry is None:
         return False
@@ -185,10 +212,17 @@ async def aget(name: str, uid: str, ttl: float = TTL_SECONDS) -> Any | None:
     stored response was built from all of them, so it is never served."""
     if ended_in_scope():
         return None
-    version = await data_version.current(uid)
+    # Financial response caches are read immediately after acknowledged
+    # writes.  They must not accept the ordinary one-second memo/fallback as
+    # proof an entry is current; other cache users retain that cheaper legacy
+    # behaviour.
+    version = (await data_version.current_strict(uid)) if _is_versioned_api_cache(name) else await data_version.current(uid)
+    if version is None:
+        return None
     entry = _caches.get(name, {}).get(uid)
     if _memory_fresh(entry, version=version, ttl=ttl):
-        return entry["payload"]
+        payload = entry["payload"]
+        return with_data_version(payload, entry.get("version")) if _is_versioned_api_cache(name) else payload
     if entry is not None:
         _caches[name].pop(uid, None)
 
@@ -224,7 +258,7 @@ async def aget(name: str, uid: str, ttl: float = TTL_SECONDS) -> Any | None:
         "version": version, "day": doc.get("day"), "shape": SHAPE_VERSION,
         "ts": time.monotonic(), "payload": payload,
     }
-    return payload
+    return with_data_version(payload, doc.get("version")) if _is_versioned_api_cache(name) else payload
 
 
 async def astale(name: str, uid: str) -> Any | None:
@@ -255,7 +289,10 @@ async def aput(name: str, uid: str, payload: Any, *, version: int) -> None:
     computed without it cannot reach the cache the app's own screens read."""
     if ended_in_scope():
         return
-    fresh_version = await data_version.current(uid, fresh=True)
+    fresh_version = (await data_version.current_strict(uid)) if _is_versioned_api_cache(name) else await data_version.current(uid, fresh=True)
+    if fresh_version is None:
+        logger.debug("response_cache.aput(%s, %s): verified version unavailable — write skipped", name, uid)
+        return
     if fresh_version != version:
         logger.debug(
             "response_cache.aput(%s, %s): version raced (pinned=%s, now=%s) — write skipped",
@@ -317,14 +354,14 @@ def invalidate(uid: str, name: str | None = None) -> None:
     data_version.bump_soon(uid)
 
 
-async def ainvalidate(uid: str) -> None:
+async def ainvalidate(uid: str) -> int | None:
     """Full wipe of the memory layer + an AWAITED version bump. Use at write
     paths where the caller is already async and the very next read (even
     from a different process) must be guaranteed-cold, not just
     eventually-cold — see the docstring trade-off above."""
     for cache in _caches.values():
         cache.pop(uid, None)
-    await data_version.bump(uid)
+    return await data_version.bump_confirmed(uid)
 
 
 async def adrop(name: str, uid: str) -> None:

@@ -35,10 +35,13 @@ async def get_spend_verdict(offset: int = 0, user: dict = Depends(current_user))
     cached = await response_cache.aget(cache_name, uid)
     if cached is not None:
         return await _with_overspending(cached, uid, off)
-    v = await response_cache.snapshot(uid)
+    # Pin before computing: a later version must never be stamped onto this
+    # older build merely because a concurrent write completed meanwhile.
+    v = await response_cache.strict_snapshot(uid)
     result = await compute_spend_verdict(uid, offset=off)
-    await response_cache.aput(cache_name, uid, result, version=v)
-    return await _with_overspending(result, uid, off)
+    if v is not None:
+        await response_cache.aput(cache_name, uid, result, version=v)
+    return await _with_overspending(response_cache.with_data_version(result, v), uid, off)
 
 
 async def _with_overspending(payload: dict, uid: str, offset: int) -> dict:

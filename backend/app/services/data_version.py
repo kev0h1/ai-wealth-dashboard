@@ -77,12 +77,13 @@ _memo: dict[str, tuple[float, int]] = {}
 _background_tasks: set = set()
 
 
-async def bump(uid: str) -> int:
-    """Atomically increment (upserting) uid's version; return the new value.
+async def bump_confirmed(uid: str) -> int | None:
+    """Atomically increment and return its verified positive result only.
 
-    On a Mongo failure, logs and returns the last known value UNCHANGED
-    (never raises) — see module docstring. The memo is only refreshed on
-    success."""
+    Receipt callers must distinguish a successful write from the ordinary
+    cache layer's best-effort fallback.  In particular, an old memo is never
+    proof that this increment landed.
+    """
     try:
         doc = await user_data_version_col.find_one_and_update(
             {"_id": uid},
@@ -90,13 +91,28 @@ async def bump(uid: str) -> int:
             upsert=True,
             return_document=ReturnDocument.AFTER,
         )
-        version = int((doc or {}).get("version", 1))
     except Exception:
-        logger.exception("data_version.bump(%s) failed — version left unchanged", uid)
-        return _memo.get(uid, (0.0, 0))[1]
+        logger.exception("data_version.bump_confirmed(%s) failed", uid)
+        return None
+    version = (doc or {}).get("version")
+    if type(version) is not int or version <= 0:
+        logger.error("data_version.bump_confirmed(%s) returned malformed version", uid)
+        return None
     _memo[uid] = (time.monotonic(), version)
     _schedule_warm(uid)
     return version
+
+
+async def bump(uid: str) -> int:
+    """Atomically increment (upserting) uid's version; return the new value.
+
+    On a Mongo failure, logs and returns the last known value UNCHANGED
+    (never raises) — see module docstring. The memo is only refreshed on
+    success."""
+    version = await bump_confirmed(uid)
+    if version is not None:
+        return version
+    return _memo.get(uid, (0.0, 0))[1]
 
 
 def _schedule_warm(uid: str) -> None:
