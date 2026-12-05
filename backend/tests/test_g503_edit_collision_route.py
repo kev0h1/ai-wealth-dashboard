@@ -38,6 +38,21 @@ def harness(monkeypatch):
     async def refresh(uid):
         return None
 
+    store = {}
+
+    async def aget(name, uid, ttl=None):
+        return store.get((name, uid))
+
+    async def aput(name, uid, payload, *, version):
+        store[(name, uid)] = payload
+
+    async def snapshot(uid):
+        return 1
+
+    monkeypatch.setattr(analytics.response_cache, "aget", aget)
+    monkeypatch.setattr(analytics.response_cache, "aput", aput)
+    monkeypatch.setattr(analytics.response_cache, "snapshot", snapshot)
+
     monkeypatch.setattr(analytics, "_build_cashflow_response", build)
     monkeypatch.setattr(analytics, "_refresh_after_override", refresh)
     return overrides
