@@ -8,7 +8,7 @@ import app.services.finexer_sync as fs
 
 @pytest.fixture()
 def no_reissue_dedupe(monkeypatch):
-    async def known(col, ids):
+    async def known(col, account_id, ids):
         return set(), set()
 
     async def none(*a, **k):

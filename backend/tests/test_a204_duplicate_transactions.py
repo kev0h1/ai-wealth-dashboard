@@ -25,6 +25,7 @@ from app.services import txn_dedupe as td
 from tests.test_a183_counterparty import FakeAccounts, OWN, UID
 
 REF = "17C1F17E5A2B4C3D9E8F7A6B5C4D3E2F"  # a long bank payment reference
+REF2 = "9Z8Y7X6W5V4U3T2S1R0Q"
 ACC = "cur"
 
 
@@ -43,6 +44,7 @@ def test_reference_tokens_need_length_and_a_digit():
     assert td.reference_tokens(f"FASTER PAYMENT {REF} ACME") == {REF}
     assert td.reference_tokens("SOMETHINGVERYLONGBUTALLLETTERS") == set()
     assert td.reference_tokens("ref 12345") == set()
+    assert td.reference_tokens("CARD 4111111111111111 SHOP") == set()  # a bare number is no reference
     assert td.reference_tokens(None, 5) == set()
 
 
@@ -80,10 +82,18 @@ def test_plan_keeps_oldest_marks_newer_and_is_idempotent():
     assert td.plan_duplicates(marked) == []
 
 
+def test_siblings_first_seen_together_and_second_copies_are_not_merged():
+    same_walk = [row("s1", 20.0, desc=f"X {REF}", seen=3), row("s2", 20.0, desc=f"X {REF}", seen=3)]
+    assert td.plan_duplicates(same_walk) == []
+    kept_once = [row("k", 20.0, desc=f"X {REF}", seen=1), row("c1", 20.0, desc=f"X {REF}", seen=26),
+                 row("c2", 20.0, desc=f"X {REF}", seen=26)]
+    assert [(k, d) for k, d, _ in td.plan_duplicates(kept_once)] == [("k", "c1")]  # claim-once
+
+
 def test_plan_pairs_two_genuine_identical_rows_one_to_one():
     """Two real identical payments, each re-issued once: both survive."""
-    old = [row("a", 20.0, desc=f"X {REF}"), row("b", 20.0, desc="X " + "9" * 20, seen=1)]
-    new = [row("a2", 20.0, desc=f"X {REF}", seen=26), row("b2", 20.0, desc="X " + "9" * 20, seen=26)]
+    old = [row("a", 20.0, desc=f"X {REF}"), row("b", 20.0, desc="X " + REF2, seen=1)]
+    new = [row("a2", 20.0, desc=f"X {REF}", seen=26), row("b2", 20.0, desc="X " + REF2, seen=26)]
     plan = td.plan_duplicates(old + new)
     assert sorted((k, d) for k, d, _ in plan) == [("a", "a2"), ("b", "b2")]
 

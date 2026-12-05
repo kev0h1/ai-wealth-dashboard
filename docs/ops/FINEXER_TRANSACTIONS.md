@@ -256,7 +256,9 @@ around 25-26 Nov 2026 doubled 30 Oct to 24 Nov). The rule lives in
 - Same local account only. Match 1: `bank_txn_id` equal, at any date, across
   consents and re-pulls. Match 2 (fallback): same calendar day, same amount,
   same `transaction_type` and a shared long payment reference (16+ letters or
-  digits including a digit, from the description or Finexer `reference`). A
+  digits with at least two of each kind, from the description or Finexer
+  `reference`; the copy must be a later fetch than the kept row and each kept
+  row is claimed by one copy only). A
   row with no such reference is never fallback-matched, and two rows with
   different `bank_txn_id`s are always distinct. Pending rows are never matched.
 - The oldest row (earliest `first_seen`) is kept with its categories and edits.

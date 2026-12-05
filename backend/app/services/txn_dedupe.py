@@ -11,7 +11,7 @@ Rule (two rows are the same bank transaction, same local account only):
 2. Fallback, only when rule 1 cannot decide: same account, same calendar day,
    same amount, same transaction_type (so direction), AND the same long
    payment reference token. A reference token is 16+ letters/digits holding at
-   least one digit (bank payment ids like 17C1F17E...), read from the
+   least two digits and two letters (bank payment ids like 17C1F17E...), read from the
    description and the Finexer `reference`. Rows with no such token are NEVER
    fallback-matched (conservative: a missing reference means no match, so two
    genuine same-day same-amount purchases are never merged). Rows that both
@@ -44,7 +44,9 @@ def reference_tokens(*texts) -> set:
         if not isinstance(text, str):
             continue
         for tok in _REF_RE.findall(text):
-            if any(c.isdigit() for c in tok):
+            # Two or more digits AND two or more letters: a bank payment id,
+            # never a bare number (card or phone number) or a long word.
+            if sum(c.isdigit() for c in tok) >= 2 and sum(c.isalpha() for c in tok) >= 2:
                 out.add(tok.upper())
     return out
 
@@ -106,7 +108,9 @@ async def find_existing_match(col, account_id: str, tdoc: dict, txn_id: str, pay
         "transaction_type": tdoc["transaction_type"],
         "_id": {"$nin": list(skip)},
     }).to_list(50)
-    hits = [r for r in rows if same_transaction(tdoc, r) == "reference"]
+    # Claim-once: a kept row that already has an alias is not claimed again by
+    # the reference tier, so a second look-alike stays a row of its own.
+    hits = [r for r in rows if same_transaction(tdoc, r) == "reference" and not r.get("finexer_aliases")]
     return min(hits, key=keeper_order) if hits else None
 
 
@@ -119,14 +123,14 @@ async def record_alias(col, kept: dict, txn_id: str, tdoc: dict) -> None:
     await col.update_one({"_id": kept["_id"]}, update)
 
 
-async def known_ids(col, ids: list) -> tuple:
+async def known_ids(col, account_id: str, ids: list) -> tuple:
     """(stored, aliased): ids already stored as a row (live or marked
     duplicate) and ids already recorded as an alias of a kept row."""
     if not ids:
         return set(), set()
     with include_duplicates():
         stored = {r["_id"] for r in await col.find({"_id": {"$in": ids}}, {"_id": 1}).to_list(len(ids))}
-        aliased = {a for r in await col.find({"finexer_aliases": {"$in": ids}}, {"finexer_aliases": 1}).to_list(len(ids))
+        aliased = {a for r in await col.find({"account_id": account_id, "finexer_aliases": {"$in": ids}}, {"finexer_aliases": 1}).to_list(len(ids))
                    for a in r.get("finexer_aliases", [])}
     return stored, aliased & set(ids)
 
@@ -139,15 +143,23 @@ def plan_duplicates(rows: list) -> list:
     ordered = sorted(rows, key=keeper_order)
     kept: list = []
     plan: list = []
+    claimed: set = set()  # claim-once for the reference tier
     for row in ordered:
         if row.get("duplicate_of"):
             continue
         match = None
         for k in kept:
             reason = same_transaction(k, row)
-            if reason:
-                match = (k, reason)
-                break
+            if not reason:
+                continue
+            if reason == "reference":
+                # a re-pull is a LATER fetch: rows first seen together are siblings,
+                # and a kept row is claimed by one copy only.
+                if (k.get("first_seen") or datetime.max) >= (row.get("first_seen") or datetime.max) or k["_id"] in claimed:
+                    continue
+                claimed.add(k["_id"])
+            match = (k, reason)
+            break
         if match:
             plan.append((match[0]["_id"], row["_id"], match[1]))
         else:

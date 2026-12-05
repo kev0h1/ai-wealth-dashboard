@@ -1396,7 +1396,7 @@ async def _upsert_finexer_walk(
     # stored or aliased skip the match lookup entirely.
     payload_ids = [t.get("id") or t.get("transaction_id") or t.get("reference") for t in txns]
     payload_ids = [i for i in payload_ids if isinstance(i, str) and i]
-    stored_ids, aliased_ids = await txn_dedupe.known_ids(transactions_col, payload_ids)
+    stored_ids, aliased_ids = await txn_dedupe.known_ids(transactions_col, account_id, payload_ids)
     for txn in txns:
         # Defensive field mapping — exact names TBD until first sandbox login
         txn_id = (

@@ -429,6 +429,9 @@ async def _create_indexes():
     await _ensure_index(transactions_col, "account_id")
     await _ensure_index(transactions_col, "date")
     await _ensure_index(transactions_col, "user_id")
+    # A204: bank_txn_id match and the alias skip, both per account.
+    await _ensure_index(transactions_col, [("account_id", 1), ("bank_txn_id", 1)], sparse=True, name="txn_account_bank_txn_id")
+    await _ensure_index(transactions_col, [("account_id", 1), ("finexer_aliases", 1)], sparse=True, name="txn_account_aliases")
     # Compound indexes for the paginated per-account list (filter + sort in one)
     # and the cross-account queries (user_id + date range).
     await _ensure_index(transactions_col, [("account_id", 1), ("user_id", 1), ("date", -1)])
