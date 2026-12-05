@@ -22,6 +22,14 @@ class _Col:
     async def update_one(self, filt, update, upsert=False):
         self.docs.append({**filt, **(update.get("$set") or {})})
 
+    def find(self, q=None):
+        docs = list(self.docs)
+
+        class _Cur:
+            async def to_list(self, n):
+                return docs
+        return _Cur()
+
 
 @pytest.fixture
 def harness(monkeypatch):
@@ -37,6 +45,27 @@ def harness(monkeypatch):
 
     async def refresh(uid):
         return None
+
+    store = {}
+
+    async def aget(name, uid, ttl=None):
+        return store.get((name, uid))
+
+    async def aput(name, uid, payload, *, version):
+        store[(name, uid)] = payload
+
+    async def snapshot(uid):
+        return 1
+
+    async def astale(name, uid):
+        return None
+
+    monkeypatch.setattr(analytics, "upcoming_rules_col", _Col())
+    monkeypatch.setattr(analytics, "preferences_col", _Col([{"user_id": UID}]))
+    monkeypatch.setattr(analytics.response_cache, "astale", astale)
+    monkeypatch.setattr(analytics.response_cache, "aget", aget)
+    monkeypatch.setattr(analytics.response_cache, "aput", aput)
+    monkeypatch.setattr(analytics.response_cache, "snapshot", snapshot)
 
     monkeypatch.setattr(analytics, "_build_cashflow_response", build)
     monkeypatch.setattr(analytics, "_refresh_after_override", refresh)

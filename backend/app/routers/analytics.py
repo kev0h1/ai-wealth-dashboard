@@ -2,6 +2,7 @@
 from app.services.counted_accounts import connection_ended, is_excluded
 from app.services.income_provenance import build_income_evidence, income_history as _income_history
 import asyncio
+import contextvars
 import hashlib
 import json
 import logging
@@ -43,7 +44,7 @@ from app.services.pay_period import current_period_facts, get_pay_period_for_dat
 from app.services import response_cache
 from app.services import derived_caches as _derived_caches  # E20: bound at import, never first imported while a test patches db_collections (H143)
 from app.services.sync_freshness import first_sync_state, last_bank_sync
-from app.services.occurrence_overrides import resolve_series_occurrences, resolve_clear_dates, edit_collision_reason
+from app.services.occurrence_overrides import resolve_series_occurrences, resolve_clear_dates, edit_collision_reason, _parse as _ov_parse
 from app.services.own_account_transfers import (  # G413: IssuerFallback*: saved decisions under the old merged issuer key still apply
     IssuerFallbackDict, IssuerFallbackSet, saved_key_applies, series_key, repayment_display_name,
     pair_timing_ok, ai_verdict_for,
@@ -3640,9 +3641,14 @@ async def dismiss_recurring(body: dict, user: dict = Depends(current_user)):
         },
         upsert=True,
     )
+    # G510: this rebuild stays awaited. The dismissal filter is applied when the
+    # stored forecast is computed, and about 19 other readers (committed spend,
+    # pace, debt plan, card statements, Penny tools) use that stored doc directly,
+    # so replying before it lands would let them show a dismissed series as live.
+    # AI predictions are kept (clear_ai_cache=False), so it is a transaction read
+    # plus pattern pass, not a model call.
     await compute_and_cache_cashflow(uid, clear_ai_cache=False)
-    await _refresh_after_override(uid)
-    return {"ok": True}
+    return _ok_after_override(await _refresh_after_override(uid))
 
 
 @router.post("/cashflow/restore-recurring")
@@ -3991,23 +3997,205 @@ def _validate_schedule(schedule: dict) -> dict | None:
     return None
 
 
-async def _refresh_after_override(uid: str) -> None:
-    """G399 (H145): after a write that changes what Home and Upcoming show,
-    drop the response cache (awaited) and re-warm the Home responses before
-    returning, so the client's refetch is a warm read.
+# G510: override writes return as soon as the version is bumped; the warm runs
+# in a per-user background loop (never two at once, never one per edit).
+_override_warm: dict[str, dict] = {}
+_SERIES_ROWS_CACHE = "upcoming_series_rows"
+_series_sink: contextvars.ContextVar[dict | None] = contextvars.ContextVar("g510_series_sink", default=None)
+
+
+def _ok_after_override(version: int | None) -> dict:
+    """G510 contract for the client: `data_version` is the version the write
+    produced. Every read after this reply is computed or served under a newer
+    or equal version, so it can never be a pre-edit figure; `refreshing` says
+    the stored results are being rebuilt, so a read may be slower, not wrong."""
+    if not version:
+        return {"ok": True}
+    return {"ok": True, "data_version": version, "refreshing": True}
+
+
+async def _refresh_after_override(uid: str) -> int | None:
+    """G510 (H145): after a write that changes what Home and Upcoming show,
+    bump the data version synchronously (cheap, and the guarantee: every cached
+    response is stale from this point, so no read can serve a pre-edit figure)
+    and hand the rebuild to a background loop. Returns the new version.
 
     No forecast recompute here: overrides apply when the cashflow response is
-    built, so they never change the stored forecast or money shape. Not a bill
-    rebuilds the stored forecast itself before calling this.
+    built. Not a bill rebuilds the stored forecast itself before calling this.
 
-    The override is already written, so a warm-up failure is logged and
-    swallowed: the user's change must not read as failed."""
+    The override is already written, so nothing here may fail the request."""
     await response_cache.ainvalidate(uid)
+    _schedule_override_warm(uid)
     try:
-        from app.services.warmup import warm_user
-        await warm_user(uid, include_cover_plan=False)  # E17: keep the cover-plan compute off the request path
+        from app.services import data_version
+        return await data_version.current(uid)
     except Exception:
-        logger.exception("override refresh: warm_user failed for %s", uid)
+        logger.exception("override refresh: version read failed for %s", uid)
+        return None
+
+
+def _schedule_override_warm(uid: str) -> None:
+    """Start the background warm for uid, or mark the running one dirty so it
+    goes round again (single flight, coalescing: N rapid edits cost at most
+    one extra pass). No await between the check and the set, so no race."""
+    state = _override_warm.get(uid)
+    if state is not None:
+        state["dirty"] = True
+        return
+    try:
+        loop = asyncio.get_running_loop()
+    except RuntimeError:
+        logger.warning("override refresh: no running loop for %s, warm skipped", uid)
+        return
+    state = {"dirty": False, "task": None}
+    _override_warm[uid] = state
+    state["task"] = loop.create_task(_override_warm_loop(uid, state))
+
+
+async def _override_warm_loop(uid: str, state: dict) -> None:
+    try:
+        from app.services import warmup
+        while True:
+            state["dirty"] = False
+            try:
+                # A warm that began before this edit cannot hold post-edit
+                # figures (its writes are version-skipped); let it finish and
+                # start a fresh one rather than joining it. Shielded so that
+                # cancelling this loop never cancels the shared warm task.
+                prior = getattr(warmup, "_inflight", {}).get(uid)
+                if prior is not None and not prior.done():
+                    try:
+                        await asyncio.shield(prior)
+                    except asyncio.CancelledError:
+                        raise
+                    except Exception:
+                        logger.exception("override refresh: pre-edit warm failed for %s", uid)
+                sink: dict = {"uid": uid, "rows": None}
+                token = _series_sink.set(sink)
+                try:
+                    await warmup.warm_user(uid, include_cover_plan=False)  # E17: keep the cover-plan compute off the request path
+                finally:
+                    _series_sink.reset(token)
+                if sink["rows"] is not None:
+                    v, by_name = sink["rows"]
+                    await response_cache.aput(_SERIES_ROWS_CACHE, uid, by_name, version=v)
+                else:
+                    await _store_series_rows(uid)  # the warm built no cashflow response
+            except asyncio.CancelledError:
+                raise
+            except Exception:
+                logger.exception("override refresh: background warm failed for %s", uid)
+            if not state["dirty"]:
+                break
+    finally:
+        # Synchronous with the dirty check above: a later edit starts a new loop.
+        if _override_warm.get(uid) is state:
+            _override_warm.pop(uid, None)
+
+
+async def _drain_override_warm() -> None:
+    """Await every pending background warm (tests and shutdown)."""
+    while _override_warm:
+        tasks = [s["task"] for s in _override_warm.values() if s.get("task")]
+        if not tasks:
+            break
+        await asyncio.gather(*tasks, return_exceptions=True)
+
+
+def _series_rows_by_name(resp: dict) -> dict[str, list[dict]]:
+    out: dict[str, list[dict]] = {}
+    for b in list(resp.get("upcoming_bills") or []) + list(resp.get("upcoming_income") or []):
+        if b.get("name") and b.get("occurrence_id"):
+            out.setdefault(b["name"], []).append({
+                "occurrence_id": b.get("occurrence_id"),
+                "date": b.get("original_date") or b.get("expected_date"),
+                "edited": bool(b.get("edited")),
+            })
+    return out
+
+
+def _pattern_sig(pat: dict, rule_docs: list[dict], income_streams: list | None = None) -> str:
+    """What decides a series' raw occurrence dates: its stored pattern fields, any saved rule and the
+    confirmed income schedules (preferences.income_streams). Stored rows whose signature differs from
+    the current one are not re-resolvable and force a build."""
+    parts = [str("monthly_anchor" in pat), str(pat.get("confirmed_alias"))]
+    parts += [str(pat.get(f)) for f in ("next_date", "avg_interval", "monthly_anchor")]
+    parts += sorted(json.dumps(r.get("schedule"), sort_keys=True, default=str) for r in rule_docs if saved_key_applies(r.get("key"), pat.get("key")))
+    parts.append(json.dumps(income_streams or [], sort_keys=True, default=str))
+    return hashlib.sha1("|".join(parts).encode()).hexdigest()
+
+
+async def _series_inputs(uid: str) -> tuple[list[dict], list | None]:
+    rule_docs = await upcoming_rules_col.find({"uid": uid}).to_list(None)
+    prefs_doc = await preferences_col.find_one({"user_id": uid}, {"income_streams": 1}) or {}
+    return rule_docs, prefs_doc.get("income_streams")
+
+
+async def _series_payload(resp: dict, cached: dict, uid: str) -> dict:
+    """What is stored: {"series": [{"key", "rows", "sig"}]}. A list, not a dict keyed by bill name,
+    because bill names are free text and Mongo field names must not hold dots, dollars or NULs."""
+    by_name = _series_rows_by_name(resp)
+    rule_docs, streams = await _series_inputs(uid)
+    pats = {p["key"]: p for p in list(cached.get("recurring_spend", [])) + list(cached.get("recurring_income", [])) if p.get("key")}
+    return {"series": [
+        {"key": k, "rows": rows, "sig": _pattern_sig(pats[k], rule_docs, streams) if k in pats else None}
+        for k, rows in by_name.items()
+    ]}
+
+
+def _stored_series(payload: dict | None, key: str) -> dict | None:
+    for e in (payload or {}).get("series") or []:
+        if e.get("key") == key:
+            return e
+    return None
+
+
+async def _store_series_rows(uid: str) -> None:
+    """Build the per-series occurrence rows once, under a version pinned first,
+    so the G503 collision check can read them instead of building a response."""
+    v = await response_cache.snapshot(uid)
+    cached = await cashflow_cache_col.find_one({"_id": uid})
+    if not cached:
+        return
+    resp = await _build_cashflow_response(cached, uid=uid)
+    await response_cache.aput(_SERIES_ROWS_CACHE, uid, await _series_payload(resp, cached, uid), version=v)
+
+
+async def _series_rows(uid: str, key: str, cached: dict | None) -> list[dict]:
+    """Rows for one series, never from a response build after an edit.
+
+    1. Current stored rows (version-checked) when the warm has refilled them.
+    2. Otherwise (every override bumps the version, so this is the normal case
+       just after an edit) the last stored rows of any version: an occurrence's
+       raw date is stable across edits, so its raw ids are re-resolved against
+       the current saved overrides, which is exactly what the build does for
+       dates and the edited flag.
+    3. Only a user with nothing stored, or whose pattern or rule for this series
+       changed since (a sync, apply-rule, clear-rule: the raw dates moved), pays
+       for a build, which also refills the store."""
+    hit = await response_cache.aget(_SERIES_ROWS_CACHE, uid)
+    if hit is not None:
+        return list((_stored_series(hit, key) or {}).get("rows") or [])
+    stale = await response_cache.astale(_SERIES_ROWS_CACHE, uid)
+    pat = next((p for p in (cached or {}).get("recurring_spend", []) + (cached or {}).get("recurring_income", []) if p.get("key") == key), None)
+    entry = _stored_series(stale, key)
+    if entry is not None and pat is not None:
+        # Only when the series' pattern, rule and income schedules are the ones the rows were built from: a
+        # sync, a rule change or a schedule change moves the raw dates, and then the build below is the only honest answer.
+        rule_docs, streams = await _series_inputs(uid)
+        if entry.get("sig") == _pattern_sig(pat, rule_docs, streams):
+            raws = sorted({d for d in (_ov_parse(r.get("occurrence_id")) for r in (entry.get("rows") or [])) if d})
+            if not raws:
+                return []
+            overrides = await upcoming_overrides_col.find({"uid": uid}).to_list(None)
+            resolved = resolve_series_occurrences(raws, pat.get("avg_amount") or 0, float(pat.get("avg_interval") or 30), overrides, saved_key_applies, key)
+            return [{"occurrence_id": r["raw"], "date": r["final"], "edited": r["edited"]} for r in resolved]
+    if not cached:
+        return []
+    v = await response_cache.snapshot(uid)
+    resp = await _build_cashflow_response(cached, uid=uid)
+    await response_cache.aput(_SERIES_ROWS_CACHE, uid, await _series_payload(resp, cached, uid), version=v)
+    return _series_rows_by_name(resp).get(key, [])
 
 
 @router.post("/cashflow/edit-upcoming")
@@ -4047,12 +4235,7 @@ async def edit_upcoming(body: dict, user: dict = Depends(current_user)):
         # G503: never let an edit land close enough to a neighbouring occurrence to hide it.
         try:
             _cached = await cashflow_cache_col.find_one({"_id": uid})
-            _resp = await _build_cashflow_response(_cached, uid=uid) if _cached else {}
-            _rows = [
-                {"occurrence_id": b.get("occurrence_id"), "date": b.get("original_date") or b.get("expected_date"), "edited": bool(b.get("edited"))}
-                for b in list(_resp.get("upcoming_bills") or []) + list(_resp.get("upcoming_income") or [])
-                if b.get("name") == key and b.get("occurrence_id")
-            ]
+            _rows = await _series_rows(uid, key, _cached)  # G510: stored rows, no response build on a hit
             _pat = next((p for p in (_cached or {}).get("recurring_spend", []) + (_cached or {}).get("recurring_income", []) if p.get("key") == key), None)
             _reason = edit_collision_reason(_rows, date_str, new_date, scope, float(_pat["avg_interval"]) if _pat and _pat.get("avg_interval") else None)
         except Exception:
@@ -4078,8 +4261,7 @@ async def edit_upcoming(body: dict, user: dict = Depends(current_user)):
     # Overrides are applied at read time by _build_cashflow_response, so the
     # old rebuild here (result discarded) was redundant; G399 refreshes the
     # stored results instead.
-    await _refresh_after_override(uid)
-    return {"ok": True}
+    return _ok_after_override(await _refresh_after_override(uid))
 
 
 @router.post("/cashflow/clear-override")
@@ -4095,8 +4277,7 @@ async def clear_override(body: dict, user: dict = Depends(current_user)):
     # G502: also clears overrides saved before stable ids, whose date was a display date near this one.
     dates = resolve_clear_dates(date_str)
     await upcoming_overrides_col.delete_many({"uid": uid, "key": key, "date": {"$in": dates}})
-    await _refresh_after_override(uid)
-    return {"ok": True}
+    return _ok_after_override(await _refresh_after_override(uid))
 
 
 @router.post("/cashflow/skip-occurrence")
@@ -4133,8 +4314,7 @@ async def skip_occurrence(body: dict, user: dict = Depends(current_user)):
     # The discarded read-time rebuild that used to sit here was redundant:
     # overrides are applied when the response is built, and nothing reads
     # the `_override_rebuild` stamp. G399 refreshes the stored results.
-    await _refresh_after_override(uid)
-    return {"ok": True}
+    return _ok_after_override(await _refresh_after_override(uid))
 
 
 @router.post("/cashflow/preview-rule")
@@ -4285,6 +4465,24 @@ async def clear_rule(body: dict, user: dict = Depends(current_user)):
 
 
 async def _build_cashflow_response(cached: dict, uid: str | None = None, prefs: dict | None = None) -> dict:
+    """G510: the build itself is `_build_cashflow_response_impl`. When the
+    override warm loop is running for this uid it leaves a sink in a context
+    variable, and the build deposits its per-series rows there under a version
+    pinned before it started, so the loop refills the collision-check store
+    from the build the warm already did instead of building a second time."""
+    sink = _series_sink.get()
+    if sink is None or not uid or sink.get("uid") != uid:
+        return await _build_cashflow_response_impl(cached, uid=uid, prefs=prefs)
+    v = await response_cache.snapshot(uid)
+    resp = await _build_cashflow_response_impl(cached, uid=uid, prefs=prefs)
+    try:
+        sink["rows"] = (v, await _series_payload(resp, cached, uid))
+    except Exception:
+        logger.exception("series sink capture failed for %s", uid)
+    return resp
+
+
+async def _build_cashflow_response_impl(cached: dict, uid: str | None = None, prefs: dict | None = None) -> dict:
     """Reconstruct the time-sensitive cashflow response from stored patterns.
 
     Pass `prefs` (the user's preferences doc) when the caller has already

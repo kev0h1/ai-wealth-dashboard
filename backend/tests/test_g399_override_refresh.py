@@ -19,6 +19,7 @@ import pytest
 
 import app.routers.analytics as analytics
 import app.services.derived_caches as derived_caches
+from app.services import data_version
 import app.services.warmup as warmup
 
 UID = "fixture-user@example.com"
@@ -83,6 +84,20 @@ def harness(monkeypatch):
     async def cashflow(uid, clear_ai_cache=True):
         calls.append(("compute_cashflow", uid, clear_ai_cache))
 
+    async def no_rows(uid):
+        calls.append(("store_rows", uid))
+
+    monkeypatch.setattr(analytics, "_store_series_rows", no_rows)
+
+    async def no_series(uid, key, cached):
+        return []
+
+    async def version(uid, fresh=False):
+        return 7
+
+    monkeypatch.setattr(analytics, "_series_rows", no_series)
+    monkeypatch.setattr(data_version, "current", version)
+
     monkeypatch.setattr(analytics.response_cache, "ainvalidate", ainvalidate)
     monkeypatch.setattr(analytics.response_cache, "invalidate", sync_invalidate)
     monkeypatch.setattr(derived_caches, "recompute_derived_caches", recompute)
@@ -91,14 +106,23 @@ def harness(monkeypatch):
     return overrides, calls, snapshots
 
 
+def _run(coro):
+    """Run a route, then let the background warm the route scheduled finish."""
+    async def go():
+        out = await coro
+        await analytics._drain_override_warm()
+        return out
+    return asyncio.run(go())
+
+
 def _names(calls):
     return [c[0] for c in calls]
 
 
 def test_skip_occurrence_refreshes_after_the_write(harness):
     overrides, calls, snaps = harness
-    out = asyncio.run(analytics.skip_occurrence({"key": "NETFLIX", "date": "2026-11-05"}, USER))
-    assert out == {"ok": True}
+    out = _run(analytics.skip_occurrence({"key": "NETFLIX", "date": "2026-11-05"}, USER))
+    assert out["ok"] is True
     assert ("ainvalidate", UID) in calls and "invalidate" not in _names(calls)
     assert "recompute" not in _names(calls)
     assert _names(calls).index("ainvalidate") < _names(calls).index("warm_user")
@@ -111,7 +135,7 @@ def test_skip_occurrence_refreshes_after_the_write(harness):
 def test_skip_occurrence_validation_unchanged(harness):
     _, calls, _ = harness
     with pytest.raises(analytics.HTTPException) as e:
-        asyncio.run(analytics.skip_occurrence({"key": "X", "date": "nope"}, USER))
+        _run(analytics.skip_occurrence({"key": "X", "date": "nope"}, USER))
     assert e.value.status_code == 400
     assert calls == []
 
@@ -119,8 +143,8 @@ def test_skip_occurrence_validation_unchanged(harness):
 def test_clear_override_refreshes_after_the_delete(harness):
     overrides, calls, snaps = harness
     overrides.docs.append({"uid": UID, "key": "NETFLIX", "date": "2026-11-05", "scope": "one", "skip": True})
-    out = asyncio.run(analytics.clear_override({"key": "NETFLIX", "date": "2026-11-05"}, USER))
-    assert out == {"ok": True}
+    out = _run(analytics.clear_override({"key": "NETFLIX", "date": "2026-11-05"}, USER))
+    assert out["ok"] is True
     assert ("ainvalidate", UID) in calls and "invalidate" not in _names(calls)
     assert "recompute" not in _names(calls)
     assert snaps["overrides_at_warm"] == []  # already deleted when it warmed
@@ -129,9 +153,9 @@ def test_clear_override_refreshes_after_the_delete(harness):
 
 def test_edit_upcoming_refreshes_after_the_write(harness):
     overrides, calls, snaps = harness
-    out = asyncio.run(analytics.edit_upcoming(
+    out = _run(analytics.edit_upcoming(
         {"key": "RENT", "date": "2026-11-01", "new_date": "2026-11-03", "new_amount": 500}, USER))
-    assert out == {"ok": True}
+    assert out["ok"] is True
     assert ("ainvalidate", UID) in calls
     assert "recompute" not in _names(calls)
     assert any(d["key"] == "RENT" and d["new_amount"] == 500.0 for d in snaps["overrides_at_warm"])
@@ -141,15 +165,15 @@ def test_edit_upcoming_refreshes_after_the_write(harness):
 def test_edit_upcoming_validation_unchanged(harness):
     _, calls, _ = harness
     with pytest.raises(analytics.HTTPException) as e:
-        asyncio.run(analytics.edit_upcoming({"key": "RENT", "date": "2026-11-01"}, USER))
+        _run(analytics.edit_upcoming({"key": "RENT", "date": "2026-11-01"}, USER))
     assert e.value.status_code == 400
     assert calls == []
 
 
 def test_not_a_bill_refreshes_after_its_own_rebuild(harness):
     _, calls, _ = harness
-    out = asyncio.run(analytics.dismiss_recurring({"key": "GYM"}, USER))
-    assert out == {"ok": True}
+    out = _run(analytics.dismiss_recurring({"key": "GYM"}, USER))
+    assert out["ok"] is True
     names = _names(calls)
     # Its own forecast rebuild runs first, then the helper warms.
     assert names.index("compute_cashflow") < names.index("ainvalidate") < names.index("warm_user")
@@ -160,12 +184,12 @@ def test_warm_failure_never_fails_the_write(harness, monkeypatch):
     async def boom(uid, include_cover_plan=True):
         raise RuntimeError("warm failed")
     monkeypatch.setattr(warmup, "warm_user", boom)
-    out = asyncio.run(analytics.skip_occurrence({"key": "NETFLIX", "date": "2026-11-05"}, USER))
-    assert out == {"ok": True}
+    out = _run(analytics.skip_occurrence({"key": "NETFLIX", "date": "2026-11-05"}, USER))
+    assert out["ok"] is True
 
 
 def test_request_path_warm_leaves_the_cover_plan_out(harness):
     """E17: the override refresh must not pay the cover-plan compute."""
     _overrides, _calls, snapshots = harness
-    asyncio.run(analytics.skip_occurrence({"key": "NETFLIX", "date": "2026-11-05"}, USER))
+    _run(analytics.skip_occurrence({"key": "NETFLIX", "date": "2026-11-05"}, USER))
     assert snapshots["include_cover_plan"] is False

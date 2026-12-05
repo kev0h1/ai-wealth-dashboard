@@ -227,6 +227,22 @@ async def aget(name: str, uid: str, ttl: float = TTL_SECONDS) -> Any | None:
     return payload
 
 
+async def astale(name: str, uid: str) -> Any | None:
+    """G510: the stored payload of any version (same day and shape only), for
+    a caller that re-derives the version-dependent parts itself. Never use it
+    to serve a figure as current."""
+    if ended_in_scope():
+        return None
+    try:
+        doc = await response_cache_col.find_one({"user_id": uid, "name": name}, max_time_ms=_MAX_TIME_MS)
+    except Exception:
+        logger.exception("response_cache.astale(%s, %s): Mongo read failed", name, uid)
+        return None
+    if not doc or doc.get("day") != local_day() or doc.get("shape") != SHAPE_VERSION:
+        return None
+    return doc.get("payload")
+
+
 async def aput(name: str, uid: str, payload: Any, *, version: int) -> None:
     """Writes memory AND Mongo — but only if `version` (pinned by the
     caller BEFORE it started computing `payload`, via `snapshot`) still
