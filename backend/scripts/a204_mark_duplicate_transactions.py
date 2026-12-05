@@ -72,10 +72,10 @@ async def run(apply: bool, user_id: str | None, report: str | None, listings_pro
             counts["already_marked"] += sum(1 for r in rows if r.get("duplicate_of"))
             result = txn_dedupe.analyse_account(rows)
             if result["undecided"] and listings_provider is not None:
-                acc = await accounts_col.find_one({"_id": account_id})
-                owner = (acc or {}).get("user_id") or next((r.get("user_id") for r in rows if r.get("user_id")), None)
+                acc = await accounts_col.find_one({"_id": account_id}) or {"_id": account_id}
+                owner = acc.get("user_id") or next((r.get("user_id") for r in rows if r.get("user_id")), None)
                 listing = []
-                if acc and owner:
+                if owner:
                     try:
                         listing = await listings_provider(owner, acc)
                     except Exception as exc:  # a failed listing never blocks the pairwise rules
