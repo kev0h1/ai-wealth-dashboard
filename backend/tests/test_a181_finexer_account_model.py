@@ -13,7 +13,7 @@ from app.services.account_kinds import (
 )
 
 
-def _client(klass, acc_type="personal", current=100.0, available=100.0, overdraft=None):
+def _client(klass, acc_type="personal", current=100.0, available=100.0, overdraft=None, entries=None):
     class C(TwoAccountClient):
         async def get(self, url, params=None):
             if url == "/bank_accounts":
@@ -23,6 +23,8 @@ def _client(klass, acc_type="personal", current=100.0, available=100.0, overdraf
                 if acc_type is not None:
                     row["type"] = acc_type
                 return Resp(200, {"data": [row]})
+            if url.endswith("/balance") and entries is not None:
+                return Resp(200, {"data": entries})
             if url.endswith("/balance"):
                 entry = {"type": "actual", "current": current, "available": available}
                 if overdraft is not None:
@@ -176,16 +178,76 @@ def test_business_card_has_no_flag_set(monkeypatch, recomputes):
     assert "include_in_safe_to_spend" not in _business_run(monkeypatch, "charge_card", "business")
 
 
-# ---- part 3: card balance sign for both card classes
+# ---- part 3: card balance (A205 supersedes the -abs(chosen.current) rule)
+
+CREDIT = {"limit": 3500, "type": "credit"}
 
 
-def test_card_balance_rule_is_minus_abs():
-    from app.services.finexer_sync import card_balance_from_finexer as f
-    assert f(123.45, 1000.0, None) == -123.45
-    assert f(-123.45, -5.0, {"limit": 1000, "type": "credit"}) == -123.45
-    assert f(0, None, None) == 0
-    assert f(None, None, None) == 0
-    assert f("bad", None, None) == 0
+def _barclaycard():
+    return [{"type": "actual", "current": 476.54, "available": 476.54, "overdraft": CREDIT},
+            {"type": "interim", "current": -3023.46, "available": 476.54}]
+
+
+def _natwest():
+    # interim built from the forward-available figure (= owed), no limit on it
+    return [{"type": "actual", "current": 1200.0, "available": 1800.0, "overdraft": {"limit": 3000, "type": "credit"}},
+            {"type": "interim", "current": 1200.0, "available": 1800.0}]
+
+
+def _amex():
+    # a single actual item: limit minus available is the amount owed
+    return [{"type": "actual", "current": 4000.0, "available": 4000.0, "overdraft": {"limit": 5000, "type": "credit"}}]
+
+
+@pytest.mark.parametrize("entries,owed,limit,route", [
+    (_barclaycard(), -3023.46, 3500.0, "interim"),
+    (_natwest(), -1200.0, 3000.0, "interim"),
+    (_amex(), -1000.0, 5000.0, "limit_minus_available"),
+])
+def test_card_owed_from_interim_or_limit_minus_available(entries, owed, limit, route):
+    from app.services.finexer_sync import resolve_card_balance
+    r = resolve_card_balance(entries)
+    assert r["balance"] == pytest.approx(owed) and r["credit_limit"] == limit and r["route"] == route
+
+
+def test_barclaycard_stores_owed_and_limit(monkeypatch, recomputes):
+    accts, _ = _finexer_world(monkeypatch, client=_client("credit_card", entries=_barclaycard()))
+    _call("acc1")
+    d = _doc(accts)
+    assert d["balance"] == pytest.approx(-3023.46) and d["credit_limit"] == 3500.0
+
+
+def test_limit_on_interim_item_is_stored():
+    from app.services.finexer_sync import resolve_card_balance
+    r = resolve_card_balance([{"type": "actual", "current": 100.0, "available": 900.0},
+                              {"type": "interim", "current": -100.0, "overdraft": {"limit": 1000, "type": "credit"}}])
+    assert r["credit_limit"] == 1000.0 and r["balance"] == -100.0
+
+
+def test_available_credit_is_never_owed_when_limit_known():
+    from app.services.finexer_sync import resolve_card_balance
+    # no interim: actual.current is credit left; owed is limit - available
+    r = resolve_card_balance([{"type": "actual", "current": 476.54, "available": 476.54, "overdraft": CREDIT}])
+    assert r["balance"] == pytest.approx(-3023.46) and r["route"] == "limit_minus_available"
+
+
+def test_sanity_failure_falls_back_and_logs():
+    from app.services.finexer_sync import resolve_card_balance
+    # interim beyond the limit is rejected; limit-minus-available is used
+    r = resolve_card_balance([{"type": "actual", "current": 500.0, "available": 500.0, "overdraft": CREDIT},
+                              {"type": "interim", "current": -9000.0}])
+    assert r["route"] == "limit_minus_available" and "interim_failed_sanity" in r["notes"]
+    # nothing usable: previous rule, with a note
+    r = resolve_card_balance([{"type": "actual", "current": 7000.0, "available": 4000.0, "overdraft": CREDIT}])
+    assert r["route"] == "previous" and r["balance"] == -7000.0 and "previous_exceeds_limit" in r["notes"]
+
+
+def test_no_limit_no_interim_keeps_previous_rule():
+    from app.services.finexer_sync import resolve_card_balance, card_balance_from_finexer as f
+    assert resolve_card_balance([{"type": "actual", "current": 123.45, "available": 1000.0}])["balance"] == -123.45
+    assert resolve_card_balance([{"type": "actual", "current": -123.45}])["balance"] == -123.45
+    assert resolve_card_balance([])["balance"] == 0 and resolve_card_balance(None)["balance"] == 0
+    assert f(123.45, 1000.0, None) == -123.45 and f("bad") == 0
 
 
 @pytest.mark.parametrize("klass", ["credit_card", "charge_card"])
@@ -196,6 +258,16 @@ def test_both_card_classes_store_owed_as_negative(monkeypatch, recomputes, klass
     d = _doc(accts)
     assert d["balance"] == -250.0
     assert d["card_current_sign"] == ("positive" if raw > 0 else "negative")
+
+
+def test_card_shape_log_has_both_items_and_no_amounts(monkeypatch, recomputes, caplog):
+    import logging
+    _finexer_world(monkeypatch, client=_client("credit_card", entries=_barclaycard()))
+    with caplog.at_level(logging.INFO, logger="app.services.finexer_sync"):
+        _call("acc1")
+    line = next(r.getMessage() for r in caplog.records if "balance rule (A205)" in r.getMessage())
+    assert "route=interim" in line and "actual:" in line and "interim:" in line
+    assert "3023" not in line and "476" not in line and "3500" not in line
 
 
 def test_charge_card_raw_sign_is_logged(monkeypatch, recomputes, caplog):

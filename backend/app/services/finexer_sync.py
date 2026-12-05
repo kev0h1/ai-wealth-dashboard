@@ -1598,6 +1598,76 @@ def card_balance_from_finexer(current, available=None, overdraft=None) -> float:
     return -abs(value)
 
 
+def _num(v):
+    try:
+        return None if v is None else float(v)
+    except (TypeError, ValueError):
+        return None
+
+
+def resolve_card_balance(entries) -> dict:
+    """A205: the stored balance and credit limit for a card from EVERY Finexer
+    balance item. Returns {"balance", "credit_limit", "route", "notes", "items"}.
+
+    owed (positive pounds) is taken, in order, from: (interim) the interim
+    item's current, abs; (limit_minus_available) the credit limit minus
+    `available` on the item carrying that limit; (previous) abs(current) of the
+    first actual item (the pre-A205 rule, kept as the fallback). The first two
+    must pass the sanity check owed >= 0 and, when a limit is known, owed <=
+    limit. Available credit is never read as owed. credit_limit is the
+    overdraft.limit of any item with overdraft.type credit (actual preferred).
+    `notes` and `items` carry no amounts (log material only)."""
+    entries = [e for e in (entries or []) if isinstance(e, dict)]
+    notes: list = []
+    items = [
+        {"type": str(e.get("type"))[:20] if e.get("type") is not None else None,
+         "current": _sign_word(e.get("current")), "available": _sign_word(e.get("available")),
+         "limit": _overdraft_parts(e.get("overdraft"))[0] is not None}
+        for e in entries
+    ]
+    actual = next((e for e in entries if e.get("type") == "actual"), None) or (entries[0] if entries else None)
+    interim = next((e for e in entries if e.get("type") == "interim" and _num(e.get("current")) is not None), None)
+
+    carrier = None
+    limit = None
+    for e in ([actual] if actual else []) + entries:
+        lim, typ = _overdraft_parts(e.get("overdraft"))
+        if lim is not None and typ == "credit":
+            carrier, limit = e, lim
+            break
+
+    def sane(owed):
+        return owed is not None and owed >= 0 and (limit is None or owed <= limit + 0.01)
+
+    cand_i = abs(_num(interim.get("current"))) if interim is not None else None
+    cand_l = None
+    if carrier is not None and _num(carrier.get("available")) is not None:
+        cand_l = limit - _num(carrier.get("available"))
+    if cand_i is not None and not sane(cand_i):
+        notes.append("interim_failed_sanity")
+        cand_i = None
+    if cand_l is not None and not sane(cand_l):
+        notes.append("limit_minus_available_failed_sanity")
+        cand_l = None
+    if cand_i is not None and cand_l is not None and abs(cand_i - cand_l) > 1.0:
+        notes.append("interim_and_limit_disagree")
+
+    if cand_i is not None:
+        owed, route = cand_i, "interim"
+    elif cand_l is not None:
+        owed, route = cand_l, "limit_minus_available"
+    else:
+        route = "previous"
+        owed = abs(_num(actual.get("current")) or 0.0) if actual else 0.0
+        if actual is not None and _num(actual.get("current")) is not None \
+                and _num(actual.get("current")) == _num(actual.get("available")) and owed > 0:
+            notes.append("current_equals_available_suspect")
+        if limit is not None and owed > limit + 0.01:
+            notes.append("previous_exceeds_limit")
+    return {"balance": -owed if owed else 0.0, "credit_limit": limit, "route": route,
+            "notes": notes, "items": items}
+
+
 def debt_balance_from_finexer(current) -> float:
     """The stored balance for a loan or mortgage: -abs(current), so owed is
     negative whichever sign the bank sent (net worth and the Owed lens then
@@ -1630,7 +1700,8 @@ def _log_card_balance_shape(acc_class: str, diag: dict, walk: dict) -> None:
     question in production: class, the chosen balance entry's type, the key
     names present, the RAW sign of current (as Finexer sent it, before the A180
     flip to negative = owed) and of available, and the debit and
-    credit row counts from this account's walk. Never an amount or an id."""
+    credit row counts from this account's walk. Never an amount or an id.
+    A205: also every balance item's shape and which route chose the figure."""
     logger.info(
         "Finexer card balance shape: class=%s entry_type=%s keys=%s raw_current_sign=%s available_sign=%s "
         "debit_rows=%d credit_rows=%d",
@@ -1638,6 +1709,16 @@ def _log_card_balance_shape(acc_class: str, diag: dict, walk: dict) -> None:
         diag.get("current_sign"), diag.get("available_sign"),
         int(walk.get("debit", 0)), int(walk.get("credit", 0)),
     )
+    if diag.get("route"):
+        logger.info(
+            "Finexer card balance rule (A205): class=%s route=%s notes=%s items=%s",
+            acc_class, diag.get("route"), ",".join(diag.get("notes") or []) or "none",
+            ";".join(
+                "%s:cur=%s,avail=%s,limit=%s" % (i.get("type"), i.get("current"), i.get("available"),
+                                                  "y" if i.get("limit") else "n")
+                for i in diag.get("items") or []
+            ),
+        )
 
 
 async def _walk_transactions(
@@ -1995,6 +2076,7 @@ async def sync_finexer_consent(
             card_diag: dict = {}
             balance_seen = False  # a balance entry came back, so limits below are current
             credit_limit = None
+            card_limit_resolved = None
             debt_sign = None
             overdraft_limit = None
             overdraft_type = None
@@ -2005,6 +2087,21 @@ async def sync_finexer_consent(
                 chosen = next((e for e in bal_entries if e.get("type") == "actual"), None)
                 if chosen is None and bal_entries:
                     chosen = bal_entries[0]
+                if bal_entries and not is_card:
+                    # A205: current and savings behaviour is unchanged; both
+                    # items' shapes are logged (signs only) so a per-bank rule
+                    # can be decided from the logs.
+                    try:
+                        logger.info(
+                            "Finexer balance items (A205): class=%s items=%s", acc_class,
+                            ";".join(
+                                "%s:cur=%s,avail=%s" % (str(e.get("type"))[:20], _sign_word(e.get("current")),
+                                                        _sign_word(e.get("available")))
+                                for e in bal_entries if isinstance(e, dict)
+                            ),
+                        )
+                    except Exception:
+                        logger.exception("balance items log failed")
                 if chosen:
                     if is_card:
                         card_diag = {
@@ -2014,11 +2111,13 @@ async def sync_finexer_consent(
                             "available_sign": _sign_word(chosen.get("available")),
                         }
                     if is_card:
-                        # A180/A181: credit_card and charge_card. The raw sign is
-                        # recorded in card_diag above and logged by A179.
-                        balance = card_balance_from_finexer(
-                            chosen.get("current"), chosen.get("available"), chosen.get("overdraft"),
-                        )
+                        # A205: every item is read; owed comes from interim or
+                        # limit minus available (see resolve_card_balance).
+                        resolved = resolve_card_balance(bal_entries)
+                        balance = resolved["balance"]
+                        card_limit_resolved = resolved["credit_limit"]
+                        card_diag.update({"route": resolved["route"], "notes": resolved["notes"],
+                                          "items": resolved["items"]})
                     elif kind_info["kind"] == "debt":
                         debt_sign = _sign_word(chosen.get("current"))
                         balance = debt_balance_from_finexer(chosen.get("current"))
@@ -2033,9 +2132,10 @@ async def sync_finexer_consent(
                         available = None
                     balance_seen = True
                     od_limit, od_type = _overdraft_parts(chosen.get("overdraft"))
-                    if is_card and od_type == "credit":
-                        # A181: a card's credit limit is overdraft.limit with type credit.
-                        credit_limit = od_limit
+                    if is_card:
+                        # A181/A205: a card's credit limit is overdraft.limit with
+                        # type credit, from whichever item carries it.
+                        credit_limit = card_limit_resolved
                     elif not is_card and od_limit is not None and od_type != "credit":
                         # A181: an arranged (or other non-credit) overdraft on a
                         # current-style account. Kept so the Accounts page can say
