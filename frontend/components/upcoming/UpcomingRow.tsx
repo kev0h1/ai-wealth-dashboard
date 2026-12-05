@@ -55,6 +55,7 @@ export type UpcomingRowModel = {
   atRisk?: boolean;
   highlighted?: boolean;
   assessment?: "unverified" | "future";
+  figuresPending?: boolean;
   coverage?: {
     shortfall: number;
     /** Set only by the g176-upcoming-rows design preview fixtures to show a planned move to savings; no production code sets or reads it, because an own-account move is an ordinary payment (G438). */
@@ -284,6 +285,7 @@ function CurrentSupportingCopy({
 function AfterCopy({ model, compact = false }: { model: UpcomingRowModel; compact?: boolean }) {
   const hidden = useBalancesHidden();
   if (compact) return null;
+  if (model.figuresPending) return null;
   switch (model.after.kind) {
     case "looks-paid":
       return <p className="text-xs font-medium text-slate-600 dark:text-slate-400">{LOOKS_PAID_LABEL}</p>;

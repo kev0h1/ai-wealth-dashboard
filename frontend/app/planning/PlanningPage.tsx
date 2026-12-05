@@ -34,6 +34,10 @@ import UpcomingPlansCard from "@/components/upcoming/UpcomingPlansCard";
 import { useFirstSync } from "@/lib/useFirstSync";
 import FirstSyncCard from "@/components/FirstSyncCard";
 import FirstSyncStatus from "@/components/FirstSyncStatus";
+import { useUpcomingUpdates } from "@/lib/useUpcomingUpdates";
+import { upcomingUpdates, upcomingFiguresPending, hasUpcomingWrites, projectUpcomingRows, upcomingToday } from "@/lib/upcomingUpdates";
+import { EditorError, editorQuiet } from "@/components/upcoming/editorSupport";
+import type { TodayResponse } from "@/lib/api";
 import { upcomingPaymentLists } from "@/lib/looksPaid";
 
 // Editing flows are not needed to understand the initial page. Keeping them
@@ -110,7 +114,42 @@ export default function PlanningPage() {
   const searchParams = useSearchParams();
   const firstSync = useFirstSync(reloadAfterFirstSync);
   const [planningNow] = useState(() => Date.now());
-  const [cashflow, setCashflow] = useState<CashflowData | null>(null);
+  const [cashflow, setCashflow] = useState<CashflowData | null>(() => upcomingUpdates.latest<CashflowData>("cashflow") ?? null);
+  const updates = useUpcomingUpdates();
+  const [todaySnapshot, setTodaySnapshot] = useState<TodayResponse | null>(null);
+  const [updateReadError, setUpdateReadError] = useState<string | null>(null);
+  const updateReadGeneration = useRef(0);
+  const figuresPending = upcomingFiguresPending(updates, cashflow, todaySnapshot);
+  const displayCashflow = useMemo(() => projectUpcomingRows(cashflow, updates, upcomingToday()), [cashflow, updates]);
+  function acceptCashflow(next: CashflowData) {
+    if (!upcomingUpdates.accepts("cashflow", next)) return;
+    setCashflow(prev => {
+      if (!upcomingUpdates.accepts("cashflow", next)) return prev;
+      const hidden = lastPlannedDeleteRef.current?.id;
+      return hidden ? { ...next, upcoming_bills: next.upcoming_bills.filter(bill => bill.planned_id !== hidden) } : next;
+    });
+    setCashflowError(false);
+  }
+  function acceptToday(today: TodayResponse) {
+    if (!upcomingUpdates.accepts("today", today)) return;
+    setTodaySnapshot(today); setAccountEligibility(today.account_eligibility ?? null); setTodayItems(today.items ?? null);
+  }
+  async function refreshUpcomingFigures() {
+    const generation = ++updateReadGeneration.current, epoch = upcomingUpdates.snapshot().epoch;
+    const [forecast, today] = await Promise.all([api.cashflow(), api.getToday()]);
+    if (generation !== updateReadGeneration.current || epoch !== upcomingUpdates.snapshot().epoch) return;
+    acceptCashflow(forecast); acceptToday(today); setUpdateReadError(null);
+  }
+  useEffect(() => {
+    if (!updates.revision || hasUpcomingWrites(updates)) return;
+    let cancelled = false;
+    void refreshUpcomingFigures().catch(() => { if (!cancelled) setUpdateReadError("We could not refresh this view. Please try again."); });
+    return () => { cancelled = true; updateReadGeneration.current++; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [updates.revision]);
+  useEffect(() => upcomingUpdates.subscribe(() => {
+    if (hasUpcomingWrites(upcomingUpdates.snapshot())) setFlowView(current => current?.kind === "payment" || current?.kind === "edit-payment" ? null : current);
+  }), []);
   const [cashflowError, setCashflowError] = useState(false);
   // Tour readiness — the By account card and the upcoming list both read off
   // `cashflow`, so the tour must wait for it (or a genuine fetch error) the
@@ -168,7 +207,7 @@ export default function PlanningPage() {
   useEffect(() => {
     if (firstSync.pending || firstSync.active) return;
     let cancelled = false;
-    api.cashflow().then((v) => { if (!cancelled) { setCashflow(v); setCashflowError(false); } }).catch(() => { if (!cancelled) setCashflowError(true); });
+    api.cashflow().then((v) => { if (!cancelled) { acceptCashflow(v); setCashflowError(false); } }).catch(() => { if (!cancelled) setCashflowError(true); });
     return () => { cancelled = true; };
   }, [firstSync.pending, firstSync.active]);
 
@@ -184,7 +223,7 @@ export default function PlanningPage() {
       () => {
         api.cashflow().then((fresh) => {
           // G421: never inside an undo window, or a removed row would come back.
-          if (canApplyStaleCashflow(lastPlannedDeleteRef.current, lastDismissRef.current)) setCashflow(fresh);
+          if (canApplyStaleCashflow(lastPlannedDeleteRef.current, lastDismissRef.current)) acceptCashflow(fresh);
         }).catch(() => {});
       },
       () => { staleRetried.current = true; },
@@ -211,7 +250,7 @@ export default function PlanningPage() {
       // Allocations are additive and must never block the forecast.
       api.listAllocations().then(setAllocations).catch(() => setAllocationsError(true));
       api.listAccountPlans().then(setAccountPlans).catch(() => setAccountPlansError(true));
-      api.getToday().then((today) => { setAccountEligibility(today.account_eligibility ?? null); setTodayItems(today.items ?? null); }).catch(() => {});
+      api.getToday().then(acceptToday).catch(() => {});
       api.dismissedSeries()
         .then((d) => setDismissedCount(d.user.length + d.engine.length))
         .catch(() => {});
@@ -229,11 +268,11 @@ export default function PlanningPage() {
     setCashflowError(false);
     setCashflow(null);
     await Promise.all([
-      api.cashflow().then(setCashflow),
+      api.cashflow().then(acceptCashflow),
       getAccountsCached(true).then(setAccounts).catch(() => {}),
       api.listAllocations().then((v) => { setAllocations(v); setAllocationsError(false); }).catch(() => setAllocationsError(true)),
       api.listAccountPlans().then((v) => { setAccountPlans(v); setAccountPlansError(false); }).catch(() => setAccountPlansError(true)),
-      api.getToday().then((today) => { setAccountEligibility(today.account_eligibility ?? null); setTodayItems(today.items ?? null); }).catch(() => {}),
+      api.getToday().then(acceptToday).catch(() => {}),
     ]);
   }
 
@@ -246,8 +285,7 @@ export default function PlanningPage() {
   // G238: a plan edit makes the server position stale. Drop it (the sheet falls
   // back to its own arithmetic meanwhile) and read the fresh one.
   function reloadAccountPositions() {
-    setAccountEligibility(null);
-    api.getToday().then((today) => { setAccountEligibility(today.account_eligibility ?? null); setTodayItems(today.items ?? null); }).catch(() => {});
+    api.getToday().then(acceptToday).catch(() => {});
   }
 
   // G486: mirror the account page's sync handling. While a sync runs (or after one fails) the account page shows
@@ -273,7 +311,7 @@ export default function PlanningPage() {
     invalidateVerdictCache();
     reloadAccountPositions();
     api.listAllocations().then(setAllocations).catch(() => {});
-    api.cashflow().then(setCashflow).catch(() => {});
+    api.cashflow().then(acceptCashflow).catch(() => {});
     api.listAccountPlans().then((items) => { setAccountPlans(items); setAccountPlansError(false); }).catch(() => setAccountPlansError(true));
   }
 
@@ -281,10 +319,9 @@ export default function PlanningPage() {
     // One committed refresh updates details and the underlying page together.
     // If it fails after a write, retry only this refresh, never the mutation.
     invalidateVerdictCache();
-    reloadAccountPositions();
     try {
-      const [forecast, envelopes, plans] = await Promise.all([api.cashflow(), api.listAllocations(), api.listAccountPlans()]);
-      setCashflow(forecast); setAllocations(envelopes); setAccountPlans(plans);
+      const [forecast, today, envelopes, plans] = await Promise.all([api.cashflow(), api.getToday(), api.listAllocations(), api.listAccountPlans()]);
+      acceptToday(today); acceptCashflow(forecast); setAllocations(envelopes); setAccountPlans(plans);
       setAccountPlansError(false); setAllocationsError(false);
     } catch (error) {
       setAccountPlansError(true);
@@ -311,7 +348,7 @@ export default function PlanningPage() {
 
   function retryCashflow() {
     setCashflowError(false);
-    api.cashflow().then(setCashflow).catch(() => setCashflowError(true));
+    api.cashflow().then(acceptCashflow).catch(() => setCashflowError(true));
   }
 
   // Pay period deep link
@@ -331,7 +368,7 @@ export default function PlanningPage() {
   const sourceIds = new Set(plans.filter((plan) => plan.active && hasPlanSource(plan)).map((plan) => plan.sourceId));
   const excludedAccountIds = new Set(accounts.filter((account) => !isCountedInLeftToSpend(account)).map((account) => account.id));
   // G486: the same loading and failed handling as the account page (a running or failed sync shows no figure).
-  const availabilityStatus = syncState && syncState !== "idle" ? (syncState === "syncing" ? "loading" as const : "failed" as const) : "ready" as const;
+  const availabilityStatus = figuresPending ? "loading" as const : syncState && syncState !== "idle" ? (syncState === "syncing" ? "loading" as const : "failed" as const) : "ready" as const;
   const accountPositions = positionsFromToday(accountEligibility, accounts, availabilityStatus) ?? {};
   const planSources = accounts.filter((account) => (sourceIds.has(account.id) || accountPositions[account.id]?.spendFrom != null) && isPlanSourceAccount(account) && !excludedAccountIds.has(account.id)).map((account) => ({ id: account.id, bank: account.provider, name: account.name, balance: account.balance }));
   const accountWalk = cashflow ? walkUpcomingAccounts(cashflow, accountEndMs, planSources, excludedAccountIds) : null;
@@ -510,7 +547,7 @@ export default function PlanningPage() {
     try {
       const fresh = await api.cashflow();
       // Only apply when no other optimistic delete or dismiss is pending.
-      if (lastPlannedDeleteRef.current === null && lastDismissRef.current === null) setCashflow(fresh);
+      if (lastPlannedDeleteRef.current === null && lastDismissRef.current === null) acceptCashflow(fresh);
     } catch {}
     reloadAccountPositions();
     api.listAccountPlans().then((items) => { setAccountPlans(items); setAccountPlansError(false); }).catch(() => {});
@@ -553,63 +590,30 @@ export default function PlanningPage() {
 
   function dismissUpcoming(name: string) {
     flushPlannedDelete();
-    setCashflow(prev => {
-      if (!prev) return prev;
-      lastDismissRef.current = {
-        name,
-        bills: prev.upcoming_bills.filter(b => b.name === name),
-        income: prev.upcoming_income.filter(b => b.name === name),
-        request: api.dismissRecurring(name).then(() => { invalidateVerdictCache(); }).catch(() => {}),
-      };
-      return {
-        ...prev,
-        upcoming_bills: prev.upcoming_bills.filter(b => b.name !== name),
-        upcoming_income: prev.upcoming_income.filter(b => b.name !== name),
-      };
+    const epoch = upcomingUpdates.snapshot().epoch;
+    const request = api.dismissRecurring(name);
+    void request.catch(() => {
+      if (epoch !== upcomingUpdates.snapshot().epoch) return;
+      setDismissedCount(count => Math.max(0, count - 1));
+      if (lastDismissRef.current?.request === request) { lastDismissRef.current = null; setUndoBar(null); }
     });
-    setUndoBar({ kind: "recurring", name });
-    setUndoNonce(n => n + 1);
+    lastDismissRef.current = { name, bills: [], income: [], request };
+    setDismissedCount(count => count + 1);
+    setUndoBar({ kind: "recurring", name }); setUndoNonce(n => n + 1);
     if (undoTimer.current) clearTimeout(undoTimer.current);
     undoTimer.current = setTimeout(() => { setUndoBar(null); lastDismissRef.current = null; }, 6000);
   }
 
   function skipOccurrence(item: CashflowData["upcoming_bills"][0]) {
-    const dateKey = item.occurrence_id ?? item.original_date ?? item.expected_date; // G502
-    // The detail sheet shows progress and a retryable failure. Remove the
-    // occurrence only after confirmation, so a failed request cannot alter
-    // forecast ordering or roll back a different simultaneous dismissal.
-    return api.skipUpcomingOccurrence(item.name, dateKey)
-      .then(() => {
-        invalidateVerdictCache();
-        setCashflow(prev => {
-          if (!prev) return prev;
-          return {
-            ...prev,
-            upcoming_bills: prev.upcoming_bills.filter(
-              b => !(b.name === item.name && b.expected_date === item.expected_date)
-            ),
-          };
-        });
-        api.cashflow().then(setCashflow).catch(() => {});
-      });
+    return api.skipUpcomingOccurrence(item.name, item.occurrence_id ?? item.original_date ?? item.expected_date).then(() => {});
   }
 
   async function undoLastDismiss() {
     const last = lastDismissRef.current;
     if (!last) return;
-    setUndoBar(null);
-    lastDismissRef.current = null;
-    setCashflow(prev => prev ? {
-      ...prev,
-      upcoming_bills: [...prev.upcoming_bills, ...last.bills].sort((a, b) => a.days_away - b.days_away),
-      upcoming_income: [...prev.upcoming_income, ...last.income].sort((a, b) => a.days_away - b.days_away),
-    } : prev);
-    try {
-      await last.request;
-      await api.restoreRecurring(last.name);
-      const fresh = await api.cashflow();
-      setCashflow(fresh);
-    } catch {}
+    setUndoBar(null); lastDismissRef.current = null;
+    try { await last.request; await api.restoreRecurring(last.name); setDismissedCount(count => Math.max(0, count - 1)); }
+    catch { /* The journal retains the confirmed row state and save error. */ }
   }
 
   // ── upcomingBlock ──────────────────────────────────────────────────────────
@@ -628,7 +632,7 @@ export default function PlanningPage() {
           retrying={firstSync.retrying}
           onRetry={() => { void firstSync.retry(); }}
         />
-      ) : cashflowError ? (
+      ) : cashflowError && !cashflow ? (
         <div className="flex flex-col items-center justify-center gap-2 py-16 text-center">
           <p className="text-sm text-slate-500 dark:text-slate-400">Couldn&apos;t load what&apos;s coming.</p>
           <button
@@ -646,11 +650,11 @@ export default function PlanningPage() {
 
         const NEXT_PERIOD_LOOKAHEAD_MS = 5 * 86400000;
         const inDisplayWindow = (bill: CashflowData["upcoming_bills"][number]) => new Date(bill.expected_date).getTime() <= nextPaydayMidnight.getTime() + NEXT_PERIOD_LOOKAHEAD_MS;
-        const { dueBills, looksPaidBills } = upcomingPaymentLists(cashflow);
+        const { dueBills, looksPaidBills } = upcomingPaymentLists(displayCashflow!);
         const displayOnlyBills = [...(cashflow.observed_pending_bills ?? []), ...looksPaidBills].filter(inDisplayWindow);
 
         const rawItems = [
-          ...cashflow.upcoming_income.map((b, sourceIndex) => ({ ...b, source: b, sourceIndex, type: "income" as const })),
+          ...displayCashflow!.upcoming_income.map((b, sourceIndex) => ({ ...b, source: b, sourceIndex, type: "income" as const })),
           ...dueBills.map((b, sourceIndex) => ({ ...b, source: b, sourceIndex, type: "bill" as const })),
         ].filter(b => new Date(b.expected_date).getTime() <= nextPaydayMidnight.getTime() + NEXT_PERIOD_LOOKAHEAD_MS)
          .map(b => ({
@@ -835,6 +839,7 @@ export default function PlanningPage() {
             daysPastDue: item.days_past_due,
             amountBasis: item.type === "bill" ? item.amount_basis : null,
             ...upcomingAccountAssessment(item.source, accountWalk!),
+            ...(figuresPending ? { assessment: "unverified" as const, coverage: undefined, flagged: false, timingRisk: false, accountShort: false, accountTiming: false, atRisk: false, figuresPending: true } : {}),
             highlighted,
             why: atRiskMatch?.movementCulprit ? {
               open: false,
@@ -1038,7 +1043,10 @@ export default function PlanningPage() {
         <p className="px-5 pt-2 text-xs text-slate-500 dark:text-slate-400">{dayFallbackNote}</p>
       )}
 
-      <div className="px-4 pt-4 pb-2">{upcomingBlock}</div>
+      <div className="px-4 pt-4 pb-2">
+        {(updates.error || updateReadError) && <div className="mb-4"><EditorError message={updates.error ?? updateReadError ?? ""} /><button type="button" className={editorQuiet} onClick={() => { void refreshUpcomingFigures().then(() => upcomingUpdates.clearError()).catch(() => setUpdateReadError("We could not refresh this view. Please try again.")); }}>Retry</button></div>}
+        {upcomingBlock}
+      </div>
 
       {/* Undo snackbar */}
       {undoBar && (
@@ -1071,7 +1079,7 @@ export default function PlanningPage() {
         <PlanOneOffSheet
           accounts={accounts}
           onClose={() => setPlanSheetOpen(false)}
-          onSaved={() => { invalidateVerdictCache(); api.cashflow().then(setCashflow).catch(() => {}); }}
+          onSaved={() => { invalidateVerdictCache(); api.cashflow().then(acceptCashflow).catch(() => {}); }}
         />
       )}
 

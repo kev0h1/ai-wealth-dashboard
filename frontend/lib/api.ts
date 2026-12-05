@@ -5,6 +5,8 @@ import { boundedSignal } from "./abortBound";
 import type { PolicyNotice } from "./policyNotice";
 import { isAppLocked } from "./appLock";
 import { invalidateEndpoint, TRANSACTIONS_CHANGED_KEYS } from "./endpointCache";
+import { upcomingUpdates, upcomingReadResource, upcomingWriteChange } from "./upcomingUpdates";
+import { currentUpcomingMutationTarget } from "./upcomingMutationContext";
 import { LEGACY_BANK_AVAILABLE, LEGACY_BANK_ID } from "./legacyBankProvider";
 import { buildDecisionBody } from "./oauthScopes";
 import type { AccountRefreshResult } from "./accountRefresh";
@@ -349,6 +351,7 @@ export type CashflowPeriod = {
 };
 
 export type CashflowData = {
+  data_version?: number;
   weekly_projection: CashflowWeek[];
   upcoming_bills: UpcomingBill[];
   upcoming_income: UpcomingBill[];
@@ -844,6 +847,7 @@ export type OverspendingOneOffResponse = { ok: boolean; period_end: string; ackn
 export type OverspendingHeadsUpResponse = { shown: boolean; period_end: string };
 
 export type SpendVerdict = {
+  data_version?: number;
   state: SpendVerdictState;
   reading: string;
   notables: SpendVerdictNotable[];
@@ -930,9 +934,11 @@ export type Pace = {
 
 export type SafeToSpend =
   | {
+      data_version?: number;
       status: "insufficient_data";
     }
   | {
+      data_version?: number;
       status: "ok";
       /** Single source of truth for what is free right now after the cash
        * forecast and set-asides. Equals safe_to_spend_cash since G413. */
@@ -2282,6 +2288,7 @@ export type LastResort = {
 };
 
 export type TodayResponse = {
+  data_version?: number;
   status: "ok";
   items: CompanionItem[];
   account_eligibility?: Record<string, AccountEligibility> | null;
@@ -2963,6 +2970,9 @@ async function apiErrorFromResponse(res: Response): Promise<ApiError> {
 // otherwise hangs indefinitely and pages spin forever waiting on Promise.all.
 // Abort stalled GETs and retry once — GETs are safe to repeat.
 async function get<T>(path: string, attempt = 0): Promise<T> {
+  const resource = typeof window !== "undefined" ? upcomingReadResource(path) : null;
+  const epoch = upcomingUpdates.snapshot().epoch;
+  const token = getToken();
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 25_000);
   try {
@@ -2974,11 +2984,24 @@ async function get<T>(path: string, attempt = 0): Promise<T> {
       reportIfUnauthorized(res);
       throw await apiErrorFromResponse(res);
     }
-    return await res.json();
+    let data = await res.json();
+    if (resource) {
+      if (!await upcomingUpdates.waitForWrites(epoch) || token !== getToken()) throw new Error("Financial read superseded by a session change");
+      if (!upcomingUpdates.accepts(resource, data, epoch)) {
+        // One fresh read after the receipt, never polling or promoting an
+        // older snapshot to the acknowledged version.
+        const fresh = await fetch(`${API_BASE}${path}`, { headers: authHeaders(), signal: controller.signal });
+        if (!fresh.ok) { reportIfUnauthorized(fresh); throw await apiErrorFromResponse(fresh); }
+        data = await fresh.json();
+        if (token !== getToken() || !upcomingUpdates.accepts(resource, data, epoch)) throw new Error("The latest figures are still being prepared. Please retry the refresh.");
+      }
+      upcomingUpdates.observe(resource, data);
+    }
+    return data as T;
   } catch (e) {
     const aborted = e instanceof DOMException && e.name === "AbortError";
     const networkErr = e instanceof TypeError; // fetch network failure
-    if ((aborted || networkErr) && attempt < 1) return get<T>(path, attempt + 1);
+    if ((aborted || networkErr) && attempt < 1 && (!resource || (epoch === upcomingUpdates.snapshot().epoch && token === getToken()))) return get<T>(path, attempt + 1);
     throw e;
   } finally {
     clearTimeout(timer);
@@ -2986,16 +3009,33 @@ async function get<T>(path: string, attempt = 0): Promise<T> {
 }
 
 async function post<T>(path: string, body?: unknown, extraHeaders?: HeadersInit): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json", ...authHeaders(), ...extraHeaders },
-    body: body ? JSON.stringify(body) : undefined,
-  });
-  if (!res.ok) {
-    reportIfUnauthorized(res);
-    throw await apiErrorFromResponse(res);
+  return upcomingWrite<T>(path, "POST", body, extraHeaders);
+}
+
+async function upcomingWrite<T>(path: string, method: "POST" | "DELETE", body?: unknown, extraHeaders?: HeadersInit): Promise<T> {
+  const change = typeof window !== "undefined" ? upcomingWriteChange(path, method, body, currentUpcomingMutationTarget()) : null;
+  const token = getToken();
+  const headers = { "Content-Type": "application/json", ...authHeaders(), ...extraHeaders };
+  const operation = change ? upcomingUpdates.begin(change) : null;
+  if (operation) invalidateEndpoint("today", "safe-to-spend", "cashflow");
+  const write = async () => {
+    if (operation && (operation.epoch !== upcomingUpdates.snapshot().epoch || token !== getToken())) throw new Error("Upcoming write superseded by a session change");
+    const res = await fetch(`${API_BASE}${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined });
+    if (!res.ok) { reportIfUnauthorized(res); throw await apiErrorFromResponse(res); }
+    return await res.json() as T;
+  };
+  try {
+    const receipt = operation ? await upcomingUpdates.run(operation, write) : await write();
+    if (operation) {
+      if (token !== getToken()) throw new Error("Upcoming write superseded by a session change");
+      if (method === "DELETE" && (receipt as { terms?: unknown }).terms === null) upcomingUpdates.noop(operation);
+      else upcomingUpdates.acknowledge(operation, receipt);
+    }
+    return receipt;
+  } catch (error) {
+    if (operation) upcomingUpdates.fail(operation);
+    throw error;
   }
-  return res.json();
 }
 
 async function patch<T>(path: string, body?: unknown): Promise<T> {
@@ -3012,15 +3052,7 @@ async function patch<T>(path: string, body?: unknown): Promise<T> {
 }
 
 async function del<T>(path: string): Promise<T> {
-  const res = await fetch(`${API_BASE}${path}`, {
-    method: "DELETE",
-    headers: authHeaders(),
-  });
-  if (!res.ok) {
-    reportIfUnauthorized(res);
-    throw await apiErrorFromResponse(res);
-  }
-  return res.json();
+  return upcomingWrite<T>(path, "DELETE");
 }
 
 // A handful of 402s (app.core.subscription's check_open_banking_allowed /

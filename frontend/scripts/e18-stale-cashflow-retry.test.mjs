@@ -42,7 +42,7 @@ assert.equal(canApplyStaleCashflow(null, { name: "x" }), false, "dismiss undo wi
 assert.equal(canApplyStaleCashflow({ id: "p1" }, { name: "x" }), false);
 const i = page.indexOf("scheduleStaleCashflowRefetch(");
 const retry = page.slice(i, i + 700);
-assert.match(retry, /canApplyStaleCashflow\(lastPlannedDeleteRef\.current, lastDismissRef\.current\)\) setCashflow\(fresh\)/);
-assert.doesNotMatch(retry, /\.then\(setCashflow\)/, "the retry never sets the forecast unguarded");
+assert.match(retry, /canApplyStaleCashflow\(lastPlannedDeleteRef\.current, lastDismissRef\.current\)\) acceptCashflow\(fresh\)/);
+assert.doesNotMatch(retry, /\.then\((?:setCashflow|acceptCashflow)\)/, "the retry never sets the forecast unguarded");
 
 console.log("e18-stale-cashflow-retry: ok");
