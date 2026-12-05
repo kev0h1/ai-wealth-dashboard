@@ -691,7 +691,9 @@ Leave `NEXT_PUBLIC_API_URL` unset, it defaults to `/api`, which the rewrite prox
 app-download page: every product route renders "Sorted is an app" with
 store badges instead of the real dashboard, for any visitor who isn't
 signed in as the owner (`PRIMARY_EMAIL`, see `backend/app/core/config.py`).
-The owner can still sign in and use the full product on the web.
+The owner can still sign in and use the full product on the web, at the
+unlinked path `/owner` (`OWNER_SIGNIN_PATH` in `frontend/lib/ownerSignIn.ts`, A206);
+the app-only page does not link to it, and the route is `noindex`.
 
 Set this on the **Vercel production project** only (it is set to `off` there as of H164, owner-only web app A10; it is a build-time flag, so it takes effect at the next production release). Leave it unset on UAT
 (this VPS) so the whole team keeps testing the real app there, and never set

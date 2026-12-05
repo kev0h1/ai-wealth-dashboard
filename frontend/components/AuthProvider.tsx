@@ -12,6 +12,7 @@ import { boundedSignal } from "@/lib/abortBound";
 import type { ResumingLogin } from "@/lib/signInPhase";
 import { api, API_BASE, gatedFetch, setUnauthorizedHandler, resetUnauthorizedGate } from "@/lib/api";
 import { WEB_PRODUCT_OFF } from "@/lib/webProduct";
+import { isOwnerSignInPath } from "@/lib/ownerSignIn";
 import LoginScreen from "@/components/LoginScreen";
 import AppOnlyPage from "@/components/AppOnlyPage";
 import Onboarding from "@/components/Onboarding";
@@ -567,6 +568,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // see app/layout.tsx/Providers.tsx for how they nest under AuthProvider),
   // the same way the `!user` branch below already suppresses them for a
   // signed-out visitor.
+  // A206: the owner's unlinked sign-in path shows the normal sign-in screen
+  // to a signed-out visitor. Once signed in, the same lock applies as
+  // anywhere else: the owner gets the app, anyone else the app-only page.
+  if (WEB_PRODUCT_OFF && !user && isOwnerSignInPath(pathname)) {
+    return <LoginScreen error={authError} onSignedIn={(sig, fresh) => establishSession(sig, fresh === true)} resuming={resuming} onCancelResume={cancelResume} />;
+  }
   const webProductLocked = WEB_PRODUCT_OFF && !(user && user.owner);
   if (webProductLocked) {
     return <AppOnlyPage />;
