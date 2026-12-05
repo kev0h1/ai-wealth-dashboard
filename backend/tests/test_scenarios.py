@@ -96,7 +96,13 @@ def _rebind_collections(client):
     }
     original_db = dbc.db
     new_db = client[MONGO_DB]
-    new_cols = {name: new_db[name] for name in originals}
+    # A204: keep the duplicate-hiding class on transactions, so scenarios read it as production does.
+    from app.db.scoped import DedupedTransactionsCollection
+    new_cols = {
+        name: (DedupedTransactionsCollection(new_db, name, field="account_id")
+               if isinstance(originals[name], DedupedTransactionsCollection) else new_db[name])
+        for name in originals
+    }
 
     def is_old(v):
         return isinstance(v, AsyncIOMotorCollection) and v.database.name == MONGO_DB and v.name in new_cols \

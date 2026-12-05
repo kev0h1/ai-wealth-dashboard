@@ -6,6 +6,9 @@ from datetime import datetime
 
 import app.services.finexer_sync as fs
 import app.services.own_account_transfers as oat
+from tests.a204_noop import no_reissue_dedupe  # noqa: F401  (A204)
+import pytest as _pytest_a204
+pytestmark = _pytest_a204.mark.usefixtures("no_reissue_dedupe")
 
 UID = "u-a183"
 NOW = datetime(2026, 10, 31, 12)

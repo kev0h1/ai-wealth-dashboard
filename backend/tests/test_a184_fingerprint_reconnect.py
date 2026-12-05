@@ -11,6 +11,9 @@ import app.services.account_refresh as ar
 import app.services.finexer_sync as fs
 import app.services.finexer_webhooks as fxw
 from tests.test_a176_bank_sync import Client, ExcludedCol, Resp, IDLE, CONSENT, UID
+from tests.a204_noop import no_reissue_dedupe  # noqa: F401  (A204)
+import pytest as _pytest_a204
+pytestmark = _pytest_a204.mark.usefixtures("no_reissue_dedupe")
 
 FP = "AbC123xyz789AbC123xyz789"  # 24 alphanumerics
 OTHER_FP = "ZzZ123xyz789AbC123xyz789"

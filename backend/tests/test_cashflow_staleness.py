@@ -23,6 +23,9 @@ import app.services.truelayer_sync as truelayer_sync
 import app.workers.sync_worker as sync_worker
 from app.core.build import engine_build
 from app.services import response_cache
+from tests.a204_noop import no_reissue_dedupe  # noqa: F401  (A204)
+import pytest as _pytest_a204
+pytestmark = _pytest_a204.mark.usefixtures("no_reissue_dedupe")
 
 UID = "g177-staleness@example.com"
 
