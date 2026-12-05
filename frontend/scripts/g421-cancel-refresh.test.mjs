@@ -28,8 +28,8 @@ assert.match(body(planning, "function refreshAllocations()", 200), /invalidateVe
 assert.match(body(planning, "async function refreshAccountFlow()", 300), /invalidateVerdictCache\(\)/);
 assert.match(planning, /onDeleted=\{\(\) => refreshAllocations\(\)\}/);
 
-// Not a bill (dismiss) clears the verdict cache once the API resolves.
-assert.match(planning, /api\.dismissRecurring\(name\)\.then\(\(\) => \{ invalidateVerdictCache\(\); \}\)/);
+// G511: actual skip/dismiss verdict invalidation is covered by g511-api-updates,
+// through the shared journal instead of a component-lifetime callback.
 
 // Set-aside delete awaits the API before onDeleted; goal cancel awaits then clears the cache.
 assert.match(allocationEditor, /if \(action === "delete"\) await services\.deleteAllocation\(allocation\.id\);/);
@@ -42,7 +42,7 @@ const flush = body(planning, "function flushPlannedDelete()", 700);
 assert.match(flush, /confirmPlannedDelete\(p\.id, false\)/, "flush skips the refetch");
 assert.match(confirm, /if \(!refetch\) return;/);
 assert.ok(confirm.indexOf("if (!refetch) return;") < confirm.indexOf("await api.cashflow()"));
-assert.match(confirm, /lastPlannedDeleteRef\.current === null && lastDismissRef\.current === null\) setCashflow\(fresh\)/, "refetch applies only when nothing else is pending");
+assert.match(confirm, /lastPlannedDeleteRef\.current === null && lastDismissRef\.current === null\) acceptCashflow\(fresh\)/, "refetch applies only when nothing else is pending");
 const undo = body(planning, "function undoPlannedDelete()", 700);
 assert.match(undo, /lastPlannedDeleteRef\.current = null/, "undo restores the one pending delete once");
 assert.match(planning, /setTimeout\(\(\) => \{ setUndoBar\(null\); lastDismissRef\.current = null; \}, 6000\)/);

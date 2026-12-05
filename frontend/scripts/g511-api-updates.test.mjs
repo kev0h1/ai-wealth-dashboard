@@ -6,13 +6,13 @@ import { pathToFileURL } from "node:url";
 
 const out = await mkdtemp(path.resolve(".g511-api-"));
 try {
-  await build({ stdin: { contents: 'export {api} from "./lib/api";export {upcomingUpdates} from "./lib/upcomingUpdates";', resolveDir: process.cwd() }, bundle: true, platform: "node", format: "esm", packages: "external", outfile: path.join(out, "fixture.mjs"), plugins: [{ name: "session", setup(b) {
+  await build({ stdin: { contents: 'export {api} from "./lib/api";export {upcomingUpdates} from "./lib/upcomingUpdates";export {cachedVerdict,fetchVerdictData} from "./lib/verdictCache";', resolveDir: process.cwd() }, bundle: true, platform: "node", format: "esm", packages: "external", outfile: path.join(out, "fixture.mjs"), plugins: [{ name: "session", setup(b) {
     b.onResolve({ filter: /^\.\/auth$/ }, () => ({ path: "auth", namespace: "session" }));
     b.onLoad({ filter: /.*/, namespace: "session" }, () => ({ contents: 'export const getToken=()=>globalThis.testToken;' }));
   } }] });
   globalThis.testToken = "fictional-user-a";
   globalThis.window = { location: { pathname: "/upcoming" }, dispatchEvent() {} };
-  const { api, upcomingUpdates: journal } = await import(pathToFileURL(path.join(out, "fixture.mjs")));
+  const { api, upcomingUpdates: journal, cachedVerdict, fetchVerdictData } = await import(pathToFileURL(path.join(out, "fixture.mjs")));
   const calls = [];
   let handler;
   globalThis.fetch = async (url, init = {}) => {
@@ -23,6 +23,20 @@ try {
   const ok = value => new Response(JSON.stringify(value), { status: 200, headers: { "content-type": "application/json" } });
   const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
   const until = async predicate => { for (let i = 0; i < 50 && !predicate(); i++) await new Promise(r => setTimeout(r, 1)); assert.ok(predicate(), "request reached expected stage"); };
+
+  for (const mutate of [() => api.skipUpcomingOccurrence("phone", "2026-12-15"), () => api.dismissRecurring("rent")]) {
+    journal.reset();
+    const saving = deferred();
+    handler = request => request.method === "POST" ? saving.promise : ok({ data_version: 1 });
+    await fetchVerdictData(0);
+    assert.ok(cachedVerdict(0), "confirmed verdict is warm before the edit");
+    const pending = mutate();
+    assert.equal(cachedVerdict(0), null, "skip and dismissal invalidate Spend before their request resolves");
+    saving.resolve(ok({ ok: true, data_version: 2 }));
+    await pending;
+    assert.equal(cachedVerdict(0), null, "acknowledgement keeps the old verdict retired");
+  }
+  journal.reset(); calls.length = 0;
 
   const write = deferred(); let gets = 0;
   handler = request => request.method === "POST" ? write.promise : ok({ data_version: ++gets === 1 ? 1 : 2 });

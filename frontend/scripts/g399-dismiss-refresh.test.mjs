@@ -29,10 +29,10 @@ assert.match(brief, /<UnfundedMoveCard [^>]*onRefresh=\{onRefresh\}/, "BriefBody
 const move = body(brief, "async function handleSkip(bill: PlanDestBill)");
 assert.ok(move.indexOf("await api.skipUpcomingOccurrence(") < move.indexOf("await onRefresh?.()"));
 
-// Upcoming's own skip refetches the cashflow after the API resolves.
-const upcoming = body(planning, "function skipOccurrence(", 1400);
-assert.ok(upcoming.indexOf("api.skipUpcomingOccurrence(") < upcoming.indexOf(".then("));
-assert.match(upcoming, /api\.cashflow\(\)\.then\(setCashflow\)/);
+// G511's shared journal owns Upcoming skip/dismiss refresh and verdict invalidation,
+// including after its editor unmounts. g511-api-updates exercises the real API
+// and verdict cache at dispatch and acknowledgement; the other owners below
+// still refresh explicitly.
 
 // Edit sheet: operation awaited, then onSaved (the owner's refresh), then close.
 assert.match(editForm, /request\.run\(operation, onDone \?\? onCancel, undefined, async \(\) => \{ invalidateVerdictCache\(\); await onSaved\(\); \}\)/);
@@ -42,13 +42,12 @@ for (const call of ["services.editUpcoming(", "services.clearUpcomingOverride(",
 const run = body(editorSupport, "async function run(", 1400);
 assert.ok(run.indexOf("await operation()") < run.indexOf("await current.refresh()"));
 assert.match(detailFlow, /async function saved\(\) \{ await props\.onRefresh\(\); \}/);
-assert.match(planning, /onSaved=\{\(\) => \{ invalidateVerdictCache\(\); api\.cashflow\(\)\.then\(setCashflow\)/);
+assert.match(planning, /onSaved=\{\(\) => \{ invalidateVerdictCache\(\); api\.cashflow\(\)\.then\(acceptCashflow\)/);
 
 // The Spend verdict client cache is cleared at every site.
 assert.match(unfunded, /invalidateVerdictCache\(\)/);
 assert.ok(unfunded.indexOf("invalidateVerdictCache()") < unfunded.indexOf("await onRefresh?.()"));
 assert.match(move, /invalidateVerdictCache\(\)/);
-assert.match(upcoming, /invalidateVerdictCache\(\)/);
 assert.match(editForm, /invalidateVerdictCache\(\); await onSaved\(\)/);
 
 console.log("g399-dismiss-refresh: ok");
