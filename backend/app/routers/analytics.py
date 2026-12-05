@@ -58,7 +58,7 @@ from app.services.account_kinds import is_credit_card_account, is_debt_account
 from app.services.spending import try_build_spending_context
 from app.services.categories import get_category_kinds, is_non_spend, is_spend, kind_of, CategoryKinds, BUILTIN_CATEGORY_KINDS, MOVEMENT, INCOME, COMMITMENT, is_card_repayment
 from app.services import recurring_judge as _recurring_judge
-from app.services.recurring_judge import gate_failure_reason, judge_suspect_series, apply_verdicts
+from app.services.recurring_judge import gate_failure_reason, judge_suspect_series, apply_verdicts, anomalous_amounts_by_key
 from app.services.bnpl import is_bnpl_txn, build_bnpl_projections
 from app.services.pending_transactions import PENDING_TXN_MAX_AGE_DAYS
 from app.services.income_payer import (
@@ -496,6 +496,77 @@ def _amount_clusters(items: list, tolerance: float = 0.3) -> list[list]:
     return clusters
 
 
+# G509: amount clustering for EVERY merchant key (not only date-merged ones).
+# A key's charges are clustered within CLUSTER_TOL of the cluster median; a
+# cluster of at least DOMINANT_MIN_COUNT charges whose own cadence is 6-35 days
+# is a real series. Charges that fit no such cluster and sit off the cadence
+# grid (a one-off game beside a monthly subscription) are dropped, so amount
+# and cadence come from the dominant cluster. Clusters that run concurrently
+# are separate subscriptions blended under one key (one series each); clusters
+# in sequence are one subscription that changed price (merged).
+CLUSTER_TOL = 0.05
+DOMINANT_MIN_COUNT = 2
+STALE_MIN_DAYS = 45
+
+
+def _series_is_stale(last_date, cadence_days: float, today) -> bool:
+    """True when the latest charge is older than two cycles (45 day floor):
+    the series has stopped and must not project a fresh next date."""
+    last = last_date.date() if isinstance(last_date, datetime) else last_date
+    return (today - last).days > max(2 * float(cadence_days or 30), STALE_MIN_DAYS)
+
+
+def _split_by_dominant_amount(items: list) -> list[list]:
+    """Return the real series inside one key's charges (see CLUSTER_TOL)."""
+    def _dd(t):
+        d = t["date"]
+        return d.date() if isinstance(d, datetime) else d
+
+    def _cadence(grp):
+        ds = sorted(_dd(t) for t in grp)
+        iv = sorted((ds[i + 1] - ds[i]).days for i in range(len(ds) - 1))
+        return iv[len(iv) // 2] if iv else 0
+
+    def _median_amt(grp):
+        a = sorted(abs(float(t.get("amount", 0))) for t in grp)
+        return a[len(a) // 2]
+
+    clusters = _amount_clusters(items, CLUSTER_TOL)
+    if len(clusters) <= 1:
+        return [items]
+    qualifying = [c for c in clusters if len(c) >= DOMINANT_MIN_COUNT and 6 <= _cadence(c) <= 35]
+    if not qualifying:
+        return [items]  # nothing regular to prefer: the evidence gate decides as before
+    qualifying.sort(key=lambda c: min(_dd(t) for t in c))
+    chains: list[list[list]] = []
+    for c in qualifying:
+        lo, hi = min(_dd(t) for t in c), max(_dd(t) for t in c)
+        placed = False
+        for ch in chains:
+            seq = all(hi < min(_dd(t) for t in o) or lo > max(_dd(t) for t in o) for o in ch)
+            m = _median_amt(ch[0])
+            if seq and m > 0 and abs(_median_amt(c) - m) <= m * 0.3:
+                ch.append(c)
+                placed = True
+                break
+        if not placed:
+            chains.append([c])
+    members = [[t for c in ch for t in c] for ch in chains]
+    claimed = {id(t) for grp in members for t in grp}
+    for t in items:
+        if id(t) in claimed:
+            continue
+        for grp in members:
+            cad = _cadence(grp)
+            ds = [_dd(y) for y in grp]
+            d = min(abs((_dd(t) - y).days) for y in ds)
+            k = round(d / cad) if cad else 0
+            if k >= 1 and abs(d - k * cad) <= max(3, 0.2 * cad):
+                grp.append(t)
+                break
+    return members
+
+
 # "Transfer" belongs here alongside the other bill-like categories, not as a
 # late add-on: `debits` above is deliberately built WITHOUT a category filter
 # (see the comment there) specifically so a standing order to the user's own
@@ -891,8 +962,11 @@ def _detect_recurring(txns: list, min_occurrences: int = 2, trusted_categories: 
         deduped = _net_reversals(deduped, reversal_credits or [])
         if key in date_merged_keys:
             series.extend((key, grp) for grp in _amount_clusters(deduped))
-        else:
+        elif is_income:
             series.append((key, deduped))
+        else:
+            # G509: every bill key is clustered by amount, not only date-merged ones.
+            series.extend((key, grp) for grp in _split_by_dominant_amount(deduped))
 
     results = []
     for key, all_items in series:
@@ -1000,7 +1074,7 @@ def _detect_recurring(txns: list, min_occurrences: int = 2, trusted_categories: 
         # "stopped". Income is exempt because its window stays 90 days, so a
         # dead income stream simply has no occurrences left in view to ever
         # reach this function.
-        if not is_income and (_today - last_date).days > max(2 * avg_interval, 45):
+        if not is_income and _series_is_stale(last_date, avg_interval, _today):
             continue
 
         # Amounts of the most recent (up to) 3 occurrences. Used below to
@@ -2958,7 +3032,23 @@ async def _compute_cashflow_patterns(uid: str) -> dict:
     # through. Vetoed series are tracked separately from the user's own
     # `dismissed_recurring` list, not merged into it (see `apply_verdicts`).
     _judge_verdicts = await judge_suspect_series(uid, recurring_spend, account_map)
+    _anomalies = anomalous_amounts_by_key(recurring_spend, _judge_verdicts)
     recurring_spend, engine_vetoed_recurring = apply_verdicts(recurring_spend, _judge_verdicts, judge_overrides)
+    if _anomalies:
+        # G509: the judge kept the series but named one-off charges inside it; re-detect
+        # that key without them so amount, cadence and next date come from the real series.
+        _redo = []
+        for _r in recurring_spend:
+            _bad = _anomalies.get(_r["key"])
+            if not _bad:
+                _redo.append(_r)
+                continue
+            _rows = [t for t in debits_180 if series_key(t) == _r["key"]
+                     and round(abs(float(t.get("amount", 0))), 2) not in _bad]
+            _again = _detect_recurring(_rows, trusted_categories=trusted, today=_today, is_income=False,
+                                       pay_period_config=pay_period_config, reversal_credits=credits_180)
+            _redo.extend(_again or [_r])
+        recurring_spend = _redo
     # Balance-aware card-repayment projection (steps 2+3): for every series
     # `_learn_card_repayment_destinations` linked to a card, cap/override its
     # projected amount from the card's own history and live balance. Reads
@@ -3088,7 +3178,9 @@ async def _compute_cashflow_patterns(uid: str) -> dict:
             _prefix_token(r["key"]) == pfx and _within_15pct(pred.get("avg_amount", 0), r["avg_amount"])
             for r in recurring_spend
         )
-        if pred["key"] not in heuristic_keys and pred["key"] not in dismissed and not dup:
+        # G509: a single charge older than two cycles has stopped; never project it.
+        _stale = _series_is_stale(pred["last_date"], pred.get("avg_interval") or 30, _today)
+        if pred["key"] not in heuristic_keys and pred["key"] not in dismissed and not dup and not _stale:
             recurring_spend.append(pred)
 
     recurring_keys = {r["key"] for r in recurring_spend}
@@ -4476,6 +4568,14 @@ async def _build_cashflow_response(cached: dict, uid: str | None = None, prefs: 
             return True
         return False
 
+    def _retire_superseded(out: list[datetime]) -> list[datetime]:
+        """G509: a missed (past-due) occurrence is retired once the next one is due, so a
+        carried-forward row never sits beside its own successor."""
+        return [
+            o for i, o in enumerate(out)
+            if not (o.date() < today_d and i + 1 < len(out) and out[i + 1].date() <= today_d)
+        ]
+
     def _occurrences(r: dict, include_past_due: bool = False) -> list[datetime]:
         interval = float(r.get("avg_interval") or 30)
         key = r.get("key", "")
@@ -4501,7 +4601,7 @@ async def _build_cashflow_response(cached: dict, uid: str | None = None, prefs: 
             while d_date <= window_end.date() and len(out) < 12:
                 out.append(datetime(d_date.year, d_date.month, d_date.day))
                 d_date = _next_occ_svc(sched, d_date)
-            return out
+            return _retire_superseded(out)
 
         d = _parse_date(r["next_date"])
         out = []
@@ -4538,7 +4638,7 @@ async def _build_cashflow_response(cached: dict, uid: str | None = None, prefs: 
                     d = datetime(nd.year, nd.month, nd.day)
             else:
                 d = d + timedelta(days=max(2, round(interval)))
-        return out
+        return _retire_superseded(out)
 
     def _resolved_occurrences(r: dict, occs: list[datetime]) -> list[dict]:
         """G502: the series' occurrences after saved overrides, each carrying its raw predicted
