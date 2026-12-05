@@ -281,13 +281,16 @@ function notAppliedOutcome(result: VerifyResult): PurchaseOutcome {
  *  APPLE_ACCOUNT_MISMATCH answer carries the masked owner hint. Anything
  *  else, including an unreachable server, lets the purchase proceed, because
  *  the post-purchase check still refuses it. Nothing is finished here. */
-export async function findForeignEntitlement(sk: StoreKitHandle, config: AppleIapConfig): Promise<{ ownerHint: string | null } | null> {
+export async function findForeignEntitlement(sk: StoreKitHandle, config: AppleIapConfig): Promise<{ ownerHint: string | null; unverified?: boolean } | null> {
   const mine = (config.app_account_token ?? "").toLowerCase();
   let purchases: Transaction[];
   try {
     ({ purchases } = await sk.plugin.getPurchases({ productType: sk.subs, onlyCurrentEntitlements: true }));
   } catch {
-    return null;
+    // B64: fail closed. A crossgrade of another Sorted account's plan is
+    // refused after the money has moved, so when we cannot look, we do not
+    // open the sheet.
+    return { ownerHint: null, unverified: true };
   }
   for (const tx of purchases) {
     if (!tx.appAccountToken || tx.appAccountToken.toLowerCase() === mine || !tx.jwsRepresentation) continue;
@@ -296,10 +299,16 @@ export async function findForeignEntitlement(sk: StoreKitHandle, config: AppleIa
     } catch (err) {
       const mismatch = accountMismatchOf(err);
       if (mismatch) return mismatch;
+      return { ownerHint: null, unverified: true };
     }
   }
   return null;
 }
+
+/** B64: shown when the pre-purchase account check could not be completed.
+ *  Nothing has been charged and nothing has started. */
+export const STORE_CHECK_FAILED_MESSAGE =
+  "We could not check this Apple ID just now, so the purchase has not started. Please try again in a moment.";
 
 /** The copy for a failure AFTER Apple took the purchase. */
 function chargedFailureMessage(err: unknown): string {
@@ -335,6 +344,9 @@ export async function executeSubscriptionPurchase(sk: StoreKitHandle, productIde
   let charged = false;
   try {
     const foreign = await findForeignEntitlement(sk, config);
+    if (foreign?.unverified) {
+      return { ok: false, cancelled: false, message: STORE_CHECK_FAILED_MESSAGE };
+    }
     if (foreign) {
       return { ok: false, cancelled: false, message: accountMismatchMessage(foreign.ownerHint), accountMismatch: true };
     }

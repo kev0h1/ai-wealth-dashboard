@@ -30,7 +30,7 @@ import { resolvePurchaseChannel } from "../lib/purchaseChannel.ts";
 import { purchaseChannel, usePurchaseChannel, canPurchaseInApp } from "../lib/nativeAuth.ts";
 import {
   describeFreeTrial, periodText, hasStoreKitPlugin, toProductView, purchasePack, executePackPurchase,
-  executeSync, executeRestore, executeSubscriptionPurchase, findForeignEntitlement, accountMismatchMessage, accountMismatchOf,
+  executeSync, executeRestore, executeSubscriptionPurchase, findForeignEntitlement, STORE_CHECK_FAILED_MESSAGE, accountMismatchMessage, accountMismatchOf,
   APPLE_ACCOUNT_MISMATCH_CODE,
   PURCHASE_FAILED_MESSAGE, PURCHASE_RECORDED_MESSAGE, PURCHASE_NOT_RECORDED_MESSAGE, PURCHASE_REFUNDED_MESSAGE, PACK_REFUNDED_REASON,
 } from "../lib/storekit.ts";
@@ -371,8 +371,14 @@ check("the sheet never reaches Stripe from the StoreKit branch", /storekit \? bu
   check("C48: the user's own entitlement does not block a purchase", ok.ok === true && own.bought.length === 1);
   apiClient.verifyAppleTransaction = async () => { throw new Error("network down"); };
   const down = mk({ entitlements: [{ jwsRepresentation: "theirs", transactionId: "t-t", appAccountToken: "someone-else" }] });
-  check("C48: if the check cannot reach the server the purchase still proceeds (the post-purchase refusal remains)",
-    (await findForeignEntitlement(down.sk, cfg())) === null);
+  const closed = await findForeignEntitlement(down.sk, cfg());
+  check("B64: if the check cannot reach the server it fails closed (unverified), never open", closed?.unverified === true);
+  const downBuy = await executeSubscriptionPurchase(down.sk, "store.lite", cfg());
+  check("B64: an unverifiable account check stops the purchase before the sheet with a calm message",
+    downBuy.ok === false && downBuy.message === STORE_CHECK_FAILED_MESSAGE && down.bought.length === 0 && !/[\u2014!]/.test(STORE_CHECK_FAILED_MESSAGE));
+  const broken = mk({}); broken.sk.plugin.getPurchases = async () => { throw new Error("storekit down"); };
+  const brokenBuy = await executeSubscriptionPurchase(broken.sk, "store.lite", cfg());
+  check("B64: getPurchases failing fails closed, no purchase sheet", brokenBuy.ok === false && brokenBuy.message === STORE_CHECK_FAILED_MESSAGE && broken.bought.length === 0);
   apiClient.verifyAppleTransaction = realVerify;
 
   const picker = read("components/PlanPicker.tsx");

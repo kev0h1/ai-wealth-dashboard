@@ -30,7 +30,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { resolvePurchaseChannel } from "../lib/purchaseChannel.ts";
 import { purchaseChannel, usePurchaseChannel, canPurchaseInApp } from "../lib/nativeAuth.ts";
-import { describeFreeTrial, periodText, hasPlayPlugin, toProductViews, isCancellation, PURCHASE_FAILED_MESSAGE, PURCHASE_RECORDED_MESSAGE } from "../lib/playBilling.ts";
+import { describeFreeTrial, periodText, hasPlayPlugin, toProductViews, isCancellation, PURCHASE_FAILED_MESSAGE, PURCHASE_RECORDED_MESSAGE, checkPlayAccountHeldElsewhere, purchasePlaySubscription, PLAY_OTHER_ACCOUNT_MESSAGE, PLAY_CHECK_FAILED_MESSAGE } from "../lib/playBilling.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
@@ -204,6 +204,20 @@ check("the Play verify route grants nothing itself: it calls the server verifier
     /\{blockedNote && \(\s*<p[^>]*>\{blockedNote\}<\/p>\s*\)\}/.test(sheet) && ((sheet.match(/\{blockedNote\}/g) ?? []).length === 1)
     && sheet.indexOf("{blockedNote && (") < sheet.indexOf("{plusLeads ? ("));
   check("C39: no copy is invented for the blocked note", !/blockedNote[^;]*"[A-Za-z ]{6,}"/.test(note));
+}
+
+// ── B64: a Google account that already pays for another Sorted account ──────
+{
+  const cfgB = { enabled: true, account_id: "acct-B", products: { lite: "sorted.lite.monthly" } };
+  const handle = (purchases) => ({ subs: "subs", plugin: { getPurchases: async () => ({ purchases }) } });
+  const throws = { subs: "subs", plugin: { getPurchases: async () => { throw new Error("billing unavailable"); } } };
+  check("B64: another account's live subscription on this Google account is reported", (await checkPlayAccountHeldElsewhere(handle([{ appAccountToken: "acct-A", purchaseState: "1" }]), cfgB)) === "other");
+  check("B64: the user's own purchase, or none, is clear", (await checkPlayAccountHeldElsewhere(handle([{ appAccountToken: "acct-B", purchaseState: "1" }]), cfgB)) === "clear"
+    && (await checkPlayAccountHeldElsewhere(handle([]), cfgB)) === "clear");
+  check("B64: a failing purchases query fails closed", (await checkPlayAccountHeldElsewhere(throws, cfgB)) === "unknown");
+  check("B64: purchasePlaySubscription refuses with a calm message when no Play plugin can answer (fails closed, never opens the sheet)",
+    (await purchasePlaySubscription("lite", cfgB, { productId: "sorted.lite.monthly", priceString: "", planIdentifier: null, offerToken: null, freeTrial: null })).ok === false);
+  check("B64: the Play warning copy is calm, British, with no em dash or exclamation", ![PLAY_OTHER_ACCOUNT_MESSAGE, PLAY_CHECK_FAILED_MESSAGE].some((m) => /[\u2014!]/.test(m)));
 }
 
 if (failures > 0) {
