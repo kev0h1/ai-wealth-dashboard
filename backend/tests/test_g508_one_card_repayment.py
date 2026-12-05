@@ -113,13 +113,13 @@ def test_one_off_far_from_the_learned_series_is_a_different_cycle():
 
 
 def test_statement_bill_replaces_an_attributed_one_off_in_its_cycle():
-    bills = [_oneoff("British Airways Amex payment", amount=500.0)]
+    bills = [_oneoff("British Airways Amex repayment", amount=500.0)]
     out = _pipeline(bills, {"ba": _statement()})
     assert [b["amount"] for b in out] == [2845.39]
 
 
 def test_plan_over_statement_over_one_off_over_learned_counts_one_row():
-    bills = [_oneoff("British Airways Amex payment", amount=500.0), _learned(name="American Express 32000")]
+    bills = [_oneoff("British Airways Amex repayment", amount=500.0), _learned(name="American Express 32000")]
     bills = attribute_card_bills(bills, [BA])
     stmt = {"ba": _statement()}
     after_statement, _ = apply_statement_bills(bills, stmt, ACCOUNTS, TODAY, END)
@@ -139,7 +139,7 @@ def test_plan_drops_an_attributed_one_off_but_not_an_unattributed_one():
 
 def test_unknown_amount_statement_keeps_the_one_off_not_a_second_provisional_row():
     stmt = {"ba": {**_statement(), "status": "amount_unknown", "payment_remaining": None}}
-    bills = attribute_card_bills([_oneoff("British Airways Amex payment", amount=500.0), _learned()], [BA])
+    bills = attribute_card_bills([_oneoff("British Airways Amex repayment", amount=500.0), _learned()], [BA])
     applied, _ = apply_statement_bills(bills, stmt, ACCOUNTS, TODAY, END)
     assert [b["amount"] for b in applied] == [500.0]
 
@@ -147,7 +147,7 @@ def test_unknown_amount_statement_keeps_the_one_off_not_a_second_provisional_row
 def test_an_issuer_name_alone_is_not_a_card_payment():
     nat_card = {"_id": "nat", "name": "NatWest Credit Card", "provider": "natwest", "type": "credit_card",
                 "subtype": "CREDIT_CARD", "balance": -900}
-    mortgage = _oneoff("NatWest mortgage", amount=700.0)
+    mortgage = _oneoff("NatWest mortgage payment", amount=700.0)
     savings = _learned(name="NatWest Savings", amount=200.0)
     payoff = _oneoff("NatWest card pay off", amount=300.0)
     series = _learned(name="NatWest 12345", amount=250.0)

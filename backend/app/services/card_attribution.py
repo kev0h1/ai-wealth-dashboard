@@ -107,7 +107,7 @@ def _day(bill: dict) -> date | None:
         return None
 
 
-_CUES = {"pay", "paying", "off", "payment", "repayment", "card", "balance", "clear", "statement"}
+_CUES = {"off", "repay", "repayment", "clear"}
 
 
 def _repayment_shaped(bill: dict, text: str) -> bool:
@@ -120,7 +120,7 @@ def _repayment_shaped(bill: dict, text: str) -> bool:
         return False
     words = set(norm.split())
     if bill.get("planned"):
-        return bool(words & _CUES)
+        return bool(words & _CUES) or ({"pay", "paying"} & words and "card" in words)
     leftover = {w for w in words if not w.isdigit() and w not in _issuer_words(issuer) and w not in _GENERIC}
     return not leftover
 
