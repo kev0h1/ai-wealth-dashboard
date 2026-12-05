@@ -472,8 +472,15 @@ async def _process_subscription(token: str, *, expected_uid: str | None, expecte
         "order_id": sub.get("latestOrderId"),
     }
     if isinstance(linked, str) and _TOKEN_RE.match(linked):
-        fields["linked_purchase_token"] = linked
-        await _supersede(linked)
+        # B64: only this user's own earlier purchase can be superseded. A
+        # linked token that belongs to another Sorted account (or is unknown)
+        # is never marked, and is not recorded as a link.
+        old_doc = await _purchase_doc(linked)
+        if old_doc and old_doc.get("user_id") == uid:
+            fields["linked_purchase_token"] = linked
+            await _supersede(linked)
+        else:
+            logger.warning("play billing: linkedPurchaseToken is not this user's purchase, not superseded")
     await _save_purchase(token, uid, fields)
 
     if mapping.action in ("upsert", "past_due"):

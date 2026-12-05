@@ -210,6 +210,65 @@ def _unattributed() -> dict:
     return {"handled": False, "reason": "no user resolvable for this transaction"}
 
 
+# ── Crossgrade from another Sorted account (B64) ─────────────────────────────
+
+_CROSSGRADE_INITIAL = {"SUBSCRIBED", "OFFER_REDEEMED", "DID_CHANGE_RENEWAL_PREF"}
+
+
+async def _foreign_owner(uid: str, tx: dict) -> dict | None:
+    """B64: the Apple subscription document that already holds this
+    transaction's originalTransactionId when it belongs to a DIFFERENT Sorted
+    account than `uid`. Apple allows one subscription per Apple ID per group,
+    so a second Sorted account on the same Apple ID that buys, upgrades or
+    downgrades is a crossgrade of the first account's subscription: same
+    originalTransactionId, the second account's appAccountToken. Kevin
+    2026-12-05: the second account is refused and the first keeps its plan."""
+    original = tx.get("originalTransactionId")
+    if not original:
+        return None
+    from app.db.collections import subscriptions_col
+
+    doc = await subscriptions_col.find_one({"provider": PROVIDER, "provider_subscription_id": str(original)})
+    # An owner whose subscription has already ended ("expired") no longer
+    # holds the Apple subscription, so a later purchase by another account is
+    # an ordinary new subscription for that account, not a crossgrade.
+    if doc and doc.get("user_id") and doc.get("user_id") != uid and doc.get("status") != "expired":
+        return doc
+    return None
+
+
+async def _flag_crossgrade(owner_uid: str, from_uid: str, tx: dict, *, now: datetime | None = None,
+                           first_seen: bool = True) -> None:
+    """Record on the owning account's document that its Apple subscription was
+    crossgraded from another Sorted account (masked hint only), with an ops
+    note: Apple still bills the new product. Nothing else on the document
+    changes. Never raises."""
+    from app.db.collections import subscriptions_col
+
+    at = now or datetime.now(timezone.utc)  # naive-ok: aware instant, persisted audit or compared with as_utc stamps
+    hint = config.mask_email_hint(from_uid)
+    try:
+        await subscriptions_col.update_one(
+            {"user_id": owner_uid, "provider": PROVIDER},
+            {"$set": {
+                **({"apple_crossgrade": {"at": at, "from_hint": hint, "product_id": tx.get("productId")}} if first_seen
+                   else {"apple_crossgrade_last_seen_at": at}),
+                "ops_note": "Apple subscription was crossgraded by another Sorted account on the same Apple ID. "
+                            "Apple bills the new product; the refused account was granted nothing.",
+            }},
+        )
+    except Exception:
+        logger.warning("apple billing: could not flag a crossgrade", exc_info=True)
+    logger.warning("apple billing: crossgrade by another Sorted account refused (owner %s, from %s)",
+                   config.mask_email(owner_uid), hint or "unknown")
+
+
+def _tier_rank(name) -> int:
+    from app.core.subscription import TIER_BY_NAME
+
+    return int(TIER_BY_NAME.get(name, 0))
+
+
 # ── Applying a verified transaction ──────────────────────────────────────────
 
 async def _apply_subscription_transaction(
@@ -329,6 +388,25 @@ async def _dispatch(payload: dict, tx: dict | None, renewal: dict | None) -> dic
     uid = await _resolve_uid(tx)
     if not uid:
         return _unattributed()
+
+    if product.kind == "subscription" and ntype != "ONE_TIME_CHARGE":
+        foreign = await _foreign_owner(uid, tx)
+        if foreign:
+            # B64: this transaction belongs to another Sorted account's Apple
+            # subscription (token B on A's originalTransactionId). Whatever
+            # it is, it is applied to A, never to B, so A cannot lapse
+            # silently and B is never double granted.
+            owner = foreign["user_id"]
+            await _flag_crossgrade(owner, uid, tx, first_seen=not foreign.get("apple_crossgrade"))
+            if ntype in _CROSSGRADE_INITIAL:
+                # The crossgrade itself. A keeps its tier, except that it
+                # follows the paid product when that is HIGHER (never
+                # under-serve a paying A). Renewals below apply in full.
+                if _tier_rank(product.tier) > _tier_rank(foreign.get("tier")):
+                    return await _apply_subscription_transaction(owner, product, tx, renewal, signed_at)
+                return {"handled": True, "action": "crossgrade_refused", "uid": owner, "unchanged": True,
+                        "reason": "subscription belongs to another Sorted account"}
+            uid = owner
 
     if ntype in ("REFUND", "REVOKE"):
         return await _handle_refund_or_revoke(ntype, uid, product, tx, signed_at)
@@ -472,6 +550,16 @@ async def verify_signed_transaction(uid: str, signed_transaction: str, *, now: d
         if not owned:
             owner_hint = config.mask_email_hint(token_uid) if token_uid else None
             raise AppleAccountMismatch("transaction belongs to a different account", owner_hint)
+
+    if product.kind == "subscription":
+        foreign = await _foreign_owner(uid, tx)
+        if foreign:
+            # B64: this account's token on another Sorted account's Apple
+            # subscription (a crossgrade). Refused: nothing granted to this
+            # account, the owner keeps its plan and is flagged.
+            await _flag_crossgrade(foreign["user_id"], uid, tx, now=now, first_seen=not foreign.get("apple_crossgrade"))
+            raise AppleAccountMismatch("transaction belongs to a different account",
+                                       config.mask_email_hint(foreign["user_id"]))
 
     signed_at = _ms(tx.get("signedDate"))
     if product.kind == "pack":

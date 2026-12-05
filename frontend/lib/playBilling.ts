@@ -202,6 +202,31 @@ function canStart(config: PlayBillingConfig, productId: string | undefined, subs
   return null;
 }
 
+/** B64: shown when this Google account already pays for a Sorted plan that
+ *  belongs to another Sorted account. Nothing has been bought. */
+export const PLAY_OTHER_ACCOUNT_MESSAGE =
+  "This Google account already pays for a Sorted plan on another Sorted account. Sign in with that account to use it, or manage or cancel it in Google Play.";
+/** B64: the account check could not be completed, so the sheet is not opened. */
+export const PLAY_CHECK_FAILED_MESSAGE =
+  "We could not check this Google account just now, so the purchase has not started. Please try again in a moment.";
+
+/** B64: is this Google account already paying for a Sorted subscription that
+ *  carries ANOTHER account's obfuscatedAccountId? Play lets one Google account
+ *  hold a separate subscription per product, so buying here would charge a
+ *  second time. "other" means yes, "unknown" means the check failed and the
+ *  purchase must not start (fail closed). Local only: no server call. */
+export async function checkPlayAccountHeldElsewhere(
+  play: Pick<PlayHandle, "plugin" | "subs">, config: PlayBillingConfig,
+): Promise<"clear" | "other" | "unknown"> {
+  try {
+    const { purchases } = await play.plugin.getPurchases({ productType: play.subs });
+    const other = purchases.some((tx) => tx.appAccountToken && tx.appAccountToken !== config.account_id && (tx.purchaseState === undefined || tx.purchaseState === "1"));
+    return other ? "other" : "clear";
+  } catch {
+    return "unknown";
+  }
+}
+
 /** Runs one purchase and has the server verify it. Two failure copies: before
  *  Google completes the purchase nothing was charged; once the purchase call
  *  has resolved Google HAS charged, so a failing server step must never say
@@ -239,6 +264,15 @@ export async function purchasePlaySubscription(
   }
   const refusal = canStart(config, productIdentifier, true);
   if (refusal) return { ok: false, cancelled: false, message: refusal };
+  let held: "clear" | "other" | "unknown";
+  try {
+    held = await withPlay((play) => checkPlayAccountHeldElsewhere(play, config));
+  } catch {
+    held = "unknown";
+  }
+  if (held !== "clear") {
+    return { ok: false, cancelled: false, message: held === "other" ? PLAY_OTHER_ACCOUNT_MESSAGE : PLAY_CHECK_FAILED_MESSAGE };
+  }
   return runPurchase((play) => play.plugin.purchaseProduct({
     productIdentifier: productIdentifier as string,
     productType: play.subs,
