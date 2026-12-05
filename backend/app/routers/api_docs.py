@@ -212,6 +212,9 @@ _TXN_FIELDS = (
     # A204: what you need to see a re-issued-id duplicate. ids are masked to
     # their last 4 characters by scrub() (any key ending _id, plus duplicate_of).
     "bank_txn_id", "bank_code", "first_seen", "duplicate_of", "duplicate_reason",
+    # A207: the bank's own running balance decides duplicates; consent_id is
+    # masked by scrub() like every *_id.
+    "running_balance", "consent_id",
 )
 _PAY_FIELDS = ("pay_period_config", "payday_buffer")
 
@@ -344,5 +347,11 @@ async def inspect_collection(
         for d in docs:
             if links.get(d.get("account_id")):
                 d["connection_id"] = links[d["account_id"]]
+    if collection == "recent_transactions":
+        # A207: the consent this row was read through (key renamed so scrub()
+        # masks it like an id instead of redacting a "consent" key).
+        for d in docs:
+            if d.get("consent_id"):
+                d["row_connection_id"] = d.pop("consent_id")
     log.info("owner inspect: %s collection=%s returned=%d", mask_email(owner), collection, len(docs))
     return {"collection": collection, "count": len(docs), "limit": limit_n, "documents": [scrub(d) for d in docs]}

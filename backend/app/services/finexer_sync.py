@@ -1296,22 +1296,151 @@ def _log_field_counts(per_provider: dict) -> None:
         )
 
 
+def listing_groups(txns: list) -> tuple:
+    """A207: Finexer's own count of booked rows per (day, amount, direction)
+    from a transaction listing, and the ids it lists. Pure."""
+    groups: dict = {}
+    ids: set = set()
+    for t in txns:
+        if not isinstance(t, dict) or (t.get("status") or "").strip().lower() == "pending":
+            continue
+        key = txn_dedupe.group_key({
+            "date": _parse_date(t), "transaction_type": _infer_transaction_type(t),
+            "amount": abs(_num(t.get("amount"))),
+        })
+        if key is None:
+            continue
+        groups[key] = groups.get(key, 0) + 1
+        tid = t.get("id") or t.get("transaction_id")
+        if tid:
+            ids.add(tid)
+    return groups, ids
+
+
+def _num(v) -> float:
+    try:
+        return float(v)
+    except (TypeError, ValueError):
+        return 0.0
+
+
+async def _apply_count_rule(account_id: str, consent_id: str, listing_rows: list, walk_started: datetime) -> int:
+    """A207 rule 2 at ingest. The full, unfiltered walk of one consent IS
+    Finexer's own count (a plain GET listing, no bank refresh), so no extra
+    request is made. Only groups with a row first seen in THIS walk are
+    considered (older duplicates belong to the clean-up script's dry run), and
+    only rows with no running_balance are ever marked. Returns rows marked."""
+    groups, ids = listing_groups(listing_rows)
+    if not groups:
+        return 0
+    rows = await transactions_col.find({"account_id": account_id}, txn_dedupe.ROW_FIELDS).to_list(None)
+    fresh = {txn_dedupe.group_key(r) for r in rows if (r.get("first_seen") or datetime.min) >= walk_started}
+    fresh.discard(None)
+    scoped = [r for r in rows if txn_dedupe.group_key(r) in fresh]
+    result = txn_dedupe.analyse_account(scoped, [{"consent_id": consent_id, "groups": groups, "ids": ids}])
+    marked = 0
+    for kept_id, dup_id, reason in result["plan"]:
+        if reason != "finexer_count":
+            continue
+        res = await transactions_col.update_one(
+            {"_id": dup_id, "duplicate_of": {"$exists": False}},
+            {"$set": {"duplicate_of": kept_id, "duplicate_reason": reason,
+                      "duplicate_marked_at": datetime.utcnow()}},  # naive-ok: persisted audit stamp
+        )
+        marked += getattr(res, "modified_count", 0) or 0
+    if marked:
+        logger.info("A207: marked %d copy(ies) beyond Finexer's own count for one account", marked)
+    if result["undecided"]:
+        logger.info("A207: %d same-slot group(s) left whole (no running balance, no count decision)", len(result["undecided"]))
+    return marked
+
+
+async def listings_for_local_account(user_id: str, account_doc: dict) -> list:
+    """A207 clean-up script: Finexer's own transaction count for ONE local
+    account under each live (authorised) consent, newest consent first. Only
+    GET /bank_accounts?consent= and GET /bank_accounts/{id}/transactions are
+    called; the bank-sync routes (A176 /sync) are never touched, so no bank
+    refresh is requested."""
+    out: list = []
+    consents = await finexer_consents_col.find({"user_id": user_id, "status": "authorized"}).to_list(None)
+    consents.sort(key=lambda c: (c.get("created_at") or datetime.min, str(c["_id"])), reverse=True)
+    fingerprint = account_doc.get("fingerprint")
+    async with _client() as client:
+        for c in consents:
+            r = await _get(client, "/bank_accounts", params={"consent": c["_id"]})
+            if r.status_code != 200:
+                continue
+            body = r.json()
+            match = next((a for a in (body.get("data") or body.get("results") or [])
+                          if (fingerprint and _clean_fingerprint(a.get("fingerprint")) == fingerprint)
+                          or a.get("id") == account_doc.get("finexer_account_id")), None)
+            if not match:
+                continue
+            rows: list = []
+            url: Optional[str] = f"/bank_accounts/{match['id']}/transactions"
+            params = None
+            ok = True
+            while url:
+                tr = await _get(client, url, params)
+                if tr.status_code != 200:
+                    ok = False
+                    break
+                data = tr.json()
+                rows.extend(data.get("data") or data.get("results") or [])
+                nxt = (data.get("paging") or {}).get("next")
+                url, params = (nxt, None) if nxt else (None, None)
+            if ok:
+                groups, ids = listing_groups(rows)
+                out.append({"consent_id": c["_id"], "groups": groups, "ids": ids})
+    return out
+
+
 async def _upsert_finexer_transactions(
     txns: list,
     account_id: str,
     user_id: str,
     identity: dict | None = None,
     dedupe: dict | None = None,
+    consent_id: str | None = None,
 ) -> tuple[list, list]:
     """Walk and upsert (see `_upsert_finexer_walk`); G177: if the walk raises
     part way, rows already written still mark the cashflow cache stale.
     `dedupe` (A184) is set only for an account re-keyed onto a new consent."""
-    state = {"changed": False, "dedupe": dedupe}
+    state = {"changed": False, "dedupe": dedupe, "consent_id": consent_id}
     try:
         return await _upsert_finexer_walk(txns, account_id, user_id, identity, state)
     finally:
         if state["changed"]:
             await mark_stale(user_id)
+
+
+SUPERSEDE_FRESH_FOR = timedelta(hours=72)
+
+
+async def _superseded_by_newer_consent(local_doc: dict, consent_id: str, this_consent: Optional[dict]) -> bool:
+    """A207: ONE live consent ingests a bank account. When the account is
+    currently owned by another consent that is still authorised and NEWER than
+    this one, this (older) consent is superseded for it: skip ingest, its rows
+    stay as they are. When this consent is the newer one, the account is
+    taken over normally (the caller records the older one as superseded).
+    Newer = later created_at, ties broken by consent id."""
+    other_id = local_doc.get("connection_id")
+    if not other_id or other_id == consent_id:
+        return False
+    other = await finexer_consents_col.find_one({"_id": other_id})
+    if not other or other.get("status") != "authorized":
+        return False
+    # The newer consent must be actually serving the account: the account doc is
+    # stamped on every pass of the consent that owns it, so a stale stamp means
+    # that consent is failing or no longer lists it, and this one keeps ingesting.
+    touched = local_doc.get("updated_at")
+    if not isinstance(touched, datetime) or datetime.utcnow() - touched > SUPERSEDE_FRESH_FOR:  # naive-ok: Mongo UTC convention
+        return False
+    return _consent_order(other) > _consent_order(this_consent or {"_id": consent_id})
+
+
+def _consent_order(c: dict):
+    return (c.get("created_at") or datetime.min, str(c.get("_id")))
 
 
 async def _reconnect_duplicate(txn_id: str, tdoc: dict, account_id: str, dedupe: dict) -> bool:
@@ -1483,6 +1612,8 @@ async def _upsert_finexer_walk(
             "merchant_key":     canonical_merchant_key(merchant, description),
         }
         tdoc.update(party)
+        if state.get("consent_id"):
+            tdoc["consent_id"] = state["consent_id"]  # A207: the live consent this row was read through
         if fields.get("category_group"):
             tdoc["category_group"] = fields["category_group"]
         # A194: bank rail code, bank transaction id and status, $set on every
@@ -1772,6 +1903,7 @@ async def _walk_transactions(
     force_pending: bool = False,
     finexer_id: Optional[str] = None,
     dedupe: Optional[dict] = None,
+    consent_id: Optional[str] = None,
 ) -> dict:
     """Page through GET /bank_accounts/{id}/transactions. `account_id` is the
     LOCAL id rows are stored under; `finexer_id` (A184) is the id the URL uses.
@@ -1785,6 +1917,8 @@ async def _walk_transactions(
     url: Optional[str] = f"/bank_accounts/{finexer_id or account_id}/transactions"
     first_page = True
     first_txn_logged = False
+    walk_started = datetime.utcnow()  # naive-ok: Mongo UTC convention, compared with first_seen
+    listing_rows: list = []  # A207: every booked row of this walk, for Finexer's own count
     out = {"ok": True, "rows": 0, "new": [], "pending": [], "dropped": 0, "debit": 0, "credit": 0,
            "fields": {"rows": 0, "party": 0, "party_account": 0, "merchant": 0, "category_group": 0, "bank_code": 0}}
     while url:
@@ -1816,16 +1950,24 @@ async def _walk_transactions(
                 out["credit" if _infer_transaction_type(t) == "credit" else "debit"] += 1
         for key, n in _count_fields(txns).items():
             out["fields"][key] += n
+        if not force_pending:
+            listing_rows.extend(t for t in txns if isinstance(t, dict))
+        extra = {"consent_id": consent_id} if consent_id else {}
         if dedupe is not None:
             new, pending_rows = await _upsert_finexer_transactions(
-                txns, account_id, user_id, identity=identity, dedupe=dedupe,
+                txns, account_id, user_id, identity=identity, dedupe=dedupe, **extra,
             )
         else:
-            new, pending_rows = await _upsert_finexer_transactions(txns, account_id, user_id, identity=identity)
+            new, pending_rows = await _upsert_finexer_transactions(txns, account_id, user_id, identity=identity, **extra)
         out["new"].extend(new)
         out["pending"].extend(pending_rows)
         next_url = (txn_data.get("paging") or {}).get("next")
         url = _carry_params(next_url, params) if next_url else None
+    if out["ok"] and not force_pending and not params and consent_id:
+        try:
+            await _apply_count_rule(account_id, consent_id, listing_rows, walk_started)
+        except Exception:
+            logger.exception("A207 count rule failed; rows left as they are")
     return out
 
 
@@ -2000,6 +2142,9 @@ async def sync_finexer_consent(
             previous_remote = finexer_remote_id(local_doc) if local_doc else None
             rekeyed = bool(local_doc) and previous_remote != finexer_id
             if only_account_id is not None and account_id != only_account_id:
+                continue
+            if local_doc is not None and await _superseded_by_newer_consent(local_doc, consent_id, local_consent):
+                logger.info("Finexer: account skipped, a newer live consent already ingests it (A207)")
                 continue
             if account_id in consent_excluded or finexer_id in consent_excluded:
                 logger.info("Finexer: skipping consent-excluded account %s for consent %s", account_id, consent_id)
@@ -2227,6 +2372,12 @@ async def sync_finexer_consent(
                 else:
                     set_doc["reconnected_at"] = datetime.utcnow()  # naive-ok: Mongo UTC convention
                 logger.info("Finexer: a reconnected account was matched by fingerprint and kept its local id")
+            superseded_prev = None
+            if local_doc is not None and local_doc.get("connection_id") and local_doc.get("connection_id") != consent_id:
+                prev_c = await finexer_consents_col.find_one({"_id": local_doc["connection_id"]}, {"status": 1})
+                if prev_c and prev_c.get("status") == "authorized":
+                    superseded_prev = local_doc["connection_id"]  # A207: the older live consent stops ingesting
+                    logger.warning("Finexer: a newer consent took over an account; the older one is superseded (A207)")
             if available is not None:
                 set_doc["available"] = available
             if card_diag:
@@ -2276,6 +2427,8 @@ async def sync_finexer_consent(
             }
             if unset_doc:
                 update_ops["$unset"] = unset_doc
+            if superseded_prev:
+                update_ops["$addToSet"] = {"superseded_consent_ids": superseded_prev}
             if acc_holder_type == "business" and kind_info["kind"] in ("current", "savings"):
                 # A181: a business account starts out not counted in Left to
                 # spend. $setOnInsert only, so a later sync, a reconnect or the
@@ -2305,7 +2458,7 @@ async def sync_finexer_consent(
                 booked = await _walk_transactions(
                     client, account_id, user_id, identity, counter,
                     params={TXN_EVENT_FILTER_PARAM: event_id},
-                    finexer_id=finexer_id, dedupe=dedupe,
+                    finexer_id=finexer_id, dedupe=dedupe, consent_id=consent_id,
                 )
                 if not booked["ok"]:
                     filtered = False
@@ -2313,6 +2466,7 @@ async def sync_finexer_consent(
             if booked is None:
                 booked = await _walk_transactions(
                     client, account_id, user_id, identity, counter, finexer_id=finexer_id, dedupe=dedupe,
+                    consent_id=consent_id,
                 )
             if dedupe and dedupe["count"]:
                 logger.info("Finexer: skipped %d reconnect duplicate transaction(s) for one account", dedupe["count"])

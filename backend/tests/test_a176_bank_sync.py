@@ -348,7 +348,7 @@ def _wire_sync(monkeypatch, accts, pending_sink=None):
     async def _providers(counter=None):
         return []
 
-    async def _upsert(txns, account_id, user_id, identity=None):
+    async def _upsert(txns, account_id, user_id, identity=None, **_kw):
         return ([t for t in txns if t.get("status") != "pending"],
                 [{"transaction_id": t["id"]} for t in txns if t.get("status") == "pending"])
 
@@ -399,7 +399,7 @@ def test_pending_walk_forces_only_absent_or_pending_status_and_drops_booked(monk
     sink: list = []
     _wire_sync(monkeypatch, Col([]), sink)
 
-    async def _upsert(txns, account_id, user_id, identity=None):
+    async def _upsert(txns, account_id, user_id, identity=None, **_kw):
         seen.append([t.get("status") for t in txns])
         return [], [{"transaction_id": t["id"]} for t in txns if t.get("status") == "pending"]
     monkeypatch.setattr(fs, "_upsert_finexer_transactions", _upsert)

@@ -293,3 +293,64 @@ and writes nothing; `--report` saves the full pairs. Check the counts against
 `/ops/inspect/recent_transactions` before `--apply`. A second run finds nothing
 new. `--apply` marks rows and invalidates the user's cashflow caches. To undo a
 mark, unset `duplicate_of` on that row.
+
+## A207: duplicates decided by the bank's running balance first
+
+A204's id and reference matches found only 1 of about 7 known pairs on
+production (no row carries `bank_txn_id`). A207 puts the bank's own figure
+first. Inside one local account, same calendar day, same amount, same
+direction:
+
+1. **running_balance** (Finexer's `balance` on the transaction, stored as
+   `running_balance`): both present and equal means duplicate; both present and
+   different means genuine, and the pair is never merged, whatever a
+   `bank_txn_id` or reference says (a balance disagreement always wins; so do
+   two different `bank_txn_id`s). Two real 20.00 payments an hour apart have
+   different balances and never merge.
+2. **null balance on either row**: the A204 `bank_txn_id` / reference matches
+   still apply. Otherwise Finexer's own count decides: for each live
+   (authorised) consent, newest first, we list the account's transactions
+   (`GET /bank_accounts?consent=` and `GET /bank_accounts/{id}/transactions`
+   only; the bank-sync routes and balance are never called, so no bank refresh
+   is requested) and count the group. Genuine = the highest count. Stored copies
+   beyond it are marked, never a row that has a balance, keeping the row from
+   the newest live consent (a row's `consent_id`, else the ids that consent
+   lists). Rows no live consent lists rank last.
+3. **otherwise** both rows stay and the group is logged ("undecided"). No prompt.
+
+At ingest: equal-balance and id/reference matches insert nothing and alias the
+id (rule 1 and A204); after each full, unfiltered walk the walk's own listing is
+Finexer's count for that consent, and rule 2 marks copies beyond it, only for
+groups with a row first seen in that walk (older pairs wait for the script).
+**One live consent per bank account:** if the account is owned by another
+authorised consent that is newer (`created_at`, then id), the older consent skips
+that account at ingest (superseded: it stops ingesting, its rows stay and are
+only marked when a rule above matches them). A newer consent takes the account
+over and records the older id in the account's `superseded_consent_ids`. New rows
+carry `consent_id`.
+
+Balance scope: the repo cannot confirm it. Consents are created with Finexer's
+default scopes (`scopes` is deliberately not sent, see `finexer_sync.py` near
+`create_consent`), and a raw HSBC transaction on 2026-11-08 carried `balance`
+(A194 notes). Check in `/ops/inspect/recent_transactions` that `running_balance`
+is populated on production rows; where it is null, rule 2 applies.
+
+`/ops/inspect/recent_transactions` now also returns `running_balance` and the
+row's `row_connection_id` (masked), next to `first_seen`.
+
+### Running it (Kevin)
+
+Same script as A204 (it now applies the rule order above). From `backend/`, with
+production's `MONGO_URI` and `MONGO_DB`:
+
+```
+MONGO_DB=<name> .venv/bin/python scripts/a204_mark_duplicate_transactions.py --report /tmp/a207.json   # dry run
+MONGO_DB=<name> .venv/bin/python scripts/a204_mark_duplicate_transactions.py --apply
+```
+
+The dry run reads Finexer (plain listings, per live consent) for accounts with
+undecided groups; `--no-finexer` skips that. It prints each pair with the rule
+used (`running_balance`, `bank_txn_id`, `reference`, `finexer_count`), the
+near-misses (same slot, balances differ, so genuine) and the undecided groups
+left whole, all as masked ids; `--report` saves the full detail. Review, then
+`--apply`. Idempotent, never deletes; undo by unsetting `duplicate_of`.

@@ -69,7 +69,7 @@ def _wire(monkeypatch, txn_response, accounts=None, **kw):
     async def _providers(counter=None):
         return []
 
-    async def _upsert(txns, account_id, user_id, identity=None):
+    async def _upsert(txns, account_id, user_id, identity=None, **_kw):
         return [t for t in txns if t.get("status") != "pending"], [t for t in txns if t.get("status") == "pending"]
 
     async def _pending(rows, account_id, user_id, provider=None, account_currency=None):
