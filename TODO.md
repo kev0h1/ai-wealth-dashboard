@@ -4456,7 +4456,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
   - note (2026-12-05, codex): The reviewed CDP focus/cache fix is now included on this branch as e1d813eb6. The exact previously failing G474 gate passed all 58 geometry cases and interaction checks, including the 430px visual viewport assertion, without changing its assertions or fixture. Re-running the full required finish gate with the card bill previews unchanged.
   - note (2026-12-05, codex): Submitted successfully at e1d813eb6 for UAT design review. Full final gate passed: 9201 backend tests plus 4 skips, 104 scenario tests, frontend typecheck and all 272 registered frontend check scripts, including all 58 G474 browser cases. Both proposed layouts and their 48-case visual/interaction review passed independent review. Coordinator publication will make the previews available before Kevin chooses; production fold-in will use the existing statement override endpoint and card Payment sheet.
   - note (2026-12-05, claude): approved: Kevin 2026-12-05: neither A nor B. In the existing Edit card bill sheet (components/upcoming/UpcomingDetailFlow.tsx), add a date picker below the statement amount block that changes the due date for this payment only (same per-statement override as the amount, clears with the next statement). No separate due-rule sheet needed. Fold in, delete the preview.
-- [ ] **G513. Expose cached build versions and card bill mutation receipts required by G511** [owner: codex]
+- [ ] **G513. Expose cached build versions and card bill mutation receipts required by G511** [owner: codex] [state: in-progress] [branch: feature-G513-financial-response-versions]
 
 ## H. Repo hygiene
 
