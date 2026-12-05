@@ -148,8 +148,9 @@ def replace_planned_card_bills(
 ) -> tuple[list[dict], list[dict]]:
     """Split `bills` into (kept, dropped): `dropped` is every occurrence that
     belongs to a card with a plan, whether it is the learned repayment series
-    or a statement estimate. One-off planned payments (`planned`) are never
-    touched, and a bill with no card attribution is never guessed at.
+    or a statement estimate. A planned one-off is dropped only when it carries
+    that card's attribution (G508: the plan comes first, so one repayment is
+    deducted once); a bill with no card attribution is never guessed at.
 
     The same attribution the statement bills use decides the card:
     `statement_card_for_bill` (a defined rule wins), else the bill's own
@@ -162,10 +163,10 @@ def replace_planned_card_bills(
     kept: list[dict] = []
     dropped: list[dict] = []
     for bill in bills:
-        if bill.get("planned"):
-            kept.append(bill)
-            continue
         card = str(bill.get("card_dest_account_id") or "")
+        if bill.get("planned"):
+            (dropped if card and card in plan_card_ids else kept).append(bill)
+            continue
         if statements:
             card = statement_card_for_bill(bill, statements, known) or card
         (dropped if card and card in plan_card_ids else kept).append(bill)
