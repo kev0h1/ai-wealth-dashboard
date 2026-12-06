@@ -257,7 +257,7 @@ async def choose_plan(uid: str, tier: str, billing_period: str | None = None) ->
 
 # ── Day-12 reminder ──────────────────────────────────────────────────────────
 
-def reminder_copy(usage: dict, trial_period: str | None) -> tuple[str, str]:
+def reminder_copy(usage: dict, trial_period: str | None, provider: str | None = None) -> tuple[str, str]:
     """(title, body) of the day-12 reminder: real usage and the three choices
     with prices. Facts only, no claim about money saved."""
     period = trial_period if trial_period in SUBSCRIPTION_PERIODS_ENABLED else "monthly"
@@ -270,7 +270,8 @@ def reminder_copy(usage: dict, trial_period: str | None) -> tuple[str, str]:
         f"You've used {used_text} and have {usage['accounts']} accounts connected. "
         f"Lite is £{prices['lite']:.2f} {unit}, Standard £{prices['standard']:.2f} and Plus £{prices['plus']:.2f}. "
         f"If you do nothing you'll move to Standard at £{prices['standard']:.2f}. "
-        "Choose in Settings, Your plan."
+        + ("Choose in Settings, Your plan." if provider not in STORE_PROVIDERS else
+           f"Choose or cancel in {'the App Store' if provider == 'apple' else 'Google Play'} subscription settings.")
     )
     return title, body
 
@@ -315,7 +316,7 @@ async def send_day12_reminder(doc: dict, *, now: datetime | None = None, subs_co
     )
     if not claimed.modified_count:
         return {"sent": False, "reason": "already reminded"}
-    title, body = reminder_copy(await usage_snapshot(uid), doc.get("billing_period"))
+    title, body = reminder_copy(await usage_snapshot(uid), doc.get("billing_period"), doc.get("provider"))
     try:
         await push(uid, title, body, url="/settings")
     except Exception:

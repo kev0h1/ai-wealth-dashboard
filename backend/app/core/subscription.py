@@ -188,6 +188,8 @@ def upgrade_prompt(tier_name: str, kind: str) -> dict | None:
     higher plan. B66 renders it; this only supplies the data."""
     from_name = canonical_tier_name(tier_name) or tier_name
     suggested = _NEXT_TIER_UP.get(from_name)
+    if suggested == "lite" and kind == "connector":
+        suggested = "standard"  # Lite has no connector, so the first plan that does
     if suggested is None:
         return None
     limits = TIER_LIMITS[TIER_BY_NAME[suggested]]

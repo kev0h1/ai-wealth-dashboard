@@ -234,7 +234,7 @@ async def upsert_store_subscription(
     double = False
     if status in ("active", "trialing"):
         update["$unset"] = {"past_due_since": "", "grace_until": "", "ended_at": ""}
-        if status == "active" and existing.get("plan_choice"):
+        if status == "active" and existing.get("plan_choice") and existing.get("status") == "trialing":
             # The first renewal has happened under the store's own product:
             # the choice is applied, whatever the store billed.
             update["$unset"]["plan_choice"] = ""

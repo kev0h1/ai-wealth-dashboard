@@ -665,7 +665,7 @@ async def _handle_subscription_upsert(sub_obj: dict) -> dict:
         newly_past_due = _stamp_past_due(subscription_fields, existing, now)
     elif status in ("active", "trialing"):
         update["$unset"] = {"past_due_since": "", "grace_until": "", "ended_at": ""}
-        if status == "active" and existing.get("plan_choice"):
+        if status == "active" and existing.get("plan_choice") and existing.get("status") == "trialing":
             # The renewal has happened: the choice has been applied.
             update["$unset"]["plan_choice"] = ""
             update["$unset"]["trial_tier"] = ""

@@ -457,3 +457,25 @@ def test_legacy_six_month_subscriber_is_unchanged():
     assert build_catalogue()["sorted.lite.six_months"].legacy is True
     assert sub_module.billing_period_detail("lite", "six_months")["total"] == 31.99
     assert "six_months" not in sub_module.SUBSCRIPTION_PERIODS_ENABLED
+
+
+# ── audit follow-ups ─────────────────────────────────────────────────────────
+
+def test_a_pending_downgrade_on_a_paying_subscriber_survives_stripe_updates(cols):
+    cols["subscriptions_col"].docs.append(_trial_doc(
+        status="active", tier="plus", billing_period="monthly", trial_tier="standard",
+        plan_choice={"tier": "lite", "billing_period": "monthly"}, expires_at=_now() + timedelta(days=10)))
+    _run(billing.handle_event(_stripe_event("active", price="price_plus", trial=False, eid="sched")))
+    assert cols["subscriptions_col"].docs[0]["plan_choice"]["tier"] == "lite"
+
+
+def test_store_trial_reminder_points_at_the_store_not_settings():
+    usage = {"penny_used": 4, "penny_limit": 150, "accounts": 2}
+    assert "App Store" in trial_plan.reminder_copy(usage, "monthly", "apple")[1]
+    assert "Google Play" in trial_plan.reminder_copy(usage, "monthly", "google")[1]
+    assert "Settings, Your plan" in trial_plan.reminder_copy(usage, "monthly", "stripe")[1]
+
+
+def test_connector_prompt_never_suggests_a_plan_without_the_connector():
+    assert upgrade_prompt("statements", "connector")["suggested_tier"] == "standard"
+    assert upgrade_prompt("lite", "connector")["suggested_limit"] == 5000
