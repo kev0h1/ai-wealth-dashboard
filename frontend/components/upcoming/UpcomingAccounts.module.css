@@ -16,7 +16,7 @@
 .bankIdentity { display:flex; min-width:0; align-items:center; gap:12px; }
 .bankMark { flex-shrink:0; }
 .identity { display:block; min-width:0; }
-.identity strong { display:block; font-size:14px; font-weight:700; line-height:20px; overflow-wrap:anywhere; }
+.identity strong { display:block; font-size:14px; font-weight:700; line-height:20px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .identity > span { display:block; min-width:0; margin-top:2px; font-size:12px; line-height:20px; color:var(--sheet-muted); overflow-wrap:anywhere; }
 .rowStatusOffset { display:block; margin:6px 0 0 40px; line-height:24px; }
 .rowStatus { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; line-height:20px; }

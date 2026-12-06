@@ -6,6 +6,8 @@
     "check:g511-api-updates": "node scripts/g511-api-updates.test.mjs",
     "check:g511-upcoming-updates": "node --no-warnings --experimental-strip-types --experimental-loader ./scripts/_ts-extensionless-loader.mjs scripts/g511-upcoming-updates.test.mjs",
     "check:g515-account-update-scope": "node --no-warnings --experimental-strip-types --experimental-loader ./scripts/_ts-extensionless-loader.mjs scripts/g515-account-update-scope.test.mjs",
+    "check:g516-account-sections": "node --no-warnings --experimental-loader ./scripts/_tsx-loader.mjs scripts/g516-account-sections.test.mjs",
+    "check:g516-account-sections-browser": "node scripts/g516-account-sections.browser.mjs",
     "check:f46-policy-notice": "node --no-warnings --experimental-loader ./scripts/_tsx-loader.mjs scripts/f46-policy-notice.test.mjs",
     "check:f46-policy-notice-browser": "node scripts/f46-policy-notice.browser.mjs",
     "check:b63-subscription-offers": "node --no-warnings --experimental-loader ./scripts/_tsx-loader.mjs scripts/b63-subscription-offers.test.mjs",
