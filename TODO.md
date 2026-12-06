@@ -4468,6 +4468,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
   - note (2026-12-05, codex): Prerequisite submitted in review at 82b91ab8e. Mandatory finish passed: 9251 backend tests plus 4 skips, scenario/order checks, frontend typecheck and all 274 frontend gates. Independent financial contract review passed. G511 carries the same two backend commits so it cannot be integrated without response build stamps and confirmed receipts. No production calculation, safety guard or service restart was changed by this item.
 - [ ] **G514. Edit and dismiss responses list the affected account ids: the paying account plus any account linked to it by a suggested move or set-aside in the current cover plan** [owner: claude] [priority: p1]
   - note (2026-12-06, claude): Kevin 2026-12-06 (UAT): after one edit, every account on Upcoming's By account card went into Checking. Extend the G510 response contract ({ok, data_version, refreshing}) with affected_account_ids, computed from the stored cover plan (sources and destinations of moves and earmarks touching the paying account), and include them in the G513 receipts. Tests: an edit on an account with no moves affects only that account; one with a cover move also lists the move's source and destination. Frontend half is the codex item that follows.
+- [ ] **G515. After an edit, only affected accounts show the Checking cue, and they keep their previous figure with 'Updating' in place of the blank box and 'Figure pending'** [owner: codex]
 
 ## H. Repo hygiene
 
