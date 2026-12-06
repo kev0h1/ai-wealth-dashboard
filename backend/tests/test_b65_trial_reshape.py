@@ -102,7 +102,7 @@ def test_a_trial_already_running_before_b65_keeps_its_tier():
     assert pick_subscription_doc([legacy])[1].tier == Tier.PLUS
 
 
-def test_stripe_checkout_trial_is_always_the_standard_price(monkeypatch, cols):
+def test_stripe_checkout_trial_bills_the_picked_plan_but_is_a_standard_trial(monkeypatch, cols):
     from tests.test_billing import _make_fake_stripe
     fake = _make_fake_stripe()
     monkeypatch.setattr(billing, "stripe", fake)
@@ -115,7 +115,8 @@ def test_stripe_checkout_trial_is_always_the_standard_price(monkeypatch, cols):
         _run(billing.create_checkout_session(
             UID, kind="subscription", target=target, billing_period="monthly", trial=True,
             success_url="https://app/s", cancel_url="https://app/c"))
-    assert [c["line_items"][0]["price"] for c in fake.checkout_calls] == ["price_standard"] * 2
+    assert [c["line_items"][0]["price"] for c in fake.checkout_calls] == ["price_lite", "price_plus"]
+    assert all(c["subscription_data"]["trial_period_days"] == 14 for c in fake.checkout_calls)
 
 
 def _stripe_event(status, *, price="price_standard", trial=True, days_to_end=14, eid="e1"):
@@ -171,7 +172,19 @@ def test_same_user_is_refused(cols):
 
 def test_gmail_spelling_of_the_same_person_is_refused(cols):
     cols["subscriptions_col"].docs.append(_trial_doc(user_id="a.b.c@gmail.com", status="expired"))
+    cols["linked_identities_col"].docs.append(
+        {"_id": "email:abc@gmail.com", "provider": "email", "user_id": "a.b.c@gmail.com"})
     assert _run(trial_plan.trial_block_reason("abc@gmail.com")) == "identity_already_used"
+
+
+def test_eligibility_never_scans_every_trial(cols):
+    for i in range(50):
+        cols["subscriptions_col"].docs.append(_trial_doc(user_id=f"u{i}@example.com", status="expired"))
+    seen = []
+    real = cols["subscriptions_col"].find
+    cols["subscriptions_col"].find = lambda q=None, p=None: (seen.append(q), real(q, p))[1]
+    assert _run(trial_plan.trial_block_reason(UID)) is None
+    assert all(q and ("user_id" in q or "provider_subscription_id" in q) for q in seen), seen
 
 
 def test_linked_identity_alias_is_refused(cols):
@@ -193,6 +206,8 @@ def test_another_sorted_account_on_the_same_store_account_is_refused(cols):
 
 def test_checkout_refuses_a_second_trial_for_an_identity_that_had_one(cols, monkeypatch):
     cols["subscriptions_col"].docs.append(_trial_doc(user_id="first@gmail.com", status="expired"))
+    cols["linked_identities_col"].docs.append(
+        {"_id": "email:first@gmail.com", "provider": "email", "user_id": "first@gmail.com"})
     _patch_billing_enabled(monkeypatch, True, price_ids=_FULL_PRICE_IDS)
     with pytest.raises(billing.BillingError, match="already been used"):
         _run(billing.create_checkout_session(
@@ -203,6 +218,8 @@ def test_checkout_refuses_a_second_trial_for_an_identity_that_had_one(cols, monk
 def test_store_trial_for_someone_who_had_one_is_flagged_not_silently_granted(cols):
     from app.services import store_subscriptions as seam
     cols["subscriptions_col"].docs.append(_trial_doc(user_id="first@gmail.com", status="expired"))
+    cols["linked_identities_col"].docs.append(
+        {"_id": "email:first@gmail.com", "provider": "email", "user_id": "first@gmail.com"})
     res = _run(seam.upsert_store_subscription(
         "f.irst@gmail.com", "google", tier="standard", billing_period="monthly", status="trialing",
         expires_at=_now() + timedelta(days=14), provider_subscription_id="tok-1",
@@ -347,7 +364,7 @@ def test_day_12_reminder_has_real_usage_prices_and_is_sent_once(cols, outbox):
     text = outbox.pushes[0][2]
     assert "37 of 150 Penny messages" in text and "3 accounts connected" in text
     assert "£5.99" in text and "£9.99" in text and "£12.99" in text
-    assert "Standard at £9.99" in text
+    assert "moves to Standard at £9.99 a month" in text
     assert not any(w in (text + outbox.email.sent[0][2]).lower() for w in ("save", "—"))
     assert cols["subscriptions_col"].docs[0]["trial_reminder_sent_at"] is not None
 
@@ -371,16 +388,18 @@ def _push_to(outbox):
     return push
 
 
-def test_reminder_not_sent_early_after_a_choice_or_when_cancelled(cols, outbox):
+def test_reminder_not_sent_early_or_when_cancelled_but_sent_when_a_plan_is_stored(cols, outbox):
     _start_trial(cols, ends=_now() + timedelta(days=5))
     assert _run(sync_worker.task_trial_reminder({}))["sent"] == 0
-    cols["subscriptions_col"].docs[0].update(trial_ends_at=_now() + timedelta(days=1),
-                                             plan_choice={"tier": "lite"})
-    assert _run(sync_worker.task_trial_reminder({}))["sent"] == 0
-    cols["subscriptions_col"].docs[0].pop("plan_choice")
+    cols["subscriptions_col"].docs[0].update(
+        trial_ends_at=_now() + timedelta(days=1),
+        plan_choice={"tier": "lite", "billing_period": "monthly"})
+    assert _run(sync_worker.task_trial_reminder({}))["sent"] == 1
+    assert "moves to Lite at £5.99 a month" in outbox.pushes[0][2]
+    cols["subscriptions_col"].docs[0].pop("trial_reminder_sent_at")
     cols["subscriptions_col"].docs[0]["cancel_at_period_end"] = True
     assert _run(sync_worker.task_trial_reminder({}))["sent"] == 0
-    assert outbox.pushes == []
+    assert len(outbox.pushes) == 1
 
 
 def test_failed_push_clears_the_claim_so_the_next_run_retries(cols, monkeypatch, outbox):
@@ -412,6 +431,7 @@ def test_trial_state_is_the_contract_b66_reads(cols):
     assert [c["default"] for c in block["choices"]] == [False, True, False, False]
     assert block["choice"] is None and block["eligible"] is False
     assert block["reminder_due"] is False  # more than 2 days out
+    assert block["renewal_plan"]["tier"] == "standard" and block["renewal_plan"]["price_gbp"] == 9.99
     doc["trial_ends_at"] = _now() + timedelta(days=1)
     assert _run(trial_plan.trial_state(UID, doc, sub))["reminder_due"] is True
 
@@ -420,29 +440,6 @@ def test_trial_state_for_someone_with_no_trial(cols):
     sub = pick_subscription_doc([])[1]
     block = _run(trial_plan.trial_state(UID, None, sub))
     assert block["active"] is False and block["eligible"] is True and block["choices"] == []
-
-
-# ── Lite above the new cap ───────────────────────────────────────────────────
-
-def test_lite_over_limit_notice_is_sent_once_and_keeps_accounts(cols, outbox):
-    cols["subscriptions_col"].docs.append({
-        "_id": "l1", "user_id": UID, "provider": "stripe", "source": "stripe", "stripe_subscription_id": "s",
-        "tier": "lite", "status": "active", "expires_at": _now() + timedelta(days=9)})
-    cols["accounts_col"].docs.clear()
-    cols["accounts_col"].docs.extend({"user_id": UID, "n": i} for i in range(8))
-    assert _run(sync_worker.task_lite_over_limit_notice({}))["told"] == 1
-    assert _run(sync_worker.task_lite_over_limit_notice({}))["told"] == 0
-    assert "Your 8 keep working" in outbox.pushes[0][2]
-    assert len(cols["accounts_col"].docs) == 8
-
-
-def test_lite_at_or_under_five_is_not_told(cols, outbox):
-    cols["subscriptions_col"].docs.append({
-        "_id": "l1", "user_id": UID, "provider": "stripe", "source": "stripe", "stripe_subscription_id": "s",
-        "tier": "lite", "status": "active", "expires_at": _now() + timedelta(days=9)})
-    cols["accounts_col"].docs.clear()
-    cols["accounts_col"].docs.extend({"user_id": UID, "n": i} for i in range(5))
-    assert _run(sync_worker.task_lite_over_limit_notice({}))["told"] == 0
 
 
 # ── legacy six-month subscribers are untouched ───────────────────────────────
@@ -474,8 +471,53 @@ def test_store_trial_reminder_points_at_the_store_not_settings():
     assert "App Store" in trial_plan.reminder_copy(usage, "monthly", "apple")[1]
     assert "Google Play" in trial_plan.reminder_copy(usage, "monthly", "google")[1]
     assert "Settings, Your plan" in trial_plan.reminder_copy(usage, "monthly", "stripe")[1]
+    plus = {"tier": "plus", "billing_period": "annual", "price_gbp": 129.99}
+    assert "moves to Plus at £129.99 a year" in trial_plan.reminder_copy(usage, "annual", "stripe", plus)[1]
+    st = {"tier": "statements", "billing_period": None, "price_gbp": 0.0}
+    assert "Statements" in trial_plan.reminder_copy(usage, "monthly", "stripe", st)[1]
 
 
 def test_connector_prompt_never_suggests_a_plan_without_the_connector():
     assert upgrade_prompt("statements", "connector")["suggested_tier"] == "standard"
     assert upgrade_prompt("lite", "connector")["suggested_limit"] == 5000
+
+
+# ── the plan picked at checkout is the renewal plan (Kevin 2026-12-06) ───────
+
+@pytest.mark.parametrize("pick", ["lite", "plus", "standard"])
+def test_stripe_pick_at_checkout_is_stored_and_renews_on_the_pick_at_day_14(cols, pick):
+    price = f"price_{pick}"
+    _run(billing.handle_event(_stripe_event("trialing", price=price)))
+    doc = cols["subscriptions_col"].docs[0]
+    assert doc["plan_choice"]["tier"] == pick and doc["plan_choice"]["source"] == "checkout"
+    sub = pick_subscription_doc([doc])[1]
+    assert sub.tier == Tier.STANDARD and sub.billed_tier == TIER_BY_NAME[pick]  # Standard trial
+    block = _run(trial_plan.trial_state(UID, doc, sub))
+    assert block["renewal_plan"]["tier"] == pick
+    _run(billing.handle_event(_stripe_event("active", price=price, trial=False, eid="e2")))
+    doc = cols["subscriptions_col"].docs[0]
+    assert pick_subscription_doc([doc])[1].tier == TIER_BY_NAME[pick] and "plan_choice" not in doc
+
+
+def test_pick_lite_then_change_to_standard_renews_on_standard(cols, stripe_rec):
+    _run(billing.handle_event(_stripe_event("trialing", price="price_lite")))
+    cols["subscriptions_col"].docs[0]["_id"] = "d1"
+    _run(trial_plan.choose_plan(UID, "standard", "monthly"))
+    assert stripe_rec.calls[0][2]["items"] == [{"id": "si_1", "price": "price_standard"}]
+    assert cols["subscriptions_col"].docs[0]["plan_choice"]["tier"] == "standard"
+    _run(billing.handle_event(_stripe_event("trialing", price="price_standard", eid="e2")))
+    assert cols["subscriptions_col"].docs[0]["plan_choice"]["tier"] == "standard"
+    _run(billing.handle_event(_stripe_event("active", price="price_standard", trial=False, eid="e3")))
+    assert pick_subscription_doc([cols["subscriptions_col"].docs[0]])[1].tier == Tier.STANDARD
+
+
+@pytest.mark.parametrize("provider,action", [("apple", "crossgrade"), ("google", "deferred_replacement")])
+def test_store_trial_records_the_picked_plan_and_names_the_store_action(cols, provider, action):
+    _start_trial(cols, provider=provider, source=provider, stripe_subscription_id=None)
+    res = _run(trial_plan.record_renewal_plan(UID, {"tier": "plus", "billing_period": "annual"}))
+    assert res["store_action"]["action"] == action and res["store_action"]["product_id"] == "sorted.plus.annual"
+    doc = cols["subscriptions_col"].docs[0]
+    assert trial_plan.renewal_plan_of(doc)["tier"] == "plus"
+    same = _run(trial_plan.record_renewal_plan(UID, {"tier": "standard", "billing_period": "monthly"}))
+    assert same["store_action"] == {"provider": provider, "action": "none"}
+    assert _run(trial_plan.record_renewal_plan(UID, "junk")) is None

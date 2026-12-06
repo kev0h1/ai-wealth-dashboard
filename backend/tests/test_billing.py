@@ -431,8 +431,9 @@ def test_create_checkout_session_annual_trial_is_fixed_at_14_days(monkeypatch):
     ))
 
     call = fake_stripe.checkout_calls[0]
-    # B65: every trial is a Standard trial, whichever plan was asked for.
-    assert call["line_items"] == [{"price": "price_standard_annual", "quantity": 1}]
+    # B65: the trial is 14 days of Standard but the plan picked is what is billed
+    # from day 14 (Kevin 2026-12-06), so the picked plan's price is the line item.
+    assert call["line_items"] == [{"price": "price_plus_annual", "quantity": 1}]
     assert call["payment_method_collection"] == "always"
     assert call["subscription_data"]["trial_period_days"] == 14
     assert call["subscription_data"]["metadata"]["trial"] == "true"

@@ -105,32 +105,31 @@ async def trial_block_reason(uid: str) -> str | None:
     """Why `uid` may not start another trial, or None when they may. The one
     place the rule lives: the same user, another account of the same person
     (Gmail spelling or a linked identity), or another Sorted account holding
-    the same store subscription (B64) have each had the one trial."""
-    from app.core.config import _gmail_key
+    the same store subscription (B64) have each had the one trial.
+
+    Every lookup is by a key scoped to this person (user_id, or a store
+    subscription id), never a scan of all trials. Other spellings of the same
+    mailbox are found through the sign-in alias map (linked_identities, keyed
+    by the Gmail-normalised address), which sign-in writes for every account."""
     from app.db.collections import subscriptions_col
 
     own = [d async for d in subscriptions_col.find({"user_id": uid})]
     if any(_doc_used_trial(d) for d in own):
         return "already_used"
     family = await _identity_family(uid)
-    key = _gmail_key(uid)
-    trial_docs = [
-        d async for d in subscriptions_col.find({"trial_used_at": {"$exists": True}})
-    ]
-    for d in trial_docs:
-        other = d.get("user_id")
-        if not other or other == uid or not _doc_used_trial(d):
-            continue
-        if other in family or _gmail_key(other) == key:
-            return "identity_already_used"
-    # Another Sorted account on the same store account: the store subscription
-    # id is shared (Apple originalTransactionId), so any of this user's store
-    # documents whose id another user's trial document holds is a repeat.
-    store_ids = {d.get("provider_subscription_id") for d in own
-                 if d.get("provider") in STORE_PROVIDERS and d.get("provider_subscription_id")}
-    for d in trial_docs:
-        if d.get("user_id") != uid and d.get("provider_subscription_id") in store_ids and _doc_used_trial(d):
-            return "store_account_already_used"
+    family.discard(uid)
+    if family:
+        async for d in subscriptions_col.find({"user_id": {"$in": sorted(family)}}):
+            if _doc_used_trial(d):
+                return "identity_already_used"
+    # Another Sorted account on the same store account: the store
+    # subscription id is shared (Apple originalTransactionId).
+    store_ids = sorted({d.get("provider_subscription_id") for d in own
+                        if d.get("provider") in STORE_PROVIDERS and d.get("provider_subscription_id")})
+    if store_ids:
+        async for d in subscriptions_col.find({"provider_subscription_id": {"$in": store_ids}}):
+            if d.get("user_id") != uid and _doc_used_trial(d):
+                return "store_account_already_used"
     return None
 
 
@@ -212,14 +211,17 @@ async def trial_state(uid: str, doc: dict | None, sub, *, now: datetime | None =
         # In-app card: shown from day 12 until the user has chosen. Derived,
         # never stored, so it needs no page-load write.
         "reminder_due": bool(ends and (ends - now) <= timedelta(days=TRIAL_REMINDER_DAYS_BEFORE_END)
-                             and not doc.get("plan_choice")),
+                            ),
+        "renewal_plan": renewal_plan_of(doc),
     })
     return block
 
 
 # ── Recording a choice ───────────────────────────────────────────────────────
 
-def _store_action(provider: str, tier: str, period: str | None) -> dict:
+def _store_action(provider: str, tier: str, period: str | None, current_tier: str | None = None) -> dict:
+    if tier == current_tier:
+        return {"provider": provider, "action": "none"}
     if tier == "statements":
         return {"provider": provider, "action": "cancel_in_store"}
     from app.core.store_catalogue import default_product_id
@@ -261,7 +263,7 @@ async def choose_plan(uid: str, tier: str, billing_period: str | None = None) ->
     fields: dict = {"plan_choice": {"tier": tier, "billing_period": result["billing_period"],
                                     "chosen_at": now, "provider": provider}, "updated_at": now}
     if provider in STORE_PROVIDERS:
-        result["store_action"] = _store_action(provider, tier, period)
+        result["store_action"] = _store_action(provider, tier, period, canonical_tier_name(doc.get("tier")))
     else:
         from app.services import billing
         await billing.apply_stripe_plan_choice(doc, tier, period)
@@ -274,7 +276,23 @@ async def choose_plan(uid: str, tier: str, billing_period: str | None = None) ->
 
 # ── Day-12 reminder ──────────────────────────────────────────────────────────
 
-def reminder_copy(usage: dict, trial_period: str | None, provider: str | None = None) -> tuple[str, str]:
+def renewal_plan_of(doc: dict) -> dict:
+    """The plan this trial will renew on: the stored choice (made at checkout
+    or later via trial-choice), else the plan the document is billed on."""
+    choice = doc.get("plan_choice") or {}
+    tier = choice.get("tier") or canonical_tier_name(doc.get("tier")) or TRIAL_TIER
+    period = choice.get("billing_period") or doc.get("billing_period") or "monthly"
+    if tier == "statements":
+        return {"tier": "statements", "billing_period": None, "price_gbp": 0.0,
+                "source": choice.get("source") or "choice"}
+    if period not in SUBSCRIPTION_PERIODS_ENABLED:
+        period = "monthly"
+    return {"tier": tier, "billing_period": period, "price_gbp": TIER_BILLING_PRICES_GBP[tier][period],
+            "source": choice.get("source") or ("choice" if choice else "default")}
+
+
+def reminder_copy(usage: dict, trial_period: str | None, provider: str | None = None,
+                  renewal: dict | None = None) -> tuple[str, str]:
     """(title, body) of the day-12 reminder: real usage and the three choices
     with prices. Facts only, no claim about money saved."""
     period = trial_period if trial_period in SUBSCRIPTION_PERIODS_ENABLED else "monthly"
@@ -283,12 +301,19 @@ def reminder_copy(usage: dict, trial_period: str | None, provider: str | None = 
     used_text = f"{usage['penny_used']} of {limit} Penny messages" if limit is not None else f"{usage['penny_used']} Penny messages"
     unit = "a month" if period == "monthly" else "a year"
     title = "Your trial ends in 2 days"
+    renewal = renewal or {"tier": TRIAL_TIER, "billing_period": period, "price_gbp": prices[TRIAL_TIER]}
+    if renewal["tier"] == "statements":
+        plan_line = "You've chosen Statements, so your plan ends when the trial does. "
+    else:
+        r_unit = "a month" if renewal.get("billing_period") == "monthly" else "a year"
+        plan_line = (f"Your trial moves to {renewal['tier'].title()} at £{renewal['price_gbp']:.2f} "
+                     f"{r_unit}. ")
+    where = ("Change it in Settings, Your plan." if provider not in STORE_PROVIDERS else
+             f"Change or cancel in {'the App Store' if provider == 'apple' else 'Google Play'} subscription settings.")
     body = (
         f"You've used {used_text} and have {usage['accounts']} accounts connected. "
         f"Lite is £{prices['lite']:.2f} {unit}, Standard £{prices['standard']:.2f} and Plus £{prices['plus']:.2f}. "
-        f"If you do nothing you'll move to Standard at £{prices['standard']:.2f}. "
-        + ("Choose in Settings, Your plan." if provider not in STORE_PROVIDERS else
-           f"Choose or cancel in {'the App Store' if provider == 'apple' else 'Google Play'} subscription settings.")
+        + plan_line + where
     )
     return title, body
 
@@ -324,8 +349,6 @@ async def send_day12_reminder(doc: dict, *, now: datetime | None = None, subs_co
         return {"sent": False, "reason": "not trialing"}
     if doc.get("cancel_at_period_end") and (doc.get("plan_choice") or {}).get("tier") != "statements":
         return {"sent": False, "reason": "cancelled"}
-    if doc.get("plan_choice"):
-        return {"sent": False, "reason": "already chosen"}
     if not (timedelta(0) <= ends - now <= timedelta(days=TRIAL_REMINDER_DAYS_BEFORE_END)):
         return {"sent": False, "reason": "outside window"}
     claimed = await subs_col.update_one(
@@ -333,7 +356,7 @@ async def send_day12_reminder(doc: dict, *, now: datetime | None = None, subs_co
     )
     if not claimed.modified_count:
         return {"sent": False, "reason": "already reminded"}
-    title, body = reminder_copy(await usage_snapshot(uid), doc.get("billing_period"), doc.get("provider"))
+    title, body = reminder_copy(await usage_snapshot(uid), doc.get("billing_period"), doc.get("provider"), renewal_plan_of(doc))
     try:
         await push(uid, title, body, url="/settings")
     except Exception:
@@ -342,3 +365,19 @@ async def send_day12_reminder(doc: dict, *, now: datetime | None = None, subs_co
         return {"sent": False, "reason": "push failed"}
     emailed = await _send_email(uid, title, body)
     return {"sent": True, "emailed": emailed}
+
+
+async def record_renewal_plan(uid: str, renewal_plan) -> dict | None:
+    """B65 (Kevin 2026-12-06): the plan picked at trial checkout. Store trials
+    are always bought on the Standard product, so the client sends the plan
+    the user picked with the purchase verification and the server records it
+    as the renewal plan (the client then performs the returned store_action,
+    a crossgrade or deferred replacement at renewal). Best effort: a refusal
+    leaves the default (the billed plan) and never fails the purchase."""
+    if not isinstance(renewal_plan, dict):
+        return None
+    try:
+        return await choose_plan(uid, renewal_plan.get("tier"), renewal_plan.get("billing_period"))
+    except Exception:
+        logger.warning("trial_plan: could not record the renewal plan", exc_info=True)
+        return None

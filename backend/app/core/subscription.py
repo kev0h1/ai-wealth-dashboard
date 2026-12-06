@@ -924,18 +924,7 @@ async def check_connection_limit(email: str) -> None:
     if max_accounts is not None:
         account_count = await accounts_col.count_documents({"user_id": email})
         if account_count >= max_accounts:
-            # B65 grandfathering: someone already above the cap (Lite was 10
-            # accounts before it became 5) keeps every connected account
-            # working. Only NEW connections are refused, and the limit is
-            # always the plan's own, so leaving and returning never restores
-            # the old allowance.
-            over_limit = account_count > max_accounts
             message = f"Your {sub.tier_name.title()} plan allows up to {max_accounts} connected accounts."
-            if over_limit:
-                message = (
-                    f"You have {account_count} connected accounts and they keep working. "
-                    f"Your {sub.tier_name.title()} plan allows up to {max_accounts} for new connections."
-                )
             raise HTTPException(
                 status_code=402,
                 detail={
@@ -944,7 +933,6 @@ async def check_connection_limit(email: str) -> None:
                     "limit": max_accounts,
                     "kind": "accounts",
                     "connected": account_count,
-                    "over_limit": over_limit,
                     "message": message,
                     "upgrade_prompt": upgrade_prompt(sub.tier_name, "accounts"),
                 },

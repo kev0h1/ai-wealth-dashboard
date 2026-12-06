@@ -142,7 +142,7 @@ ALLOWLIST: set[tuple[str, int]] = {
     # letter of "reaches an HTTP response body", allowlisted rather than
     # silently skipped; tighten this if the webhook response is ever
     # surfaced anywhere a person reads it.
-    ("app/services/billing.py", 565),
+    ("app/services/billing.py", 559),
     # G351: goal_schedule.validate raises ValueError with messages authored in
     # app/services/goal_schedule.py ("The end date is before the start date."),
     # forwarded to the user as a 400 or a Penny tool error; the HTTPException

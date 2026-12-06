@@ -85,7 +85,7 @@ def test_trial_reminder_sends_inside_two_day_window(monkeypatch):
     # B65: real usage and the three choices with prices, Standard as the default.
     assert "Penny messages" in push["body"] and "accounts connected" in push["body"]
     assert "£59.99" in push["body"] and "£99.99" in push["body"] and "£129.99" in push["body"]
-    assert "move to Standard" in push["body"]
+    assert "Your trial moves to Plus at £129.99 a year" in push["body"]  # doc billed on the retired Max tier reads as Plus
     assert "—" not in push["body"] and "!" not in push["body"]
     assert fake_subs.docs[0]["trial_reminder_sent_at"] is not None
 

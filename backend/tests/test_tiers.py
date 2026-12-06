@@ -130,7 +130,6 @@ def test_check_connection_limit_raises_402_for_lite_at_five_accounts(monkeypatch
     assert detail["kind"] == "accounts"
     assert detail["current_tier"] == "lite"
     assert detail["limit"] == 5
-    assert detail["over_limit"] is False
     assert detail["message"] == "Your Lite plan allows up to 5 connected accounts."
     # B65: non-blocking upgrade prompt data, facts only.
     prompt = detail["upgrade_prompt"]
@@ -145,24 +144,15 @@ def test_lite_allows_up_to_four_accounts_and_more_than_three_banks(monkeypatch):
     asyncio.run(check_connection_limit("lite-user@example.com"))
 
 
-def test_b65_grandfathered_lite_user_above_five_keeps_accounts_but_cannot_add(monkeypatch):
+def test_b65_lite_cap_applies_to_everyone_and_returning_to_lite_stays_at_five(monkeypatch):
+    from app.core.subscription import TIER_LIMITS
+    assert TIER_LIMITS[Tier.LITE]["max_accounts"] == 5
     _patch_counts(monkeypatch, "lite", accounts=8, banks=3)
     with pytest.raises(HTTPException) as exc:
-        asyncio.run(check_connection_limit("old-lite@example.com"))
-    d = exc.value.detail
-    assert d["limit"] == 5 and d["connected"] == 8 and d["over_limit"] is True
-    assert "keep working" in d["message"]
-
-
-def test_b65_downgrade_and_return_never_restores_old_lite_allowance(monkeypatch):
-    from app.core.subscription import TIER_LIMITS
-    # The limit is read from the plan table every time: nothing is stored per user.
-    assert TIER_LIMITS[Tier.LITE]["max_accounts"] == 5
+        asyncio.run(check_connection_limit("lite@example.com"))
+    assert exc.value.detail["limit"] == 5 and exc.value.detail["connected"] == 8
     _patch_counts(monkeypatch, "standard", accounts=8)
-    asyncio.run(check_connection_limit("old-lite@example.com"))
-    _patch_counts(monkeypatch, "lite", accounts=8)
-    with pytest.raises(HTTPException):
-        asyncio.run(check_connection_limit("old-lite@example.com"))
+    asyncio.run(check_connection_limit("lite@example.com"))
 
 
 def test_lite_limits_are_five_accounts_and_forty_penny():

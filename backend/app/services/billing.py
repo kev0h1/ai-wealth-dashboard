@@ -364,12 +364,6 @@ async def create_checkout_session(
         raise BillingError(f"billing_period '{billing_period}' is not currently offered")
     if trial and (kind != "subscription" or billing_period not in SUBSCRIPTION_TRIAL_PERIODS):
         raise BillingError("the 14-day trial is not available with this billing period")
-    if trial:
-        # B65: every trial is a Standard trial whichever plan was asked for;
-        # the plan for the first renewal is chosen later (POST
-        # /subscription/trial-choice) and defaults to Standard.
-        from app.core.subscription import TRIAL_TIER
-        target = TRIAL_TIER
     price_id = _price_id_for(kind, target, billing_period)
     if not price_id:
         raise BillingError(f"no Stripe price configured for {kind}:{target}")
@@ -654,6 +648,15 @@ async def _handle_subscription_upsert(sub_obj: dict) -> dict:
         return {"handled": False, "reason": stale}
     from app.services.trial_plan import trial_marker_fields
     subscription_fields.update(trial_marker_fields(existing, status))
+    if status == "trialing" and not existing.get("plan_choice"):
+        # B65 (Kevin 2026-12-06): the plan picked at checkout is the plan the
+        # trial renews on. The subscription is billed on it, entitlement is
+        # Standard for the trial (trial_tier), and a later trial-choice
+        # replaces it.
+        subscription_fields["plan_choice"] = {
+            "tier": tier, "billing_period": billing_period, "chosen_at": now,
+            "provider": "stripe", "source": "checkout",
+        }
     if sub_obj.get("created"):
         subscription_fields["stripe_created"] = sub_obj["created"]
     if sub_obj.get("status") == "canceled":

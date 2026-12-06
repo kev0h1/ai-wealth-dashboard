@@ -860,47 +860,6 @@ async def task_trial_reminder(ctx):
     return {"sent": sent}
 
 
-async def task_lite_over_limit_notice(ctx):
-    """B65: Lite dropped from 10 to 5 accounts. Anyone on Lite with more than 5
-    connected accounts keeps them all working; they are told once, by push,
-    that new connections are paused until they change plan. Idempotent through
-    an atomic `lite_over_limit_notice_at` stamp on their subscription doc."""
-    from app.core.subscription import TIER_LIMITS, Tier, get_subscription
-    from app.db.collections import accounts_col
-
-    cap = TIER_LIMITS[Tier.LITE]["max_accounts"]
-    told = 0
-    docs = await subscriptions_col.find({"tier": "lite"}).to_list(None)
-    for doc in docs:
-        uid = doc.get("user_id")
-        if not uid or doc.get("lite_over_limit_notice_at") or doc.get("status") not in ("active", "past_due"):
-            continue
-        if (await get_subscription(uid)).tier != Tier.LITE:
-            continue
-        count = await accounts_col.count_documents({"user_id": uid})
-        if count <= cap:
-            continue
-        now = datetime.utcnow()  # naive-ok: compared with Mongo's naive UTC datetimes
-        if not (await subscriptions_col.update_one(
-            {"_id": doc["_id"], "lite_over_limit_notice_at": None},
-            {"$set": {"lite_over_limit_notice_at": now}},
-        )).modified_count:
-            continue
-        try:
-            await send_push_to_user(
-                uid, "Your connected accounts are safe",
-                f"Lite now connects up to {cap} accounts. Your {count} keep working. "
-                "To add another, move to Standard in Settings, Your plan.",
-                url="/settings",
-            )
-            told += 1
-        except Exception:
-            logger.exception("lite over-limit notice push failed")
-            await _restore_stamp(subscriptions_col, doc["_id"], "lite_over_limit_notice_at", None)
-    logger.info("lite over-limit notice: told=%s", told)
-    return {"told": told}
-
-
 async def task_retention_sweep(ctx):
     """Nightly retention sweep (SECURITY.md section 6): removes bank
     connections/consents whose consent ended more than 30 days ago and that
@@ -1136,7 +1095,7 @@ class WorkerSettings:
     functions = [task_sync_truelayer,
                  task_sync_finexer, task_reconcile_truelayer, task_period_digests,
                  task_refresh_investment_prices,
-                 task_consent_watch, task_retention_sweep, task_trial_reminder, task_lite_over_limit_notice,
+                 task_consent_watch, task_retention_sweep, task_trial_reminder,
                  task_reconcile_finexer_events, task_safe_to_spend_snapshot, task_health_samples,
                  # keep_result=0: the job id dedupes a burst while queued or
                  # running, and must not block the next enqueue afterwards.
@@ -1167,10 +1126,8 @@ class WorkerSettings:
         # 04:00 task_reconcile_truelayer tick so the day's snapshot reads
         # freshly-synced data, and well clear of the 06:30/07:00/08:15 jobs.
         cron(task_safe_to_spend_snapshot, hour=5, minute=0, run_at_startup=False),
-        # B65: hourly day-12 trial reminder (idempotent), and a daily one-time
-        # notice for Lite users above the new 5-account cap.
+        # B65: hourly day-12 trial reminder (idempotent).
         cron(task_trial_reminder, minute=7, run_at_startup=False),
-        cron(task_lite_over_limit_notice, hour=10, minute=3, run_at_startup=False),
         # E7: every 5 minutes, the /ops/health trend samples (capped store).
         cron(task_health_samples, minute=set(range(0, 60, 5)), run_at_startup=False),
         # E16: day-rollover warm, 00:05 Europe/London (23:05 UTC in BST,
