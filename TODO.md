@@ -1031,6 +1031,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
   - note (2026-12-06, claude): Update TERMS.md plan sections and legal PDFs, docs/pricing/*, in-app plan descriptions sourced from the backend, and the C22 listing copy note so every place says Lite 5 accounts / 40 Penny, Standard 25 / 150 plus connector, Plus unlimited / 300 plus connector, Statements free with 10 Penny. Ship with B65. No em dashes, British English.
   - note (2026-12-06, claude): B67 merges together with B65, or after it, never alone: the copy (Lite 5 accounts, connector on Standard and Plus, single Standard trial, Terms 1.3) describes B65's backend. Not touched here: website/src/product-facts.json (drift-checked against TIER_LIMITS, so B65 must set Lite max_accounts 5 and mcp_tool_calls 0 there); PlanPicker trial gating (B66). Left alone: docs/design/B50, store-billing-c13 old tables, design preview fixtures (history or preview-only).
   - note (2026-12-06, claude): C22 listing copy (frontend/public/design-media/c22/listing-copy.json and app/design/marketing-kit/content.json) still says Lite 10 accounts: check:c22-play-assets hash-pins it as historical evidence, so it needs a C22 (codex) regeneration, not a B67 edit. Suggested text: Lite up to 5 accounts, 40 Penny; Standard 25, 150, connector; Plus unlimited, 300, connector; one 14-day Standard trial.
+  - note (2026-12-06, claude): Coordinator: B65 reached review; B67 back in review to merge in the same pass as B65 (B65 first).
 
 ## C. Store publishing
 
