@@ -528,7 +528,7 @@ export default function Onboarding({ defaultFirstName = "", defaultLastName = ""
         <div className="mb-6">
           <h2 className="text-xl font-bold text-slate-900 dark:text-slate-100">Choose your plan</h2>
           <p className="mt-1 text-sm leading-relaxed text-slate-500 dark:text-slate-400">
-            Statements is free and selected for you. Every paid plan has all features and differs only in accounts and Penny messages. Paid plans can renew monthly or yearly.
+            Statements is free and selected for you. Paid plans differ in accounts and Penny messages, and the AI assistant connector is on Standard and Plus. Paid plans can renew monthly or yearly.
           </p>
         </div>
         {planInfo === undefined ? (

@@ -46,21 +46,21 @@ const TIERS: Tier[] = [
     id: "lite",
     name: "Lite",
     lead: "Keep up with day-to-day money across your main banks.",
-    includes: ["Up to 10 connected accounts", "40 Penny messages a month", "All features"],
+    includes: ["Up to 5 connected accounts", "40 Penny messages a month", "All features except the AI assistant connector"],
     icon: Landmark,
   },
   {
     id: "standard",
     name: "Standard",
     lead: "Your full money picture, kept up to date through the day.",
-    includes: ["Up to 25 connected accounts", "150 Penny messages a month", "All features"],
+    includes: ["Up to 25 connected accounts", "150 Penny messages a month", "All features, including the AI assistant connector"],
     icon: Zap,
   },
   {
     id: "plus",
     name: "Plus",
     lead: "No limit on accounts, and the most Penny messages.",
-    includes: ["Unlimited connected accounts", "300 Penny messages a month", "All features"],
+    includes: ["Unlimited connected accounts", "300 Penny messages a month", "All features, including the AI assistant connector"],
     icon: Crown,
   },
 ];
@@ -644,7 +644,7 @@ export default function PlanPicker({
       </div>
       {periodControls}
       <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-300">
-        Every paid plan has all features, savings tips and investments included. Plans differ only in connected accounts and Penny messages.
+        Every paid plan has savings tips and investments included. Plans differ in connected accounts and Penny messages, and the AI assistant connector is on Standard and Plus.
       </p>
       <div role="radiogroup" aria-label="Choose a plan" className="flex flex-wrap gap-2">
         {TIERS.map((tier, index) => {

@@ -1270,3 +1270,8 @@ Kevin: three paid plans by three periods was too much choice. Offering stops, ho
 - Honoured: `six_months` stays in `SUBSCRIPTION_BILLING_PERIODS` and `TIER_BILLING_PRICES_GBP` and is listed in `LEGACY_SUBSCRIPTION_PERIODS`. The store catalogue keeps `sorted.<tier>.six_months` as legacy aliases, so Apple App Store Server Notifications and a client restore, Play RTDN and verify, and the Stripe webhook (`STRIPE_PRICE_IDS` keys `<tier>_six_months`) still map an existing six-month subscription to its tier through renewal, grace, refund and expiry. A restore or verify of an already-paid legacy purchase is deliberately still accepted, because the money has been taken.
 - `BILLING_ENABLED` no longer requires the six-month Stripe price ids (10 required keys, was 13). `scripts/stripe_bootstrap.py` creates no six-month prices.
 - Kevin's console steps (not code): remove the three `six_months` products from sale in App Store Connect, deactivate the six-month base plans in Play Console, archive the three Stripe six-month prices (keep them out of new checkouts, existing subscriptions keep renewing on them).
+
+
+## B67 note (2026-12-06): plan reshape
+
+Kevin's final figures: Lite 5 accounts and 40 Penny with no assistant connector, Standard 25 and 150 with the connector, Plus unlimited and 300 with the connector, Statements free with 10 Penny. Every trial is a single 14-day Standard trial, so the free-trial intro offers and the Play `free-trial` offer described above should live only on the Standard products; the store console steps are in docs/pricing/trial-reshape-b65.md (B65). Lite and Plus are chosen at renewal. B67 ships together with B65, never alone.

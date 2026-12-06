@@ -1,7 +1,7 @@
 # Sorted Terms & Conditions
 
-**Last updated:** 2026-12-04
-**Version:** 1.2
+**Last updated:** 2026-12-06
+**Version:** 1.3
 
 These terms and conditions ("**Terms**") govern your use of Sorted (the "**Service**", "**App**"), a personal finance dashboard provided by AURIQ LTD. By creating an account or otherwise using the Service, you agree to be bound by these Terms. If you do not agree, please do not use the Service.
 
@@ -74,7 +74,7 @@ You may connect your own AI assistant to read your Sorted data through our conne
 
 The data is what Sorted already holds from the bank accounts you have connected through Finexer LTD. When you connect an assistant you choose which groups of information it may read, and it is given only those. Sorted checks which assistants can connect, but does not control how an assistant's provider keeps or uses your data, and Finexer has not assessed any assistant provider. Its retention, training and international processing rules are its own and may differ from ours. Information an assistant has received cannot be recalled, although you can stop further access at any time in Settings under Connected assistants.
 
-We provide the connector with only your own data and our own deterministic figures, on a read-only basis; it cannot move money, change your settings, or make any changes in Sorted. Connector use counts against your plan's monthly allowance and is available on the plans that include it. We may suspend a connection that breaches Section 8.
+We provide the connector with only your own data and our own deterministic figures, on a read-only basis; it cannot move money, change your settings, or make any changes in Sorted. Connector use counts against your plan's monthly allowance and is available on the Standard and Plus plans only. We may suspend a connection that breaches Section 8.
 
 AI assistants can make mistakes. The disclaimer in Section 6 (information, not financial advice) applies equally to anything an AI assistant tells you based on your Sorted data, which is not advice from Sorted.
 <!-- mcp-connector:end -->
@@ -113,11 +113,11 @@ Sorted may offer both free and paid subscription tiers. Where a paid plan applie
 
 We do not charge any fee for connecting your bank accounts or for the underlying account information service itself.
 
-**Introductory trials.** Some paid plans may be offered with an introductory free trial (for example, 14 days). A card is required to start a trial. If you do not cancel before the trial ends, the trial converts automatically into the paid plan shown to you when you started it, at the price and on the date shown to you at that time. We will send you a reminder before the trial converts. If you cancel before the trial end date, you will not be charged.
+**Introductory trials.** New paid subscribers may be offered a single 14-day free trial, which is always a trial of the Standard plan, whichever paid plan you choose. The Statements plan is free and has no trial. A card is required to start a trial. We will send you a reminder on day 12 of the trial. If you do not choose a plan, the subscription renews automatically on Standard at the price and on the date shown to you when you started the trial. If you choose a different plan, it takes effect when the trial ends and the first renewal begins, not before. If you cancel before the trial end date, you will not be charged.
 
 **Auto-renewal.** Paid subscriptions renew automatically for the same billing period, at the price shown to you at the time, unless you cancel before the renewal date. If you cancel, you keep access to the plan until the end of the period you have already paid for. We do not offer partial refunds for the unused part of a billing period, except where the law requires it.
 
-**Changing your plan.** If you upgrade to a higher plan, or move to a shorter billing period, the change applies immediately and any unused value on your current plan is credited towards the new one. If you downgrade to a lower plan, or move to a longer billing period, the change takes effect at the end of your current billing period, and you keep your existing plan until then.
+**Changing your plan.** If you upgrade to a higher plan, or move to a shorter billing period, the change applies immediately and any unused value on your current plan is credited towards the new one. If you downgrade to a lower plan, or move to a longer billing period, the change takes effect at the end of your current billing period, and you keep your existing plan until then. Each plan has its own limit on connected accounts. If you were on the Lite plan with more than 5 connected accounts before the Lite limit was reduced to 5, you keep those accounts connected, but you cannot connect any more until you are within the limit.
 
 **Cancelling.** You can cancel a paid subscription at any time from Settings, Your plan, or, if you bought it through an app store, through that app store's own subscription settings.
 

@@ -15,3 +15,8 @@ TERMS.md names no tier, price or limit. Section 9 ("Fees and subscriptions") spe
 ## Decision needed
 
 Whether to adopt any of the three. Without them the Terms remain accurate but silent on limits and on retired plans.
+
+
+## B67 (2026-12-06)
+
+TERMS.md now names the trial and connector rules in Section 9 and Section 8 (version 1.3): a single 14-day Standard trial, Statements never trials, a day-12 reminder, renewal on Standard if nothing is chosen, a plan change at renewal, and the connector on Standard and Plus only. Plan names, prices and limits are still not written into TERMS.md; they are shown at purchase.

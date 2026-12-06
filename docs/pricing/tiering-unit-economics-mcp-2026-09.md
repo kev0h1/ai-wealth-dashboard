@@ -69,7 +69,7 @@ Users understand "messages", not tokens. Sell Penny in messages, meter tokens in
 | Tier | Price | Bank connections | Refresh | Penny messages / month | MCP connector | History | Notes |
 |---|---|---|---|---|---|---|---|
 | Statements (free) | £0 | none; statement upload only | on upload | 10 | no | 90 days | 10 uploads a month; no Finexer cost |
-| Lite | £5.99 | up to 10 accounts | 4-hourly | 40 | yes, 5,000 tool calls | full | every paid tier has every feature |
+| Lite | £5.99 | up to 5 accounts (B67, was 10) | 4-hourly | 40 | no (B67, Standard and Plus only) | full | every paid tier has every feature |
 | Standard | £9.99 | up to 25 accounts | 4-hourly | 150 | yes, 5,000 tool calls | full | every paid tier has every feature |
 | Plus | £12.99 | unlimited (fair use 40 accounts) | 4-hourly | 300 | yes, 5,000 tool calls | full | every paid tier has every feature |
 | Top-up | £2.99 | | | +100 messages | | | cost about £1.50 cached; expires with the billing month |
@@ -90,7 +90,7 @@ Kevin's decision: Connect and Max are retired and replaced by Plus. Every paid t
 
 | Tier | Accounts | Penny / month | Monthly | Yearly |
 |---|---|---|---|---|
-| Lite | 10 | 40 | £5.99 | £59.99 |
+| Lite | 5 (B67, was 10) | 40 | £5.99 | £59.99 |
 | Standard | 25 | 150 | £9.99 | £99.99 |
 | Plus | unlimited | 300 | £12.99 | £129.99 |
 
@@ -104,7 +104,7 @@ Plus keeps the old Connect price points. Legacy stored tiers `max`, `connect`, `
 
 | Tier | Ex VAT | Store fee | Penny at cap | Finexer at cap | Other AI | Contribution |
 |---|---|---|---|---|---|---|
-| Lite, 10 accounts, 40 messages | £4.99 | £0.75 | £0.60 | £1.00 | £0.07 | about £2.57 |
+| Lite, 5 accounts, 40 messages (B67, was 10 accounts, about £2.57) | £4.99 | £0.75 | £0.60 | £0.50 | £0.07 | about £3.07 |
 | Standard, 25 accounts, 150 messages | £8.33 | £1.25 | £2.25 | £2.50 | £0.07 | about £2.26 |
 | Plus, 40 accounts, 300 messages | £10.83 | £1.62 | £4.50 | £4.00 | £0.07 | about £0.64 |
 
@@ -205,3 +205,18 @@ Implementation touch points: `PENNY_TOPUP` in `backend/app/core/subscription.py`
 ### MCP call pack (F9, 2026-09-08)
 
 One pack, not three: `MCP_CALL_PACKS` is a single row, 1,000 calls for £2.99 (2.99p per call, close to the Connect-to-Max marginal rate of 3,000 extra calls for £4, 0.13p each, since the tier jump is priced for volume a pack can't match). Connect is the only tier that would ever reach for this pack today (2,000 calls/month); Max already carries 5,000. Same mechanics as the Penny packs above end to end, sharing one settlement implementation (`app.core.subscription._settle_packs`, parameterised by collection, tier-limit key and a usage-counting callable) rather than a second copy: 90-day life from purchase, drawn down only after the tier's own monthly allowance is spent, no purchase flow yet (billing is B5, so the row on Settings' Connected assistants card reads "Available soon" the same way). `GET /subscription`'s new `mcp` block (`{limit, used, remaining, resets_on, packs, pack_calls}`) and top-level `mcp_packs` serve it; `POST /subscription/admin/topup` grants one via `kind: "mcp"` (bot-only, same as the Penny grant path) until then.
+
+## B67 (2026-12-06): plan reshape, Kevin's final figures
+
+Written together with B65 (backend) and B66 (app). B67 merges together with B65, or after it, never alone.
+
+| Plan | Monthly | Yearly | Accounts | Penny / month | AI assistant connector |
+|---|---|---|---|---|---|
+| Statements | free | free | none (uploads only) | 10 | no |
+| Lite | £5.99 | £59.99 | 5 | 40 | no |
+| Standard | £9.99 | £99.99 | 25 | 150 | yes |
+| Plus | £12.99 | £129.99 | unlimited | 300 | yes |
+
+Trial: every trial is a single 14-day Standard trial, whichever paid plan is chosen. Statements has no trial. A day-12 reminder is sent. If nothing is chosen, the subscription renews on Standard. A different plan takes effect at renewal, and downgrades happen at the next renewal. Lite subscribers who already have more than 5 connected accounts keep them but cannot add more.
+
+Lite at its caps (5 accounts, 40 messages, no connector) contributes about £3.07 a month via app store billing, up from about £2.57 with 10 accounts. The Standard and Plus rows above are unchanged. The earlier tier tables in this document are kept as the record of the B53 decision.
