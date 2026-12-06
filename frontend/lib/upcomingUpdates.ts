@@ -9,7 +9,7 @@ export type UpcomingChange = {
   new_amount?: number | null;
   scope?: "one" | "future";
 };
-export type UpcomingOperation = UpcomingChange & { id: number; epoch: number; began: number; startedAt: number; acknowledged?: number; version?: number; sending: boolean; restoredBills?: CashflowData["upcoming_bills"]; restoredIncome?: CashflowData["upcoming_income"] };
+export type UpcomingOperation = UpcomingChange & { id: number; epoch: number; began: number; startedAt: number; acknowledged?: number; version?: number; affectedAccountIds?: readonly string[] | null; sending: boolean; restoredBills?: CashflowData["upcoming_bills"]; restoredIncome?: CashflowData["upcoming_income"] };
 export type UpcomingUpdateState = {
   epoch: number;
   revision: number;
@@ -36,6 +36,32 @@ export function hasUnverifiedUpcomingWrite(state: UpcomingUpdateState): boolean 
 export function upcomingFiguresPending(state: UpcomingUpdateState, ...payloads: unknown[]): boolean {
   if (hasUpcomingWrites(state) || hasUnverifiedUpcomingWrite(state)) return true;
   return state.requiredVersion > 0 && payloads.some(payload => (responseDataVersion(payload) ?? -1) < state.requiredVersion);
+}
+
+/** G514: absent, null or malformed scope is global. Account identities are
+ * opaque; keep their exact spelling and never infer links from a row. */
+export function responseAffectedAccountIds(receipt: unknown): readonly string[] | null {
+  if (!receipt || typeof receipt !== "object") return null;
+  const ids = (receipt as { affected_account_ids?: unknown }).affected_account_ids;
+  if (!Array.isArray(ids) || !ids.every(id => typeof id === "string" && id.trim().length > 0)) return null;
+  return [...new Set(ids)];
+}
+
+/** Each account waits for its own writes, not another account's later floor.
+ * Before a receipt the scope is unknown, so the conservative scope is all.
+ * Only displayed server snapshots can settle a cue. */
+export function upcomingPendingAccountIds(state: UpcomingUpdateState, ownedAccountIds: readonly string[], ...payloads: unknown[]): readonly string[] {
+  const owned = new Set(ownedAccountIds), pending = new Set<string>();
+  for (const operation of state.operations) {
+    const version = operation.version;
+    if (!operation.sending && version !== undefined && !payloads.some(payload => (responseDataVersion(payload) ?? -1) < version)) continue;
+    const ids = operation.affectedAccountIds;
+    // Unknown identities cannot quietly turn a malformed scope into no rows.
+    // Revalidate against the currently presented owner's account set.
+    if (operation.sending || ids == null || ids.some(id => !owned.has(id))) return [...owned];
+    for (const id of ids) pending.add(id);
+  }
+  return [...pending];
 }
 
 /** Per-tab journal, independent of the editor's lifetime. Server snapshots
@@ -75,8 +101,9 @@ export function createUpcomingUpdates() {
       const version = stamp !== undefined && stamp > 0 ? stamp : undefined;
       const revision = state.revision + 1;
       const afterRevision = dispatched.get(operation.id) ?? operation.began - 1;
+      const affectedAccountIds = responseAffectedAccountIds(receipt);
       const operations = state.operations.map(item => {
-        if (item.id === operation.id) return { ...item, sending: false, acknowledged: revision, version };
+        if (item.id === operation.id) return { ...item, sending: false, acknowledged: revision, version, affectedAccountIds };
         // A later write begun AFTER an unverified receipt is a safe floor
         // for it too. Completion order, not request order, establishes this.
         if (version !== undefined && !item.sending && item.version === undefined && item.acknowledged !== undefined && item.acknowledged <= afterRevision) return { ...item, version };

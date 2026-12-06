@@ -12,7 +12,7 @@ import FirstSyncStatus from "@/components/FirstSyncStatus";
 import { hasHomeConnectionEvidence } from "@/lib/homeConnectionState";
 import { heroSyncingInfo, pollDelayMs, shouldPollTick } from "@/lib/syncStatusView";
 import { useUpcomingUpdates } from "@/lib/useUpcomingUpdates";
-import { upcomingFiguresPending, upcomingUpdates, responseDataVersion } from "@/lib/upcomingUpdates";
+import { upcomingFiguresPending, upcomingPendingAccountIds, upcomingUpdates, responseDataVersion } from "@/lib/upcomingUpdates";
 import TransactionRow from "@/components/TransactionRow";
 import PendingPaymentsGroup from "@/components/PendingPaymentsGroup";
 import TeachingSheet from "@/components/TeachingSheet";
@@ -1190,6 +1190,10 @@ export default function HomePage() {
     safeToSpend,
     todayVersion === undefined ? undefined : { data_version: todayVersion },
   );
+  const updatingAccountIds = upcomingPendingAccountIds(
+    upcomingState, accounts.map(account => account.id),
+    todayVersion === undefined ? undefined : { data_version: todayVersion },
+  );
   // An acknowledged forecast edit is a quiet background refresh, using the
   // existing hero treatment. It deliberately has no start time, so it never
   // turns into a bank-sync stall or invents a new status label.
@@ -1483,10 +1487,11 @@ export default function HomePage() {
               totalAccountCount={accounts.length + investmentAccounts.length}
               pinnedIds={pinnedIds}
               availabilitySnapshot={{
-                status: heroSync ? (heroSync.failed || heroSync.stalled ? "failed" : "loading")
+                status: bankHeroSync ? (bankHeroSync.failed || bankHeroSync.stalled ? "failed" : "loading")
                   : accountsStatus !== "ready" ? accountsStatus
                   : availabilityFresh ? todayStatus : todayStatus === "failed" ? "failed" : "loading",
                 positions: accountEligibility,
+                updatingAccountIds: bankHeroSync ? [] : updatingAccountIds,
               }}
               onOpenAccount={(id) => router.push(`/accounts?id=${id}`)}
               onOpenInvestments={() => router.push("/accounts?tab=Investments")}

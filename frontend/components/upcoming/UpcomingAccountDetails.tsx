@@ -123,6 +123,13 @@ export default function UpcomingAccountDetails({ account, periodLabel, plans = [
   const id = useId();
   const hidden = useBalancesHidden();
   const full = accountActionReading(account, plans, plansStatus);
+  if (full.updating) return <div data-g417-account={account.id} data-g416-account={account.id} className={styles.sheetBody}>
+    <section className={styles.resultBlock} aria-label="Account result updating">
+      <p className={styles.metricLabel}>{full.previousLabel}</p>
+      <div className={styles.headline}><strong data-pre-move data-account-plan-figure data-updating="true"><AccountMoney pence={full.previous} exact={full.previous !== null && full.previous % 100 !== 0} /></strong><span className={styles.shortStatus}><AccountSignal signal="unknown" />Checking</span></div>
+      <p className={styles.note}>Updating</p>
+    </section>
+  </div>;
   const reading = full.projection;
   const coverLine = accountCoverLine(reading);
   const shortNow = full.available !== null ? full.gap > 0 : reading.gap > 0;

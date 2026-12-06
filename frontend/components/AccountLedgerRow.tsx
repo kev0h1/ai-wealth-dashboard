@@ -131,6 +131,9 @@ export interface AccountLedgerRowProps {
    *  account's bank balance. Absent, the amount stack renders exactly as
    *  before. */
   availability?: AccountAvailabilityReading;
+  /** G515: a forecast edit has invalidated this account's availability.
+   * The supplied reading is retained only as the last confirmed figure. */
+  availabilityUpdating?: boolean;
 }
 
 export default function AccountLedgerRow({
@@ -147,6 +150,7 @@ export default function AccountLedgerRow({
   sync,
   hideAmount,
   availability,
+  availabilityUpdating = false,
 }: AccountLedgerRowProps) {
   const brand = accountBrand(brandAccountFor(row));
   const isCredit = row.kind === "Credit";
@@ -212,9 +216,14 @@ export default function AccountLedgerRow({
   // Availability is deliberately opt-in and only belongs on connected bank
   // current-account rows. Sync owns this compact caption slot while a bank is
   // updating, and excluded accounts never surface a spendable reading.
-  const availabilityReading =
-    row.source === "bank" && row.kind === "Current" && !notCounted && !ended && !sync && !balancePending ? availability : undefined;
-  const availabilityAria = availabilityReading
+  const availabilityEligible = row.source === "bank" && row.kind === "Current" && !notCounted && !ended && !sync && !balancePending;
+  const availabilityReading = availabilityEligible ? availability : undefined;
+  const showingUpdatingAvailability = Boolean(availabilityUpdating && availabilityEligible && availabilityReading);
+  const availabilityAria = showingUpdatingAvailability
+    ? availabilityReading?.kind === "ready"
+      ? `, availability checking, last confirmed: ${hideAmount ? availabilityReading.value < 0 ? "negative amount hidden" : "amount hidden" : formatAvailabilityAmount(availabilityReading.value)}`
+      : ", availability checking, last confirmed amount not yet known"
+    : availabilityReading
     ? availabilityReading.kind === "ready"
       ? `, available: ${hideAmount ? "amount hidden" : formatAvailabilityAmount(availabilityReading.value)}${
           availabilityReading.note ? `, ${availabilityReading.note}` : ""
@@ -276,7 +285,7 @@ export default function AccountLedgerRow({
         {showUtilisation && utilisation && <UtilisationBar pct={utilisation.pct} limit={utilisation.limit} hideAmount={hideAmount} />}
       </div>
 
-      <div className={`shrink-0 flex flex-col items-end ${availabilityReading ? `${isOverdrawn ? "min-h-[45px] " : ""}gap-0.5` : "gap-1"}`}>
+      <div className={`shrink-0 flex flex-col items-end ${availabilityReading || showingUpdatingAvailability ? `${isOverdrawn ? "min-h-[45px] " : ""}gap-0.5` : "gap-1"}`}>
         {isInvestment && sparkline && sparkline.length > 0 && <MiniSparkline series={sparkline} />}
         <p
           className={`text-[16px] font-semibold ${balancePending ? "" : "money "}${sync ? "flex items-center gap-2 " : ""}${
@@ -301,14 +310,18 @@ export default function AccountLedgerRow({
             {`${syncAsOf ? `As of ${syncAsOf} · ` : ""}${syncWord}`}
           </p>
         ) : null}
-        {availabilityReading ? (
-          <p data-g339-availability className="inline-flex items-center justify-end gap-1 whitespace-nowrap text-right text-[10px] leading-4 text-slate-500 dark:text-slate-400">
-            {availabilityReading.kind === "ready" ? (
+        {availabilityReading || showingUpdatingAvailability ? (
+          <p data-g339-availability className={`inline-flex ${showingUpdatingAvailability ? "flex-col items-end" : "items-center gap-1"} justify-end whitespace-nowrap text-right text-[10px] leading-4 text-slate-500 dark:text-slate-400`}>
+            {showingUpdatingAvailability ? (
+              <>
+                <span>{availabilityReading?.kind === "ready" ? (hideAmount ? <MaskedAmount text={`${availabilityReading.value < 0 ? "−" : ""}£••••`} /> : <span className="money">{formatAvailabilityAmount(availabilityReading.value)}</span>) : "Not yet known"}</span><span>Checking · Updating</span>
+              </>
+            ) : availabilityReading?.kind === "ready" ? (
               <>
                 {availabilityReading.warning === "payments" && availabilityReading.coveredByMove && availabilityReading.coveredByMove.shortAfterCover <= 0 ? <Info size={10} aria-hidden="true" className="shrink-0 text-amber-800 dark:text-amber-200" /> : availabilityReading.warning === "payments" ? <AlertTriangle size={10} aria-hidden="true" className="shrink-0 text-rose-700 dark:text-rose-300" /> : availabilityReading.warning === "plans" || availabilityReading.requiresMove ? <Info size={10} aria-hidden="true" className="shrink-0 text-amber-800 dark:text-amber-200" /> : null}
                 {availabilityCaption} {hideAmount ? <MaskedAmount /> : <span className="money">{formatAvailabilityAmount(availabilityReading.value)}</span>}
               </>
-            ) : availabilityReading.kind === "checking" ? (
+            ) : availabilityReading?.kind === "checking" ? (
               "Checking…"
             ) : (
               "Unavailable"

@@ -97,7 +97,25 @@ export function accountActionReading(account: UpcomingAccountSummary, plans: Pla
   } else if (pending) {
     over = { signal: "unknown" as const, caption: pending === "checking" ? "Checking availability" : "Availability unavailable" };
   }
-  return { ...base, ...over, available, availableLabel, availability, pending, projection: base };
+  // An acknowledged forecast edit makes this account's calculation stale, but
+  // does not erase the last confirmed reading.  Keep that value presentation-
+  // only: no prior risk, move, or cover claim can survive as current advice.
+  if (account.updating) {
+    return {
+      ...base,
+      signal: "unknown" as const,
+      caption: "Checking",
+      available: null,
+      availableLabel: null,
+      availability: null,
+      pending: "checking" as const,
+      projection: base,
+      updating: true as const,
+      previous: available ?? base.headline,
+      previousLabel: available !== null && availableLabel ? availableLabel : base.earlierGap ? base.futureIncome ? "Short before income arrives" : "Short earlier in this period" : base.combinedKnown ? "Projected at payday, after payments and plans" : "Projected at payday, after payments",
+    };
+  }
+  return { ...base, ...over, available, availableLabel, availability, pending, projection: base, updating: false as const, previous: null, previousLabel: null };
 }
 
 /** G486: does this row belong in the attention group? Available rows by their own stored figure only. */

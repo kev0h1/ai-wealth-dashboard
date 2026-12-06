@@ -25,6 +25,8 @@ export type AccountAvailabilityReading =
 export type AccountAvailabilitySnapshot = {
   status: "loading" | "ready" | "failed";
   positions?: Record<string, AccountEligibility> | null;
+  /** G515: forecast updates, separate from a real bank sync's loading state. */
+  updatingAccountIds?: readonly string[];
 };
 
 /**

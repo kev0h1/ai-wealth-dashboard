@@ -81,7 +81,8 @@ export default function HomeEstateSection({
                 row={tidyRow(bankToRow(acc, pinnedIds))}
                 onClick={() => onOpenAccount(acc.id)}
                 hideAmount={hideAmount}
-                availability={availabilitySnapshot ? accountAvailability(acc, availabilitySnapshot) : undefined}
+                availability={availabilitySnapshot ? accountAvailability(acc, availabilitySnapshot.updatingAccountIds?.includes(acc.id) ? { ...availabilitySnapshot, status: "ready" } : availabilitySnapshot) : undefined}
+                availabilityUpdating={Boolean(availabilitySnapshot?.updatingAccountIds?.includes(acc.id))}
               />
             </div>
           ))}
