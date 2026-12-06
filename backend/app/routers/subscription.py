@@ -220,7 +220,9 @@ async def choose_plan_for_renewal(body: dict, user: dict = Depends(current_user)
     renewal notification is what applies it. Statements means cancel at period
     end."""
     from app.services import billing
-    from app.services.trial_plan import PLAN_CHOICE_MESSAGES, PlanChoiceError, choose_plan
+    from app.services.trial_plan import (
+        APPLE_PLUS_NO_TRIAL, PLAN_CHOICE_MESSAGES, PlanChoiceError, apple_plus_upgrade, choose_plan,
+    )
 
     if not isinstance(body, dict):
         raise HTTPException(400, "Send a JSON object")
@@ -228,6 +230,11 @@ async def choose_plan_for_renewal(body: dict, user: dict = Depends(current_user)
         return await choose_plan(user["email"], body.get("tier"), body.get("billing_period"))
     except PlanChoiceError as exc:
         code = exc.code
+        if code == "apple_plus_trial":
+            raise HTTPException(400, {
+                "code": APPLE_PLUS_NO_TRIAL, "message": PLAN_CHOICE_MESSAGES[code],
+                "store_action": apple_plus_upgrade(body.get("billing_period")),
+            })
         raise HTTPException(400, PLAN_CHOICE_MESSAGES.get(code, "That plan change is not possible"))
     except billing.BillingError:
         raise HTTPException(409, "That plan change could not be made right now")

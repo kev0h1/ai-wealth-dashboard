@@ -33,7 +33,20 @@ PLAN_CHOICE_MESSAGES = {
     "bad_period": "That billing period is not offered",
     "no_subscription": "There is no subscription to change",
     "upgrade": "Upgrades are made from the plan picker",
+    "apple_plus_trial": "Plus on iPhone has no trial. It is a paid upgrade that starts now and ends your trial. Choose Lite or Standard for the trial.",
 }
+APPLE_PLUS_NO_TRIAL = "APPLE_PLUS_NO_TRIAL"  # Kevin 2026-12-06: no Plus trial on iOS
+
+
+def apple_plus_upgrade(period: str | None = "monthly") -> dict:
+    """What Plus is on iPhone: an immediate, charged upgrade that ends the
+    trial now (B66 shows this instead of a trial choice)."""
+    from app.core.store_catalogue import default_product_id
+
+    period = period if period in SUBSCRIPTION_PERIODS_ENABLED else "monthly"
+    return {"provider": "apple", "action": "upgrade", "tier": "plus", "billing_period": period,
+            "product_id": default_product_id("plus", period), "price_gbp": TIER_BILLING_PRICES_GBP["plus"][period],
+            "effective_at": "now", "ends_trial": True}
 
 
 class PlanChoiceError(Exception):
@@ -139,12 +152,14 @@ async def trial_eligible_for(uid: str) -> bool:
 
 # ── Choices and the paywall data contract ────────────────────────────────────
 
-def choice_options(trial_period: str | None) -> list[dict]:
+def choice_options(trial_period: str | None, provider: str | None = None) -> list[dict]:
     """The three paid choices plus Statements, each with the price that will
     apply from renewal. Standard is the default when nothing is chosen."""
     period = trial_period if trial_period in SUBSCRIPTION_PERIODS_ENABLED else "monthly"
     out = []
     for name in ("lite", "standard", "plus"):
+        if name == "plus" and provider == "apple":
+            continue  # no Plus trial on iPhone; see apple_plus_upgrade
         out.append({
             "tier": name, "billing_period": period,
             "price_gbp": TIER_BILLING_PRICES_GBP[name][period],
@@ -206,7 +221,8 @@ async def trial_state(uid: str, doc: dict | None, sub, *, now: datetime | None =
         "reminder_sent_at": timeutil.as_utc(doc["trial_reminder_sent_at"]).isoformat()
         if doc.get("trial_reminder_sent_at") else None,
         "provider": doc.get("provider"),
-        "choices": choice_options(doc.get("billing_period")),
+        "choices": choice_options(doc.get("billing_period"), doc.get("provider")),
+        "apple_plus_upgrade": apple_plus_upgrade(doc.get("billing_period")) if doc.get("provider") == "apple" else None,
         "usage": await usage_snapshot(uid),
         # In-app card: shown from day 12 until the user has chosen. Derived,
         # never stored, so it needs no page-load write.
@@ -226,6 +242,8 @@ def _store_action(provider: str, tier: str, period: str | None, current_tier: st
         return {"provider": provider, "action": "cancel_in_store"}
     from app.core.store_catalogue import default_product_id
 
+    if provider == "apple" and tier == "plus":
+        return apple_plus_upgrade(period)  # a store upgrade is charged and applied now
     return {"provider": provider, "action": "crossgrade" if provider == "apple" else "deferred_replacement",
             "product_id": default_product_id(tier, period or "monthly"), "effective_at": "renewal"}
 
@@ -255,6 +273,8 @@ async def choose_plan(uid: str, tier: str, billing_period: str | None = None) ->
         if tier != "statements" and TIER_PRICES_GBP.get(tier, 0) >= TIER_PRICES_GBP.get(current, 0):
             raise PlanChoiceError("upgrade")
     provider = doc.get("provider") or "stripe"
+    if provider == "apple" and tier == "plus" and sub.status == "trialing":
+        raise PlanChoiceError("apple_plus_trial")
     now = _now()
     effective_at = doc.get("trial_ends_at") if sub.status == "trialing" else doc.get("expires_at")
     result: dict = {"tier": tier, "billing_period": None if tier == "statements" else period,

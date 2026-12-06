@@ -23,6 +23,10 @@ Connector gate: `routers/mcp.py` `check_mcp_allowance`, on `tools/call` only, so
 - Downgrades happen at the next renewal. Stripe: price swap during a trial, a subscription schedule for a paying subscriber (`billing.apply_stripe_plan_choice`). Apple: the store's DOWNGRADE renewal-preference is recorded as `plan_choice` and the DID_RENEW with the new product applies it. Google: deferred replacement, applied by the renewal's new purchase token.
 - Known store limit: Apple applies an upgrade (Plus) at once and bills it, so the server follows the paid product rather than under-serve. Confirm in sandbox whether a Plus upgrade during a free trial is acceptable; if Kevin wants it strictly at renewal that needs a client-side change.
 
+## No Plus trial on iPhone (Kevin 2026-12-06)
+
+On the App Store a trial can be picked with Lite or Standard only. Plus has no trial on iPhone: it is a paid upgrade charged immediately, which ends the trial now. Web (Stripe) and Android (Play) keep Plus pickable in the trial. Server behaviour: `/billing/apple/verify` refuses `renewal_plan.tier = plus` with 400 `APPLE_PLUS_NO_TRIAL` before verifying anything; `POST /subscription/trial-choice` refuses plus on an Apple trial with the same code; both carry `store_action {action: "upgrade", product_id, effective_at: "now", ends_trial: true}`. `trial.choices` omits Plus for an Apple trial and `trial.apple_plus_upgrade` carries that action instead. Any Apple Plus `store_action` says `effective_at: "now"`. The client should check before the purchase sheet, since a refusal after Apple has taken the trial leaves the trial on Standard.
+
 ## Lite cap
 
 Lite is 5 accounts for everyone (there are no paying subscribers to grandfather, Kevin 2026-12-06). `check_connection_limit` refuses new connections at the plan's own limit; accounts above a cap follow the existing general over-cap behaviour (shown paused).
