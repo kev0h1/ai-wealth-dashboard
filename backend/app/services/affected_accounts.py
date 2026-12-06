@@ -31,7 +31,7 @@ from datetime import date, timedelta
 from typing import Iterable
 
 from app.db.collections import accounts_col, card_terms_col, cashflow_cache_col, upcoming_overrides_col, yapily_accounts_col
-from app.services import response_cache
+from app.services import data_version, reduce_ledger, response_cache
 from app.services.own_account_transfers import saved_key_applies
 
 logger = logging.getLogger(__name__)
@@ -128,7 +128,10 @@ async def affected_account_ids(uid: str, seeds: Iterable[str] | None) -> list[st
         seeds = {str(s) for s in seeds}
         plan = await response_cache.aget(COVER_PLAN_CACHE, uid)
         if not isinstance(plan, dict):
-            return None
+            plan, extra = await _stale_plan_with_proof(uid)
+            if plan is None:
+                return None
+            seeds |= extra
         out = set(seeds)
         for aid, entry in (plan.get("account_eligibility") or {}).items():
             if isinstance(entry, dict) and (
@@ -151,13 +154,39 @@ async def affected_account_ids(uid: str, seeds: Iterable[str] | None) -> list[st
         return None
 
 
+async def _stale_plan_with_proof(uid: str) -> tuple[dict | None, set[str]]:
+    """G518: the stored cover plan from an older version, with the seeds of every
+    edit since, but ONLY when each bump since it was stored is recorded as a
+    reduce-only edit (reduce_ledger). Anything else (a sync, a raise, an unknown
+    bump, a gap, a different day, an error) is (None, set()). No build runs."""
+    try:
+        stored = await response_cache.astale_versioned(COVER_PLAN_CACHE, uid)
+        if stored is None or not isinstance(stored[0], dict):
+            return None, set()
+        plan, plan_version = stored
+        live = await data_version.current_strict(uid)
+        if live is None:
+            return None, set()
+        extra = await reduce_ledger.seeds_between(uid, plan_version, live)
+        if extra is None:
+            return None, set()
+        return plan, extra
+    except Exception:
+        logger.warning("stale plan proof failed for %s", uid, exc_info=True)
+        return None, set()
+
+
 async def affected_for_series(uid: str, key: str, reduces_need: bool = False) -> list[str] | None:
     """`reduces_need` must be True only for a change that can only lower what the
     paying account needs; anything else is every account (None), without a read."""
+    reduce_ledger.disarm()
     if not reduces_need:
         return None
     try:
-        return await affected_account_ids(uid, await _seeds_for_series(uid, key))
+        seeds = await _seeds_for_series(uid, key)
+        if seeds:
+            reduce_ledger.arm(seeds)  # G518: bumps this request makes are recorded as reduce-only
+        return await affected_account_ids(uid, seeds)
     except Exception:
         logger.warning("affected accounts unavailable for %s, reporting every account", uid, exc_info=True)
         return None
