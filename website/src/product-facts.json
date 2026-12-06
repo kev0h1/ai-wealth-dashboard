@@ -39,10 +39,10 @@
     "lite": {
       "open_banking": true,
       "max_banks": null,
-      "max_accounts": 5,
+      "max_accounts": 10,
       "refresh": "4h",
       "penny_messages_per_month": 40,
-      "mcp_tool_calls_per_month": 0,
+      "mcp_tool_calls_per_month": 5000,
       "history_days": null,
       "statement_uploads_per_month": null
     },
