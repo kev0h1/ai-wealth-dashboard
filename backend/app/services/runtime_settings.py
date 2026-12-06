@@ -97,6 +97,11 @@ def _validate_template_id(v: str) -> str:
     return v
 
 
+def _validate_min_app_version(v: str) -> str:
+    from app.services.app_version import validate_min_version
+    return validate_min_version(v)
+
+
 @dataclass(frozen=True)
 class Spec:
     key: str
@@ -166,6 +171,15 @@ REGISTRY: dict[str, Spec] = {s.key: s for s in [
     # A182: how far back a new consent may read, sent as retro_date on create.
     Spec("FINEXER_RETRO_MONTHS", "int", 0, "Finexer history requested (months)", "Bank sync", min=0, max=60,
          help="How many months of history to ask the bank for when a connection is made, 0 to 60. 0 (the default) sends nothing, so Finexer's default 90 days applies; leave it at 0 until the retro_date contract is confirmed against the sandbox. The bank's own maximum still applies. Only affects new connections."),
+    # H168: minimum supported native build. Empty is off. Only builds that send
+    # X-Client-Version (released after H168) can ever be gated; see
+    # app/services/app_version.py for the fail-open doctrine.
+    Spec("MIN_APP_VERSION_IOS", "str", "", "Minimum iOS app version", "App versions",
+         validator=_validate_min_app_version,
+         help="Empty is off. A version such as 1.4.0: iOS builds below it see a Please update screen. Builds released before this setting existed send no version and are never blocked."),
+    Spec("MIN_APP_VERSION_ANDROID", "str", "", "Minimum Android app version", "App versions",
+         validator=_validate_min_app_version,
+         help="Empty is off. A version such as 1.4.0: Android builds below it see a Please update screen. Builds released before this setting existed send no version and are never blocked."),
 ]}
 
 for _k in REGISTRY:

@@ -62,6 +62,9 @@ def h(monkeypatch):
     monkeypatch.setattr(aa, "accounts_col", _Col([{"_id": i} for i in OWNED]))
     monkeypatch.setattr(aa, "yapily_accounts_col", _Col([]))
     monkeypatch.setattr(aa, "card_terms_col", _Col([]))
+    s.txns = _Col([])
+    monkeypatch.setattr(aa, "transactions_col", s.txns)
+    monkeypatch.setattr(aa, "yapily_transactions_col", _Col([]))
     s.ovr = _Col([])
     monkeypatch.setattr(aa, "upcoming_overrides_col", s.ovr)
 
@@ -282,3 +285,67 @@ def test_card_statement_includes_learned_payer(h, monkeypatch):
     h.plan = {"items": [], "account_eligibility": {}}
     ids = _run(aa.affected_for_series(UID, f"card-statement:{CARD}:2026-12-01", True))
     assert ids == sorted([CARD, JOINT, CHECKING])  # CHECKING pays CARD PAY, which names the card
+
+
+# ---- G517: removing a learned spend series ("Prediction removed") ----
+
+def _dismiss(key):
+    return _run(analytics.dismiss_recurring({"key": key}, USER))["affected_account_ids"]
+
+
+@pytest.fixture
+def quiet(h, monkeypatch):
+    async def rebuild(uid, clear_ai_cache=True):
+        pass
+    monkeypatch.setattr(analytics, "compute_and_cache_cashflow", rebuild)
+    return h
+
+
+def test_g517_spend_removal_narrows_with_closure(quiet):
+    quiet.plan = {"items": [_move(SAVINGS, CHECKING)], "account_eligibility": {"zz9": {"short_after_cover": 5}}}
+    assert _dismiss("RENT") == sorted([CHECKING, SAVINGS])  # foreign id from the plan is never listed
+
+
+def test_g517_income_transfer_unknown_payer_are_every_account(quiet):
+    quiet.plan = {"items": [], "account_eligibility": {}}
+    aa.cashflow_cache_col.docs[0]["recurring_spend"].append({"key": "NOPAYER", "avg_amount": 5.0})
+    assert _dismiss("PAY") is None
+    assert _dismiss("XFER") is None
+    assert _dismiss("NOPAYER") is None
+    assert _dismiss("NOT STORED") is None
+
+
+def test_g517_missing_plan_and_errors_are_every_account(quiet, monkeypatch):
+    quiet.plan = None
+    assert _dismiss("RENT") is None
+    quiet.plan = {"items": [], "account_eligibility": {}}
+
+    class Boom(_Col):
+        async def find_one(self, *a, **k):
+            raise RuntimeError("down")
+    monkeypatch.setattr(aa, "cashflow_cache_col", Boom())
+    assert _dismiss("RENT") is None
+
+
+def test_g517_removal_that_unshadows_a_same_merchant_charge_is_every_account(quiet, monkeypatch):
+    quiet.plan = {"items": [], "account_eligibility": {}}
+    aa.cashflow_cache_col.docs[0]["recurring_spend"].append(
+        {"key": "NETFLIX.COM 18665797172", "account_id": CHECKING, "avg_amount": 12.99})
+    quiet.txns.docs = [{"merchant_name": "NETFLIX.COM 203832 LND", "description": "NETFLIX.COM 203832 LND",
+                        "amount": -12.99, "transaction_type": "debit", "account_id": OTHER}]
+    monkeypatch.setattr(aa, "series_key", lambda t: t["description"])
+    assert _dismiss("NETFLIX.COM 18665797172") is None
+    quiet.txns.docs = []  # nothing shadowed: narrow again
+    assert _dismiss("NETFLIX.COM 18665797172") == [CHECKING]
+
+
+def test_g517_card_repayment_with_a_defined_payment_rule_is_every_account(quiet, monkeypatch):
+    quiet.plan = {"items": [], "account_eligibility": {}}
+    assert _dismiss("CARD PAY") == sorted([CHECKING, CARD])
+    monkeypatch.setattr(aa, "card_terms_col", _Col([{"_id": f"{UID}:{CARD}", "payment_match": {"kind": "contains"}}]))
+    assert _dismiss("CARD PAY") is None
+
+
+def test_g517_removal_runs_no_build(quiet):
+    quiet.plan = {"items": [_move(SAVINGS, CHECKING)], "account_eligibility": {}}
+    _dismiss("RENT")  # the fixture's stubs raise if a cashflow or cover plan build runs

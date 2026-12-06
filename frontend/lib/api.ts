@@ -12,6 +12,7 @@ import { buildDecisionBody } from "./oauthScopes";
 import type { AccountRefreshResult } from "./accountRefresh";
 import type { IncomeForecastEvidence } from "./incomeEvidence";
 import type { FiledTransfersQuery, FiledTransfersResponse, FiledTransfersUndoResult } from "./filedTransfers";
+import { versionHeaders } from "./appVersion";
 import type { GoLiveItem, GoLiveQuestion, GoLiveOwner } from "./goLive";
 import type {
   Account, Connection, Transaction, KPIs, Insight,
@@ -2413,7 +2414,10 @@ export function isAppLockedError(e: unknown): e is AppLockedError {
 //     (A125): those two sites, plus lib/nativeAuth.ts's pre-session Apple/
 //     Google exchange calls, previously bypassed this gate entirely by
 //     construction rather than by an explicit, reviewable exemption.
-const APP_LOCK_EXEMPT_PATHS = ["/auth/logout", "/auth/session/validate"];
+// H168: the launch-time minimum-version check also runs while locked (and
+// before sign-in): it reads nothing about the user and must be able to tell an
+// out-of-date build to update even when the device is biometric-locked.
+const APP_LOCK_EXEMPT_PATHS = ["/auth/logout", "/auth/session/validate", "/auth/version-status"];
 
 function isAppLockExemptPath(input: RequestInfo | URL): boolean {
   try {
@@ -2505,7 +2509,23 @@ function platformHeaders(): HeadersInit {
   } catch {
     /* keep the generic "native" value */
   }
-  return { "X-Client-Platform": platform };
+  // H168: the build version, once the launch check has cached it.
+  return { "X-Client-Platform": platform, ...versionHeaders() };
+}
+
+// H168: GET /auth/version-status. Unauthenticated-capable, fails open (any
+// error resolves to "no update required"), and sends the platform and build
+// version explicitly so it never depends on the cache being warm.
+async function appVersionStatus(platform: string, version: string): Promise<{ update_required: boolean; store_url?: string }> {
+  try {
+    const res = await fetch(`${API_BASE}/auth/version-status`, {
+      headers: { "X-Client-Platform": platform, "X-Client-Version": version, ...authHeaders() },
+    });
+    if (!res.ok) return { update_required: false };
+    return await res.json();
+  } catch {
+    return { update_required: false };
+  }
 }
 
 // Private go-live readiness board (/ops/go-live) — see
@@ -3780,6 +3800,7 @@ function linkQuery(provider?: string, native?: boolean): string {
 }
 
 export const api = {
+  appVersionStatus,
   health: () => get<{ status: string; truelayer_configured: boolean }>("/health"),
   getPolicyNotice: async (): Promise<{ notice: PolicyNotice | null }> => {
     const bound = boundedSignal(25_000);
