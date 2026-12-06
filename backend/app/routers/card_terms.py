@@ -975,17 +975,11 @@ async def _update_scoped_terms(uid: str, account_id: str, updates: dict, default
     # while this request validates or refreshes the money model.
     insert = {"user_id": uid, "account_id": account_id, **defaults}
     insert = {key: value for key, value in insert.items() if key not in updates}
-    # G514: the card, the account it is paid from now and the one it was paid from
-    # before this write, read from stored results before the version bump.
-    from app.services import affected_accounts
-    before = await card_terms_col.find_one({"_id": f"{uid}:{account_id}"}) or {}
-    affected = await affected_accounts.affected_for_card(
-        uid, account_id, before.get("payment_account_id"), updates.get("payment_account_id"))
     await card_terms_col.update_one({"_id": f"{uid}:{account_id}"}, {"$set": updates, "$setOnInsert": insert}, upsert=True)
     from app.routers.analytics import _refresh_after_override
     version = await _refresh_after_override(uid)
     fresh = await card_terms_col.find_one({"_id": f"{uid}:{account_id}"})
-    result = {"status": "ok", "terms": _serialize_terms(fresh or {**insert, **updates}), "affected_account_ids": affected}
+    result = {"status": "ok", "terms": _serialize_terms(fresh or {**insert, **updates}), "affected_account_ids": None}  # G514: a card bill change can raise the payer's need, so every account
     # Keep the long-standing status/terms contract.  The optional receipt is
     # only present when the awaited refresh established a usable floor.
     if type(version) is int and version > 0:

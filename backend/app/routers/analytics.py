@@ -3630,7 +3630,7 @@ async def dismiss_recurring(body: dict, user: dict = Depends(current_user)):
     key = (body.get("key") or "").strip()
     if not key:
         raise HTTPException(400, "key required")
-    _affected = await affected_accounts.affected_for_series(uid, key)  # G514: stored results only, read before the version bump
+    _affected = await affected_accounts.affected_for_series(uid, key, True)  # G514: stored results only, read before the version bump
     prefs = await preferences_col.find_one({"user_id": uid}) or {}
     meta = dict(prefs.get("dismissed_recurring_meta") or {})
     meta[key] = {"dismissed_at": datetime.now(), "hidden": False}
@@ -3664,7 +3664,7 @@ async def restore_recurring(body: dict, user: dict = Depends(current_user)):
     key = (body.get("key") or "").strip()
     if not key:
         raise HTTPException(400, "key required")
-    _affected = await affected_accounts.affected_for_series(uid, key)  # G514: stored results only, read before the version bump
+    _affected = await affected_accounts.affected_for_series(uid, key, False)  # G514: stored results only, read before the version bump
     prefs = await preferences_col.find_one({"user_id": uid}) or {}
     meta = dict(prefs.get("dismissed_recurring_meta") or {})
     meta.pop(key, None)
@@ -4212,7 +4212,8 @@ async def edit_upcoming(body: dict, user: dict = Depends(current_user)):
 
     if not key:
         raise HTTPException(400, "key required")
-    _affected = await affected_accounts.affected_for_series(uid, key)  # G514: stored results only, read before the version bump
+    _affected = await affected_accounts.affected_for_series(  # G514: stored results only, read before the version bump
+        uid, key, await affected_accounts.edit_reduces_need(uid, key, date_str, new_date, new_amount))
     if not date_str:
         raise HTTPException(400, "date required")
     if scope not in ("one", "future"):
@@ -4275,7 +4276,7 @@ async def clear_override(body: dict, user: dict = Depends(current_user)):
     date_str = (body.get("occurrence_id") or body.get("date") or "").strip()
     if not key:
         raise HTTPException(400, "key required")
-    _affected = await affected_accounts.affected_for_series(uid, key)  # G514: stored results only, read before the version bump
+    _affected = await affected_accounts.affected_for_series(uid, key, False)  # G514: stored results only, read before the version bump
     if not date_str:
         raise HTTPException(400, "date required")
     # G502: also clears overrides saved before stable ids, whose date was a display date near this one.
@@ -4295,7 +4296,7 @@ async def skip_occurrence(body: dict, user: dict = Depends(current_user)):
     date_str = (body.get("occurrence_id") or body.get("date") or "").strip()  # G502: the raw predicted date
     if not key:
         raise HTTPException(400, "key required")
-    _affected = await affected_accounts.affected_for_series(uid, key)  # G514: stored results only, read before the version bump
+    _affected = await affected_accounts.affected_for_series(uid, key, True)  # G514: stored results only, read before the version bump
     if not date_str:
         raise HTTPException(400, "date required")
     try:
@@ -4421,7 +4422,7 @@ async def apply_rule(body: dict, user: dict = Depends(current_user)):
     key = (body.get("key") or "").strip()
     if not key:
         raise HTTPException(400, "key required")
-    _affected = await affected_accounts.affected_for_series(uid, key)  # G514: stored results only, read before the version bump
+    _affected = await affected_accounts.affected_for_series(uid, key, False)  # G514: stored results only, read before the version bump
     schedule = _validate_schedule(body.get("schedule") or {})
     if schedule is None:
         raise HTTPException(400, "invalid schedule")
@@ -4461,7 +4462,7 @@ async def clear_rule(body: dict, user: dict = Depends(current_user)):
     key = (body.get("key") or "").strip()
     if not key:
         raise HTTPException(400, "key required")
-    _affected = await affected_accounts.affected_for_series(uid, key)  # G514: stored results only, read before the version bump
+    _affected = await affected_accounts.affected_for_series(uid, key, False)  # G514: stored results only, read before the version bump
     await upcoming_rules_col.delete_many({"uid": uid, "key": key})
     await cashflow_cache_col.update_one(
         {"_id": uid},
