@@ -56,6 +56,9 @@ export type UpcomingAccountPosition = {
 
 export type UpcomingAccountSummary = {
   id: string;
+  /** G515: this account is waiting for its forecast edit's matching snapshot.
+   * Its ordinary reading remains the last confirmed figure, never new maths. */
+  updating?: boolean;
   bank: string;
   name: string;
   opening: number | null;

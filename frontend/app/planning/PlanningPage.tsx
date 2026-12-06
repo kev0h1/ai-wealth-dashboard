@@ -35,7 +35,7 @@ import { useFirstSync } from "@/lib/useFirstSync";
 import FirstSyncCard from "@/components/FirstSyncCard";
 import FirstSyncStatus from "@/components/FirstSyncStatus";
 import { useUpcomingUpdates } from "@/lib/useUpcomingUpdates";
-import { upcomingUpdates, upcomingFiguresPending, hasUpcomingWrites, projectUpcomingRows, upcomingToday } from "@/lib/upcomingUpdates";
+import { upcomingUpdates, upcomingFiguresPending, upcomingPendingAccountIds, hasUpcomingWrites, projectUpcomingRows, upcomingToday } from "@/lib/upcomingUpdates";
 import { EditorError, editorQuiet } from "@/components/upcoming/editorSupport";
 import type { TodayResponse } from "@/lib/api";
 import { upcomingPaymentLists } from "@/lib/looksPaid";
@@ -368,12 +368,16 @@ export default function PlanningPage() {
   const sourceIds = new Set(plans.filter((plan) => plan.active && hasPlanSource(plan)).map((plan) => plan.sourceId));
   const excludedAccountIds = new Set(accounts.filter((account) => !isCountedInLeftToSpend(account)).map((account) => account.id));
   // G486: the same loading and failed handling as the account page (a running or failed sync shows no figure).
-  const availabilityStatus = figuresPending ? "loading" as const : syncState && syncState !== "idle" ? (syncState === "syncing" ? "loading" as const : "failed" as const) : "ready" as const;
+  const availabilityStatus = syncState && syncState !== "idle" ? (syncState === "syncing" ? "loading" as const : "failed" as const) : "ready" as const;
   const accountPositions = positionsFromToday(accountEligibility, accounts, availabilityStatus) ?? {};
   const planSources = accounts.filter((account) => (sourceIds.has(account.id) || accountPositions[account.id]?.spendFrom != null) && isPlanSourceAccount(account) && !excludedAccountIds.has(account.id)).map((account) => ({ id: account.id, bank: account.provider, name: account.name, balance: account.balance }));
   const accountWalk = cashflow ? walkUpcomingAccounts(cashflow, accountEndMs, planSources, excludedAccountIds) : null;
+  const updatingAccounts = new Set(availabilityStatus === "ready" ? upcomingPendingAccountIds(
+    updates, [...new Set([...accounts.map(account => account.id), ...(accountWalk?.accounts ?? []).map(account => account.id)])], cashflow, todaySnapshot,
+  ) : []);
   const accountPeriodLabel = paymentsThroughLabel(accountEndMs);
-  const accountSummaries = withCoverSuggestions((accountWalk?.accounts ?? []).map((account) => reconcileWithServerPosition(account, accountPositions[account.id])), todayItems);
+  const accountSummaries = withCoverSuggestions((accountWalk?.accounts ?? []).map((account) => reconcileWithServerPosition(account, accountPositions[account.id])), todayItems)
+    .map(account => updatingAccounts.has(account.id) ? { ...account, updating: true } : account);
   const plansStatus = accountPlansError ? "error" : accountPlans === null ? "loading" : "ready";
   // G420: By account lists only accounts with something in the period. The detail flow keeps every summary so any row can still open its sheet.
   const listedAccountSummaries = accountsWithPeriodActivity(accountSummaries, plans);
@@ -839,7 +843,9 @@ export default function PlanningPage() {
             daysPastDue: item.days_past_due,
             amountBasis: item.type === "bill" ? item.amount_basis : null,
             ...upcomingAccountAssessment(item.source, accountWalk!),
-            ...(figuresPending ? { assessment: "unverified" as const, coverage: undefined, flagged: false, timingRisk: false, accountShort: false, accountTiming: false, atRisk: false, figuresPending: true } : {}),
+            ...((item.account_id ? updatingAccounts.has(item.account_id) : figuresPending) ? { assessment: "unverified" as const, coverage: undefined, flagged: false, timingRisk: false, accountShort: false, accountTiming: false, atRisk: false } : {}),
+            // The pooled-after figure is a total, even on an unaffected row.
+            ...(figuresPending ? { figuresPending: true } : {}),
             highlighted,
             why: atRiskMatch?.movementCulprit ? {
               open: false,

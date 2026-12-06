@@ -64,7 +64,9 @@ assert.ok(!/coverSuggestion|withCoverSuggestions|moves/.test(walkSource.replace(
 // Consumer wiring (source assertions): every account figure and verdict reads the reconciled summaries.
 const page = readFileSync(new URL("../app/planning/PlanningPage.tsx", import.meta.url), "utf8");
 assert.match(page, /const accountSummaries = withCoverSuggestions\(\(accountWalk\?\.accounts \?\? \[\]\)\.map\(\(account\) => reconcileWithServerPosition\(account, accountPositions\[account\.id\]\)\)/);
-assert.equal((page.match(/accountWalk\?*\.accounts/g) ?? []).length, 1, "only the reconciling map reads the raw walk accounts");
+// G515 may read identities for receipt validation, without reading any figures or verdicts.
+const valueReads = page.replace(/\(accountWalk\?\.accounts \?\? \[\]\)\.map\(account => account\.id\)/g, "");
+assert.equal((valueReads.match(/accountWalk\?*\.accounts/g) ?? []).length, 1, "only the reconciling map reads raw account figures and verdicts");
 assert.equal((page.match(/<UpcomingAccountsCard accounts=\{listedAccountSummaries\}/g) ?? []).length, 2, "G420: both placements read the filtered list");
 assert.match(page, /<UpcomingDetailFlow[\s\S]{0,400}?summaries=\{accountSummaries\}/);
 const details = readFileSync(new URL("../components/upcoming/UpcomingAccountDetails.tsx", import.meta.url), "utf8");

@@ -350,6 +350,13 @@ export type CashflowPeriod = {
   type: string;
 };
 
+/** G514 receipts are additive: missing scope remains the all-account fallback. */
+export type ForecastMutationReceipt = {
+  data_version?: number;
+  refreshing?: boolean;
+  affected_account_ids?: string[] | null;
+};
+
 export type CashflowData = {
   data_version?: number;
   weekly_projection: CashflowWeek[];
@@ -3927,9 +3934,9 @@ export const api = {
   // AccountsPage rule-builder's match-preview pool wants as much real
   // history as it can get).
   allTransactions: (days = 365) => get<Transaction[]>(`/transactions?days=${days}`),
-  dismissRecurring: (key: string) => post<{ ok: boolean }>("/cashflow/dismiss-recurring", { key }),
-  skipUpcomingOccurrence: (key: string, date: string) => post<{ ok: boolean }>("/cashflow/skip-occurrence", { key, date }),
-  restoreRecurring: (key: string) => post<{ ok: boolean }>("/cashflow/restore-recurring", { key }),
+  dismissRecurring: (key: string) => post<{ ok: boolean } & ForecastMutationReceipt>("/cashflow/dismiss-recurring", { key }),
+  skipUpcomingOccurrence: (key: string, date: string) => post<{ ok: boolean } & ForecastMutationReceipt>("/cashflow/skip-occurrence", { key, date }),
+  restoreRecurring: (key: string) => post<{ ok: boolean } & ForecastMutationReceipt>("/cashflow/restore-recurring", { key }),
   // "Set aside" (/planning/dismissed): the two provenances behind a
   // dismissed/vetoed recurring series never fully overlap in what they
   // store (see DismissedUserRow/DismissedEngineRow below), so the backend
@@ -3948,15 +3955,15 @@ export const api = {
   // endpoint exists, so this action's toast does not offer undo.
   overrideDismissedSeries: (key: string) => post<{ ok: boolean }>("/dismissed-series/override", { key }),
   editUpcoming: (params: { key: string; date: string; new_date?: string | null; new_amount?: number | null; scope: "one" | "future" }) =>
-    post<{ ok: boolean }>("/cashflow/edit-upcoming", params),
+    post<{ ok: boolean } & ForecastMutationReceipt>("/cashflow/edit-upcoming", params),
   clearUpcomingOverride: (params: { key: string; date: string }) =>
-    post<{ ok: boolean }>("/cashflow/clear-override", params),
+    post<{ ok: boolean } & ForecastMutationReceipt>("/cashflow/clear-override", params),
   previewUpcomingRule: (params: { key: string; text: string; anchor_date: string }) =>
     post<{ ok: boolean; schedule?: Record<string, unknown>; label?: string; next_dates?: string[]; error?: string }>("/cashflow/preview-rule", params),
   applyUpcomingRule: (params: { key: string; schedule: Record<string, unknown> }) =>
-    post<{ ok: boolean; label?: string }>("/cashflow/apply-rule", params),
+    post<{ ok: boolean; label?: string } & ForecastMutationReceipt>("/cashflow/apply-rule", params),
   clearUpcomingRule: (params: { key: string }) =>
-    post<{ ok: boolean }>("/cashflow/clear-rule", params),
+    post<{ ok: boolean } & ForecastMutationReceipt>("/cashflow/clear-rule", params),
   deleteUserAccount: async (): Promise<{ deleted: boolean }> => {
     const res = await fetch(`${API_BASE}/account`, {
       method: "DELETE",
@@ -5181,15 +5188,15 @@ export const api = {
   previewCardPaymentMatch: (accountId: string, body: { payer_id: string; rule: CardPaymentMatch | null }) =>
     post<CardPaymentMatchPreview>(`/card-terms/${encodeURIComponent(accountId)}/payment-match-preview`, body),
   saveCardPayment: (accountId: string, body: CardPaymentSaveBody) =>
-    post<{ status: string; terms: CardTerms }>(`/card-terms/${encodeURIComponent(accountId)}/payment`, body),
+    post<{ status: string; terms: CardTerms } & ForecastMutationReceipt>(`/card-terms/${encodeURIComponent(accountId)}/payment`, body),
   saveCardStatementAmount: (accountId: string, amount: number, statementClose?: string) =>
-    post<{ status: string; terms: CardTerms }>(`/card-terms/${encodeURIComponent(accountId)}/statement-amount`, { amount, ...(statementClose ? { statement_close: statementClose } : {}) }),
+    post<{ status: string; terms: CardTerms } & ForecastMutationReceipt>(`/card-terms/${encodeURIComponent(accountId)}/statement-amount`, { amount, ...(statementClose ? { statement_close: statementClose } : {}) }),
   clearCardStatementAmount: (accountId: string, statementClose?: string) =>
-    del<{ status: string; terms: CardTerms | null }>(`/card-terms/${encodeURIComponent(accountId)}/statement-amount${statementClose ? `?statement_close=${encodeURIComponent(statementClose)}` : ""}`),
+    del<{ status: string; terms: CardTerms | null } & ForecastMutationReceipt>(`/card-terms/${encodeURIComponent(accountId)}/statement-amount${statementClose ? `?statement_close=${encodeURIComponent(statementClose)}` : ""}`),
   saveCardRates: (accountId: string, body: CardRatesSaveBody) =>
-    post<{ status: string; terms: CardTerms }>(`/card-terms/${encodeURIComponent(accountId)}/rates`, body),
+    post<{ status: string; terms: CardTerms } & ForecastMutationReceipt>(`/card-terms/${encodeURIComponent(accountId)}/rates`, body),
   saveCardTerms: (accountId: string, body: CardTermsSaveBody) =>
-    post<{ status: string; terms: CardTerms }>(`/card-terms/${encodeURIComponent(accountId)}`, body),
+    post<{ status: string; terms: CardTerms } & ForecastMutationReceipt>(`/card-terms/${encodeURIComponent(accountId)}`, body),
   getCycleStory: (which: "current" | "last", preview?: boolean, persona?: string) =>
     get<CycleStory>(
       persona

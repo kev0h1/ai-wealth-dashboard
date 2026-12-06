@@ -24,12 +24,13 @@ export interface UpcomingAccountsCardProps {
 
 type Reading = ReturnType<typeof accountActionReading>;
 function AccountRow({ account, reading, onOpen }: { account: UpcomingAccountSummary; reading: Reading; onOpen: (account: UpcomingAccountSummary) => void }) {
-  const { signal, available, availableLabel, pending } = reading;
+  const { signal, available, availableLabel, pending, updating, previous } = reading;
   const headline = pending ? null : available ?? reading.headline;
   const caption = available !== null && availableLabel ? availableLabel : !reading.projection.ready ? "Payments only" : reading.caption;
   const meta = BANK_META[bankKey({ provider: account.bank })];
   const bank = meta?.label ?? tidyAccountText(account.bank);
-  const status = pending ? pending === "checking" ? "Checking" : "Needs checking"
+  const status = updating ? "Checking"
+    : pending ? pending === "checking" ? "Checking" : "Needs checking"
     : signal === "risk" ? "Short"
     : signal === "plan" ? "Plans need a look"
     : signal === "unknown" ? reading.result.uncertain && account.status !== "unknown" ? "Plans need checking" : "Needs checking"
@@ -45,8 +46,10 @@ function AccountRow({ account, reading, onOpen }: { account: UpcomingAccountSumm
           {status && <span className={styles.rowStatusOffset}><span data-status-cue data-tone={signal} className={styles.rowStatus}><AccountSignal signal={signal} /><span>{status}</span></span></span>}
         </span>
         <span className={styles.rowFigure}>
-          {pending ? <span aria-busy={pending === "checking"} data-status-amount className={styles.pendingAmount}>{pending === "checking" ? <span aria-hidden="true" className={styles.figurePlaceholder} /> : "Unavailable"}</span> : <strong data-status-amount data-available={available !== null ? "true" : undefined}><AccountMoney pence={headline} exact={headline !== null && headline % 100 !== 0} /></strong>}
-          <span data-status-caption className={styles.rowCaption}><span data-status-text>{pending ? pending === "checking" ? "Figure pending" : "Availability unavailable" : caption}{!pending && reading.result.estimated ? " · estimated" : ""}</span></span>
+          {updating ? <strong data-status-amount data-updating="true"><AccountMoney pence={previous} exact={previous !== null && previous % 100 !== 0} /></strong>
+            : pending ? <span aria-busy={pending === "checking"} data-status-amount className={styles.pendingAmount}>{pending === "checking" ? <span aria-hidden="true" className={styles.figurePlaceholder} /> : "Unavailable"}</span>
+              : <strong data-status-amount data-available={available !== null ? "true" : undefined}><AccountMoney pence={headline} exact={headline !== null && headline % 100 !== 0} /></strong>}
+          <span data-status-caption className={styles.rowCaption}><span data-status-text>{updating ? "Updating" : pending ? pending === "checking" ? "Figure pending" : "Availability unavailable" : caption}{!updating && !pending && reading.result.estimated ? " · estimated" : ""}</span></span>
         </span>
       </span>
       <ChevronRight size={16} className={styles.chevron} aria-hidden="true" />
