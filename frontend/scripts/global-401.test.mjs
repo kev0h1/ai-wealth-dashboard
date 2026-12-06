@@ -198,7 +198,9 @@ setUnauthorizedHandler(null);
 // matched by a literal substring that must appear on the fetch(...) line
 // itself, so a NEW exempt call added later still fails this scan until
 // someone deliberately adds it here, rather than silently passing.
-const EXEMPT_FETCH_URL_SUBSTRINGS = ["/auth/session/validate"];
+// H168: GET /auth/version-status is open to unauthenticated callers (an old build
+// may be unable to sign in) and fails open, so a 401 hook there would be a no-op.
+const EXEMPT_FETCH_URL_SUBSTRINGS = ["/auth/session/validate", "/auth/version-status"];
 // A121: the module-scoped `function fetch(...)` shadow (the app-lock
 // request gate) and its own single internal `return globalThis.fetch(...)`
 // call are the network PRIMITIVE every call site below funnels through —
