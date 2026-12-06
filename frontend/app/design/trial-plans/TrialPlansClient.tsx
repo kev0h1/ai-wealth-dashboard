@@ -181,7 +181,7 @@ function Preview({ screen, platform, scenario, mode, period, tier }: {
             <span className="min-w-0 flex-1 space-y-1"><span className="flex flex-wrap items-center justify-between gap-2 text-sm"><strong>{item.name}</strong><span className="flex flex-wrap items-baseline gap-1">{item.id === "statements" ? "Free plan" : <><span className="money tabular-nums">{price(item.id, period)}</span><span className={`text-xs ${muted}`}>/{shortUnit(period)}</span></>}</span></span><span className={`block text-xs leading-5 ${muted}`}>{item.penny} Penny messages · {item.accounts === null ? "unlimited accounts" : item.accounts === 0 ? "no connected accounts" : `${item.accounts} accounts`}</span><span className={`block text-xs leading-5 ${muted}`}>{item.id === "standard" ? "Renews automatically if you make no change" : item.id === "statements" ? "Cancel renewal and continue with statements only" : item.connector ? "Assistant connector included" : "No assistant connector"}</span></span>
           </button>)}
         </div>
-        <button className={primary} onClick={() => openDialog("choice")}>Review {plan.name === "statements" ? "Statements and cancel renewal" : plan.name}</button>
+        <button className={primary} onClick={() => openDialog("choice")}>Review {tier === "statements" ? "Statements and cancel renewal" : plan.name}</button>
       </section>}
       {cancellation}{legal}
     </div>;
