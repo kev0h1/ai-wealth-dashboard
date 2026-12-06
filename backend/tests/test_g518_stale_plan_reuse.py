@@ -216,3 +216,16 @@ def test_ledger_reads_are_all_or_nothing(h):
     assert asyncio.run(rl.seeds_between(UID, 1, 4)) is None
     assert asyncio.run(rl.seeds_between(UID, 4, 4)) == set()
     assert asyncio.run(rl.seeds_between(UID, 5, 4)) is None
+
+
+def test_dismiss_double_bump_is_fully_recorded(h, monkeypatch):
+    async def compute(uid, clear_ai_cache=True):
+        await analytics.response_cache.ainvalidate(uid)  # the dismiss rebuild bumps in-task
+        return True
+    monkeypatch.setattr(analytics, "compute_and_cache_cashflow", compute)
+
+    async def go():
+        await analytics.dismiss_recurring({"key": "SUB"}, USER)
+        return await _skip("RENT", "2026-12-12")
+    out = _run(go())
+    assert out["affected_account_ids"] == sorted([CHECKING, OTHER])
