@@ -4031,7 +4031,11 @@ async def _refresh_after_override(uid: str) -> int | None:
     built. Not a bill rebuilds the stored forecast itself before calling this.
 
     The override is already written, so nothing here may fail the request."""
-    version = await response_cache.ainvalidate(uid)
+    try:
+        version = await response_cache.ainvalidate(uid)
+    finally:
+        from app.services import reduce_ledger
+        reduce_ledger.disarm()  # G518: only bumps up to here belong to the reduce-only edit
     _schedule_override_warm(uid)
     return version
 
