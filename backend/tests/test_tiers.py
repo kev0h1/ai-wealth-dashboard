@@ -118,8 +118,8 @@ def _patch_counts(monkeypatch, tier, *, accounts=0, banks=0):
     monkeypatch.setattr(collections_module, "accounts_col", _FakeCountCollection(accounts))
 
 
-def test_check_connection_limit_raises_402_for_lite_at_ten_accounts(monkeypatch):
-    _patch_counts(monkeypatch, "lite", accounts=10, banks=3)
+def test_check_connection_limit_raises_402_for_lite_at_five_accounts(monkeypatch):
+    _patch_counts(monkeypatch, "lite", accounts=5, banks=3)
 
     with pytest.raises(HTTPException) as exc_info:
         asyncio.run(check_connection_limit("lite-user@example.com"))
@@ -129,20 +129,45 @@ def test_check_connection_limit_raises_402_for_lite_at_ten_accounts(monkeypatch)
     assert detail["code"] == "CONNECTION_LIMIT_REACHED"
     assert detail["kind"] == "accounts"
     assert detail["current_tier"] == "lite"
-    assert detail["limit"] == 10
-    assert detail["message"] == "Your Lite plan allows up to 10 connected accounts."
+    assert detail["limit"] == 5
+    assert detail["over_limit"] is False
+    assert detail["message"] == "Your Lite plan allows up to 5 connected accounts."
+    # B65: non-blocking upgrade prompt data, facts only.
+    prompt = detail["upgrade_prompt"]
+    assert prompt["suggested_tier"] == "standard" and prompt["price_gbp"] == 9.99
+    assert prompt["suggested_limit"] == 25 and prompt["blocking"] is False and prompt["dismissible"] is True
     assert "Pro" not in detail["message"]
     assert "Premium" not in detail["message"]
 
 
-def test_lite_allows_up_to_nine_accounts_and_more_than_three_banks(monkeypatch):
-    _patch_counts(monkeypatch, "lite", accounts=9, banks=5)
+def test_lite_allows_up_to_four_accounts_and_more_than_three_banks(monkeypatch):
+    _patch_counts(monkeypatch, "lite", accounts=4, banks=5)
     asyncio.run(check_connection_limit("lite-user@example.com"))
 
 
-def test_lite_limits_are_ten_accounts_and_forty_penny():
+def test_b65_grandfathered_lite_user_above_five_keeps_accounts_but_cannot_add(monkeypatch):
+    _patch_counts(monkeypatch, "lite", accounts=8, banks=3)
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(check_connection_limit("old-lite@example.com"))
+    d = exc.value.detail
+    assert d["limit"] == 5 and d["connected"] == 8 and d["over_limit"] is True
+    assert "keep working" in d["message"]
+
+
+def test_b65_downgrade_and_return_never_restores_old_lite_allowance(monkeypatch):
     from app.core.subscription import TIER_LIMITS
-    assert TIER_LIMITS[Tier.LITE]["max_accounts"] == 10
+    # The limit is read from the plan table every time: nothing is stored per user.
+    assert TIER_LIMITS[Tier.LITE]["max_accounts"] == 5
+    _patch_counts(monkeypatch, "standard", accounts=8)
+    asyncio.run(check_connection_limit("old-lite@example.com"))
+    _patch_counts(monkeypatch, "lite", accounts=8)
+    with pytest.raises(HTTPException):
+        asyncio.run(check_connection_limit("old-lite@example.com"))
+
+
+def test_lite_limits_are_five_accounts_and_forty_penny():
+    from app.core.subscription import TIER_LIMITS
+    assert TIER_LIMITS[Tier.LITE]["max_accounts"] == 5
     assert TIER_LIMITS[Tier.LITE]["max_banks"] is None
     assert TIER_LIMITS[Tier.LITE]["penny_messages_per_month"] == 40
 
@@ -179,7 +204,7 @@ def test_b53_tier_table_accounts_penny_prices():
     from app.core.subscription import TIER_BILLING_PRICES_GBP, TIER_LIMITS, TIER_BY_NAME
     assert list(TIER_BY_NAME) == ["statements", "lite", "standard", "plus"]
     assert "max" not in TIER_BY_NAME and "connect" not in TIER_BY_NAME
-    assert [TIER_LIMITS[t]["max_accounts"] for t in (Tier.LITE, Tier.STANDARD, Tier.PLUS)] == [10, 25, None]
+    assert [TIER_LIMITS[t]["max_accounts"] for t in (Tier.LITE, Tier.STANDARD, Tier.PLUS)] == [5, 25, None]
     assert [TIER_LIMITS[t]["max_banks"] for t in (Tier.LITE, Tier.STANDARD, Tier.PLUS)] == [None, None, None]
     assert [TIER_LIMITS[t]["penny_messages_per_month"] for t in (Tier.LITE, Tier.STANDARD, Tier.PLUS)] == [40, 150, 300]
     assert TIER_BILLING_PRICES_GBP["plus"] == {"monthly": 12.99, "three_months": 36.99, "six_months": 69.99, "annual": 129.99}
@@ -233,11 +258,13 @@ def test_b53_paid_tiers_differ_only_by_accounts_and_penny():
     from app.core.subscription import TIER_LIMITS
     paid = [TIER_LIMITS[t] for t in (Tier.LITE, Tier.STANDARD, Tier.PLUS)]
     for key in ("open_banking", "max_banks", "refresh", "history_days",
-                "mcp_tool_calls_per_month", "statement_uploads_per_month"):
+                "statement_uploads_per_month"):
         assert len({repr(limits[key]) for limits in paid}) == 1, key
     assert paid[0]["refresh"] == "4h"
     assert paid[0]["history_days"] is None
-    assert paid[0]["mcp_tool_calls_per_month"] == 5000
+    # B65: the connector is Standard and Plus only.
+    assert [TIER_LIMITS[t]["mcp_tool_calls_per_month"] for t in (Tier.STATEMENTS, Tier.LITE, Tier.STANDARD, Tier.PLUS)] == [0, 0, 5000, 5000]
+    assert TIER_LIMITS[Tier.STATEMENTS]["penny_messages_per_month"] == 10
     # Statements is unchanged.
     st = TIER_LIMITS[Tier.STATEMENTS]
     assert (st["refresh"], st["history_days"], st["mcp_tool_calls_per_month"]) == ("on_upload", 90, 0)

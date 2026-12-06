@@ -452,7 +452,7 @@ def test_tools_call_allowance_reached(monkeypatch):
 
 
 def test_tools_call_tier_with_zero_allowance_gets_a_distinct_error(monkeypatch):
-    _patch_subscription(monkeypatch, tier_name="standard", mcp_limit=0)
+    _patch_subscription(monkeypatch, tier_name="lite", mcp_limit=0)
     _patch_audit(monkeypatch)
 
     async def forbidden(uid, name, args):
@@ -465,7 +465,8 @@ def test_tools_call_tier_with_zero_allowance_gets_a_distinct_error(monkeypatch):
     }))
     assert resp["error"]["code"] == -32002
     assert resp["error"]["code"] != -32000
-    assert "included in Plus" in resp["error"]["message"]
+    assert "included in Standard and Plus" in resp["error"]["message"]
+    assert resp["error"]["data"]["upgrade_prompt"]["suggested_tier"] == "standard"
 
 
 def _this_year_month() -> str:

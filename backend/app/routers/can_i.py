@@ -34,7 +34,7 @@ from pymongo import ReturnDocument
 
 from app.core.auth import current_user
 from app.core.config import OPENROUTER_API_KEY
-from app.core.subscription import penny_allowance
+from app.core.subscription import penny_allowance, upgrade_prompt
 from app.core import timeutil
 from app.db.collections import commitments_col, penny_proposals_col, preferences_col
 from app.services import penny_conversations
@@ -442,6 +442,7 @@ async def _can_i_answer(body: dict, user: dict, last_result: dict | None = None)
             "limit": allowance["limit"],
             "resets_on": allowance["resets_on"],
             "tier": allowance["tier"],
+            "upgrade_prompt": upgrade_prompt(allowance["tier"], "penny_messages"),  # B65: non-blocking
         })
 
     # ── 6. THE TOOL LOOP — loop-first, not a fallback any more. Every
