@@ -105,11 +105,15 @@ def h(monkeypatch):
     patterns = {"_id": UID, "recurring_spend": [
         {"key": "RENT", "account_id": CHECKING, "avg_amount": 100.0},
         {"key": "SUB", "account_id": OTHER, "avg_amount": 10.0},
+        {"key": "CARDPAY", "account_id": CHECKING, "card_dest_account_id": CARD, "avg_amount": 30.0},
     ], "recurring_income": []}
     monkeypatch.setattr(aa, "cashflow_cache_col", _Col([patterns]))
     monkeypatch.setattr(aa, "accounts_col", _Col([{"_id": i} for i in OWNED]))
     monkeypatch.setattr(aa, "yapily_accounts_col", _Col([]))
-    monkeypatch.setattr(aa, "card_terms_col", _Col([]))
+    s.terms = _Col([])
+    monkeypatch.setattr(aa, "card_terms_col", s.terms)
+    monkeypatch.setattr(aa, "transactions_col", _Col([]))  # G517 removal reads recent debits
+    monkeypatch.setattr(aa, "yapily_transactions_col", _Col([]))
     monkeypatch.setattr(aa, "upcoming_overrides_col", _Col([]))
     monkeypatch.setattr(analytics, "upcoming_overrides_col", _Col())
     monkeypatch.setattr(analytics, "upcoming_rules_col", _Col())
@@ -229,3 +233,29 @@ def test_dismiss_double_bump_is_fully_recorded(h, monkeypatch):
         return await _skip("RENT", "2026-12-12")
     out = _run(go())
     assert out["affected_account_ids"] == sorted([CHECKING, OTHER])
+
+
+def _dismiss_with_rebuild_bump(monkeypatch):
+    async def compute(uid, clear_ai_cache=True):
+        await analytics.response_cache.ainvalidate(uid)
+        return True
+    monkeypatch.setattr(analytics, "compute_and_cache_cashflow", compute)
+
+
+def test_removal_that_narrows_arms_and_records_every_bump(h, monkeypatch):
+    _dismiss_with_rebuild_bump(monkeypatch)
+    out = _run(analytics.dismiss_recurring({"key": "SUB"}, USER))
+    assert out["affected_account_ids"] == [OTHER]
+    assert set(h.col.doc["reduce_log"]) == {"2", "3"}  # the rebuild bump and the refresh bump
+
+
+def test_removal_that_returns_null_never_arms_and_leaves_a_gap(h, monkeypatch):
+    _dismiss_with_rebuild_bump(monkeypatch)
+    h.terms.docs = [{"payment_match": {"x": 1}}]  # G413 defined bill leans on the learned series
+
+    async def go():
+        out = await analytics.dismiss_recurring({"key": "CARDPAY"}, USER)
+        assert out["affected_account_ids"] is None
+        assert "reduce_log" not in h.col.doc or not h.col.doc["reduce_log"]
+        return await _skip("RENT", "2026-12-12")
+    assert _run(go())["affected_account_ids"] is None

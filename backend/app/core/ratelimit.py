@@ -38,6 +38,9 @@ RULES = [
     # silently falling through to the generic "/auth/" rule below, same
     # 30/60 budget as that rule today, but named so a future change to
     # either doesn't accidentally change the other.
+    # H168: the launch-time minimum-version check is unauthenticated and cheap,
+    # called once per app launch/resume; a roomier per-IP cap than the login rule.
+    ("/auth/version-status", 120, 60),
     ("/auth/oauth/token", 30, 60),
     ("/auth/oauth/authorize", 30, 60),
     ("/auth/",    30, 60),

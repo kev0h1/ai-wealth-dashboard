@@ -27,12 +27,15 @@ It cannot make any other account shorter.
 from __future__ import annotations
 
 import logging
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from typing import Iterable
 
-from app.db.collections import accounts_col, card_terms_col, cashflow_cache_col, upcoming_overrides_col, yapily_accounts_col
+from app.db.collections import (
+    accounts_col, card_terms_col, cashflow_cache_col, transactions_col, upcoming_overrides_col,
+    yapily_accounts_col, yapily_transactions_col,
+)
 from app.services import data_version, reduce_ledger, response_cache
-from app.services.own_account_transfers import saved_key_applies
+from app.services.own_account_transfers import saved_key_applies, series_key
 
 logger = logging.getLogger(__name__)
 
@@ -190,6 +193,75 @@ async def affected_for_series(uid: str, key: str, reduces_need: bool = False) ->
     except Exception:
         logger.warning("affected accounts unavailable for %s, reporting every account", uid, exc_info=True)
         return None
+
+
+def _prefix_token(key: str) -> str:
+    """The merchant prefix the recurring builder's phantom-bill guard compares on
+    (same rule as `_prefix_token` inside the cashflow build)."""
+    parts = str(key).split()
+    if not parts:
+        return ""
+    return parts[0] if len(parts[0]) >= 6 else " ".join(parts[:2])
+
+
+async def _removal_reduces_need(uid: str, key: str) -> bool:
+    """G517: removing a learned spend series ("Prediction removed") only reduces
+    need, unless taking it away can uncover something else. Two cases can:
+      * a card repayment series on a card whose terms carry a defined payment
+        rule (G413): the defined bill leans on that learned series (its
+        provisional amount, its evidence), so the card's need can change;
+      * the series was shadowing a same-merchant single charge (the builder's
+        prefix plus within-15% guard): removing it lets that charge be predicted,
+        possibly from another account.
+    Either, or anything unreadable, is False (every account)."""
+    try:
+        if key.startswith(STATEMENT_BILL_PREFIX):
+            return False
+        doc = await cashflow_cache_col.find_one({"_id": uid}) or {}
+        pats = [p for p in doc.get("recurring_spend") or []
+                if isinstance(p, dict) and p.get("key")
+                and (saved_key_applies(key, p["key"]) or saved_key_applies(p["key"], key))]
+        if not pats:
+            return False
+        for p in pats:
+            card = str(p.get("card_dest_account_id") or "")
+            if card:
+                terms = await card_terms_col.find_one({"_id": f"{uid}:{card}"}) or {}
+                if terms.get("payment_match"):
+                    return False
+            if p.get("ai_predicted"):
+                continue  # never part of the shadowing guard's reference set
+            prefix = _prefix_token(p["key"])
+            amount = float(p.get("avg_amount") or 0)
+            since = datetime.now() - timedelta(days=90)  # naive-ok: matches the stored naive transaction dates
+            rows: list[dict] = []
+            for col in (transactions_col, yapily_transactions_col):
+                rows += await col.find(
+                    {"user_id": uid, "date": {"$gte": since}, "transaction_type": "debit"},
+                    {"merchant_name": 1, "description": 1, "amount": 1, "date": 1, "account_id": 1,
+                     "party_sort_code": 1, "party_number": 1, "own_transfer_match": 1, "category": 1,
+                     "custom_category": 1, "transaction_type": 1},
+                ).to_list(None)
+            for t in rows:
+                k = series_key(t)
+                if not k or k == p["key"] or _prefix_token(k) != prefix:
+                    continue
+                a = abs(float(t.get("amount") or 0))
+                ref = max(a, amount)
+                if a >= 10 and (ref == 0 or abs(a - amount) / ref <= 0.15):
+                    return False
+        return True
+    except Exception:
+        logger.warning("removal check unavailable for %s, reporting every account", uid, exc_info=True)
+        return False
+
+
+async def affected_for_removal(uid: str, key: str) -> list[str] | None:
+    """Receipt ids for removing a learned spend series (dismiss-recurring): the
+    same closure as any reduction, null for income, own-account movements,
+    unknown payers, a missing or stale plan, anything that could uncover a
+    replaced bill, or any error."""
+    return await affected_for_series(uid, key, await _removal_reduces_need(uid, key))
 
 
 async def edit_reduces_need(uid: str, key: str, date_str: str, new_date: str | None, new_amount) -> bool:
