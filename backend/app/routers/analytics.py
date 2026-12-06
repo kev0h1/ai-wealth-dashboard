@@ -3630,7 +3630,7 @@ async def dismiss_recurring(body: dict, user: dict = Depends(current_user)):
     key = (body.get("key") or "").strip()
     if not key:
         raise HTTPException(400, "key required")
-    _affected = await affected_accounts.affected_for_series(uid, key, True)  # G514: stored results only, read before the version bump
+    _affected = await affected_accounts.affected_for_removal(uid, key)  # G514/G517: stored results only, read before the version bump
     prefs = await preferences_col.find_one({"user_id": uid}) or {}
     meta = dict(prefs.get("dismissed_recurring_meta") or {})
     meta[key] = {"dismissed_at": datetime.now(), "hidden": False}
