@@ -209,8 +209,11 @@ fingerprint. It is not evidence that those earlier images were recaptured from
 today's components. `play-manifest.json` records the new Play exports, the current
 source dependency snapshot and a pinned reference to the preserved manifest.
 `retained-asset-hashes.json` pins all 707 existing marketing files outside the
-37 replaced Play outputs. Every pinned file, including `listing-copy.json`,
-stays unchanged. The earlier frameless pixel-equivalence report is retired;
+37 replaced Play outputs. C53 subsequently regenerates `listing-copy.json`
+for the approved B65/B67 plan reshape and updates its preservation pin; the
+other 706 files stay unchanged. No preservation exemption is added. See
+`listing-copy-review.md` for the release dependency, copy hashes and reproduction
+command. The earlier frameless pixel-equivalence report is retired;
 this correction intentionally changes those 32 images. It also checks every new PNG's IHDR dimensions,
 8-bit RGB colour type, absent alpha, byte size below 8,000,000, embedded source
 metadata and checksum, plus all four ordered ZIPs. The per-file result is

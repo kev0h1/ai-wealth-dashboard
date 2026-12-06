@@ -17,7 +17,19 @@ from export_assets import ROOT, OUT, PLAY_FORMAT, LEGACY_FORMATS, catalog, diges
 
 LEGACY_MANIFEST_SHA256 = "946bc4adf9255b17b8ef55fc3a8bc09b808e9e0ee3525725c19efde8a7eaa8cf"
 LEGACY_SOURCE_FINGERPRINT = "4c6099a89b9238c86463290adf2ccdb7447e1319b00d3d81c4940b2b00dce99f"
-BASELINE_SHA256 = "fd337f95149ed1f5e7223d00bb6e00b69609292e37869454c25a65a96c8a5e4b"
+BASELINE_SHA256 = "c0b056230448d20bc655390bf8a5b82b9364e8f6c18b738f1e549261e70a4c2e"
+
+
+def check_listing_copy() -> None:
+    source = json.loads((ROOT / "frontend/app/design/marketing-kit/content.json").read_text())
+    download = json.loads((ROOT / "frontend/public/design-media/c22/listing-copy.json").read_text())
+    assert download == source["store"], "Regenerate the listing download from marketing-kit/content.json"
+    limits = {"name": 30, "subtitle": 30, "promotionalText": 170, "description": 4000, "shortDescription": 80, "keywords": 100}
+    for field, limit in limits.items():
+        value = download[field]
+        length = len(value.encode()) if field == "keywords" else len(value)
+        assert value and length <= limit, f"Listing {field}: {length} > {limit} or empty"
+    assert "\u2014" not in json.dumps(source, ensure_ascii=False), "Use British copy without em dashes"
 
 
 def check_manifest(manifest: dict, data: dict, formats: list[str], stories: list[str], *, play: bool, verify_source: bool = False) -> list[dict]:
@@ -88,6 +100,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--current-source", action="store_true", help="Also require current capture dependencies; use for C22 export/release verification")
     args = parser.parse_args()
+    check_listing_copy()
     data = catalog()
     baseline_path = ROOT / "marketing/c22-phones/retained-asset-hashes.json"
     assert digest(baseline_path) == BASELINE_SHA256, "Pinned marketing preservation baseline changed"
