@@ -277,6 +277,24 @@ async def astale(name: str, uid: str) -> Any | None:
     return doc.get("payload")
 
 
+async def astale_versioned(name: str, uid: str) -> tuple[Any, int] | None:
+    """G518: like `astale`, but also returns the version the payload was stored
+    under, so a caller can prove what changed since. Never serve it as current."""
+    if ended_in_scope():
+        return None
+    try:
+        doc = await response_cache_col.find_one({"user_id": uid, "name": name}, max_time_ms=_MAX_TIME_MS)
+    except Exception:
+        logger.exception("response_cache.astale_versioned(%s, %s): Mongo read failed", name, uid)
+        return None
+    if not doc or doc.get("day") != local_day() or doc.get("shape") != SHAPE_VERSION:
+        return None
+    version = doc.get("version")
+    if type(version) is not int or version < 0:
+        return None
+    return doc.get("payload"), version
+
+
 async def aput(name: str, uid: str, payload: Any, *, version: int) -> None:
     """Writes memory AND Mongo — but only if `version` (pinned by the
     caller BEFORE it started computing `payload`, via `snapshot`) still

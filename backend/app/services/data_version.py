@@ -99,6 +99,8 @@ async def bump_confirmed(uid: str) -> int | None:
         logger.error("data_version.bump_confirmed(%s) returned malformed version", uid)
         return None
     _memo[uid] = (time.monotonic(), version)
+    from app.services import reduce_ledger  # G518: records only a bump armed by a reduce-only edit
+    await reduce_ledger.record_if_armed(uid, version)
     _schedule_warm(uid)
     return version
 
