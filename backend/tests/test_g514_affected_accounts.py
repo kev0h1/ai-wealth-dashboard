@@ -134,7 +134,7 @@ def test_earmark_links_are_listed(h):
         OTHER: {"earmarks_out": [{"to_account_id": SAVINGS}]},
     }}
     ids = _run(aa.affected_for_series(UID, "RENT", True))
-    assert ids == sorted([CHECKING, SAVINGS, JOINT])  # OTHER's earmark touches neither seed
+    assert ids == sorted([CHECKING, SAVINGS, JOINT, OTHER])  # closure: OTHER's earmark feeds SAVINGS
 
 
 def test_card_bill_skip_includes_payer_and_card(h, monkeypatch):
@@ -161,7 +161,7 @@ def test_missing_stored_plan_falls_back_to_every_account(h):
 
 def test_unresolvable_payer_falls_back_to_every_account(h):
     assert _run(aa.affected_for_series(UID, "NOT A KNOWN SERIES", True)) is None
-    assert _run(aa.affected_for_series(UID, f"card-statement:{CARD}:2026-12-01", True)) is None  # no payer stored
+    assert _run(aa.affected_for_series(UID, "card-statement:a9:2026-12-01", True)) is None  # no payer stored or learned
 
 
 def test_failure_falls_back_to_every_account(h, monkeypatch):
@@ -268,3 +268,17 @@ def test_other_routes_are_every_account(h, monkeypatch):
         analytics.clear_rule({"key": "RENT"}, USER),
     ):
         assert _run(coro)["affected_account_ids"] is None
+
+
+def test_reduce_list_is_closed_over_linked_sources(h):
+    # A is skipped; C is short and covered from B, which is itself fed from D.
+    h.plan = {"items": [_move(SAVINGS, JOINT), _move(OTHER, SAVINGS)],
+              "account_eligibility": {JOINT: {"short_after_cover": 5.0}}}
+    assert _edit(new_amount=40) == sorted([CHECKING, JOINT, SAVINGS, OTHER])
+
+
+def test_card_statement_includes_learned_payer(h, monkeypatch):
+    monkeypatch.setattr(aa, "card_terms_col", _Col([{"payment_account_id": JOINT}]))
+    h.plan = {"items": [], "account_eligibility": {}}
+    ids = _run(aa.affected_for_series(UID, f"card-statement:{CARD}:2026-12-01", True))
+    assert ids == sorted([CARD, JOINT, CHECKING])  # CHECKING pays CARD PAY, which names the card
