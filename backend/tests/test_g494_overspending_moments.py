@@ -89,8 +89,8 @@ def test_ready_read_is_a_copy_and_never_computes_or_writes(stored):
 @pytest.mark.parametrize("change", [
     {"computed_at": None},
     {"computed_at": "invalid"},
-    {"computed_at": datetime.now(timezone.utc) - timedelta(days=2)},
-    {"computed_at": datetime.now(timezone.utc) + timedelta(minutes=10)},
+    {"computed_at": lambda: datetime.now(timezone.utc) - timedelta(days=2)},
+    {"computed_at": lambda: datetime.now(timezone.utc) + timedelta(minutes=10)},
     {"data_version": 6},
     {"gap": 1},
     {"out": float("nan")},
@@ -99,6 +99,9 @@ def test_ready_read_is_a_copy_and_never_computes_or_writes(stored):
     {"funded_by": {"cards": -1, "savings": 1, "current_account": 0}},
 ])
 def test_stale_or_inconsistent_readings_are_not_presentable(stored, change):
+    # H167: collection can precede this test by many minutes on a busy host.
+    # Build relative stamps now so the future case stays outside clock skew.
+    change = {key: value() if callable(value) else value for key, value in change.items()}
     stored[0].doc.update(change)
     doc = read()
     assert doc is None or doc["display_ready"] is False
