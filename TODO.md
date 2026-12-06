@@ -4466,6 +4466,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
 - [x] **G513. Expose cached build versions and card bill mutation receipts required by G511** [owner: codex] (done 2026-12-05, 5cf0b5d0d2906cdfc2122511b0ed893c15476107)
   - note (2026-12-05, codex): Independent backend review passed. Version stamps are build-time pins, initial GET version zero is retained, unknown versions omitted, and only the four public financial responses are stamped. Awaited write receipts use a confirmed atomic bump rather than a stale memo. A router race regression proves a build pinned at N is not relabelled N+1 or cached after a newer write. Full backend suite now passes 9251 tests plus 4 skips; remaining finish gates running. G511 includes these exact backend commits for safe deployment ordering.
   - note (2026-12-05, codex): Prerequisite submitted in review at 82b91ab8e. Mandatory finish passed: 9251 backend tests plus 4 skips, scenario/order checks, frontend typecheck and all 274 frontend gates. Independent financial contract review passed. G511 carries the same two backend commits so it cannot be integrated without response build stamps and confirmed receipts. No production calculation, safety guard or service restart was changed by this item.
+- [ ] **G514. Edit and dismiss responses list the affected account ids: the paying account plus any account linked to it by a suggested move or set-aside in the current cover plan** [owner: claude]
 
 ## H. Repo hygiene
 
