@@ -242,19 +242,15 @@ def test_cancel_at_timestamp_counts_as_ending(env):
     assert subs.docs[0]["cancel_at_period_end"] is True
 
 
-def test_trial_will_end_reminds_once_through_either_path(env):
+def test_trial_will_end_webhook_sends_nothing_the_worker_owns_the_reminder(env):
     subs, pushes = env
     _feed(_sub_event("e1", "trialing", days_to_end=3, billing_period="monthly", trial_end=_ts(3)))
     ev = {"id": "e2", "type": "customer.subscription.trial_will_end",
           "data": {"object": {"id": "sub_1", "customer": "cus_1", "metadata": {"uid": UID}}}}
     res = _feed(ev)
-    assert res["notified"] is True and len(pushes) == 1
-    assert pushes[0]["title"] == "Your free trial ends soon"
-    assert "!" not in pushes[0]["body"] and "—" not in pushes[0]["body"]
-    assert subs.docs[0]["trial_reminder_sent_at"] is not None
-    # a second delivery (new event id) and the daily cron both stay quiet
-    _feed({**ev, "id": "e3"})
-    assert len(pushes) == 1
+    # B65: the day-12 reminder is sent by task_trial_reminder only.
+    assert res["notified"] is False and pushes == []
+    assert subs.docs[0].get("trial_reminder_sent_at") is None
 
 
 def test_trial_will_end_ignored_when_not_trialing(env):

@@ -361,6 +361,27 @@ async def _handle_refund_or_revoke(ntype: str, uid: str, product: StoreProduct, 
     }
 
 
+async def _record_pending_choice(tx: dict, renewal: dict | None) -> None:
+    """B65: remember which plan the user's next renewal will be on, from
+    Apple's renewal info (autoRenewProductId). Display only. Never raises."""
+    try:
+        product = catalogue().get((renewal or {}).get("autoRenewProductId"))
+        original = str(tx.get("originalTransactionId") or "")
+        if product is None or product.kind != "subscription" or not original:
+            return
+        from app.db.collections import subscriptions_col
+
+        await subscriptions_col.update_one(
+            {"provider": PROVIDER, "provider_subscription_id": original},
+            {"$set": {"plan_choice": {
+                "tier": product.tier, "billing_period": product.billing_period,
+                "chosen_at": datetime.now(timezone.utc),  # naive-ok: aware persisted audit instant
+                "provider": PROVIDER, "source": "store"}}},
+        )
+    except Exception:
+        logger.warning("apple billing: could not record the pending plan", exc_info=True)
+
+
 async def _dispatch(payload: dict, tx: dict | None, renewal: dict | None) -> dict:
     ntype = payload.get("notificationType")
     subtype = payload.get("subtype")
@@ -379,6 +400,9 @@ async def _dispatch(payload: dict, tx: dict | None, renewal: dict | None) -> dic
     if ntype == "DID_CHANGE_RENEWAL_PREF" and subtype != "UPGRADE":
         # A downgrade or crossgrade takes effect at the next renewal, which
         # arrives as its own DID_RENEW. Entitlement is unchanged until then.
+        # B65: the pending choice is recorded from the store's own renewal
+        # info so the paywall can show it; it grants nothing.
+        await _record_pending_choice(tx, renewal)
         return {"handled": False, "reason": "renewal preference change takes effect at renewal"}
 
     product = catalogue().get(tx.get("productId"))

@@ -215,11 +215,30 @@ async def upsert_store_subscription(
         fields["last_signed_at"] = signed_at
     if trial_started_at is not None:
         fields["trial_used_at"] = trial_started_at
+    # B65: every trial is a Standard trial.
+    from app.services.trial_plan import trial_marker_fields
+    fields.update(trial_marker_fields(existing, status))
+    if status == "trialing" and trial_started_at is not None and not existing.get("trial_used_at"):
+        # The store granted an introductory offer. It enforces one per store
+        # account itself; if this person (or another account of theirs) has
+        # already had Sorted's trial, flag it for ops rather than granting a
+        # second silently. The store has already decided, so access follows it.
+        from app.services.trial_plan import trial_block_reason
+        reason = await trial_block_reason(uid)
+        if reason:
+            fields["trial_repeat"] = reason
+            fields["ops_note"] = "Store trial granted to someone who had already used the Sorted trial."
+            logger.warning("store billing: repeat trial flagged (%s)", reason)
 
     update: dict = {"$set": fields, "$setOnInsert": {"started_at": now}}
     double = False
     if status in ("active", "trialing"):
         update["$unset"] = {"past_due_since": "", "grace_until": "", "ended_at": ""}
+        if status == "active" and existing.get("plan_choice"):
+            # The first renewal has happened under the store's own product:
+            # the choice is applied, whatever the store billed.
+            update["$unset"]["plan_choice"] = ""
+            update["$unset"]["trial_tier"] = ""
         # C13 section 2.3: a store purchase that completed while a Stripe
         # subscription is live is still granted (the store already took the
         # money), but flagged so a human can refund one of them.

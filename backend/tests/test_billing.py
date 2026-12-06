@@ -431,7 +431,8 @@ def test_create_checkout_session_annual_trial_is_fixed_at_14_days(monkeypatch):
     ))
 
     call = fake_stripe.checkout_calls[0]
-    assert call["line_items"] == [{"price": "price_plus_annual", "quantity": 1}]
+    # B65: every trial is a Standard trial, whichever plan was asked for.
+    assert call["line_items"] == [{"price": "price_standard_annual", "quantity": 1}]
     assert call["payment_method_collection"] == "always"
     assert call["subscription_data"]["trial_period_days"] == 14
     assert call["subscription_data"]["metadata"]["trial"] == "true"
@@ -576,7 +577,7 @@ def test_subscription_checkout_reservation_reuses_same_session_and_blocks_differ
     _patch_collections(monkeypatch, billing_customers_col=_FakeCol(), subscriptions_col=_FakeCol())
 
     args = dict(
-        kind="subscription", target="lite", billing_period="annual", trial=True,
+        kind="subscription", target="lite", billing_period="annual", trial=False,
         success_url="https://app/success", cancel_url="https://app/cancel",
     )
     first = _run(billing_module.create_checkout_session(UID, **args))
@@ -587,7 +588,7 @@ def test_subscription_checkout_reservation_reuses_same_session_and_blocks_differ
     assert fake_stripe.checkout_calls[0]["idempotency_key"]
     with pytest.raises(billing_module.BillingError, match="already open"):
         _run(billing_module.create_checkout_session(
-            UID, kind="subscription", target="plus", billing_period="annual", trial=True,
+            UID, kind="subscription", target="plus", billing_period="annual", trial=False,
             success_url="https://app/success", cancel_url="https://app/cancel",
         ))
 

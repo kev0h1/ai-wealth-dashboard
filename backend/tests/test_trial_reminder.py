@@ -66,7 +66,7 @@ def _patched_pushes(monkeypatch):
     return calls
 
 
-def test_trial_reminder_sends_inside_three_day_window(monkeypatch):
+def test_trial_reminder_sends_inside_two_day_window(monkeypatch):
     now = datetime.utcnow()
     fake_subs = FakeCol([{
         "user_id": "kevin@example.com", "tier": "max", "status": "trialing",
@@ -82,16 +82,19 @@ def test_trial_reminder_sends_inside_three_day_window(monkeypatch):
     push = calls[0]
     assert push["user_id"] == "kevin@example.com"
     assert push["url"] == "/settings"
-    assert "£129.99" in push["body"]
-    assert "unless you cancel from Settings, Your plan" in push["body"]
+    # B65: real usage and the three choices with prices, Standard as the default.
+    assert "Penny messages" in push["body"] and "accounts connected" in push["body"]
+    assert "£59.99" in push["body"] and "£99.99" in push["body"] and "£129.99" in push["body"]
+    assert "move to Standard" in push["body"]
+    assert "—" not in push["body"] and "!" not in push["body"]
     assert fake_subs.docs[0]["trial_reminder_sent_at"] is not None
 
 
-def test_trial_reminder_skips_outside_three_day_window(monkeypatch):
+def test_trial_reminder_skips_outside_two_day_window(monkeypatch):
     now = datetime.utcnow()
     fake_subs = FakeCol([{
         "user_id": "far@example.com", "tier": "max", "status": "trialing",
-        "billing_period": "annual", "trial_ends_at": now + timedelta(days=10),
+        "billing_period": "annual", "trial_ends_at": now + timedelta(days=3),
     }])
     monkeypatch.setattr(sync_worker, "subscriptions_col", fake_subs)
     calls = _patched_pushes(monkeypatch)
