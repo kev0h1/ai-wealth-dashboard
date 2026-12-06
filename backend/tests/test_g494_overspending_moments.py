@@ -90,7 +90,7 @@ def test_ready_read_is_a_copy_and_never_computes_or_writes(stored):
     {"computed_at": None},
     {"computed_at": "invalid"},
     {"computed_at": datetime.now(timezone.utc) - timedelta(days=2)},
-    {"computed_at": datetime.now(timezone.utc) + timedelta(minutes=10)},
+    {"computed_at": datetime.now(timezone.utc) + timedelta(days=2)},  # H167: parametrised at collection time, so a 10-minute offset aged into the past during a long suite
     {"data_version": 6},
     {"gap": 1},
     {"out": float("nan")},
