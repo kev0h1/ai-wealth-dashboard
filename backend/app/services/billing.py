@@ -668,7 +668,8 @@ async def _handle_subscription_upsert(sub_obj: dict) -> dict:
         newly_past_due = _stamp_past_due(subscription_fields, existing, now)
     elif status in ("active", "trialing"):
         update["$unset"] = {"past_due_since": "", "grace_until": "", "ended_at": ""}
-        if status == "active" and existing.get("plan_choice") and existing.get("status") == "trialing":
+        if status == "active" and existing.get("plan_choice") and (
+                existing.get("status") == "trialing" or existing["plan_choice"].get("tier") == tier):
             # The renewal has happened: the choice has been applied.
             update["$unset"]["plan_choice"] = ""
             update["$unset"]["trial_tier"] = ""
@@ -919,6 +920,8 @@ async def apply_stripe_plan_choice(doc: dict, tier: str, billing_period: str) ->
     if tier == "statements":
         stripe_mod.Subscription.modify(sub_id, cancel_at_period_end=True)
         return
+    if doc.get("cancel_at_period_end") and (doc.get("plan_choice") or {}).get("tier") == "statements":
+        stripe_mod.Subscription.modify(sub_id, cancel_at_period_end=False)  # undo an earlier Statements choice
     price_id = _price_id_for("subscription", tier, billing_period)
     if not price_id:
         raise BillingError(f"no Stripe price configured for subscription:{tier}")

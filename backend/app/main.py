@@ -328,6 +328,7 @@ async def _ensure_subscriptions_provider_index() -> None:
     failure to drop is logged, never fatal (_ensure_index's own doctrine)."""
     log = logging.getLogger("app.startup")
     await _ensure_index(subscriptions_col, [("user_id", 1), ("provider", 1)], unique=True)
+    await _ensure_index(subscriptions_col, [("provider_subscription_id", 1)])  # B65: trial eligibility by store subscription
     try:
         info = await subscriptions_col.index_information()
         old = info.get("user_id_1")

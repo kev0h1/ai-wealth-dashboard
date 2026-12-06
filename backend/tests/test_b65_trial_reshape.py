@@ -521,3 +521,15 @@ def test_store_trial_records_the_picked_plan_and_names_the_store_action(cols, pr
     same = _run(trial_plan.record_renewal_plan(UID, {"tier": "standard", "billing_period": "monthly"}))
     assert same["store_action"] == {"provider": provider, "action": "none"}
     assert _run(trial_plan.record_renewal_plan(UID, "junk")) is None
+
+
+def test_statements_then_changing_mind_uncancels_and_keeps_the_new_plan(cols, stripe_rec):
+    _run(billing.handle_event(_stripe_event("trialing", price="price_standard")))
+    cols["subscriptions_col"].docs[0]["_id"] = "d1"
+    _run(trial_plan.choose_plan(UID, "statements"))
+    assert cols["subscriptions_col"].docs[0]["cancel_at_period_end"] is True
+    _run(trial_plan.choose_plan(UID, "lite", "monthly"))
+    kinds = [c[2] for c in stripe_rec.calls if c[0] == "modify"]
+    assert {"cancel_at_period_end": False} in kinds
+    doc = cols["subscriptions_col"].docs[0]
+    assert doc["cancel_at_period_end"] is False and doc["plan_choice"]["tier"] == "lite"

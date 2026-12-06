@@ -37,5 +37,5 @@ Lite is 5 accounts for everyone (there are no paying subscribers to grandfather,
 
 1. App Store Connect: keep one subscription group. Put the free-trial introductory offer (14 days) on the two Standard products only (`sorted.standard.monthly`, `sorted.standard.annual`); remove it from the Lite and Plus products. Group ranking Plus above Standard above Lite (Lite is a downgrade, applied at renewal).
 2. Play Console: keep the `free-trial` offer (`PLAY_TRIAL_OFFER_ID`) on the Standard base plans only; remove it from the Lite and Plus base plans. Users switching plan use deferred replacement (client B66).
-3. Stripe: nothing to change; checkout applies the trial to the Standard price only.
+3. Stripe: nothing to change; checkout applies the 14-day trial to whichever price is picked, entitlement is Standard through `trial_tier`, and the Stripe prices stay as they are.
 4. The app still shows "Up to 10 connected accounts" on Lite in `PlanPicker.tsx` and the marketing kit until B66 and B67 land.

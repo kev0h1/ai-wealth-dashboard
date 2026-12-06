@@ -269,6 +269,9 @@ async def choose_plan(uid: str, tier: str, billing_period: str | None = None) ->
         await billing.apply_stripe_plan_choice(doc, tier, period)
         if tier == "statements":
             fields["cancel_at_period_end"] = True
+        elif doc.get("cancel_at_period_end") and (doc.get("plan_choice") or {}).get("tier") == "statements":
+            # Changed their mind after choosing Statements: keep the plan.
+            fields["cancel_at_period_end"] = False
     await subscriptions_col.update_one({"_id": doc["_id"]} if doc.get("_id") else {"user_id": uid, "provider": provider},
                                        {"$set": fields})
     return result
