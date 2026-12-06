@@ -217,6 +217,6 @@ Written together with B65 (backend) and B66 (app). B67 merges together with B65,
 | Standard | £9.99 | £99.99 | 25 | 150 | yes |
 | Plus | £12.99 | £129.99 | unlimited | 300 | yes |
 
-Trial: every trial is a single 14-day Standard trial, whichever paid plan is chosen. Statements has no trial. A day-12 reminder is sent. If nothing is chosen, the subscription renews on Standard. A different plan takes effect at renewal, and downgrades happen at the next renewal. Lite subscribers who already have more than 5 connected accounts keep them but cannot add more.
+Trial: every trial is a single 14-day Standard trial, whichever paid plan is chosen. Statements has no trial. A day-12 reminder is sent. If nothing is changed, the trial renews on the plan picked at signup (Lite, Standard or Plus). A different plan takes effect at renewal, and downgrades happen at the next renewal. Lite is simply 5 accounts.
 
 Lite at its caps (5 accounts, 40 messages, no connector) contributes about £3.07 a month via app store billing, up from about £2.57 with 10 accounts. The Standard and Plus rows above are unchanged. The earlier tier tables in this document are kept as the record of the B53 decision.
