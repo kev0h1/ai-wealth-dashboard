@@ -59,7 +59,7 @@ from app.routers import (
     commitments, spend_verdict, tax, allocations, money_shape,
     penny_chip, penny_conversations, ops, ops_people, ops_people_subscription, api_docs, admin_usage, admin_allowlist, billing as billing_router,
     mcp as mcp_router, oauth as oauth_router, broadcast as broadcast_router, policy_notices as policy_notices_router,
-    diagnostics, uat_trial_reset, play_billing as play_billing_router, filed_transfers,
+    diagnostics, uat_trial_reset, app_version as app_version_router, play_billing as play_billing_router, filed_transfers,
 )
 
 # E6: Sentry is a no-op without SENTRY_DSN; every event and breadcrumb is
@@ -103,6 +103,7 @@ def _routers(
     tests/test_truelayer_uat_only.py)."""
     routers = [
         auth.router,
+        app_version_router.router,
         accounts_router.router, transactions_router.router, preferences.router,
         push.router, categories.router, analytics.router,
         chat.router, statements.router, investments.router,
