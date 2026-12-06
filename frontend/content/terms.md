@@ -117,7 +117,7 @@ We do not charge any fee for connecting your bank accounts or for the underlying
 
 **Auto-renewal.** Paid subscriptions renew automatically for the same billing period, at the price shown to you at the time, unless you cancel before the renewal date. If you cancel, you keep access to the plan until the end of the period you have already paid for. We do not offer partial refunds for the unused part of a billing period, except where the law requires it.
 
-**Changing your plan.** If you upgrade to a higher plan, or move to a shorter billing period, the change applies immediately and any unused value on your current plan is credited towards the new one. If you downgrade to a lower plan, or move to a longer billing period, the change takes effect at the end of your current billing period, and you keep your existing plan until then.
+**Changing your plan.** Outside a free trial, if you upgrade to a higher plan, or move to a shorter billing period, the change applies immediately and any unused value on your current plan is credited towards the new one. If you downgrade to a lower plan, or move to a longer billing period, the change takes effect at the end of your current billing period, and you keep your existing plan until then. During a free trial, see the introductory trials paragraph above: the plan you pick takes effect when the trial ends, except Plus on the App Store, which starts and is charged immediately.
 
 **Cancelling.** You can cancel a paid subscription at any time from Settings, Your plan, or, if you bought it through an app store, through that app store's own subscription settings.
 
