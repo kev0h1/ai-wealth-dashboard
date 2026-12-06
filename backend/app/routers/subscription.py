@@ -160,7 +160,7 @@ async def get_subscription_info(user: dict = Depends(current_user)):
         trial_block = None
     return {
         "trial": trial_block,
-        "billed_tier": TIER_NAMES[sub.billed_tier],
+        "billed_tier": TIER_NAMES.get(getattr(sub, "billed_tier", None), sub.tier_name),
         "plan_choice": getattr(sub, "plan_choice", None),
         "trial_eligible": trial_eligible,
         "tier":         sub.tier_name,
