@@ -41,7 +41,7 @@ from app.db.collections import (
 )
 from app.services.account_names import display_account_name
 from app.services.pay_period import current_period_facts, get_pay_period_for_date, prev_pay_period
-from app.services import response_cache
+from app.services import affected_accounts, response_cache
 from app.services import derived_caches as _derived_caches  # E20: bound at import, never first imported while a test patches db_collections (H143)
 from app.services.sync_freshness import first_sync_state, last_bank_sync
 from app.services.occurrence_overrides import resolve_series_occurrences, resolve_clear_dates, edit_collision_reason, _parse as _ov_parse
@@ -3630,6 +3630,7 @@ async def dismiss_recurring(body: dict, user: dict = Depends(current_user)):
     key = (body.get("key") or "").strip()
     if not key:
         raise HTTPException(400, "key required")
+    _affected = await affected_accounts.affected_for_series(uid, key, True)  # G514: stored results only, read before the version bump
     prefs = await preferences_col.find_one({"user_id": uid}) or {}
     meta = dict(prefs.get("dismissed_recurring_meta") or {})
     meta[key] = {"dismissed_at": datetime.now(), "hidden": False}
@@ -3648,7 +3649,7 @@ async def dismiss_recurring(body: dict, user: dict = Depends(current_user)):
     # AI predictions are kept (clear_ai_cache=False), so it is a transaction read
     # plus pattern pass, not a model call.
     await compute_and_cache_cashflow(uid, clear_ai_cache=False)
-    return _ok_after_override(await _refresh_after_override(uid))
+    return _ok_after_override(await _refresh_after_override(uid), _affected)
 
 
 @router.post("/cashflow/restore-recurring")
@@ -3663,6 +3664,7 @@ async def restore_recurring(body: dict, user: dict = Depends(current_user)):
     key = (body.get("key") or "").strip()
     if not key:
         raise HTTPException(400, "key required")
+    _affected = await affected_accounts.affected_for_series(uid, key, False)  # G514: stored results only, read before the version bump
     prefs = await preferences_col.find_one({"user_id": uid}) or {}
     meta = dict(prefs.get("dismissed_recurring_meta") or {})
     meta.pop(key, None)
@@ -3671,7 +3673,7 @@ async def restore_recurring(body: dict, user: dict = Depends(current_user)):
         {"$pull": {"dismissed_recurring": key}, "$set": {"dismissed_recurring_meta": meta}},
     )
     await compute_and_cache_cashflow(uid, clear_ai_cache=False)
-    return _ok_after_override(await _refresh_after_override(uid))
+    return _ok_after_override(await _refresh_after_override(uid), _affected)
 
 
 # ── Undo-log: /dismissed-series ─────────────────────────────────────────
@@ -4004,14 +4006,19 @@ _SERIES_ROWS_CACHE = "upcoming_series_rows"
 _series_sink: contextvars.ContextVar[dict | None] = contextvars.ContextVar("g510_series_sink", default=None)
 
 
-def _ok_after_override(version: int | None) -> dict:
+def _ok_after_override(version: int | None, affected_account_ids: list[str] | None = None) -> dict:
     """G510 contract for the client: `data_version` is the version the write
     produced. Every read after this reply is computed or served under a newer
     or equal version, so it can never be a pre-edit figure; `refreshing` says
-    the stored results are being rebuilt, so a read may be slower, not wrong."""
+    the stored results are being rebuilt, so a read may be slower, not wrong.
+
+    G514: `affected_account_ids` lists the accounts whose figures can move (the
+    paying account plus any account a stored suggested move or earmark links to
+    it), or null for "every account" when that cannot be told from stored
+    results. See app.services.affected_accounts."""
     if not version:
-        return {"ok": True}
-    return {"ok": True, "data_version": version, "refreshing": True}
+        return {"ok": True, "affected_account_ids": affected_account_ids}
+    return {"ok": True, "data_version": version, "refreshing": True, "affected_account_ids": affected_account_ids}
 
 
 async def _refresh_after_override(uid: str) -> int | None:
@@ -4205,6 +4212,8 @@ async def edit_upcoming(body: dict, user: dict = Depends(current_user)):
 
     if not key:
         raise HTTPException(400, "key required")
+    _affected = await affected_accounts.affected_for_series(  # G514: stored results only, read before the version bump
+        uid, key, await affected_accounts.edit_reduces_need(uid, key, date_str, new_date, new_amount))
     if not date_str:
         raise HTTPException(400, "date required")
     if scope not in ("one", "future"):
@@ -4256,7 +4265,7 @@ async def edit_upcoming(body: dict, user: dict = Depends(current_user)):
     # Overrides are applied at read time by _build_cashflow_response, so the
     # old rebuild here (result discarded) was redundant; G399 refreshes the
     # stored results instead.
-    return _ok_after_override(await _refresh_after_override(uid))
+    return _ok_after_override(await _refresh_after_override(uid), _affected)
 
 
 @router.post("/cashflow/clear-override")
@@ -4267,12 +4276,13 @@ async def clear_override(body: dict, user: dict = Depends(current_user)):
     date_str = (body.get("occurrence_id") or body.get("date") or "").strip()
     if not key:
         raise HTTPException(400, "key required")
+    _affected = await affected_accounts.affected_for_series(uid, key, False)  # G514: stored results only, read before the version bump
     if not date_str:
         raise HTTPException(400, "date required")
     # G502: also clears overrides saved before stable ids, whose date was a display date near this one.
     dates = resolve_clear_dates(date_str)
     await upcoming_overrides_col.delete_many({"uid": uid, "key": key, "date": {"$in": dates}})
-    return _ok_after_override(await _refresh_after_override(uid))
+    return _ok_after_override(await _refresh_after_override(uid), _affected)
 
 
 @router.post("/cashflow/skip-occurrence")
@@ -4286,6 +4296,7 @@ async def skip_occurrence(body: dict, user: dict = Depends(current_user)):
     date_str = (body.get("occurrence_id") or body.get("date") or "").strip()  # G502: the raw predicted date
     if not key:
         raise HTTPException(400, "key required")
+    _affected = await affected_accounts.affected_for_series(uid, key, True)  # G514: stored results only, read before the version bump
     if not date_str:
         raise HTTPException(400, "date required")
     try:
@@ -4309,7 +4320,7 @@ async def skip_occurrence(body: dict, user: dict = Depends(current_user)):
     # The discarded read-time rebuild that used to sit here was redundant:
     # overrides are applied when the response is built, and nothing reads
     # the `_override_rebuild` stamp. G399 refreshes the stored results.
-    return _ok_after_override(await _refresh_after_override(uid))
+    return _ok_after_override(await _refresh_after_override(uid), _affected)
 
 
 @router.post("/cashflow/preview-rule")
@@ -4411,6 +4422,7 @@ async def apply_rule(body: dict, user: dict = Depends(current_user)):
     key = (body.get("key") or "").strip()
     if not key:
         raise HTTPException(400, "key required")
+    _affected = await affected_accounts.affected_for_series(uid, key, False)  # G514: stored results only, read before the version bump
     schedule = _validate_schedule(body.get("schedule") or {})
     if schedule is None:
         raise HTTPException(400, "invalid schedule")
@@ -4439,7 +4451,7 @@ async def apply_rule(body: dict, user: dict = Depends(current_user)):
         {"_id": uid},
         {"$set": {"_override_rebuild": datetime.now()}},
     )
-    receipt = _ok_after_override(await _refresh_after_override(uid))
+    receipt = _ok_after_override(await _refresh_after_override(uid), _affected)
     return {**receipt, "label": label}
 
 
@@ -4450,12 +4462,13 @@ async def clear_rule(body: dict, user: dict = Depends(current_user)):
     key = (body.get("key") or "").strip()
     if not key:
         raise HTTPException(400, "key required")
+    _affected = await affected_accounts.affected_for_series(uid, key, False)  # G514: stored results only, read before the version bump
     await upcoming_rules_col.delete_many({"uid": uid, "key": key})
     await cashflow_cache_col.update_one(
         {"_id": uid},
         {"$set": {"_override_rebuild": datetime.now()}},
     )
-    return _ok_after_override(await _refresh_after_override(uid))
+    return _ok_after_override(await _refresh_after_override(uid), _affected)
 
 
 async def _build_cashflow_response(cached: dict, uid: str | None = None, prefs: dict | None = None) -> dict:

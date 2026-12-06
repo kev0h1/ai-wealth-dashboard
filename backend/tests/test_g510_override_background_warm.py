@@ -136,7 +136,7 @@ def test_reply_does_not_wait_for_the_warm_and_is_never_stale(h):
         await asyncio.sleep(0)
         assert not h.release.is_set() and h.running == 1
         # The version was bumped before the reply, so every cache is already stale.
-        assert out == {"ok": True, "data_version": 2, "refreshing": True}
+        assert out == {"ok": True, "data_version": 2, "refreshing": True, "affected_account_ids": None}
         assert h.version == 2 and h.seen == []
         h.release.set()
         await analytics._drain_override_warm()

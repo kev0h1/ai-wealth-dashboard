@@ -979,7 +979,7 @@ async def _update_scoped_terms(uid: str, account_id: str, updates: dict, default
     from app.routers.analytics import _refresh_after_override
     version = await _refresh_after_override(uid)
     fresh = await card_terms_col.find_one({"_id": f"{uid}:{account_id}"})
-    result = {"status": "ok", "terms": _serialize_terms(fresh or {**insert, **updates})}
+    result = {"status": "ok", "terms": _serialize_terms(fresh or {**insert, **updates}), "affected_account_ids": None}  # G514: a card bill change can raise the payer's need, so every account
     # Keep the long-standing status/terms contract.  The optional receipt is
     # only present when the awaited refresh established a usable floor.
     if type(version) is int and version > 0:
