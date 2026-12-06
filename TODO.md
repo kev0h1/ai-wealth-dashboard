@@ -4478,6 +4478,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
 - [ ] **G516. Upcoming's By account card keeps every account in its current section while it updates: the folded 'fine' group stays folded with '· Updating' on its header, and accounts move only when the new result changes their status** [owner: codex] [priority: p1]
   - note (2026-12-06, claude): Kevin 2026-12-06 (UAT, after G515): removing a prediction put accounts into Checking, they dropped out of the folded '3 accounts are fine' group and the whole list unfolded, which was jarring. Keep section membership from the last settled result until the matching data_version arrives; then re-sort only accounts whose status changed. No design round. No em dashes, British English; independent reviewer checks against DESIGN.md. Must merge before release 5.
 - [ ] **G517. Removing a learned spend prediction returns narrowed affected_account_ids (reduce-only), like a dismissal** [owner: claude] [priority: p2]
+  - note (2026-12-06, claude): G514 narrows affected_account_ids only for skip, dismiss, lower amount and date 5+ days later on plain spend series; removing a learned spend prediction ('Prediction removed') returns null, so every account rechecks. Treat removal of a spend (outflow) series as reduce-only with the same closure (payer plus short or covered accounts plus moves and earmarks); keep null for income or movement series. Tests.
 
 ## H. Repo hygiene
 
