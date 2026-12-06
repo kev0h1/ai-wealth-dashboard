@@ -85,9 +85,9 @@ def test_close_edit_is_refused_with_a_reason_and_nothing_is_saved(harness):
 
 
 def test_edit_far_enough_from_neighbours_is_saved(harness):
-    assert _edit(new_date="2026-12-08") == {"ok": True}
+    assert _edit(new_date="2026-12-08")["ok"] is True
     assert len(harness.docs) == 1
 
 
 def test_amount_only_edit_is_not_checked(harness):
-    assert _edit(new_amount=12.0) == {"ok": True}
+    assert _edit(new_amount=12.0)["ok"] is True
