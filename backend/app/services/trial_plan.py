@@ -28,8 +28,25 @@ CHOICE_TIERS = ("lite", "standard", "plus", "statements")
 STORE_PROVIDERS = ("apple", "google")
 
 
+PLAN_CHOICE_MESSAGES = {
+    "bad_tier": "Choose Lite, Standard, Plus or Statements",
+    "bad_period": "That billing period is not offered",
+    "no_subscription": "There is no subscription to change",
+    "upgrade": "Upgrades are made from the plan picker",
+}
+
+
 class PlanChoiceError(Exception):
-    """A plan choice that cannot be recorded; the message is user-safe."""
+    """A plan choice that cannot be recorded. `code` keys PLAN_CHOICE_MESSAGES,
+    so the text sent to a user is always one of those fixed sentences."""
+
+    def __init__(self, code: str):
+        super().__init__(code)
+        self.code = code
+
+    @property
+    def public_message(self) -> str:
+        return PLAN_CHOICE_MESSAGES.get(self.code, "That plan change is not possible")
 
 
 def _now() -> datetime:
@@ -223,18 +240,18 @@ async def choose_plan(uid: str, tier: str, billing_period: str | None = None) ->
 
     tier = (tier or "").strip().lower()
     if tier not in CHOICE_TIERS:
-        raise PlanChoiceError("Choose Lite, Standard, Plus or Statements")
+        raise PlanChoiceError("bad_tier")
     period = billing_period or "monthly"
     if tier != "statements" and period not in SUBSCRIPTION_PERIODS_ENABLED:
-        raise PlanChoiceError("That billing period is not offered")
+        raise PlanChoiceError("bad_period")
     doc, sub = await get_subscription_doc(uid)
     if not doc or sub.status not in ("trialing", "active") or not sub.has_paid_subscription:
-        raise PlanChoiceError("There is no subscription to change")
+        raise PlanChoiceError("no_subscription")
     if sub.status == "active":
         # Outside a trial only a move to a cheaper plan, at renewal.
         current = canonical_tier_name(doc.get("tier")) or "lite"
         if tier != "statements" and TIER_PRICES_GBP.get(tier, 0) >= TIER_PRICES_GBP.get(current, 0):
-            raise PlanChoiceError("Upgrades are made from the plan picker")
+            raise PlanChoiceError("upgrade")
     provider = doc.get("provider") or "stripe"
     now = _now()
     effective_at = doc.get("trial_ends_at") if sub.status == "trialing" else doc.get("expires_at")

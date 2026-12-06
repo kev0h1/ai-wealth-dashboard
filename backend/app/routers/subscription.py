@@ -220,16 +220,17 @@ async def choose_plan_for_renewal(body: dict, user: dict = Depends(current_user)
     renewal notification is what applies it. Statements means cancel at period
     end."""
     from app.services import billing
-    from app.services.trial_plan import PlanChoiceError, choose_plan
+    from app.services.trial_plan import PLAN_CHOICE_MESSAGES, PlanChoiceError, choose_plan
 
     if not isinstance(body, dict):
         raise HTTPException(400, "Send a JSON object")
     try:
         return await choose_plan(user["email"], body.get("tier"), body.get("billing_period"))
     except PlanChoiceError as exc:
-        raise HTTPException(400, str(exc))
-    except billing.BillingError as exc:
-        raise HTTPException(409, str(exc))
+        code = exc.code
+        raise HTTPException(400, PLAN_CHOICE_MESSAGES.get(code, "That plan change is not possible"))
+    except billing.BillingError:
+        raise HTTPException(409, "That plan change could not be made right now")
 
 
 @router.post("/subscription/select-free")
