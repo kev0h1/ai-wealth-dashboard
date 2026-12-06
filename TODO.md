@@ -4469,6 +4469,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
 - [ ] **G514. Edit and dismiss responses list the affected account ids: the paying account plus any account linked to it by a suggested move or set-aside in the current cover plan** [owner: claude] [priority: p1]
   - note (2026-12-06, claude): Kevin 2026-12-06 (UAT): after one edit, every account on Upcoming's By account card went into Checking. Extend the G510 response contract ({ok, data_version, refreshing}) with affected_account_ids, computed from the stored cover plan (sources and destinations of moves and earmarks touching the paying account), and include them in the G513 receipts. Tests: an edit on an account with no moves affects only that account; one with a cover move also lists the move's source and destination. Frontend half is the codex item that follows.
 - [ ] **G515. After an edit, only affected accounts show the Checking cue, and they keep their previous figure with 'Updating' in place of the blank box and 'Figure pending'** [owner: codex] [priority: p1]
+  - note (2026-12-06, claude): Kevin 2026-12-06: keep the existing 'Checking' label; replace the blank placeholder figure with the account's previous figure; replace 'Figure pending' with 'Updating'. Apply only to affected_account_ids from G514 (and the Left to spend total); all other accounts unchanged. No design round (Kevin). Merge after G514. No em dashes, British English; independent reviewer checks against DESIGN.md. Must land before the next production release.
 
 ## H. Repo hygiene
 
