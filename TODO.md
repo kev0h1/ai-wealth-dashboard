@@ -1042,6 +1042,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
   - note (2026-12-06, claude): C22 listing copy (frontend/public/design-media/c22/listing-copy.json and app/design/marketing-kit/content.json) still says Lite 10 accounts: check:c22-play-assets hash-pins it as historical evidence, so it needs a C22 (codex) regeneration, not a B67 edit. Suggested text: Lite up to 5 accounts, 40 Penny; Standard 25, 150, connector; Plus unlimited, 300, connector; one 14-day Standard trial.
   - note (2026-12-06, claude): Coordinator: B65 reached review; B67 back in review to merge in the same pass as B65 (B65 first).
   - note (2026-12-06, claude): Kevin 2026-12-06 DECISION (Apple Plus): on iOS (App Store) a trial can only be picked with Lite or Standard; Plus has no trial on iPhone and is a straight paid upgrade, clearly labelled as charged now. Web (Stripe) and Android (Play) keep Plus pickable in the trial.
+  - note (2026-12-06, claude): Final review PASS at f30708eb7, combined check green; merge B65 then B67 after release 5
 
 ## C. Store publishing
 
