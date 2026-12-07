@@ -4,6 +4,13 @@ This temporary, fictional preview demonstrates B66's 7 December 2026 trial contr
 
 Open `/design/trial-plans`. The controls expose new checkout, returning, active-trial, day-12 choice and account-limit screens on Web, iOS and Android, in both themes. They also expose usage failure/retry, a failed save and a Lite account-cap consequence. The preview makes no API, checkout, native-store SDK or notification request.
 
+Kevin approved the design on 7 December 2026 with one amendment: hide all
+connector references until Finexer approves it. `CONNECTOR_APPROVED` defaults
+to false independently of the UAT connector testing flag. This hides feature
+lines, plan-choice descriptions, the comparison row and all trial copy,
+including review sheets. Carry this restriction into the production fold-in;
+enabling the internal testing flag is not approval to advertise the feature.
+
 ## Fixture query contract
 
 `state=paywall|returning|trial|choice|limit`, `platform=web|ios|android`, `mode=light|dark`, `period=monthly|annual` and `scenario=ready|over-cap|unavailable|save-error` select the screen fixture. `plan=lite|standard|plus|statements` is the editable draft. `trial=standard|plus` is the fixed active entitlement, defaulting to Standard. `renewal=lite|standard|plus|statements` is the independently saved renewal choice; on an active screen an omitted `plan` defaults to that renewal. `renewal_source=choice` represents a confirmed Web choice. For example:

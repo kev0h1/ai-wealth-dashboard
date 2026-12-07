@@ -8,6 +8,11 @@ export type Scenario = "ready" | "over-cap" | "unavailable" | "save-error";
 export type RenewalSource = "checkout" | "choice" | "default";
 export type TrialTier = "standard" | "plus";
 
+// Kevin, 7 December 2026: no connector claims until Finexer approves it.
+// The UAT connector testing flag does not grant that approval. Keep this
+// default off, including on UAT, and carry the restriction into production.
+export const CONNECTOR_APPROVED = false;
+
 export const PLANS = [
   { id: "lite", name: "Lite", lead: "For your main banks, checked daily", penny: 40, accounts: 5, connector: false, monthly: 599, annual: 5999 },
   { id: "standard", name: "Standard", lead: "Ask Penny whenever you need her", penny: 150, accounts: 25, connector: true, monthly: 999, annual: 9999 },
@@ -30,6 +35,13 @@ export function manageWhere(platform: Platform) {
   return platform === "ios" ? "the App Store" : platform === "android" ? "Google Play" : "Settings, Your plan";
 }
 export function trialForPick(tier: Tier): TrialTier { return tier === "plus" ? "plus" : "standard"; }
+export function trialBenefits(tier: TrialTier) {
+  const plan = planFor(tier);
+  const accounts = plan.accounts === null ? "unlimited connected accounts" : `up to ${plan.accounts} connected accounts`;
+  return CONNECTOR_APPROVED && plan.connector
+    ? `${plan.penny} Penny messages, ${accounts} and the assistant connector`
+    : `${plan.penny} Penny messages and ${accounts}`;
+}
 export function trialCopy(tier: Tier, period: Period) {
   const suffix = shortUnit(period);
   return `Try ${planFor(trialForPick(tier)).name} free for 14 days, then ${planFor(tier).name} at ${price(tier, period)}/${suffix}. Change your renewal plan, or cancel, before your trial ends.`;
