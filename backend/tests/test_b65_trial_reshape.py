@@ -491,7 +491,9 @@ def test_stripe_pick_at_checkout_is_stored_and_renews_on_the_pick_at_day_14(cols
     doc = cols["subscriptions_col"].docs[0]
     assert doc["plan_choice"]["tier"] == pick and doc["plan_choice"]["source"] == "checkout"
     sub = pick_subscription_doc([doc])[1]
-    assert sub.tier == Tier.STANDARD and sub.billed_tier == TIER_BY_NAME[pick]  # Standard trial
+    # Kevin 2026-12-07: a Plus pick is a Plus trial; Lite and Standard picks are Standard trials
+    assert sub.tier == (Tier.PLUS if pick == "plus" else Tier.STANDARD) and sub.billed_tier == TIER_BY_NAME[pick]
+    assert doc["trial_tier"] == ("plus" if pick == "plus" else "standard")
     block = _run(trial_plan.trial_state(UID, doc, sub))
     assert block["renewal_plan"]["tier"] == pick
     _run(billing.handle_event(_stripe_event("active", price=price, trial=False, eid="e2")))
@@ -535,64 +537,101 @@ def test_statements_then_changing_mind_uncancels_and_keeps_the_new_plan(cols, st
     assert doc["cancel_at_period_end"] is False and doc["plan_choice"]["tier"] == "lite"
 
 
-# ── no Plus trial on iPhone (Kevin 2026-12-06) ───────────────────────────────
+# ── Plus pick is a Plus trial (Kevin 2026-12-07), same on every platform ─────
 
-def test_apple_trial_choice_plus_is_refused_with_an_immediate_upgrade_action(cols):
-    from fastapi import HTTPException
-    from app.routers import subscription as router
+def test_trial_tier_follows_the_pick():
+    assert trial_plan.trial_tier_for("plus") == "plus"
+    assert [trial_plan.trial_tier_for(t) for t in ("lite", "standard", "max")] == ["standard", "standard", "plus"]
+
+
+def test_plus_trial_is_entitled_plus_with_300_penny_and_the_marker_survives_later_events(cols):
+    _run(billing.handle_event(_stripe_event("trialing", price="price_plus")))
+    doc = cols["subscriptions_col"].docs[0]
+    sub = pick_subscription_doc([doc])[1]
+    assert doc["trial_tier"] == "plus" and sub.tier == Tier.PLUS
+    assert sub.limit("penny_messages_per_month") == 300
+    _run(billing.handle_event(_stripe_event("trialing", price="price_lite", eid="swap")))  # changed down mid-trial
+    doc = cols["subscriptions_col"].docs[0]
+    assert doc["trial_tier"] == "plus" and doc["tier"] == "lite"
+    assert pick_subscription_doc([doc])[1].tier == Tier.PLUS  # still Plus until renewal
+    _run(billing.handle_event(_stripe_event("active", price="price_lite", trial=False, eid="end")))
+    assert pick_subscription_doc([cols["subscriptions_col"].docs[0]])[1].tier == Tier.LITE
+
+
+@pytest.mark.parametrize("provider", ["apple", "google"])
+@pytest.mark.parametrize("tier,expected", [("plus", "plus"), ("standard", "standard"), ("lite", "standard")])
+def test_store_trial_is_entitled_by_the_pick(cols, provider, tier, expected):
+    from app.services import store_subscriptions as seam
+    _run(seam.upsert_store_subscription(
+        UID, provider, tier=tier, billing_period="monthly", status="trialing",
+        expires_at=_now() + timedelta(days=14), provider_subscription_id="orig-x",
+        trial_ends_at=_now() + timedelta(days=14), trial_started_at=_now()))
+    doc = cols["subscriptions_col"].docs[0]
+    assert doc["trial_tier"] == expected
+    assert pick_subscription_doc([doc])[1].tier == TIER_BY_NAME[expected]
+
+
+def test_plus_trial_reminder_says_300_and_the_plus_price(cols, outbox, monkeypatch):
+    async def usage(uid, persist=True):
+        return {"used": 120, "limit": 300, "tier": "plus"}
+    monkeypatch.setattr(sub_module, "penny_allowance", usage)
+    _start_trial(cols, tier="plus", trial_tier="plus", plan_choice={"tier": "plus", "billing_period": "monthly"})
+    assert _run(sync_worker.task_trial_reminder({}))["sent"] == 1
+    text = outbox.pushes[0][2]
+    assert "120 of 300 Penny messages" in text and "moves to Plus at £12.99 a month" in text
+
+
+def test_plus_trial_changed_down_applies_at_renewal_on_every_platform(cols, stripe_rec):
+    _start_trial(cols, tier="plus", trial_tier="plus")
+    res = _run(trial_plan.choose_plan(UID, "lite", "monthly"))
+    assert stripe_rec.calls[0][2]["items"] == [{"id": "si_1", "price": "price_lite"}]
+    assert pick_subscription_doc(cols["subscriptions_col"].docs)[1].tier == Tier.PLUS
+    cols["subscriptions_col"].docs.clear()
+    for provider, action in (("apple", "crossgrade"), ("google", "deferred_replacement")):
+        cols["subscriptions_col"].docs[:] = [_trial_doc(provider=provider, source=provider, tier="plus",
+                                                        trial_tier="plus", stripe_subscription_id=None)]
+        res = _run(trial_plan.choose_plan(UID, "standard", "monthly"))
+        assert res["store_action"]["action"] == action and res["store_action"]["effective_at"] == "renewal"
+
+
+def test_apple_standard_trial_changed_up_to_plus_is_an_honest_immediate_upgrade(cols):
     _start_trial(cols, provider="apple", source="apple", stripe_subscription_id=None)
-    with pytest.raises(trial_plan.PlanChoiceError) as exc:
-        _run(trial_plan.choose_plan(UID, "plus", "annual"))
-    assert exc.value.code == "apple_plus_trial"
-    with pytest.raises(HTTPException) as http:
-        _run(router.choose_plan_for_renewal({"tier": "plus", "billing_period": "annual"}, {"email": UID}))
-    d = http.value.detail
-    assert http.value.status_code == 400 and d["code"] == "APPLE_PLUS_NO_TRIAL"
-    assert d["store_action"]["effective_at"] == "now" and d["store_action"]["ends_trial"] is True
-    assert d["store_action"]["product_id"] == "sorted.plus.annual"
-    assert "plan_choice" not in cols["subscriptions_col"].docs[0]
-    # Lite and Standard are still fine on an Apple trial
-    assert _run(trial_plan.choose_plan(UID, "lite", "monthly"))["store_action"]["effective_at"] == "renewal"
+    res = _run(trial_plan.choose_plan(UID, "plus", "annual"))
+    a = res["store_action"]
+    assert (a["action"], a["effective_at"], a["ends_trial"], a["product_id"]) == ("upgrade", "now", True, "sorted.plus.annual")
+    assert "plan_choice" not in cols["subscriptions_col"].docs[0]  # not a renewal choice; Apple's notification moves the plan
+    doc = cols["subscriptions_col"].docs[0]
+    block = _run(trial_plan.trial_state(UID, doc, pick_subscription_doc([doc])[1]))
+    plus = next(c for c in block["choices"] if c["tier"] == "plus")
+    assert plus["effective_at"] == "now" and plus["ends_trial"] is True
 
 
 @pytest.mark.parametrize("provider", ["google", "stripe"])
-def test_plus_is_still_a_trial_choice_on_play_and_stripe(cols, stripe_rec, provider):
-    _start_trial(cols, provider=provider, source=provider,
-                 **({"stripe_subscription_id": None} if provider == "google" else {}))
-    res = _run(trial_plan.choose_plan(UID, "plus", "monthly"))
+def test_plus_up_from_a_standard_trial_still_waits_for_renewal_off_apple(cols, stripe_rec, provider):
+    _start_trial(cols, provider=provider, source=provider, **({"stripe_subscription_id": None} if provider == "google" else {}))
+    block_doc = cols["subscriptions_col"].docs[0]
+    block = _run(trial_plan.trial_state(UID, block_doc, pick_subscription_doc([block_doc])[1]))
+    assert next(c for c in block["choices"] if c["tier"] == "plus")["effective_at"] == "renewal"
+    assert _run(trial_plan.choose_plan(UID, "plus", "monthly"))["effective_at"]
+
+
+def test_apple_plus_trial_bought_directly_needs_no_upgrade(cols):
+    _start_trial(cols, provider="apple", source="apple", stripe_subscription_id=None, tier="plus", trial_tier="plus")
+    res = _run(trial_plan.record_renewal_plan(UID, {"tier": "plus", "billing_period": "monthly"}))
+    assert res["store_action"] == {"provider": "apple", "action": "none"}
     assert cols["subscriptions_col"].docs[0]["plan_choice"]["tier"] == "plus"
-    if provider == "google":
-        assert res["store_action"]["action"] == "deferred_replacement" and res["store_action"]["effective_at"] == "renewal"
 
 
-def test_apple_plus_store_action_says_now():
-    a = trial_plan._store_action("apple", "plus", "monthly", "lite")
-    assert a["effective_at"] == "now" and a["action"] == "upgrade"
-    assert trial_plan._store_action("google", "plus", "monthly", "lite")["effective_at"] == "renewal"
-
-
-def test_trial_block_hides_plus_for_apple_trials_only(cols):
-    for provider, expect_plus in (("apple", False), ("google", True), ("stripe", True)):
-        doc = _trial_doc(provider=provider, source=provider)
-        sub = pick_subscription_doc([doc])[1]
-        block = _run(trial_plan.trial_state(UID, doc, sub))
-        assert ("plus" in [c["tier"] for c in block["choices"]]) is expect_plus
-        assert (block["apple_plus_upgrade"] is not None) is (provider == "apple")
-    assert block["apple_plus_upgrade"] is None
-
-
-def test_apple_verify_refuses_a_plus_renewal_plan_before_verifying(monkeypatch):
-    from fastapi import HTTPException
-    from app.routers import billing as billing_router
-    import app.services.apple_billing as apple_billing
-
-    async def must_not_run(*a, **k):
-        raise AssertionError("verification must not run")
-    monkeypatch.setattr(apple_billing, "verify_signed_transaction", must_not_run)
-    with pytest.raises(HTTPException) as http:
-        _run(billing_router.apple_verify(
-            {"signed_transaction": "x.y.z", "renewal_plan": {"tier": "Plus", "billing_period": "monthly"}},
-            {"email": UID}))
-    d = http.value.detail
-    assert http.value.status_code == 400 and d["code"] == "APPLE_PLUS_NO_TRIAL"
-    assert d["store_action"]["effective_at"] == "now"
+def test_one_trial_per_person_whatever_the_plan(cols):
+    from app.services import store_subscriptions as seam
+    _run(seam.upsert_store_subscription(
+        UID, "apple", tier="plus", billing_period="monthly", status="trialing",
+        expires_at=_now() + timedelta(days=14), provider_subscription_id="orig-1",
+        trial_ends_at=_now() + timedelta(days=14), trial_started_at=_now()))
+    assert _run(trial_plan.trial_block_reason(UID)) == "already_used"
+    _run(seam.upsert_store_subscription(
+        UID, "google", tier="standard", billing_period="monthly", status="trialing",
+        expires_at=_now() + timedelta(days=14), provider_subscription_id="tok-2",
+        trial_ends_at=_now() + timedelta(days=14), trial_started_at=_now()))
+    google = next(d for d in cols["subscriptions_col"].docs if d["provider"] == "google")
+    assert google["trial_repeat"] == "already_used"

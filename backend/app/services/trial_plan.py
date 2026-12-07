@@ -33,19 +33,18 @@ PLAN_CHOICE_MESSAGES = {
     "bad_period": "That billing period is not offered",
     "no_subscription": "There is no subscription to change",
     "upgrade": "Upgrades are made from the plan picker",
-    "apple_plus_trial": "Plus on iPhone has no trial. It is a paid upgrade that starts now and ends your trial. Choose Lite or Standard for the trial.",
 }
-APPLE_PLUS_NO_TRIAL = "APPLE_PLUS_NO_TRIAL"  # Kevin 2026-12-06: no Plus trial on iOS
 
 
-def apple_plus_upgrade(period: str | None = "monthly") -> dict:
-    """What Plus is on iPhone: an immediate, charged upgrade that ends the
-    trial now (B66 shows this instead of a trial choice)."""
+def apple_upgrade_action(tier: str, period: str | None = "monthly") -> dict:
+    """An App Store upgrade (a higher tier in the same group) is applied and
+    charged by Apple immediately, ending any free trial. The server cannot
+    defer it, so it is presented as exactly that."""
     from app.core.store_catalogue import default_product_id
 
     period = period if period in SUBSCRIPTION_PERIODS_ENABLED else "monthly"
-    return {"provider": "apple", "action": "upgrade", "tier": "plus", "billing_period": period,
-            "product_id": default_product_id("plus", period), "price_gbp": TIER_BILLING_PRICES_GBP["plus"][period],
+    return {"provider": "apple", "action": "upgrade", "tier": tier, "billing_period": period,
+            "product_id": default_product_id(tier, period), "price_gbp": TIER_BILLING_PRICES_GBP[tier][period],
             "effective_at": "now", "ends_trial": True}
 
 
@@ -68,16 +67,24 @@ def _now() -> datetime:
 
 # ── Trial marker ─────────────────────────────────────────────────────────────
 
-def trial_marker_fields(existing: dict | None, status: str) -> dict:
-    """`trial_tier` for a document being written as "trialing". A trial that
-    was already running before B65 (trialing, no marker) keeps the tier it
-    began with, so nobody is moved mid-trial."""
+def trial_tier_for(tier: str | None) -> str:
+    """The tier a trial is entitled to (Kevin 2026-12-07): a Plus pick gets a
+    14-day Plus trial; a Lite or Standard pick gets a 14-day Standard trial."""
+    return "plus" if canonical_tier_name(tier) == "plus" else TRIAL_TIER
+
+
+def trial_marker_fields(existing: dict | None, status: str, tier: str | None = None) -> dict:
+    """`trial_tier` for a document being written as "trialing", fixed when the
+    trial starts from the plan it started on and never rewritten by later
+    events (so changing the renewal plan mid-trial leaves today's entitlement
+    alone). A trial already running before B65 (trialing, no marker) keeps the
+    tier it began with, so nobody is moved mid-trial."""
     if status != "trialing":
         return {}
     existing = existing or {}
-    if existing.get("status") == "trialing" and not existing.get("trial_tier"):
-        return {}
-    return {"trial_tier": TRIAL_TIER}
+    if existing.get("status") == "trialing":
+        return {}  # already marked, or a pre-B65 trial that stays as it was
+    return {"trial_tier": trial_tier_for(tier)}
 
 
 # ── Eligibility ──────────────────────────────────────────────────────────────
@@ -152,18 +159,20 @@ async def trial_eligible_for(uid: str) -> bool:
 
 # ── Choices and the paywall data contract ────────────────────────────────────
 
-def choice_options(trial_period: str | None, provider: str | None = None) -> list[dict]:
+def choice_options(trial_period: str | None, provider: str | None = None, trial_tier: str | None = None) -> list[dict]:
     """The three paid choices plus Statements, each with the price that will
     apply from renewal. Standard is the default when nothing is chosen."""
     period = trial_period if trial_period in SUBSCRIPTION_PERIODS_ENABLED else "monthly"
     out = []
     for name in ("lite", "standard", "plus"):
-        if name == "plus" and provider == "apple":
-            continue  # no Plus trial on iPhone; see apple_plus_upgrade
+        # On the App Store a move UP from a Standard trial is Apple's immediate
+        # upgrade, not a change at renewal.
+        immediate = (provider == "apple" and name == "plus" and (trial_tier or TRIAL_TIER) != "plus")
         out.append({
             "tier": name, "billing_period": period,
             "price_gbp": TIER_BILLING_PRICES_GBP[name][period],
-            "default": name == TRIAL_TIER, "effective_at": "renewal",
+            "default": name == TRIAL_TIER, "effective_at": "now" if immediate else "renewal",
+            "ends_trial": immediate,
             "max_accounts": TIER_LIMITS[TIER_BY_NAME[name]]["max_accounts"],
             "penny_messages_per_month": TIER_LIMITS[TIER_BY_NAME[name]]["penny_messages_per_month"],
             "connector": TIER_LIMITS[TIER_BY_NAME[name]]["mcp_tool_calls_per_month"] > 0,
@@ -206,7 +215,7 @@ async def trial_state(uid: str, doc: dict | None, sub, *, now: datetime | None =
     now = now or _now()
     active = bool(doc) and doc.get("status") == "trialing" and sub.status == "trialing"
     block: dict = {
-        "active": active, "eligible": await trial_eligible_for(uid), "tier": TRIAL_TIER,
+        "active": active, "eligible": await trial_eligible_for(uid), "tier": sub.tier_name if active else TRIAL_TIER,
         "days_left": None, "ends_at": None, "choice": None, "reminder_due": False,
         "reminder_sent_at": None, "usage": None, "choices": [],
     }
@@ -221,8 +230,7 @@ async def trial_state(uid: str, doc: dict | None, sub, *, now: datetime | None =
         "reminder_sent_at": timeutil.as_utc(doc["trial_reminder_sent_at"]).isoformat()
         if doc.get("trial_reminder_sent_at") else None,
         "provider": doc.get("provider"),
-        "choices": choice_options(doc.get("billing_period"), doc.get("provider")),
-        "apple_plus_upgrade": apple_plus_upgrade(doc.get("billing_period")) if doc.get("provider") == "apple" else None,
+        "choices": choice_options(doc.get("billing_period"), doc.get("provider"), doc.get("trial_tier")),
         "usage": await usage_snapshot(uid),
         # In-app card: shown from day 12 until the user has chosen. Derived,
         # never stored, so it needs no page-load write.
@@ -235,6 +243,10 @@ async def trial_state(uid: str, doc: dict | None, sub, *, now: datetime | None =
 
 # ── Recording a choice ───────────────────────────────────────────────────────
 
+def _rank(name: str | None) -> int:
+    return int(TIER_BY_NAME.get(name or "", 0))
+
+
 def _store_action(provider: str, tier: str, period: str | None, current_tier: str | None = None) -> dict:
     if tier == current_tier:
         return {"provider": provider, "action": "none"}
@@ -242,8 +254,8 @@ def _store_action(provider: str, tier: str, period: str | None, current_tier: st
         return {"provider": provider, "action": "cancel_in_store"}
     from app.core.store_catalogue import default_product_id
 
-    if provider == "apple" and tier == "plus":
-        return apple_plus_upgrade(period)  # a store upgrade is charged and applied now
+    if provider == "apple" and _rank(tier) > _rank(current_tier):
+        return apple_upgrade_action(tier, period)  # a store upgrade is charged and applied now
     return {"provider": provider, "action": "crossgrade" if provider == "apple" else "deferred_replacement",
             "product_id": default_product_id(tier, period or "monthly"), "effective_at": "renewal"}
 
@@ -273,8 +285,12 @@ async def choose_plan(uid: str, tier: str, billing_period: str | None = None) ->
         if tier != "statements" and TIER_PRICES_GBP.get(tier, 0) >= TIER_PRICES_GBP.get(current, 0):
             raise PlanChoiceError("upgrade")
     provider = doc.get("provider") or "stripe"
-    if provider == "apple" and tier == "plus" and sub.status == "trialing":
-        raise PlanChoiceError("apple_plus_trial")
+    if provider == "apple" and tier != "statements" and _rank(tier) > _rank(canonical_tier_name(doc.get("tier"))):
+        # Apple applies an upgrade at once and bills it, ending the trial. It is
+        # not a renewal choice, so nothing is recorded: the store's own
+        # notification is what moves the plan.
+        return {"tier": tier, "billing_period": period, "effective_at": "now", "provider": provider,
+                "store_action": apple_upgrade_action(tier, period)}
     now = _now()
     effective_at = doc.get("trial_ends_at") if sub.status == "trialing" else doc.get("expires_at")
     result: dict = {"tier": tier, "billing_period": None if tier == "statements" else period,

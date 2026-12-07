@@ -647,7 +647,7 @@ async def _handle_subscription_upsert(sub_obj: dict) -> dict:
     if stale:
         return {"handled": False, "reason": stale}
     from app.services.trial_plan import trial_marker_fields
-    subscription_fields.update(trial_marker_fields(existing, status))
+    subscription_fields.update(trial_marker_fields(existing, status, tier))
     if status == "trialing" and not existing.get("plan_choice"):
         # B65 (Kevin 2026-12-06): the plan picked at checkout is the plan the
         # trial renews on. The subscription is billed on it, entitlement is

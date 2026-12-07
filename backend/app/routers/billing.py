@@ -306,15 +306,6 @@ async def apple_verify(body: dict, user: dict = Depends(current_user)):
     signed = (body or {}).get("signed_transaction")
     if not isinstance(signed, str) or not signed:
         raise _apple_error(400, "APPLE_BAD_REQUEST", "signed_transaction is required")
-    renewal = (body or {}).get("renewal_plan")
-    if isinstance(renewal, dict) and str(renewal.get("tier") or "").strip().lower() == "plus":
-        # Kevin 2026-12-06: no Plus trial on iPhone. A trial purchase that asks
-        # to renew on Plus is refused before anything is recorded; Plus is a
-        # paid upgrade that starts now.
-        from app.services.trial_plan import APPLE_PLUS_NO_TRIAL, PLAN_CHOICE_MESSAGES, apple_plus_upgrade
-        err = _apple_error(400, APPLE_PLUS_NO_TRIAL, PLAN_CHOICE_MESSAGES["apple_plus_trial"])
-        err.detail["store_action"] = apple_plus_upgrade(renewal.get("billing_period"))
-        raise err
     try:
         result = await apple_billing.verify_signed_transaction(user["email"], signed)
     except apple_billing.AppleNotConfigured:

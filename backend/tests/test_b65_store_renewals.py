@@ -86,3 +86,33 @@ def test_apple_upgrade_is_the_store_s_immediate_change_and_is_followed(env):
         env, product="sorted.plus.monthly", original="orig-t", signed=t1, expires=t1 + timedelta(days=30)))
     d = _doc(env)
     assert d["tier"] == "plus" and d["status"] == "active"
+
+
+def test_plus_trial_bought_on_the_plus_product_is_a_plus_trial_and_renews_on_plus(env):
+    _send(env, "SUBSCRIBED", tx=_tx(
+        env, product="sorted.plus.monthly", original="orig-p", expires=TRIAL_END,
+        offer=1, discount="FREE_TRIAL", price=0))
+    d = _doc(env)
+    assert d["status"] == "trialing" and d["tier"] == "plus" and d["trial_tier"] == "plus"
+    assert pick_subscription_doc([d])[1].tier == Tier.PLUS
+    later = NOW + timedelta(days=14, minutes=1)
+    _send(env, "DID_RENEW", signed=later, tx=_tx(
+        env, product="sorted.plus.monthly", original="orig-p", purchase=later,
+        expires=later + timedelta(days=30), signed=later))
+    assert _doc(env)["status"] == "active" and pick_subscription_doc([_doc(env)])[1].tier == Tier.PLUS
+
+
+def test_plus_trial_changed_down_on_apple_lands_at_renewal(env):
+    _send(env, "SUBSCRIBED", tx=_tx(
+        env, product="sorted.plus.monthly", original="orig-p", expires=TRIAL_END,
+        offer=1, discount="FREE_TRIAL", price=0))
+    t1 = NOW + timedelta(days=12)
+    _send(env, "DID_CHANGE_RENEWAL_PREF", subtype="DOWNGRADE", signed=t1,
+          tx=_tx(env, product="sorted.plus.monthly", original="orig-p", expires=TRIAL_END, signed=t1),
+          renewal={"autoRenewProductId": "sorted.standard.monthly", "autoRenewStatus": 1})
+    assert pick_subscription_doc([_doc(env)])[1].tier == Tier.PLUS and _doc(env)["plan_choice"]["tier"] == "standard"
+    later = NOW + timedelta(days=14, minutes=1)
+    _send(env, "DID_RENEW", signed=later, tx=_tx(
+        env, product="sorted.standard.monthly", original="orig-p", purchase=later,
+        expires=later + timedelta(days=30), signed=later))
+    assert pick_subscription_doc([_doc(env)])[1].tier == Tier.STANDARD

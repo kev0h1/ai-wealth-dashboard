@@ -217,7 +217,7 @@ async def upsert_store_subscription(
         fields["trial_used_at"] = trial_started_at
     # B65: every trial is a Standard trial.
     from app.services.trial_plan import trial_marker_fields
-    fields.update(trial_marker_fields(existing, status))
+    fields.update(trial_marker_fields(existing, status, tier))
     if status == "trialing" and trial_started_at is not None and not existing.get("trial_used_at"):
         # The store granted an introductory offer. It enforces one per store
         # account itself; if this person (or another account of theirs) has
