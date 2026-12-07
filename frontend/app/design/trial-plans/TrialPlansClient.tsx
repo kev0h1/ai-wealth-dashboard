@@ -7,7 +7,7 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { SheetFrame } from "@/components/SheetFrame";
 import { ChevronDown } from "@/lib/phosphorIcons";
-import { PLANS, date, manageWhere, money, planFor, price, saving, shortUnit, trialCopy, trialFixture, unit, type Period, type Platform, type RenewalSource, type Scenario, type Screen, type Tier } from "./fixtures";
+import { PLANS, date, manageWhere, money, planFor, price, saving, shortUnit, trialCopy, trialFixture, trialForPick, unit, type Period, type Platform, type RenewalSource, type Scenario, type Screen, type Tier, type TrialTier } from "./fixtures";
 
 const screens: { id: Screen; label: string }[] = [
   { id: "paywall", label: "New trial" }, { id: "returning", label: "Trial used" },
@@ -69,32 +69,30 @@ export default function TrialPlansClient() {
   const mode = params.get("mode") === "dark" ? "dark" : "light";
   const period: Period = params.get("period") === "annual" ? "annual" : "monthly";
   const active = screen === "trial" || screen === "choice";
-  const storedTier = PLANS.find(plan => plan.id === params.get("renewal"))?.id ?? "standard";
-  // An Apple trial cannot have Plus as a renewal choice. A stale preview URL
-  // falls back to Standard; Plus is available only through the paid action.
-  const renewalTier = platform === "ios" && storedTier === "plus" ? "standard" : storedTier;
+  const trialTier: TrialTier = params.get("trial") === "plus" ? "plus" : "standard";
+  const renewalTier = PLANS.find(plan => plan.id === params.get("renewal"))?.id ?? trialTier;
   const renewalSource: RenewalSource = params.get("renewal_source") === "choice" || renewalTier === "statements" ? "choice" : params.has("renewal") ? "checkout" : "default";
-  const draftTier = PLANS.find(plan => plan.id === params.get("plan"))?.id ?? (active ? renewalTier : "standard");
-  const tier = active && platform === "ios" && draftTier === "plus" ? renewalTier : draftTier;
-  return <Preview key={`${screen}-${platform}-${scenario}-${mode}`} {...{ screen, platform, scenario, mode, period, tier, renewalTier, renewalSource }} />;
+  const tier = PLANS.find(plan => plan.id === params.get("plan"))?.id ?? (active ? renewalTier : "standard");
+  return <Preview key={`${screen}-${platform}-${scenario}-${mode}-${trialTier}`} {...{ screen, platform, scenario, mode, period, tier, renewalTier, renewalSource, trialTier }} />;
 }
 
-function Preview({ screen, platform, scenario, mode, period, tier, renewalTier, renewalSource }: {
-  screen: Screen; platform: Platform; scenario: Scenario; mode: "light" | "dark"; period: Period; tier: Tier; renewalTier: Tier; renewalSource: RenewalSource;
+function Preview({ screen, platform, scenario, mode, period, tier, renewalTier, renewalSource, trialTier }: {
+  screen: Screen; platform: Platform; scenario: Scenario; mode: "light" | "dark"; period: Period; tier: Tier; renewalTier: Tier; renewalSource: RenewalSource; trialTier: TrialTier;
 }) {
   const params = useSearchParams();
   const router = useRouter();
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
-  const [dialog, setDialog] = useState<"start" | "choice" | "upgrade" | null>(null);
+  const [dialog, setDialog] = useState<"start" | "choice" | null>(null);
   const [notice, setNotice] = useState("");
   const [saveError, setSaveError] = useState(false);
   const failedOnce = useRef(false);
   const [usageRetry, setUsageRetry] = useState(false);
   const [limitDismissed, setLimitDismissed] = useState(false);
   const plan = planFor(tier);
-  const trial = trialFixture(screen, period, usageRetry ? "ready" : scenario, platform, renewalTier, renewalSource);
-  const applePaid = platform === "ios" && tier === "plus";
-  const trialAvailable = screen === "paywall" && tier !== "statements" && !applePaid;
+  const trial = trialFixture(screen, period, usageRetry ? "ready" : scenario, platform, renewalTier, renewalSource, trialTier);
+  const entitledPlan = planFor(trial.tier);
+  const offeredTrial = planFor(trialForPick(tier));
+  const trialAvailable = screen === "paywall" && tier !== "statements";
   const active = screen === "trial" || screen === "choice";
   const trialEnd = date(trial.ends_at);
   const startEnd = date("2026-12-20T12:00:00Z");
@@ -105,13 +103,25 @@ function Preview({ screen, platform, scenario, mode, period, tier, renewalTier, 
   const renewalPrice = money(Math.round(renewal.price_gbp * 100));
   const renewalCancelled = renewal.tier === "statements";
   const choicePlans = trial.choices.map(choice => planFor(choice.tier));
+  const selectedChoice = trial.choices.find(choice => choice.tier === tier)!;
+  const immediateUpgrade = active && selectedChoice.effective_at === "now" && selectedChoice.ends_trial;
   const href = (patch: Record<string, string>) => {
     const next = new URLSearchParams(params.toString());
+    // Trial entitlement is fixed at checkout, never inferred from a later
+    // renewal pick or an unconfirmed draft.
+    if (active) next.set("trial", trial.tier);
+    else if (screen === "paywall" && tier !== "statements" && (patch.state === "trial" || patch.state === "choice")) {
+      // Review controls show the fictional subscription for the offer being
+      // inspected. This navigation does not perform a purchase.
+      next.set("trial", offeredTrial.id);
+      next.set("renewal", tier);
+      next.set("renewal_source", "checkout");
+    }
     Object.entries(patch).forEach(([key, value]) => next.set(key, value));
     return `/design/trial-plans?${next.toString()}`;
   };
   const select = (patch: Record<string, string>) => { setNotice(""); router.replace(href(patch), { scroll: false }); };
-  const openDialog = (next: "start" | "choice" | "upgrade") => { setNotice(""); setSaveError(false); setDialog(next); };
+  const openDialog = (next: "start" | "choice") => { setNotice(""); setSaveError(false); setDialog(next); };
 
   useEffect(() => {
     const root = document.documentElement;
@@ -135,7 +145,7 @@ function Preview({ screen, platform, scenario, mode, period, tier, renewalTier, 
     return <div className="border-y border-slate-200 py-4 dark:border-slate-600" data-divider="usage">
       <div data-divider-content className="space-y-2">
         {trial.usage ? <><p className="text-sm font-semibold">You've used {trial.usage.penny_used} of {trial.usage.penny_limit} Penny messages</p><p className={`text-sm ${muted}`}>{trial.usage.accounts} accounts connected</p></>
-          : <><p className="text-sm font-semibold">Your usage is unavailable</p><p className={`text-sm ${muted}`}>Your Standard trial is still active. Try loading your usage again.</p><button className={`${secondary} text-xs`} onClick={() => setUsageRetry(true)}>Retry usage</button></>}
+          : <><p className="text-sm font-semibold">Your usage is unavailable</p><p className={`text-sm ${muted}`}>Your {entitledPlan.name} trial is still active. Try loading your usage again.</p><button className={`${secondary} text-xs`} onClick={() => setUsageRetry(true)}>Retry usage</button></>}
       </div>
     </div>;
   }
@@ -166,10 +176,10 @@ function Preview({ screen, platform, scenario, mode, period, tier, renewalTier, 
     // renewal URL, otherwise its pending back navigation discards the choice.
     closeThen(() => {
       if (store) {
-        setNotice(`Continue in ${where} to confirm ${plan.name === "Statements" ? "cancellation" : "your change"}. Your renewal is unchanged until the store confirms it.`);
+        setNotice(immediateUpgrade ? `Preview: the Plus upgrade would open in ${where}. It charges now and ends your ${entitledPlan.name} trial only if you confirm there. No purchase has been made; your trial and renewal are unchanged.` : `Continue in ${where} to confirm ${plan.name === "Statements" ? "cancellation" : "your change"}. Your renewal is unchanged until the store confirms it.`);
       } else {
         router.replace(href({ renewal: tier, renewal_source: "choice" }), { scroll: false });
-        setNotice(tier === "statements" ? `Renewal cancelled. Your Standard trial continues until ${trialEnd}, then you'll use Statements for free.` : `${plan.name} is selected for ${trialEnd} at ${price(tier, period)} per ${unit(period)}. Your Standard trial continues until then.`);
+        setNotice(tier === "statements" ? `Renewal cancelled. Your ${entitledPlan.name} trial continues until ${trialEnd}, then you'll use Statements for free.` : `${plan.name} is selected for ${trialEnd} at ${price(tier, period)} per ${unit(period)}. Your ${entitledPlan.name} trial continues until then.`);
       }
     });
   }
@@ -177,8 +187,8 @@ function Preview({ screen, platform, scenario, mode, period, tier, renewalTier, 
   let content: ReactNode;
   if (active) {
     content = <div className="space-y-3">
-      <section className={`${surface} p-4`} aria-label="Your Standard trial">
-        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-base font-bold">Standard trial</h2><span className={`text-xs ${muted}`}>{trial.days_left} days left</span></div>
+      <section className={`${surface} p-4`} aria-label={`Your ${entitledPlan.name} trial`} data-trial-card data-trial-tier={trial.tier}>
+        <div className="flex flex-wrap items-center justify-between gap-2"><h2 className="text-base font-bold">{entitledPlan.name} trial</h2><span className={`text-xs ${muted}`}>{trial.days_left} days left</span></div>
         <p className={`mb-4 mt-2 text-sm ${muted}`}>Free until {trialEnd}.</p>
         <Usage />
         <p className="mt-4 text-sm font-semibold" data-renewal-heading>{renewalCancelled ? "Renewal cancelled" : `${choiceName} after your trial`}</p>
@@ -188,20 +198,13 @@ function Preview({ screen, platform, scenario, mode, period, tier, renewalTier, 
       {screen === "choice" && <section className="space-y-3" aria-label="Choose what follows your trial">
         <h2 className="pt-2 text-base font-bold">Choose what happens next</h2>
         <p className={`text-sm leading-6 ${muted}`} data-no-action><MoneyCopy text={renewalCancelled ? `If you do nothing, you'll move to Statements for free on ${trialEnd}. Choosing here does not restart your trial.` : `If you do nothing, ${choiceName} renews on ${trialEnd} at ${renewalPrice} per ${unit(renewal.billing_period ?? period)}. Choosing here does not restart your trial.`} /></p>
-        <div role="radiogroup" aria-label="Plan after your trial" className={`${surface} overflow-hidden`}>
-          {choicePlans.map((item, index) => <button key={item.id} type="button" role="radio" aria-checked={tier === item.id} tabIndex={tier === item.id ? 0 : -1} data-choice={item.id} onClick={() => select({ plan: item.id })} onKeyDown={event => radioKey(event, index, choicePlans.map(item => item.id), value => select({ plan: value }))} className={`flex min-h-11 w-full touch-manipulation items-start gap-3 border-slate-200 p-4 text-left transition-colors hover:bg-slate-50 active:opacity-70 focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 dark:border-slate-700 dark:hover:bg-slate-700/50 motion-reduce:transition-none ${index > 0 ? "border-t" : ""} ${tier === item.id ? "bg-indigo-50/60 dark:bg-indigo-500/10" : ""}`}>
+        <div role="radiogroup" aria-label="Choose a plan" className={`${surface} overflow-hidden`}>
+          {choicePlans.map((item, index) => <button key={item.id} type="button" role="radio" aria-checked={tier === item.id} tabIndex={tier === item.id ? 0 : -1} data-choice={item.id} data-effective-at={trial.choices[index].effective_at} onClick={() => select({ plan: item.id })} onKeyDown={event => radioKey(event, index, choicePlans.map(item => item.id), value => select({ plan: value }))} className={`flex min-h-11 w-full touch-manipulation items-start gap-3 border-slate-200 p-4 text-left transition-colors hover:bg-slate-50 active:opacity-70 focus-visible:relative focus-visible:z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500 dark:border-slate-700 dark:hover:bg-slate-700/50 motion-reduce:transition-none ${index > 0 ? "border-t" : ""} ${tier === item.id ? "bg-indigo-50/60 dark:bg-indigo-500/10" : ""}`}>
             <span aria-hidden="true" className={`mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full border ${tier === item.id ? "border-indigo-600 bg-indigo-600 dark:border-indigo-400" : "border-slate-400"}`}>{tier === item.id && <span className="size-2 rounded-full bg-white" />}</span>
-            <span className="min-w-0 flex-1 space-y-1"><span className="flex flex-wrap items-center justify-between gap-2 text-sm"><strong>{item.name}</strong><span className="flex flex-wrap items-baseline gap-1">{item.id === "statements" ? "Free plan" : <><span className="money tabular-nums">{price(item.id, period)}</span><span className={`text-xs ${muted}`}>/{shortUnit(period)}</span></>}</span></span><span className={`block text-xs leading-5 ${muted}`}>{item.penny} Penny messages · {item.accounts === null ? "unlimited accounts" : item.accounts === 0 ? "no connected accounts" : `${item.accounts} accounts`}</span><span className={`block text-xs leading-5 ${muted}`}>{item.id === renewal.tier ? renewalCancelled ? "Renewal already cancelled" : "Your current renewal plan" : item.id === "statements" ? "Cancel renewal and continue with statements only" : item.connector ? "Assistant connector included" : "No assistant connector"}</span></span>
+            <span className="min-w-0 flex-1 space-y-1"><span className="flex flex-wrap items-center justify-between gap-2 text-sm"><strong>{item.name}</strong><span className="flex flex-wrap items-baseline gap-1">{item.id === "statements" ? "Free plan" : <><span className="money tabular-nums">{price(item.id, period)}</span><span className={`text-xs ${muted}`}>/{shortUnit(period)}</span></>}</span></span><span className={`block text-xs leading-5 ${muted}`}>{item.penny} Penny messages · {item.accounts === null ? "unlimited accounts" : item.accounts === 0 ? "no connected accounts" : `${item.accounts} accounts`}</span><span className={`block text-xs leading-5 ${muted}`}>{trial.choices[index].ends_trial ? "Paid upgrade now. Ends your current trial." : item.id === renewal.tier ? renewalCancelled ? "Renewal already cancelled" : "Your current renewal plan" : item.id === "statements" ? "Cancel renewal and continue with statements only" : item.connector ? "Assistant connector included" : "No assistant connector"}</span></span>
           </button>)}
         </div>
-        <button className={primary} onClick={() => openDialog("choice")}>Review {tier === "statements" ? "Statements and cancel renewal" : plan.name}</button>
-      </section>}
-      {trial.apple_plus_upgrade && <section className={`${surface} space-y-3 p-4`} aria-label="Paid Plus upgrade" data-apple-upgrade>
-        <h2 className="text-base font-bold">Plus on iPhone, charged now</h2>
-        <p className={`text-sm leading-6 ${muted}`}>Plus has no free trial on iPhone. Upgrading starts Plus and ends your Standard trial immediately.</p>
-        <PriceBlock tier="plus" period={trial.apple_plus_upgrade.billing_period} />
-        <p className={`text-xs leading-5 ${muted}`}><MoneyCopy text={`Charged now. Renews at ${money(Math.round(trial.apple_plus_upgrade.price_gbp * 100))} per ${unit(trial.apple_plus_upgrade.billing_period)} until cancelled. This is separate from your trial renewal choice.`} /></p>
-        <button className={`${secondary} w-full`} onClick={() => openDialog("upgrade")}>Review paid Plus upgrade</button>
+        <button className={primary} onClick={() => openDialog("choice")}>Review {immediateUpgrade ? "Plus upgrade, charged now" : tier === "statements" ? "Statements and cancel renewal" : plan.name}</button>
       </section>}
       {!renewalCancelled && cancellation}{legal}
     </div>;
@@ -225,9 +228,9 @@ function Preview({ screen, platform, scenario, mode, period, tier, renewalTier, 
         <Features tier={tier} /><PriceBlock {...{ tier, period }} />
         {tier === "statements" ? <button className={primary} onClick={() => setNotice("Preview: Statements selected. No trial or paid subscription has started.")}>Continue with Statements</button>
           : <>
-            {trialAvailable ? <div className="space-y-2"><p className={`text-sm leading-6 ${muted}`}><MoneyCopy text={trialCopy(tier, period, platform)} /></p><p className={`text-xs leading-5 ${muted}`}>Your trial includes 150 Penny messages, up to 25 accounts and the assistant connector. {plan.name} is your renewal plan unless you change it.</p></div> : <p className={`text-sm leading-6 ${muted}`}>{applePaid ? "Plus on iPhone has no free trial. It starts as a paid subscription, charged now." : "You've already used your free trial. This plan starts as a paid subscription."}</p>}
-            <button className={primary} onClick={() => openDialog("start")}>{trialAvailable ? <>Try Standard free for 14 days<span className="mt-1 block text-xs font-normal"><MoneyCopy text={`Then ${plan.name} at ${price(tier, period)} per ${unit(period)}`} /></span></> : <>Choose {plan.name}{applePaid && ", charged now"}<span className="mt-1 block text-xs font-normal"><MoneyCopy text={`${price(tier, period)} per ${unit(period)}`} /></span></>}</button>
-            <p className={`text-xs leading-5 ${muted}`}><MoneyCopy text={trialAvailable ? `${plan.name} renews automatically on ${startEnd} at ${price(tier, period)} per ${unit(period)} unless you change or cancel. ${platform === "web" ? "Card details required." : `Billed through ${where}.`}` : `${applePaid ? `${price(tier, period)} charged now. ` : ""}Renews automatically at ${price(tier, period)} per ${unit(period)} until cancelled. ${platform === "web" ? "Card details required." : `Billed through ${where}.`}`} /></p>
+            {trialAvailable ? <div className="space-y-2"><p className={`text-sm leading-6 ${muted}`}><MoneyCopy text={trialCopy(tier, period)} /></p><p className={`text-xs leading-5 ${muted}`}>Your {offeredTrial.name} trial includes {offeredTrial.penny} Penny messages, {offeredTrial.accounts === null ? "unlimited connected accounts" : `up to ${offeredTrial.accounts} accounts`} and the assistant connector. {plan.name} is your renewal plan unless you change it. One free trial per person across all plans and platforms.</p></div> : <p className={`text-sm leading-6 ${muted}`}>You've already used your free trial. This plan starts as a paid subscription.</p>}
+            <button className={primary} onClick={() => openDialog("start")}>{trialAvailable ? <>Try {offeredTrial.name} free for 14 days<span className="mt-1 block text-xs font-normal"><MoneyCopy text={`Then ${plan.name} at ${price(tier, period)} per ${unit(period)}`} /></span></> : <>Choose {plan.name}<span className="mt-1 block text-xs font-normal"><MoneyCopy text={`${price(tier, period)} per ${unit(period)}`} /></span></>}</button>
+            <p className={`text-xs leading-5 ${muted}`}><MoneyCopy text={trialAvailable ? `${plan.name} renews automatically on ${startEnd} at ${price(tier, period)} per ${unit(period)} unless you change or cancel. ${platform === "web" ? "Card details required." : `Billed through ${where}.`}` : `Renews automatically at ${price(tier, period)} per ${unit(period)} until cancelled. ${platform === "web" ? "Card details required." : `Billed through ${where}.`}`} /></p>
             {trialAvailable ? cancellation : <p className={`text-xs leading-5 ${muted}`}>Change or cancel in {where}.</p>}
           </>}
       </section>
@@ -246,24 +249,23 @@ function Preview({ screen, platform, scenario, mode, period, tier, renewalTier, 
             <nav aria-label="Preview screens" className="flex flex-wrap gap-1">{screens.map(item => <Link key={item.id} href={href({ state: item.id })} className={chip(screen === item.id)} aria-current={screen === item.id ? "page" : undefined}>{item.label}</Link>)}</nav>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1"><nav aria-label="Preview platform" className="flex flex-wrap gap-1">{platforms.map(item => <Link key={item.id} href={href({ platform: item.id })} className={chip(platform === item.id)} aria-current={platform === item.id ? "page" : undefined}>{item.label}</Link>)}</nav><Link href={href({ mode: mode === "dark" ? "light" : "dark" })} className={chip(false)}>{mode === "dark" ? "Light theme" : "Dark theme"}</Link></div>
             {active && <nav aria-label="Preview scenario" className="flex flex-wrap gap-1">{scenarios.map(item => <Link key={item.id} href={href({ scenario: item.id })} className={chip(scenario === item.id)} aria-current={scenario === item.id ? "page" : undefined}>{item.label}</Link>)}</nav>}
-            {active && <nav aria-label="Preview saved renewal" className="flex flex-wrap items-center gap-1"><span className={`mr-2 text-xs ${muted}`}>Saved renewal</span>{choicePlans.map(item => <Link key={item.id} href={href({ renewal: item.id, plan: item.id, renewal_source: item.id === "statements" ? "choice" : "checkout" })} className={chip(renewal.tier === item.id)} aria-current={renewal.tier === item.id ? "page" : undefined}>{item.name}</Link>)}</nav>}
+            {active && <nav aria-label="Preview trial entitlement" className="flex flex-wrap items-center gap-1"><span className={`mr-2 text-xs ${muted}`}>Trial started on</span>{(["standard", "plus"] as const).map(item => <Link key={item} href={href({ trial: item, renewal: item, plan: item, renewal_source: "checkout" })} className={chip(trial.tier === item)} aria-current={trial.tier === item ? "page" : undefined}>{planFor(item).name}</Link>)}</nav>}
+            {active && <nav aria-label="Preview saved renewal" className="flex flex-wrap items-center gap-1"><span className={`mr-2 text-xs ${muted}`}>Saved renewal</span>{choicePlans.filter(item => !trial.choices.find(choice => choice.tier === item.id)?.ends_trial).map(item => <Link key={item.id} href={href({ renewal: item.id, plan: item.id, renewal_source: item.id === "statements" ? "choice" : "checkout" })} className={chip(renewal.tier === item.id)} aria-current={renewal.tier === item.id ? "page" : undefined}>{item.name}</Link>)}</nav>}
           </div>
         </details>
       </div>
     </header>
     <main className="mx-auto grid max-w-5xl gap-5 px-4 pb-[max(20px,env(safe-area-inset-bottom))] pt-5 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.35fr)] lg:gap-10 lg:pt-8" id="b66-content" tabIndex={-1}>
-      <div className="space-y-3"><h1 className="text-balance text-xl font-bold tracking-tight lg:text-[28px] lg:leading-tight">{screen === "choice" ? "Your trial ends in 2 days" : screen === "trial" ? "Your plan" : screen === "limit" ? "A little more room for your money" : "Choose what fits"}</h1><p className={`text-pretty text-sm leading-6 ${muted}`}>{!active && screen !== "limit" && tier === "statements" ? "Statements only, with 10 Penny messages a month. No trial or bank connection." : trialAvailable ? platform === "ios" ? "Choose Lite or Standard for 14 days of Standard free, then renew on the plan you pick." : "Start with 14 days of Standard, then renew on the paid plan you pick." : !active && applePaid ? "Plus on iPhone starts now, with no free trial." : screen === "returning" ? "Choose your plan and how often it renews." : active ? "See how you've used Standard, then choose the plan that fits you." : "Add accounts when you need them. Keep using Sorted while you decide."}</p>{reassurance}{screen === "choice" && <p className={`text-xs leading-5 ${muted}`}>Your renewal choice applies after your trial. Your Standard trial continues until it ends.{platform === "ios" && " The separate paid Plus upgrade starts and charges now, ending your trial."}</p>}</div>
+      <div className="space-y-3"><h1 className="text-balance text-xl font-bold tracking-tight lg:text-[28px] lg:leading-tight">{screen === "choice" ? "Your trial ends in 2 days" : screen === "trial" ? "Your plan" : screen === "limit" ? "A little more room for your money" : "Choose what fits"}</h1><p className={`text-pretty text-sm leading-6 ${muted}`}>{!active && screen !== "limit" && tier === "statements" ? "Statements only, with 10 Penny messages a month. No trial or bank connection." : trialAvailable ? `Start with 14 days of ${offeredTrial.name}, then renew on the paid plan you pick.` : screen === "returning" ? "Choose your plan and how often it renews." : active ? `See how you've used ${entitledPlan.name}, then choose the plan that fits you.` : "Add accounts when you need them. Keep using Sorted while you decide."}</p>{reassurance}{screen === "choice" && <p className={`text-xs leading-5 ${muted}`}>{platform === "ios" && trial.tier === "standard" ? "Renewal changes apply after your Standard trial. Moving up to Plus in the App Store starts and charges now, ending this trial. It does not start another free trial." : `Your choice applies after your trial. Your ${entitledPlan.name} trial continues until it ends.`}</p>}</div>
       <div className="min-w-0 space-y-3">{notice && <p role="status" className="rounded-xl border border-slate-300 p-3 text-sm leading-6 dark:border-slate-500" data-notice><MoneyCopy text={notice} /></p>}{content}</div>
     </main>
-    {dialog && <SheetFrame title={dialog === "upgrade" ? "Plus starts and charges now" : dialog === "choice" ? tier === "statements" ? "Continue with Statements" : `Choose ${plan.name}` : trialAvailable ? "Start your Standard trial" : applePaid ? "Plus starts and charges now" : `Choose ${plan.name}`} themeClass={mode === "dark" ? "dark" : ""} onClose={() => setDialog(null)} footer={({ closeThen }) => <div className="space-y-2">{saveError && <p role="alert" className={`text-sm leading-5 ${muted}`}>Your choice could not be saved. Nothing has changed. Try again.</p>}<button className={primary} onClick={() => {
+    {dialog && <SheetFrame title={dialog === "choice" ? immediateUpgrade ? "Plus starts and charges now" : tier === "statements" ? "Continue with Statements" : `Choose ${plan.name}` : trialAvailable ? `Start your ${offeredTrial.name} trial` : `Choose ${plan.name}`} themeClass={mode === "dark" ? "dark" : ""} onClose={() => setDialog(null)} footer={({ closeThen }) => <div className="space-y-2">{saveError && <p role="alert" className={`text-sm leading-5 ${muted}`}>Your choice could not be saved. Nothing has changed. Try again.</p>}<button className={primary} onClick={() => {
       if (dialog === "choice") { confirmChoice(closeThen); }
-      else if (dialog === "upgrade") { closeThen(() => setNotice("Preview: the paid Plus upgrade would open in the App Store. It charges now and ends your trial only if you confirm there. No purchase has been made; your Standard trial and renewal are unchanged.")); }
-      else { closeThen(() => setNotice(`Preview: ${trialAvailable ? `a 14-day Standard trial, then ${plan.name} at ${price(tier, period)} per ${unit(period)},` : `${plan.name}, charged now,`} would open in ${platform === "web" ? "secure checkout" : where}. No purchase has been made.`)); }
+      else { closeThen(() => setNotice(`Preview: ${trialAvailable ? `a 14-day ${offeredTrial.name} trial, then ${plan.name} at ${price(tier, period)} per ${unit(period)},` : `${plan.name}, charged now,`} would open in ${platform === "web" ? "secure checkout" : where}. No purchase has been made.`)); }
     }}>{saveError ? "Try again" : store ? `Continue in ${where}` : dialog === "choice" ? tier === "statements" ? "Cancel renewal and use Statements" : `Confirm ${plan.name} for ${trialEnd}` : `Continue to ${plan.name} checkout`}</button></div>}>
       <div className="space-y-4 text-sm leading-6">
-        {dialog === "upgrade" ? <><p>Plus has no free trial on iPhone. Confirming this paid upgrade in the App Store starts Plus and ends your Standard trial immediately.</p><Features tier="plus" /><PriceBlock tier="plus" period={period} /><p><MoneyCopy text={`${price("plus", period)} charged now. Renews automatically at ${price("plus", period)} per ${unit(period)} until cancelled.`} /></p><p className={muted}>Returning without confirming leaves your trial and renewal unchanged. Change or cancel the paid subscription in the App Store.</p></>
-          : dialog === "choice" ? <><p>{tier === "statements" ? `Your Standard trial continues until ${trialEnd}. After that, Statements is free, with 10 Penny messages a month and no connected accounts.` : `Keep Standard until ${trialEnd}. Then your choice is ${plan.name}.`}</p><PriceBlock {...{ tier, period }} />{tier === "lite" && (trial.usage?.accounts ?? 0) > 5 && <p className={muted}>You have {trial.usage!.accounts} accounts. Lite includes 5. Accounts above the limit will be paused after the change; your existing data stays available.</p>}{tier === "statements" && <p className={muted}>Your connected accounts stop updating when your trial ends. Previously synced data stays available.</p>}{store && <p className={muted}>Confirm {tier === "statements" ? "cancellation" : "the change"} in {where}. Returning here without confirmation leaves your renewal unchanged.</p>}</>
-          : <><p>{trialAvailable ? `Your Standard trial is free until ${startEnd}, with 150 Penny messages, up to 25 connected accounts and the assistant connector.` : applePaid ? "Plus has no free trial on iPhone. It starts and charges now when you confirm in the App Store." : `${plan.name} includes ${plan.penny} Penny messages a month.`}</p><PriceBlock {...{ tier, period }} /><p className={muted}><MoneyCopy text={trialAvailable ? `Then ${plan.name} renews automatically at ${price(tier, period)} per ${unit(period)} on ${startEnd}, unless you change your renewal plan or cancel before then.` : `${applePaid ? `${price(tier, period)} charged now. ` : ""}${plan.name} renews automatically at ${price(tier, period)} per ${unit(period)} until cancelled.`} /></p>{trialAvailable ? cancellation : <p className={muted}>Change or cancel in {where}.</p>}</>}
+        {dialog === "choice" ? <><p>{immediateUpgrade ? "You already have a Standard trial. Confirming this paid upgrade in the App Store starts Plus and ends your Standard trial immediately. It does not start another free trial." : tier === "statements" ? `Your ${entitledPlan.name} trial continues until ${trialEnd}. After that, Statements is free, with 10 Penny messages a month and no connected accounts.` : `Keep ${entitledPlan.name} until ${trialEnd}. Then your choice is ${plan.name}.`}</p><PriceBlock {...{ tier, period }} />{immediateUpgrade && <p><MoneyCopy text={`${price(tier, period)} charged now. Renews automatically at ${price(tier, period)} per ${unit(period)} until cancelled.`} /></p>}{tier === "lite" && (trial.usage?.accounts ?? 0) > 5 && <p className={muted}>You have {trial.usage!.accounts} accounts. Lite includes 5. Accounts above the limit will be paused after the change; your existing data stays available.</p>}{tier === "statements" && <p className={muted}>Your connected accounts stop updating when your trial ends. Previously synced data stays available.</p>}{store && <p className={muted}>Confirm {tier === "statements" ? "cancellation" : "the change"} in {where}. Returning here without confirmation leaves your renewal unchanged.</p>}</>
+          : <><p>{trialAvailable ? `Your ${offeredTrial.name} trial is free until ${startEnd}, with ${offeredTrial.penny} Penny messages, ${offeredTrial.accounts === null ? "unlimited connected accounts" : `up to ${offeredTrial.accounts} connected accounts`} and the assistant connector.` : `${plan.name} includes ${plan.penny} Penny messages a month.`}</p><PriceBlock {...{ tier, period }} /><p className={muted}><MoneyCopy text={trialAvailable ? `Then ${plan.name} renews automatically at ${price(tier, period)} per ${unit(period)} on ${startEnd}, unless you change your renewal plan or cancel before then.` : `${plan.name} renews automatically at ${price(tier, period)} per ${unit(period)} until cancelled.`} /></p>{trialAvailable ? cancellation : <p className={muted}>Change or cancel in {where}.</p>}</>}
       </div>
     </SheetFrame>}
   </div>;
