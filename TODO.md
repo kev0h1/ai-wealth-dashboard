@@ -1049,6 +1049,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
   - note (2026-12-06, claude): Coordinator: B65 reached review; B67 back in review to merge in the same pass as B65 (B65 first).
   - note (2026-12-06, claude): Kevin 2026-12-06 DECISION (Apple Plus): on iOS (App Store) a trial can only be picked with Lite or Standard; Plus has no trial on iPhone and is a straight paid upgrade, clearly labelled as charged now. Web (Stripe) and Android (Play) keep Plus pickable in the trial.
   - note (2026-12-06, claude): Final review PASS at f30708eb7, combined check green; merge B65 then B67 after release 5
+  - note (2026-12-07, claude): Kevin 2026-12-07 DECISION (supersedes the 2026-12-06 Apple Plus rule): pick Lite or Standard = 14-day Standard trial, then renew on the picked plan. Pick Plus = 14-day PLUS trial, then renew on Plus. Same on web (Stripe), iPhone (App Store) and Android (Play). Plus trial starts on the Plus product, so no Apple upgrade is needed; APPLE_PLUS_NO_TRIAL refusal goes. Still one trial per person across all plans and platforms. Kevin adds a 14-day free-trial offer to the Plus products in App Store Connect and Play Console.
 
 ## C. Store publishing
 
