@@ -210,13 +210,15 @@ One pack, not three: `MCP_CALL_PACKS` is a single row, 1,000 calls for £2.99 (2
 
 Written together with B65 (backend) and B66 (app). B67 merges together with B65, or after it, never alone.
 
-| Plan | Monthly | Yearly | Accounts | Penny / month | AI assistant connector |
-|---|---|---|---|---|---|
-| Statements | free | free | none (uploads only) | 10 | no |
-| Lite | £5.99 | £59.99 | 5 | 40 | no |
-| Standard | £9.99 | £99.99 | 25 | 150 | yes |
-| Plus | £12.99 | £129.99 | unlimited | 300 | yes |
+| Plan | Monthly | Yearly | Accounts | Penny / month |
+|---|---|---|---|---|
+| Statements | free | free | none (uploads only) | 10 |
+| Lite | £5.99 | £59.99 | 5 | 40 |
+| Standard | £9.99 | £99.99 | 25 | 150 |
+| Plus | £12.99 | £129.99 | unlimited | 300 |
+
+Internal note (Kevin, 2026-12-07): the MCP connector is Standard and Plus only (Lite and Statements have a zero allowance). No customer-facing copy mentions the connector until Finexer approves it; the Terms plan sections, plan picker and onboarding describe plans by accounts and Penny messages only. Re-add the connector line to those places when Finexer approves.
 
 Trial (Kevin, 2026-12-07, the same on web, App Store and Google Play): picking Lite or Standard gives a 14-day Standard trial, then renewal on the picked plan unless changed; picking Plus gives a 14-day Plus trial, then renewal on Plus. One trial per person. Statements has no trial. A day-12 reminder is sent. A change during the trial takes effect when the trial ends, except on the App Store, where Apple cannot defer an upgrade: moving up during a trial (for example Standard to Plus) starts the new plan and its charge immediately and ends the trial. Downgrades happen at the next renewal. Lite is simply 5 accounts.
 
-Lite at its caps (5 accounts, 40 messages, no connector) contributes about £3.07 a month via app store billing, up from about £2.57 with 10 accounts. The Standard and Plus rows above are unchanged. The earlier tier tables in this document are kept as the record of the B53 decision.
+Lite at its caps (5 accounts, 40 messages) contributes about £3.07 a month via app store billing, up from about £2.57 with 10 accounts. The Standard and Plus rows above are unchanged. The earlier tier tables in this document are kept as the record of the B53 decision.

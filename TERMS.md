@@ -76,7 +76,7 @@ You may connect your own AI assistant to read your Sorted data through our conne
 
 The data is what Sorted already holds from the bank accounts you have connected through Finexer LTD. When you connect an assistant you choose which groups of information it may read, and it is given only those. Sorted checks which assistants can connect, but does not control how an assistant's provider keeps or uses your data, and Finexer has not assessed any assistant provider. Its retention, training and international processing rules are its own and may differ from ours. Information an assistant has received cannot be recalled, although you can stop further access at any time in Settings under Connected assistants.
 
-We provide the connector with only your own data and our own deterministic figures, on a read-only basis; it cannot move money, change your settings, or make any changes in Sorted. Connector use counts against your plan's monthly allowance and is available on the Standard and Plus plans only. We may suspend a connection that breaches Section 8.
+We provide the connector with only your own data and our own deterministic figures, on a read-only basis; it cannot move money, change your settings, or make any changes in Sorted. Connector use counts against your plan's monthly allowance and is available on the plans that include it. We may suspend a connection that breaches Section 8.
 
 AI assistants can make mistakes. The disclaimer in Section 6 (information, not financial advice) applies equally to anything an AI assistant tells you based on your Sorted data, which is not advice from Sorted.
 <!-- mcp-connector:end -->
