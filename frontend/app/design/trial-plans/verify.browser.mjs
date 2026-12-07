@@ -8,8 +8,13 @@ import { openBrowser } from "../../../scripts/_plan-browser.mjs";
 const origin = process.env.B66_ORIGIN ?? "http://127.0.0.1:3046";
 const output = path.resolve(process.env.B66_QA_OUTPUT ?? "../.b66-review");
 const b = await openBrowser({ origin, output });
+const assertNoConnector = async () => {
+  const copy = await b.evaluate("[document.querySelector('#b66-content')?.innerText,...Array.from(document.querySelectorAll('[data-sheet-frame]')).map(e=>e.innerText)].filter(Boolean).join('\\n')");
+  assert.doesNotMatch(copy, /\bconnector\b|\bMCP\b/i, "Finexer approval is pending: no connector claims may be visible");
+};
 const capture = b.shot;
 b.shot = async (...args) => {
+  await assertNoConnector();
   await b.evaluate("document.querySelector('nextjs-portal')?.style.setProperty('display','none','important')");
   return capture(...args);
 };
@@ -25,8 +30,9 @@ const goto = async (query, width = 390) => {
     catch (error) { if (attempt === 3) throw error; }
   }
   await b.settle();
+  await assertNoConnector();
 };
-const click = async label => { await b.activate(findButton(label)); await b.settle(); };
+const click = async label => { await b.activate(findButton(label)); await b.settle(); await assertNoConnector(); };
 const title = tier => tier[0].toUpperCase() + tier.slice(1);
 const measure = async name => {
   const data = await b.evaluate(`(() => {
@@ -214,6 +220,7 @@ try {
   await b.waitFor("document.querySelector('[aria-label=\"Billing period\"] [aria-checked=true]').textContent==='Yearly'");
   await b.activate("document.querySelector('[data-comparison] summary')", false);
   await b.waitFor("document.querySelector('[data-comparison]').open");
+  await assertNoConnector();
   assert.match(await text(), /Penny messages reset monthly, including on yearly plans/);
   assert.match(await text(), /Up to 5/);
   await goto("state=choice&trial=plus&renewal=plus&plan=statements&scenario=save-error");
@@ -242,6 +249,9 @@ try {
 
   // Bounded changed-surface evidence, four routes per theme and requested width.
   for (const mode of ["light", "dark"]) for (const width of [390, 1440]) for (const [name, query] of [
+    ["android-lite-hidden", "state=paywall&platform=android&plan=lite"],
+    ["android-standard-hidden", "state=paywall&platform=android&plan=standard"],
+    ["approved-trial-choice", "state=choice&platform=ios&trial=standard&renewal=standard&plan=standard"],
     ["plus-checkout", "state=paywall&plan=plus"],
     ["plus-day12-downgrade", "state=choice&trial=plus&renewal=plus&plan=lite"],
     ["apple-standard-plus", "state=choice&platform=ios&trial=standard&renewal=standard&plan=plus"],
