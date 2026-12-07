@@ -4,7 +4,7 @@
     {
       "pdf": "frontend/public/TERMS.pdf",
       "source": "frontend/content/terms.md",
-      "source_sha256": "971907dc46a29aaea29a1eecf1c55d1d42f2fa2d2f589400e93b0137b21c6f2a",
+      "source_sha256": "846bbbd9ab0f38085bfed9ba8613316c6d5146cec9498684c90f904a849824ba",
       "exported": "2026-12-07",
       "pages": 8,
       "mcp_connector": "off"
@@ -20,7 +20,7 @@
     {
       "pdf": "TERMS.pdf",
       "source": "TERMS.md",
-      "source_sha256": "6f40c4d7f1de553992877e90f04f784af51f4404613c0e90e2fa4ff934a09b97",
+      "source_sha256": "ad952edb9e1580878f551677049a1c2479299613a41d8e9c85bf70162919ca76",
       "exported": "2026-12-07",
       "pages": 7,
       "mcp_connector": "full-text"
