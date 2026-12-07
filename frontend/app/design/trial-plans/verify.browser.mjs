@@ -74,13 +74,35 @@ async function trialJourney() {
   }
 }
 
-if (process.env.B66_QA_PHASE === "journey") {
+async function returnedPaths() {
+  const paths = [
+    ["lite-checkout", "state=paywall&plan=lite&period=annual", /Then Lite at £59\.99 per year/],
+    ["lite-renewal", "state=choice&renewal=lite&plan=standard&period=annual", /If you do nothing, Lite renews.*£59\.99 per year/],
+    ["ios-trial-choice", "state=choice&platform=ios&renewal=lite&period=annual", /Plus on iPhone, charged now/],
+    ["ios-plus-paid", "state=paywall&platform=ios&plan=plus&period=annual", /Choose Plus, charged now/],
+  ];
+  for (const mode of ["light", "dark"]) {
+    for (const width of [390, 1440]) {
+      for (const [label, query, expected] of paths) {
+        const name = `${label}-${width}-${mode}`;
+        await goto(`${query}&mode=${mode}`, width);
+        assert.match(await text(), expected);
+        await measure(name);
+        await b.shot(name, { full: true });
+        results.push(name);
+      }
+    }
+  }
+}
+
+if (["journey", "returned"].includes(process.env.B66_QA_PHASE)) {
   try {
-    await trialJourney();
+    if (process.env.B66_QA_PHASE === "journey") await trialJourney();
+    else await returnedPaths();
     assert.deepEqual(b.exceptions, []);
     assert.deepEqual(b.apiRequests, []);
-    await b.save("trial-navigation", { results, measurements });
-    console.log(JSON.stringify({ passed: results.length, output, phase: "journey" }));
+    await b.save(process.env.B66_QA_PHASE === "journey" ? "trial-navigation" : "returned-paths", { results, measurements });
+    console.log(JSON.stringify({ passed: results.length, output, phase: process.env.B66_QA_PHASE }));
   } finally { b.close(); }
 } else {
 try {
@@ -132,6 +154,39 @@ try {
   }
   results.push("all paid prices, savings and Standard trial routes");
 
+  // Every supported paid pick begins with the same Standard entitlement.
+  for (const [platform, plans] of [["web", ["lite", "standard", "plus"]], ["android", ["lite", "standard", "plus"]], ["ios", ["lite", "standard"]]]) {
+    for (const plan of plans) {
+      await goto(`state=paywall&platform=${platform}&plan=${plan}&period=monthly`);
+      assert.match(await text(), /Try Standard free for 14 days/);
+      assert.match(await text(), new RegExp(`Then ${plan[0].toUpperCase()}${plan.slice(1)} at`));
+    }
+  }
+  results.push("supported Web, Android and iOS picks all start a Standard trial");
+
+  // A checkout pick is a renewal pick, while an active screen's plan is only
+  // the editable draft. Changing the draft must not change the no-action row.
+  for (const [renewal, priceCopy] of [["lite", "£5.99"], ["plus", "£12.99"]]) {
+    await goto(`state=choice&renewal=${renewal}&plan=${renewal}&period=monthly`);
+    assert.match(await b.evaluate("document.querySelector('[data-renewal-heading]').innerText"), new RegExp(`${renewal[0].toUpperCase()}${renewal.slice(1)} after your trial`));
+    assert.match(await b.evaluate("document.querySelector('[data-no-action]').innerText"), new RegExp(`${renewal[0].toUpperCase()}${renewal.slice(1)} renews.*${priceCopy}`));
+    await b.activate("document.querySelector('[data-choice=standard]')");
+    await b.waitFor("document.querySelector('[data-choice=standard]').getAttribute('aria-checked') === 'true'");
+    assert.match(await b.evaluate("document.querySelector('[data-no-action]').innerText"), new RegExp(`${renewal[0].toUpperCase()}${renewal.slice(1)} renews.*${priceCopy}`), "draft must not change saved renewal");
+  }
+  await goto("state=choice&renewal=lite&period=annual");
+  assert.equal(await b.evaluate("document.querySelector('[data-choice=lite]').getAttribute('aria-checked')"), "true", "active view defaults its draft to saved renewal");
+  assert.match(await b.evaluate("document.querySelector('[data-no-action]').innerText"), /Lite renews.*£59\.99 per year/);
+  results.push("active draft stays independent from Lite and Plus saved renewals, monthly and yearly");
+
+  // iOS cannot offer Plus as a deferred trial renewal, including stale links.
+  await goto("state=choice&platform=ios&renewal=plus&plan=plus&period=annual", 390);
+  assert.equal(await b.evaluate("document.querySelector('[data-choice=standard]').getAttribute('aria-checked')"), "true");
+  assert.equal(await b.evaluate("!!document.querySelector('[data-choice=plus]')"), false);
+  assert.match(await b.evaluate("document.querySelector('[data-renewal-heading]').innerText"), /Standard after your trial/);
+  assert.match(await b.evaluate("document.querySelector('[data-no-action]').innerText"), /Standard renews.*£99\.99 per year/);
+  results.push("stale iOS Plus draft and renewal normalise to Standard without a Plus radio");
+
   await goto("plan=statements&mode=dark", 320);
   await measure("statements-320-dark");
   assert.match(await text(), /10 Penny messages/);
@@ -163,7 +218,7 @@ try {
   assert.match(await b.evaluate("document.activeElement.textContent"), /Try Standard free for 14 days/);
   results.push("trial review and Escape focus restoration");
 
-  await goto("state=choice&plan=lite&scenario=over-cap&mode=dark");
+  await goto("state=choice&plan=lite&renewal=standard&scenario=over-cap&mode=dark");
   await click("Review Lite");
   await b.waitFor("document.querySelector('[data-sheet-frame]')");
   assert.match(await b.evaluate("document.querySelector('[data-sheet-frame]').innerText"), /Accounts above the limit will be paused/);
@@ -171,8 +226,13 @@ try {
   await b.shot("over-cap-sheet-390-dark");
   await click("Confirm Lite");
   await b.waitFor("!document.querySelector('[data-sheet-frame]')");
+  await b.waitFor("new URLSearchParams(location.search).get('renewal') === 'lite' && document.querySelector('[data-renewal-heading]').textContent === 'Lite after your trial'");
   assert.match(await text(), /Lite is selected for/);
   assert.match(await text(), /£5.99 per month/);
+  assert.match(await b.evaluate("location.search"), /renewal=lite/);
+  assert.match(await b.evaluate("location.search"), /renewal_source=choice/);
+  await goto("state=choice&renewal=lite&renewal_source=choice");
+  assert.match(await b.evaluate("document.querySelector('[data-renewal-heading]').innerText"), /Lite after your trial/);
   results.push("Lite cap consequence and renewal confirmation");
 
   await goto("state=choice&plan=statements&scenario=save-error");
@@ -187,17 +247,63 @@ try {
   assert.match(await text(), /Renewal cancelled/);
   results.push("failed save is retriable and only final confirmation cancels");
 
-  for (const platform of ["ios", "android"]) {
-    await goto(`state=choice&plan=plus&platform=${platform}&mode=dark`);
-    await click("Review Plus");
+  // Store continuations remain explicitly pending. Android supports a Plus
+  // renewal pick; iOS uses Lite or Standard in the trial-choice list.
+  for (const [platform, plan] of [["ios", "lite"], ["android", "plus"]]) {
+    await goto(`state=choice&plan=${plan}&platform=${platform}&mode=dark`);
+    await click(`Review ${plan === "plus" ? "Plus" : "Lite"}`);
     await b.waitFor("document.querySelector('[data-sheet-frame]')");
-    if (platform === "ios") assert.match(await b.evaluate("document.querySelector('[data-sheet-frame]').innerText"), /charge you immediately/);
-    await b.shot(`plus-sheet-${platform}-390-dark`);
+    assert.match(await b.evaluate("document.querySelector('[data-sheet-frame]').innerText"), /Returning here without confirmation leaves your renewal unchanged/);
+    await b.shot(`store-choice-${platform}-390-dark`);
     await click(`Continue in ${platform === "ios" ? "the App Store" : "Google Play"}`);
     await b.waitFor("!document.querySelector('[data-sheet-frame]')");
     assert.match(await text(), /Your renewal is unchanged until the store confirms it/);
     results.push(`${platform} change remains pending without store confirmation`);
   }
+
+  // Apple Plus is a separate paid upgrade, never an iOS trial renewal.
+  await goto("state=choice&platform=ios&renewal=standard&plan=lite&period=monthly&mode=dark", 320);
+  assert.match(await b.evaluate("document.querySelector('[data-apple-upgrade]').innerText"), /charged now.*separate from your trial renewal choice/is);
+  await click("Review paid Plus upgrade");
+  await b.waitFor("document.querySelector('[data-sheet-frame]')");
+  assert.match(await b.evaluate("document.querySelector('[data-sheet-frame]').innerText"), /Plus has no free trial.*starts Plus and ends your Standard trial immediately/i);
+  await measure("ios-paid-plus-sheet-320-dark");
+  await b.shot("ios-paid-plus-sheet-320-dark", { full: true });
+  await click("Continue in the App Store");
+  assert.match(await text(), /No purchase has been made; your Standard trial and renewal are unchanged/);
+  assert.match(await b.evaluate("document.querySelector('[data-renewal-heading]').innerText"), /Standard after your trial/);
+  results.push("iOS paid Plus upgrade is separate, charged now and unconfirmed trial renewal remains unchanged");
+
+  // Initial iOS Plus is paid now, whereas Web and Android Plus retain the
+  // Standard trial and their selected Plus renewal.
+  for (const platform of ["web", "android"]) {
+    await goto(`state=paywall&platform=${platform}&plan=plus`);
+    assert.match(await text(), /Try Standard free for 14 days/);
+    assert.match(await text(), /Then Plus at £12\.99 per month/);
+  }
+  await goto("state=paywall&platform=ios&plan=plus&mode=light", 320);
+  assert.match(await text(), /Plus on iPhone has no free trial.*charged now/i);
+  assert.match(await text(), /Choose Plus, charged now/);
+  assert.doesNotMatch(await text(), /Try Standard free for 14 days/);
+  await measure("ios-plus-paywall-320-light");
+  await b.shot("ios-plus-paywall-320-light", { full: true });
+  results.push("initial Plus is trialled on Web and Android, paid now on iOS");
+
+  // Web cancellation persists after confirmation and after a fresh route.
+  await goto("state=choice&renewal=standard&plan=statements&period=annual", 320);
+  await click("Review Statements and cancel renewal");
+  await b.waitFor("document.querySelector('[data-sheet-frame]')");
+  await click("Cancel renewal and use Statements");
+  await b.waitFor("!document.querySelector('[data-sheet-frame]')");
+  await b.waitFor("new URLSearchParams(location.search).get('renewal') === 'statements'");
+  assert.match(await text(), /Renewal cancelled.*Standard trial continues/i);
+  assert.match(await b.evaluate("location.search"), /renewal=statements/);
+  await goto("state=choice&renewal=statements&renewal_source=choice&period=annual", 320);
+  assert.match(await b.evaluate("document.querySelector('[data-renewal-heading]').innerText"), /Renewal cancelled/);
+  assert.match(await b.evaluate("document.querySelector('[data-no-action]').innerText"), /move to Statements for free/);
+  await measure("statements-cancellation-320-light");
+  await b.shot("statements-cancellation-320-light", { full: true });
+  results.push("web Statements cancellation persists while the Standard trial continues");
 
   await goto("state=trial&scenario=unavailable&mode=dark");
   assert.match(await text(), /Your usage is unavailable/);
@@ -214,6 +320,7 @@ try {
   results.push("limit prompt dismisses without interrupting existing accounts");
 
   await trialJourney();
+  await returnedPaths();
   assert.deepEqual(b.exceptions, [], "browser exceptions");
   assert.deepEqual(b.apiRequests, [], "preview must not request the API");
   await b.save("measurements", measurements);

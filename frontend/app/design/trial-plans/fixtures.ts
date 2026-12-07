@@ -5,6 +5,7 @@ export type Period = "monthly" | "annual";
 export type Platform = "web" | "ios" | "android";
 export type Screen = "paywall" | "returning" | "trial" | "choice" | "limit";
 export type Scenario = "ready" | "over-cap" | "unavailable" | "save-error";
+export type RenewalSource = "checkout" | "choice" | "default";
 
 export const PLANS = [
   { id: "lite", name: "Lite", lead: "For your main banks, checked daily", penny: 40, accounts: 5, connector: false, monthly: 599, annual: 5999 },
@@ -27,13 +28,12 @@ export function date(iso: string) {
 export function manageWhere(platform: Platform) {
   return platform === "ios" ? "the App Store" : platform === "android" ? "Google Play" : "Settings, Your plan";
 }
-export function trialCopy(period: Period) {
+export function trialCopy(tier: Tier, period: Period, platform: Platform) {
   const suffix = shortUnit(period);
-  const otherSuffix = period === "annual" ? "/yr" : "";
-  return `Try Standard free for 14 days, then ${price("standard", period)}/${suffix}. Switch to Lite (${price("lite", period)}${otherSuffix}) or Plus (${price("plus", period)}${otherSuffix}), or cancel, any time before then.`;
+  return `Try Standard free for 14 days, then ${planFor(tier).name} at ${price(tier, period)}/${suffix}. ${platform === "ios" ? "Change between Lite and Standard" : "Change your renewal plan"}, or cancel, before your trial ends.`;
 }
 
-export function trialFixture(screen: Screen, period: Period, scenario: Scenario, platform: Platform) {
+export function trialFixture(screen: Screen, period: Period, scenario: Scenario, platform: Platform, renewalTier: Tier, source: RenewalSource) {
   // Your plan and its choice screen are the same existing subscription.
   const ends = "2026-12-08T12:00:00Z";
   return {
@@ -41,11 +41,22 @@ export function trialFixture(screen: Screen, period: Period, scenario: Scenario,
     provider: platform === "ios" ? "apple" : platform === "android" ? "google" : "stripe",
     days_left: 2, ends_at: ends,
     usage: scenario === "unavailable" ? null : { penny_used: 47, penny_limit: 150, accounts: scenario === "over-cap" ? 7 : 3 },
-    reminder_due: screen === "choice", choice: null,
-    choices: PLANS.map(plan => ({
+    reminder_due: screen === "choice", reminder_sent_at: null,
+    choice: source === "choice" ? { tier: renewalTier, billing_period: renewalTier === "statements" ? null : period, source } : null,
+    renewal_plan: { tier: renewalTier, billing_period: renewalTier === "statements" ? null : period, price_gbp: planFor(renewalTier)[period] / 100, source },
+    choices: PLANS.filter(plan => platform !== "ios" || plan.id !== "plus").map(plan => ({
       tier: plan.id, billing_period: plan.id === "statements" ? null : period,
       price_gbp: plan[period] / 100, default: plan.id === "standard",
       effective_at: plan.id === "statements" ? "period_end" : "renewal",
+      ...(plan.id === "statements" ? { action: "cancel_at_period_end" } : {
+        max_accounts: plan.accounts, penny_messages_per_month: plan.penny, connector: plan.connector,
+      }),
     })),
+    apple_plus_upgrade: platform === "ios" ? {
+      provider: "apple", action: "upgrade", tier: "plus", billing_period: period,
+      product_id: `sorted.plus.${period}`,
+      price_gbp: planFor("plus")[period] / 100,
+      effective_at: "now", ends_trial: true,
+    } : null,
   };
 }
