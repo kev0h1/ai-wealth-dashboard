@@ -32,6 +32,13 @@ type PreviewRoute = {
 
 const ROUTES: PreviewRoute[] = [
   {
+    slug: "trial-plans",
+    name: "Plans and the Standard trial · B66",
+    description: "One approval preview in the existing picker style: 14 days of Standard, then renewal on the plan picked. iPhone trials offer Lite or Standard; Plus is a separate paid purchase charged now. Standard is Most popular, Penny comes first and Statements stays free. Monthly and Yearly prices and savings, platform cancellation, trial usage, day-12 choices and an account-limit prompt. Fictional B65-shaped data; actions stay local. Production follows approval.",
+    states: [{ label: "New trial", value: "paywall" }, { label: "Trial used", value: "returning" }, { label: "Your trial", value: "trial" }, { label: "Day 12", value: "choice" }, { label: "Account limit", value: "limit" }],
+    group: "current",
+  },
+  {
     slug: "marketing-phones",
     name: "Marketing kit with iPhone and Android frames · C22",
     description:
