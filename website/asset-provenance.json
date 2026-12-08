@@ -3,7 +3,7 @@
     "source": "frontend/public/design-media/c22/phones",
     "selection": "A and B Pixel Play artwork for Left to spend, Upcoming and Suggested moves, each in light and dark.",
     "revision": "pixel-frame-2026-11-30",
-    "processing": "The standalone build copies the original PNGs byte for byte from the C22 review kit."
+    "processing": "The standalone build encodes the C22 PNGs as lossless WebP at their original 1080 by 1920 dimensions."
   },
   "googlePlayBadge": {
     "file": "google-play-badge.png",
