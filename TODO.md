@@ -1074,7 +1074,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
   - note (2026-12-08, claude): Coordinator: release 5 cut (release-20261208-0353); merging B65 then B67
 - [x] **B68. Remove the connected-AI-assistant reference from the Terms complaints step (both copies and PDFs) until Finexer approves the connector** [owner: claude] [priority: p2] (done 2026-12-08, 22f32bd0d6753b18df0cb89f64d042301ba883e3)
   - note (2026-12-08, claude): Kevin 2026-12-08 (approved): sentence 'including one that relates to a connected AI assistant' in the Finexer complaints step of TERMS.md and frontend/content/terms.md leaks the connector; remove it (or wrap it in the existing MCP-strip markers) until Finexer approves. Keep Privacy's 'our AI assistant' (that is Penny). Regenerate legal PDFs. Website C35 builds its legal pages from these files.
-- [ ] **B69. Store trials on every product: in the apps a trial is bought on the picked product (Lite, Standard or Plus) with its own 14-day free-trial offer, the server grants Standard during a Lite trial, and a store plan choice is only recorded once the store confirms it** [owner: claude]
+- [ ] **B69. Store trials on every product: in the apps a trial is bought on the picked product (Lite, Standard or Plus) with its own 14-day free-trial offer, the server grants Standard during a Lite trial, and a store plan choice is only recorded once the store confirms it** [owner: claude] [priority: p1]
 
 ## C. Store publishing
 
