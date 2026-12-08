@@ -28,7 +28,7 @@ Kevin's rule: any view the app has, Penny can show; any write the app can do, Pe
 
 ## 1. Penny tool list
 
-### Read tools, 26, all in `TOOL_SCHEMAS`
+### Read tools, 27, all in `TOOL_SCHEMAS`
 
 | Tool | Kind | Backend action it maps to |
 |---|---|---|
@@ -44,6 +44,7 @@ Kevin's rule: any view the app has, Penny can show; any write the app can do, Pe
 | `get_investment_value` | read | investment value service (G271, G338) |
 | `plan_consolidation(target_account_id_or_name, amount?, include_savings?, exclude_account_ids_or_names?)` | read (G334) | `build_today_payload` account eligibility, the move planner |
 | `get_payday_plan` | read (B60) | `app.services.companion.compute_today_items` (the live payday plan item, else the preview, never persisted) |
+| `what_if_payday(date)` | read (G520) | `app.services.penny_what_if_payday`: the window inputs, pooled walk and per-account walk rerun with a hypothetical pay date, nothing stored; Penny only, not on the connector |
 | `get_pay_split(reference?)` | read (B60) | `app.services.money_shape.get_money_shape_cached` + the `pay_split_reference` preference |
 | `preview_goal_schedule(description?, start_amount?, step_amount?, step_unit?, count?, end_date?, start_date?, percent?, pay_amount?, amounts?, funding_pot?, source_account_id_or_name?, goal_ref?, name?, ask_date?)` | read (G351, G355) | `app.services.goal_schedule` (the schedule engine) via `penny_goal_schedule.py`; also reports the source account suggestion |
 | `check_affordability(amount, timeframe?)` | read | `app.services.affordability` |
