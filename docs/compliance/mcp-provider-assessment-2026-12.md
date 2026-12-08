@@ -71,7 +71,7 @@ Sorted (AURIQ LTD) offers an optional, read-only connector (F3, F22 to F37) thro
 
 - Allowlist (F24): only Claude and ChatGPT, matched on exact redirect URIs, re-verified on each use; removing an entry stops registered clients (`backend/app/core/mcp_client_allowlist.py:75-86`, `backend/app/routers/oauth.py:18-22`).
 - Scopes (F22): tools are limited to `accounts:read`, `plans:read`, `insights:read`, each tool mapped to a scope, and a tool missing a scope entry fails at import (`backend/app/routers/mcp.py:124`, `138`, `175`), with scope filtering at tool listing (`407-408`). The user ticks which groups to grant.
-- No transaction rows: v1 never returns raw transaction rows under any scope (`mcp.py:120-123`).
+- No transaction rows: v1 never returns raw transaction rows under any scope (`mcp.py:124-126`).
 - Masking: `mask_output_and_count` (`mcp_mask.py:234`) strips account numbers, sort codes and IBANs and drops transaction-shaped lists before output leaves (`backend/app/services/mcp_mask.py:4-25`, `161`).
 - Limits (F31/F37): per-principal burst 60 per minute, daily soft cap 500, per-client burst 600 per minute, cheap methods 240 per minute (`backend/app/core/config.py:357-364`; enforcement `mcp.py:272-313`). These bound volume, not what a provider does with data already shared.
 - What still reaches the provider: merchant-level spending aggregates (top merchants and amounts), recurring payments, balances, debts and bills. The mask removes banking identifiers and transaction-shaped rows only, so this data becomes part of the user's conversation with the provider (residual point R1).
