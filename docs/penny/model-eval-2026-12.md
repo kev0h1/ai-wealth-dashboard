@@ -39,7 +39,7 @@ Notes:
 
 ## Spend
 
-Final cumulative OpenRouter spend across every run and rerun of this item, from `docs/penny/model-eval-2026-12-ledger.jsonl`: **$3.44** of the $5 cap (includes about $0.01 of small seed-time calls and the first Haiku 4.5 smoke run, and a duplicate Haiku 5.5 run made before two checker fixes). Raw per-message results (replies, tool calls, checks, cost) are in `docs/penny/model-eval-2026-12-data/`.
+Final cumulative OpenRouter spend across every run and rerun of this item, from `docs/penny/model-eval-2026-12-ledger.jsonl`: **$3.44** of the $5 cap. The per-model "Model spend" column sums to about $3.31 because it counts only each model's reported run; the rest is the first Haiku 4.5 smoke run (about $0.05), a duplicate Haiku 5.5 run made before two checker fixes (about $0.06) and about $0.024 of small seed-time calls (the app's own recompute calls the production model twice every time the demo user is seeded). Audit note: all of it is in the ledger. Raw per-message results (replies, tool calls, checks, cost) are in `docs/penny/model-eval-2026-12-data/`.
 
 ## Recommendation
 
