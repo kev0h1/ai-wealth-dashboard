@@ -63,7 +63,7 @@ export default function TrialPlanChoices({ info, channel, storePrices, onOpenSto
     setRefreshing(true);
     try {
       const next = await api.getSubscription();
-      if (alive.current) { setSnapshot(next); setError(""); setNeedsRefresh(false); onUpdated?.(); }
+      if (alive.current) { setSnapshot(next); setError(""); setNotice(""); setNeedsRefresh(false); onUpdated?.(); }
     } catch { if (alive.current) { setNeedsRefresh(true); setError("Could not refresh your plan. Showing the last confirmed details. Try again."); } }
     finally { refreshInFlight.current = false; if (alive.current) setRefreshing(false); }
   }
