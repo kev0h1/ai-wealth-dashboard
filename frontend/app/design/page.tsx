@@ -123,8 +123,8 @@ const ROUTES: PreviewRoute[] = [
   {
     slug: "sorted-website",
     name: "Sorted marketing website · C35",
-    description: "Three independent static homepages: A Product first, B Everyday money, C Clear perspective. Real app imagery, source-checked prices and disclosures, no forms or tracking. Open the full static page from the review gallery. Public pages and Vercel deployment follow the chosen direction and verified store links.",
-    variants: [{ label: "A · Product first", value: "a" }, { label: "B · Everyday money", value: "b" }, { label: "C · Clear perspective", value: "c" }],
+    description: "Two static homepages with current marketing kit screenshots, a live Google Play badge, and on-site Terms and Privacy.",
+    variants: [{ label: "A · App first", value: "a" }, { label: "B · Payday story", value: "b" }],
     states: [{ label: "Homepage", value: "home" }],
     group: "current",
   },
