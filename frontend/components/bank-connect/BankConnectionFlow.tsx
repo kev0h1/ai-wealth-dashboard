@@ -1,10 +1,17 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import type { SubscriptionInfo } from "@wealth/shared";
+import { api } from "@/lib/api";
+import type { AccountUpgradePrompt } from "@/lib/subscriptionUpgrade";
+import AccountLimitPrompt from "@/components/AccountLimitPrompt";
 import type { Bank } from "@/components/BankPickerSheet";
 import { providerHealthNotice } from "@/lib/providerHealth";
 import UpcomingFlowSheet from "@/components/UpcomingFlowSheet";
 import { BankSearch, BankResults, ChosenBank, ConnectionNotice, ContinueAction } from "./BankConnectionParts";
+
+const PlanPicker = dynamic(() => import("@/components/PlanPicker"), { loading: () => <p role="status" className="text-sm text-slate-600 dark:text-slate-300">Loading plans…</p> });
 
 export interface BankConnectionFlowProps {
   banks: Bank[];
@@ -12,6 +19,8 @@ export interface BankConnectionFlowProps {
   loadError: string | null;
   connectionError: string | null;
   connecting: string | null;
+  upgradePrompt?: AccountUpgradePrompt | null;
+  onDismissUpgrade?: () => void;
   onRetry(): void;
   onConnect(bank: Bank, close: () => void): void;
   onClose(): void;
@@ -34,12 +43,25 @@ export function matchBank(banks: Bank[], name: string | undefined): Bank | null 
 /** Approved A155 G. Bank selection only opens the review. The supplied
  * transport cannot run until Continue to Finexer is explicitly pressed.
  * The same component is rendered with inert transport in the design preview. */
-export default function BankConnectionFlow({ banks, loading, loadError, connectionError, connecting, onRetry, onConnect, onClose, initialQuery = "", preselectName }: BankConnectionFlowProps) {
+export default function BankConnectionFlow({ banks, loading, loadError, connectionError, connecting, onRetry, onConnect, onClose, initialQuery = "", preselectName, upgradePrompt, onDismissUpgrade }: BankConnectionFlowProps) {
   const [query, setQuery] = useState(initialQuery);
   const [selected, setSelected] = useState<Bank | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const pending = connecting !== null;
-  const navRef = useRef<{ goTo(view: "choose" | "review"): void } | null>(null);
+  const navRef = useRef<{ goTo(view: "choose" | "review" | "plans"): void } | null>(null);
+  const [planInfo, setPlanInfo] = useState<SubscriptionInfo | null>(null);
+  const [planBusy, setPlanBusy] = useState(false);
+  const [planError, setPlanError] = useState("");
+  const readingPlan = useRef(false);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  async function seePlan() {
+    if (readingPlan.current) return;
+    readingPlan.current = true; setPlanBusy(true); setPlanError("");
+    try { const next = await api.getSubscription(); if (alive.current) { setPlanInfo(next); navRef.current?.goTo("plans"); } }
+    catch { if (alive.current) setPlanError("Could not load plans. Your current plan is unchanged. Try again."); }
+    finally { readingPlan.current = false; if (alive.current) setPlanBusy(false); }
+  }
   const preselected = useRef(false);
   useEffect(() => {
     if (preselected.current || loading || !preselectName) return;
@@ -49,8 +71,13 @@ export default function BankConnectionFlow({ banks, loading, loadError, connecti
     setSelected(bank);
     navRef.current.goTo("review");
   }, [banks, loading, preselectName]);
-  return <UpcomingFlowSheet<"choose" | "review"> initialView="choose" onClose={onClose} renderView={(view, navigation) => {
+  return <UpcomingFlowSheet<"choose" | "review" | "plans"> initialView="choose" onClose={onClose} renderView={(view, navigation) => {
     navRef.current = navigation;
+    if (view === "plans" && planInfo) return {
+      title: "Choose what fits",
+      subtitle: "Compare the plan before deciding. Nothing changes until you confirm.",
+      body: <PlanPicker info={planInfo} context="settings" initialTier={upgradePrompt?.suggested_tier} initialPeriod={upgradePrompt?.billing_period === "annual" ? "annual" : "monthly"} onContinue={navigation.close} />,
+    };
     if (view === "choose" || !selected) return {
       title: "Choose your bank",
       subtitle: "Start with the bank you want to add to Sorted.",
@@ -74,8 +101,7 @@ export default function BankConnectionFlow({ banks, loading, loadError, connecti
         <ConnectionNotice bank={selected} />
       </>,
       footer: <>
-        {connectionError && <p role="alert" className="mb-3 text-sm leading-5 text-slate-700 dark:text-slate-200">{connectionError}</p>}
-        <ContinueAction pending={pending} onContinue={() => onConnect(selected, navigation.close)} />
+        {upgradePrompt ? <><AccountLimitPrompt prompt={upgradePrompt} busy={planBusy} onSeePlan={() => void seePlan()} onDismiss={() => { onDismissUpgrade?.(); navigation.close(); }} />{planError && <p role="alert" className="mt-3 text-sm text-slate-700 dark:text-slate-200">{planError}</p>}</> : <>{connectionError && <p role="alert" className="mb-3 text-sm leading-5 text-slate-700 dark:text-slate-200">{connectionError}</p>}<ContinueAction pending={pending} onContinue={() => onConnect(selected, navigation.close)} /></>}
       </>,
     };
   }} />;

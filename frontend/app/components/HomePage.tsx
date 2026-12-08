@@ -33,6 +33,7 @@ import { invalidateMiscategorisedCount } from "@/lib/miscategorisedCount";
 import { cachedEndpoint, ENDPOINT, invalidateEndpoint, peekEndpoint } from "@/lib/endpointCache";
 import HomeBrief, { HomeBriefClearedRow } from "@/components/HomeBrief";
 import HomeGreetingHeader from "@/components/HomeGreetingHeader";
+import TrialReminderCard from "@/components/TrialReminderCard";
 import { buildGreeting, useClockHour } from "@/lib/greeting";
 import { accountsGenuinelyEmpty, briefGate, recentActivityState } from "@/lib/homeLoadGates";
 import { readCachedFirstName, writeCachedFirstName } from "@/lib/firstNameCache";
@@ -1306,6 +1307,7 @@ export default function HomePage() {
               onCoverMoveVisibleChange={onCoverMoveVisibleChange}
               banner={<div className="space-y-3">
                 {reauthBanner}
+                <TrialReminderCard />
                 {headsUpGrantedPeriod === overspending?.period.end && todayStatus === "ready" && preferencesReady && !verdictWithheld && hasProjectedOverspending(overspending) && (
                   <OverspendingHomeAlert
                     overspending={overspending}

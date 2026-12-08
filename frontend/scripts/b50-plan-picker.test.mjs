@@ -78,8 +78,8 @@ assert.match(standard, /data-plan-comparison/, "comparison uses a native disclos
 // amount, renewal words and trial terms are all taken from the selected period.
 assert.match(standard, /£80\.00/, "the selected annual total is shown");
 assert.match(standard, /every year/, "the selected annual renewal wording is shown");
-assert.match(standard, /Start 21-day free trial/, "the selected annual period offers its eligible trial");
-assert.match(standard, /Then <span[^>]*>£80\.00<\/span> every year/, "trial terms use the selected period total and renewal");
+assert.match(standard, /Try Standard free for 21 days/, "the selected annual period offers its eligible trial");
+assert.match(standard, /Then Lite at <span[^>]*>£80\.00<\/span> per year/, "trial terms use the selected period total and renewal");
 
 // If an older saved period is no longer enabled, the first enabled detail is
 // the effective period. Its amount, words and trial eligibility must travel
@@ -88,7 +88,7 @@ const fallbackPeriods = Object.fromEntries(tiers.map((tier) => [tier, tier === p
 const fallback = render(infoFor({ billing_periods: fallbackPeriods, billing_period: "annual", trial_periods: ["monthly"] }));
 assert.match(fallback, /£8\.00/, "fallback uses the first enabled period's amount");
 assert.match(fallback, /every month/, "fallback uses the first enabled period's renewal words");
-assert.match(fallback, /Start 21-day free trial/, "fallback uses the first enabled period's trial eligibility");
+assert.match(fallback, /Try Standard free for 21 days/, "fallback uses the first enabled period's trial eligibility");
 
 // A native paid account is comparison-only: no checkout or portal button is
 // rendered, while a web managed paid account keeps its portal action.
@@ -107,12 +107,12 @@ for (const [label, annual] of [["missing", undefined], ["zero", 0], ["non-finite
   const html = render(infoFor({ billing_periods: billingPeriods }));
   assert.match(html, /Price unavailable/, `${label} price is honest in the selected offer`);
   assert.ok(unavailablePurchaseButton(html), `${label} price renders a disabled unavailable purchase button`);
-  assert.doesNotMatch(html, /Start 21-day free trial|21 days free/, `${label} price never promises a trial`);
+  assert.doesNotMatch(html, /Try Standard free for 21 days|free for 21 days/, `${label} price never promises a trial`);
 }
 
 const unknownEligibility = render(infoFor({ trial_eligible: null }));
-assert.doesNotMatch(unknownEligibility, /Start 21-day free trial|21 days free/, "unknown trial eligibility makes no trial promise");
-assert.match(unknownEligibility, />Choose [^<]+<\/button>/, "unknown eligibility leaves the paid purchase label honest");
+assert.doesNotMatch(unknownEligibility, /Try Standard free for 21 days|free for 21 days/, "unknown trial eligibility makes no trial promise");
+assert.match(unknownEligibility, /<button[^>]*>Choose [^<]+/, "unknown eligibility leaves the paid purchase label honest");
 
 // SSR cannot invoke a client click handler. Pin only the hard-to-observe
 // checkout arguments, while all display behaviour above is actual rendering.

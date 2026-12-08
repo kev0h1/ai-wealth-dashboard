@@ -5082,6 +5082,10 @@ export const api = {
 
   getSubscription: () => get<SubscriptionInfo>("/subscription"),
 
+  // B69: store responses describe a handoff, never a confirmed plan change.
+  chooseTrialPlan: (tier: import("@wealth/shared").SubscriptionTier, billing_period?: import("@wealth/shared").SubscriptionBillingPeriod | null) =>
+    post<import("@wealth/shared").SubscriptionPlanChoiceResult>("/subscription/trial-choice", { tier, billing_period }),
+
   // B5: Stripe checkout/portal, only reachable once GET /subscription's
   // billing_live is true (POST /billing/checkout and /billing/portal both
   // 503 BILLING_NOT_LIVE otherwise, backend/app/routers/billing.py). `kind`
