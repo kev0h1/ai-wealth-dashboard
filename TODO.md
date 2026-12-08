@@ -1070,7 +1070,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
   - note (2026-12-07, claude): Kevin 2026-12-07: hide every connector reference in Terms, pricing docs and in-app plan copy until Finexer approves (matches B66's default-off gate).
   - note (2026-12-07, claude): Final review PASS at 7e5b98a05 (connector hidden), combined check with B65 bd13b07fb green; merge B65 then B67 after release 5
   - note (2026-12-08, claude): Coordinator: release 5 cut (release-20261208-0353); merging B65 then B67
-- [ ] **B68. Remove the connected-AI-assistant reference from the Terms complaints step (both copies and PDFs) until Finexer approves the connector** [owner: claude]
+- [ ] **B68. Remove the connected-AI-assistant reference from the Terms complaints step (both copies and PDFs) until Finexer approves the connector** [owner: claude] [priority: p2]
 
 ## C. Store publishing
 
