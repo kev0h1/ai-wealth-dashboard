@@ -17,7 +17,7 @@ from export_assets import ROOT, OUT, PLAY_FORMAT, LEGACY_FORMATS, catalog, diges
 
 LEGACY_MANIFEST_SHA256 = "946bc4adf9255b17b8ef55fc3a8bc09b808e9e0ee3525725c19efde8a7eaa8cf"
 LEGACY_SOURCE_FINGERPRINT = "4c6099a89b9238c86463290adf2ccdb7447e1319b00d3d81c4940b2b00dce99f"
-BASELINE_SHA256 = "c0b056230448d20bc655390bf8a5b82b9364e8f6c18b738f1e549261e70a4c2e"
+BASELINE_SHA256 = "7cd717faf11dbfb98ffda6d77a3e37c52ad5e58d26aa55b545bc43177e8dc772"
 
 
 def check_listing_copy() -> None:
@@ -30,6 +30,7 @@ def check_listing_copy() -> None:
         length = len(value.encode()) if field == "keywords" else len(value)
         assert value and length <= limit, f"Listing {field}: {length} > {limit} or empty"
     assert "\u2014" not in json.dumps(source, ensure_ascii=False), "Use British copy without em dashes"
+    assert "connector" not in json.dumps(source["store"]).lower(), "Keep connector messaging out of published store copy pending Finexer approval"
 
 
 def check_manifest(manifest: dict, data: dict, formats: list[str], stories: list[str], *, play: bool, verify_source: bool = False) -> list[dict]:
