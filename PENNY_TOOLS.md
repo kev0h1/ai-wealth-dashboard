@@ -1025,8 +1025,8 @@ first. v1 rules, all owner decisions from 2026-09-08:
   understand" doctrine, just for a different reader.
 - Scopes are `accounts:read`, `plans:read`, `insights:read`. `transactions:read`
   does not exist yet; v1 has nothing for it to gate.
-- Included in Plus (5,000 calls/month; B53 replaced Connect and Max); not
-  included in Statements/Lite/Standard. The tier's monthly allowance, a
+- Included in Standard and Plus (5,000 calls/month; B53 replaced Connect and Max,
+  B67 reshape); not included in Statements or Lite. The tier's monthly allowance, a
   per-principal burst limit (60/minute) and a per-principal daily soft cap
   (500/day, keyed by OAuth client_id or uid rather than IP so Claude's and
   ChatGPT's shared egress ranges never share a bucket, F7, see DEPLOY.md's

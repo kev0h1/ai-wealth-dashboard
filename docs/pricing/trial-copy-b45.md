@@ -1,6 +1,6 @@
 # B45 trial and plan-ending copy: DRAFT for Kevin's approval
 
-Status: draft, nothing here is live in TERMS.md or frontend/content/terms.md. Those files are untouched in this branch because the `check:legal-pdfs-fresh` gate fails if the markdown changes without regenerating the PDFs. On approval, a follow-up applies the wording to `TERMS.md`, `frontend/content/terms.md` and the PDFs together.
+Status: SUPERSEDED on the trial wording by B67 (2026-12-06): every trial is now a once-per-person 14-day trial (Standard for a Lite or Standard pick, Plus for a Plus pick, Kevin 2026-12-07), Statements has no trial, a day-12 reminder is sent, and with no change the trial renews on the plan picked at signup (see TERMS.md Section 9 version 1.3). The sections below are kept as the B45 history. Original status: draft, nothing here is live in TERMS.md or frontend/content/terms.md. Those files are untouched in this branch because the `check:legal-pdfs-fresh` gate fails if the markdown changes without regenerating the PDFs. On approval, a follow-up applies the wording to `TERMS.md`, `frontend/content/terms.md` and the PDFs together.
 
 Copy rules applied: British English, no em dashes, no exclamation marks, the currency minus sign untouched, amber (never red) for a failed payment.
 

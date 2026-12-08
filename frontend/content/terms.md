@@ -1,7 +1,7 @@
 # Sorted Terms & Conditions
 
-**Last updated:** 2026-12-04
-**Version:** 1.2
+**Last updated:** 2026-12-06
+**Version:** 1.3
 
 These terms and conditions ("**Terms**") govern your use of Sorted (the "**Service**", "**App**"), a personal finance dashboard provided by AURIQ LTD. By creating an account or otherwise using the Service, you agree to be bound by these Terms. If you do not agree, please do not use the Service.
 
@@ -113,11 +113,11 @@ Sorted may offer both free and paid subscription tiers. Where a paid plan applie
 
 We do not charge any fee for connecting your bank accounts or for the underlying account information service itself.
 
-**Introductory trials.** Some paid plans may be offered with an introductory free trial (for example, 14 days). A card is required to start a trial. If you do not cancel before the trial ends, the trial converts automatically into the paid plan shown to you when you started it, at the price and on the date shown to you at that time. We will send you a reminder before the trial converts. If you cancel before the trial end date, you will not be charged.
+**Introductory trials.** New paid subscribers may be offered a single 14-day free trial, once per person. If you pick Lite or Standard, the trial is a 14-day trial of the Standard plan, and it then renews on the plan you picked unless you change it. If you pick Plus, the trial is a 14-day trial of the Plus plan, and it then renews on Plus. This is the same on the web, the App Store and Google Play. The Statements plan is free and has no trial. A card is required to start a trial. We will send you a reminder on day 12 of the trial. If you do nothing, the subscription renews automatically on the plan you picked when you started the trial, at the price and on the date shown to you at that time. If you change your plan during the trial, the change takes effect when the trial ends, except as set out in Changing your plan below. If you cancel before the trial end date, you will not be charged.
 
 **Auto-renewal.** Paid subscriptions renew automatically for the same billing period, at the price shown to you at the time, unless you cancel before the renewal date. If you cancel, you keep access to the plan until the end of the period you have already paid for. We do not offer partial refunds for the unused part of a billing period, except where the law requires it.
 
-**Changing your plan.** If you upgrade to a higher plan, or move to a shorter billing period, the change applies immediately and any unused value on your current plan is credited towards the new one. If you downgrade to a lower plan, or move to a longer billing period, the change takes effect at the end of your current billing period, and you keep your existing plan until then.
+**Changing your plan.** Outside a free trial, if you upgrade to a higher plan, or move to a shorter billing period, the change applies immediately and any unused value on your current plan is credited towards the new one. If you downgrade to a lower plan, or move to a longer billing period, the change takes effect at the end of your current billing period, and you keep your existing plan until then. During a free trial, a change takes effect when the trial ends, except on the App Store: Apple cannot defer an upgrade, so if you move up during a trial (for example from a Standard trial to Plus), the new plan starts and its charge is taken immediately, and the trial ends. Other changes take effect when the trial ends.
 
 **Cancelling.** You can cancel a paid subscription at any time from Settings, Your plan, or, if you bought it through an app store, through that app store's own subscription settings.
 

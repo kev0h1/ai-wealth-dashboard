@@ -233,7 +233,7 @@ export default function ConnectedAssistantsCard({
   onDisconnect: (clientId: string) => Promise<boolean>;
   /** F8: the signed-in user's `mcp_tool_calls_per_month` limit (GET
    * /subscription's SubscriptionLimits), or null before that fetch has
-   * resolved. Statements/Lite/Standard carry 0 here; Plus carries a
+   * resolved. Statements and Lite carry 0 here; Standard and Plus carry a
    * number or null (unlimited). At 0 the connector card shows a plan
    * upsell instead of connect instructions or the activity footer, since a
    * zero-allowance tier can never make a call either way. Null (not yet
@@ -305,7 +305,7 @@ export default function ConnectedAssistantsCard({
   }
 
   const connected = state.status === "ready" ? state.connections.filter((c) => c.active_tokens > 0) : [];
-  // F8: a zero-allowance tier (Statements, Lite, Standard) can never make
+  // F8: a zero-allowance tier (Statements, Lite) can never make
   // an MCP call, so the whole connect flow is replaced with a plan upsell
   // rather than instructions that would just fail.
   const isTierGated = tierAllowance === 0;
@@ -376,9 +376,9 @@ export default function ConnectedAssistantsCard({
 
           {isTierGated ? (
             <div className="px-4 py-3.5">
-              <p className="text-sm font-medium text-slate-800 dark:text-slate-100">Available on every paid plan</p>
+              <p className="text-sm font-medium text-slate-800 dark:text-slate-100">Available on Standard and Plus</p>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Connecting an AI assistant to your Sorted data is included in every paid plan.
+                Connecting an AI assistant to your Sorted data is included in Standard and Plus.
               </p>
             </div>
           ) : connected.length === 0 ? (

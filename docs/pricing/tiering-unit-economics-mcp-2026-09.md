@@ -69,14 +69,14 @@ Users understand "messages", not tokens. Sell Penny in messages, meter tokens in
 | Tier | Price | Bank connections | Refresh | Penny messages / month | MCP connector | History | Notes |
 |---|---|---|---|---|---|---|---|
 | Statements (free) | £0 | none; statement upload only | on upload | 10 | no | 90 days | 10 uploads a month; no Finexer cost |
-| Lite | £5.99 | up to 10 accounts | 4-hourly | 40 | yes, 5,000 tool calls | full | every paid tier has every feature |
+| Lite | £5.99 | up to 5 accounts (B67, was 10) | 4-hourly | 40 | no (B67, Standard and Plus only) | full | every paid tier has every feature |
 | Standard | £9.99 | up to 25 accounts | 4-hourly | 150 | yes, 5,000 tool calls | full | every paid tier has every feature |
 | Plus | £12.99 | unlimited (fair use 40 accounts) | 4-hourly | 300 | yes, 5,000 tool calls | full | every paid tier has every feature |
 | Top-up | £2.99 | | | +100 messages | | | cost about £1.50 cached; expires with the billing month |
 
 Worst-case Penny cost at the cap (cached): Lite £0.60, Standard £2.25, Plus £4.50. Contribution at the cap with app store billing and the account cap fully used (section 4a): Lite about £2.57, Standard about £2.26, Plus about £0.64. Every tier stays positive at its cap, which is the point of the caps. The MCP connector is available on every paid tier (5,000 calls a month) and is gated separately by `MCP_CONNECTOR_ENABLED`, off in production.
 
-Account limits are the margin lever, together with Penny messages. Each account costs about 10p a month, so a user with 17 accounts costs £1.70, well inside a £9.99 subscription, and competitors such as Emma offer unlimited connections at a similar price. Worst case on Standard, 25 accounts and all 150 Penny messages, contributes about £2.26 after store fees (it was about £2.76 at the old 20-account cap). Lite is capped at 10 accounts (Kevin, 2026-10-18), at most about £1 a month in Finexer fees. From B53 the paid tiers differ only in the account cap and the Penny allowance.
+Account limits are the margin lever, together with Penny messages. Each account costs about 10p a month, so a user with 17 accounts costs £1.70, well inside a £9.99 subscription, and competitors such as Emma offer unlimited connections at a similar price. Worst case on Standard, 25 accounts and all 150 Penny messages, contributes about £2.26 after store fees (it was about £2.76 at the old 20-account cap). Lite was capped at 10 accounts (Kevin, 2026-10-18) and is now capped at 5 (B67), at most about £0.50 a month in Finexer fees. From B53 the paid tiers differ in the account cap and the Penny allowance, and from B67 the connector is on Standard and Plus only.
 
 Why the MCP connector is cheap to include: an external assistant (Claude, ChatGPT) does the reasoning on the user's own subscription. Sorted only answers deterministic tool calls, so the cost is API compute, not model tokens, bounded by rate limits.
 
@@ -90,7 +90,7 @@ Kevin's decision: Connect and Max are retired and replaced by Plus. Every paid t
 
 | Tier | Accounts | Penny / month | Monthly | Yearly |
 |---|---|---|---|---|
-| Lite | 10 | 40 | £5.99 | £59.99 |
+| Lite | 5 (B67, was 10) | 40 | £5.99 | £59.99 |
 | Standard | 25 | 150 | £9.99 | £99.99 |
 | Plus | unlimited | 300 | £12.99 | £129.99 |
 
@@ -104,7 +104,7 @@ Plus keeps the old Connect price points. Legacy stored tiers `max`, `connect`, `
 
 | Tier | Ex VAT | Store fee | Penny at cap | Finexer at cap | Other AI | Contribution |
 |---|---|---|---|---|---|---|
-| Lite, 10 accounts, 40 messages | £4.99 | £0.75 | £0.60 | £1.00 | £0.07 | about £2.57 |
+| Lite, 5 accounts, 40 messages (B67, was 10 accounts, about £2.57) | £4.99 | £0.75 | £0.60 | £0.50 | £0.07 | about £3.07 |
 | Standard, 25 accounts, 150 messages | £8.33 | £1.25 | £2.25 | £2.50 | £0.07 | about £2.26 |
 | Plus, 40 accounts, 300 messages | £10.83 | £1.62 | £4.50 | £4.00 | £0.07 | about £0.64 |
 
@@ -205,3 +205,20 @@ Implementation touch points: `PENNY_TOPUP` in `backend/app/core/subscription.py`
 ### MCP call pack (F9, 2026-09-08)
 
 One pack, not three: `MCP_CALL_PACKS` is a single row, 1,000 calls for £2.99 (2.99p per call, close to the Connect-to-Max marginal rate of 3,000 extra calls for £4, 0.13p each, since the tier jump is priced for volume a pack can't match). Connect is the only tier that would ever reach for this pack today (2,000 calls/month); Max already carries 5,000. Same mechanics as the Penny packs above end to end, sharing one settlement implementation (`app.core.subscription._settle_packs`, parameterised by collection, tier-limit key and a usage-counting callable) rather than a second copy: 90-day life from purchase, drawn down only after the tier's own monthly allowance is spent, no purchase flow yet (billing is B5, so the row on Settings' Connected assistants card reads "Available soon" the same way). `GET /subscription`'s new `mcp` block (`{limit, used, remaining, resets_on, packs, pack_calls}`) and top-level `mcp_packs` serve it; `POST /subscription/admin/topup` grants one via `kind: "mcp"` (bot-only, same as the Penny grant path) until then.
+
+## B67 (2026-12-06): plan reshape, Kevin's final figures
+
+Written together with B65 (backend) and B66 (app). B67 merges together with B65, or after it, never alone.
+
+| Plan | Monthly | Yearly | Accounts | Penny / month |
+|---|---|---|---|---|
+| Statements | free | free | none (uploads only) | 10 |
+| Lite | £5.99 | £59.99 | 5 | 40 |
+| Standard | £9.99 | £99.99 | 25 | 150 |
+| Plus | £12.99 | £129.99 | unlimited | 300 |
+
+Internal note (Kevin, 2026-12-07): the MCP connector is Standard and Plus only (Lite and Statements have a zero allowance). No customer-facing copy mentions the connector until Finexer approves it; the Terms plan sections, plan picker and onboarding describe plans by accounts and Penny messages only. Re-add the connector line to those places when Finexer approves.
+
+Trial (Kevin, 2026-12-07, the same on web, App Store and Google Play): picking Lite or Standard gives a 14-day Standard trial, then renewal on the picked plan unless changed; picking Plus gives a 14-day Plus trial, then renewal on Plus. One trial per person. Statements has no trial. A day-12 reminder is sent. A change during the trial takes effect when the trial ends, except on the App Store, where Apple cannot defer an upgrade: moving up during a trial (for example Standard to Plus) starts the new plan and its charge immediately and ends the trial. Downgrades happen at the next renewal. Lite is simply 5 accounts.
+
+Lite at its caps (5 accounts, 40 messages) contributes about £3.07 a month via app store billing, up from about £2.57 with 10 accounts. The Standard and Plus rows above are unchanged. The earlier tier tables in this document are kept as the record of the B53 decision.

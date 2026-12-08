@@ -46,7 +46,7 @@ const TIERS: Tier[] = [
     id: "lite",
     name: "Lite",
     lead: "Keep up with day-to-day money across your main banks.",
-    includes: ["Up to 10 connected accounts", "40 Penny messages a month", "All features"],
+    includes: ["Up to 5 connected accounts", "40 Penny messages a month", "All features"],
     icon: Landmark,
   },
   {
