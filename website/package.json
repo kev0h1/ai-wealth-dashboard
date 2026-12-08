@@ -2,7 +2,14 @@
   "name": "sorted-marketing-preview",
   "private": true,
   "version": "0.1.0",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
     "build": "node scripts/build.mjs"
+  },
+  "devDependencies": {
+    "micromark": "^4.0.3",
+    "micromark-extension-gfm-table": "^2.1.2"
   }
 }

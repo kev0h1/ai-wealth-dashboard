@@ -1,9 +1,14 @@
-# Sorted marketing site, design round
+# Sorted marketing website
 
-This independent static package is a first homepage design round, not the final public site. `npm run build` generates A, B and C in both light and dark themes under `dist/`; `scripts/preview-export.mjs` copies that result to the app-owned preview directory when the root agent runs it.
+This package builds the C35 website previews as static HTML. Use Node 22.18 or later and run these commands from the repository root.
 
-Directions: A is product-first, B is an editorial everyday-money story, and C is a typographic question-led perspective. The visual dials are variance 5, motion 2 and density 4. It uses self-hosted Figtree and JetBrains Mono from `public/assets` and intentionally has no runtime dependencies, API calls, tracking, forms, external JavaScript, external fonts, or environment variables.
+```sh
+npm ci --prefix website
+npm run build --prefix website
+node website/scripts/preview-export.mjs
+node website/scripts/check-preview.mjs --record
+```
 
-`src/product-facts.json` is root-owned and read-only. `scripts/check-sources.py` is the source-drift gate. Store links are currently unknown, so this preview uses neutral availability text and the functional web Sign in link. Assets are root-owned; their provenance is recorded in `asset-provenance.json` and `editorial-morning.prompt.txt` without serving those internal records publicly. See `DESIGN-ROUND.md` for the direction contracts, dials and post-choice lifecycle.
+Open `website/dist/index.html` on a local static server. The exported review copies live under `frontend/public/design/sorted-website`. They use fictional app screenshots from the C22 Pixel Play kit and have no browser scripts, API calls, forms, analytics or tracking cookies.
 
-No final canonical URL, sitemap, indexing configuration or Vercel project is included until a direction and domain are chosen. Preview pages deliberately use `noindex,nofollow`.
+Terms and Privacy render from `frontend/content/terms.md` and `frontend/content/privacy.md` at build time. The site uses the app's connector-off legal copy and expands the shortened registered office address to the Companies House form recorded in `product-facts.json`. Build from a full checkout and rebuild the previews whenever those source documents or the referenced C22 assets change.
