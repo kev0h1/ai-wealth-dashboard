@@ -18,13 +18,16 @@ async function files(dir) {
 }
 const hash = async path => createHash('sha256').update(await readFile(path)).digest('hex');
 const screenshots = Object.keys(directions).flatMap(variant => themes.flatMap(theme =>
-  Object.keys(screens).map(kind => screenFile(variant, theme, kind)),
+  Object.keys(screens).map(kind => ({
+    png: screenFile(variant, theme, kind, 'png'),
+    webp: screenFile(variant, theme, kind),
+  })),
 ));
 const canonical = [
   'frontend/content/privacy.md',
   'frontend/content/terms.md',
   'frontend/lib/legalContent.ts',
-  ...screenshots.map(file => `frontend/public/design-media/c22/phones/${file}`),
+  ...screenshots.map(({ png }) => `frontend/public/design-media/c22/phones/${png}`),
 ];
 const sources = [
   ...await files(join(root, 'src')),
@@ -45,8 +48,8 @@ for (const path of outputs) {
     assert.match(html, /noindex,nofollow/, `${path}: design proposals stay unindexed`);
   }
 }
-for (const file of screenshots) {
-  assert.equal(snapshot.outputs[`assets/${file}`], snapshot.sources[`../frontend/public/design-media/c22/phones/${file}`], `${file}: preview uses the kit export`);
+for (const { webp } of screenshots) {
+  assert(snapshot.outputs[`assets/${webp}`], `${webp}: preview screenshot missing`);
 }
 
 for (const variant of Object.keys(directions)) {

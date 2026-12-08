@@ -19,6 +19,6 @@ export const screens = {
   },
 };
 
-export function screenFile(variant, theme, kind) {
-  return `${variant}-android-play-${theme}-${screens[kind].number}-${kind}.png`;
+export function screenFile(variant, theme, kind, extension = 'webp') {
+  return `${variant}-android-play-${theme}-${screens[kind].number}-${kind}.${extension}`;
 }

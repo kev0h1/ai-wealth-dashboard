@@ -1,6 +1,7 @@
 import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import sharp from 'sharp';
 import { loadLegalPages } from '../src/legal.mjs';
 import { directions, screenFile, screens, themes } from '../src/marketing-screens.mjs';
 
@@ -224,8 +225,11 @@ for (const variant of Object.keys(directions)) {
   await mkdir(directory, { recursive: true });
   for (const theme of themes) {
     for (const kind of Object.keys(screens)) {
-      const file = screenFile(variant, theme, kind);
-      await copyFile(join(repo, 'frontend/public/design-media/c22/phones', file), join(dist, 'assets', file));
+      const source = screenFile(variant, theme, kind, 'png');
+      const destination = screenFile(variant, theme, kind);
+      await sharp(join(repo, 'frontend/public/design-media/c22/phones', source))
+        .webp({ lossless: true, effort: 6 })
+        .toFile(join(dist, 'assets', destination));
     }
     const filename = mode => `${mode}.html`;
     const home = filename(theme);
