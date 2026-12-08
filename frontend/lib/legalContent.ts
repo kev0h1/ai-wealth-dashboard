@@ -20,6 +20,9 @@ const BLOCK_RE = new RegExp(`${START}\\n?([\\s\\S]*?)${END}\\n?`, "g");
 // newline), used for the enabled case where the surrounding content stays.
 const MARKER_LINE_RE = new RegExp(`^(?:${START}|${END})\\n?`, "gm");
 
+// Any marker left mid-line (an inline clause wrapped in markers).
+const INLINE_MARKER_RE = new RegExp(`${START}|${END}`, "g");
+
 // A markdown "## N. Heading" line, the numbered top-level sections both
 // documents use.
 const NUMBERED_HEADING_RE = /^## (\d+)\.\s/;
@@ -58,7 +61,9 @@ function shiftBy(n: number, removed: number[]): number {
  */
 export function stripMcpSections(markdown: string, enabled: boolean): string {
   if (enabled) {
-    return markdown.replace(MARKER_LINE_RE, "");
+    // Whole-line markers first (taking their newline), then any inline
+    // marker (B68: a clause wrapped mid-sentence) without touching newlines.
+    return markdown.replace(MARKER_LINE_RE, "").replace(INLINE_MARKER_RE, "");
   }
 
   const removedSectionNumbers: number[] = [];

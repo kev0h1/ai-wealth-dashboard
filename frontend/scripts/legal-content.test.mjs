@@ -34,7 +34,9 @@ const terms = readFileSync(path.join(frontendRoot, "content/terms.md"), "utf-8")
 // ── enabled: byte-identical to the source minus the marker comment lines ──
 
 function withoutMarkerLines(markdown) {
-  return markdown.replace(/^(?:<!-- mcp-connector:start -->|<!-- mcp-connector:end -->)\n?/gm, "");
+  return markdown
+    .replace(/^(?:<!-- mcp-connector:start -->|<!-- mcp-connector:end -->)\n?/gm, "")
+    .replace(/<!-- mcp-connector:(?:start|end) -->/g, "");
 }
 
 check(
@@ -67,6 +69,16 @@ check(
 check(
   "privacy.md disabled output drops the recipients note naming the connector",
   !privacyOff.includes("If you connect an AI assistant")
+);
+check(
+  "terms.md enabled output has no leftover marker text and keeps the clause (B68)",
+  !stripMcpSections(terms, true).includes("mcp-connector") &&
+    stripMcpSections(terms, true).includes("service, including one that relates to a connected AI assistant. If")
+);
+check(
+  "terms.md disabled output has no connected-AI-assistant clause in the complaints step (B68)",
+  !/connected AI assistant|Claude|ChatGPT|MCP/.test(termsOff) &&
+    termsOff.includes("account information service. If your complaint relates")
 );
 check(
   "terms.md disabled output has no Connecting an AI assistant subsection",
