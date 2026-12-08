@@ -267,7 +267,7 @@ PINNED_TOOL_DESCRIPTION_HASHES = {
     "get_spend_verdict": "2a8e965e78811fdea43e7b2a8c9a34ff178888e1367add2383fcbf1093200a36",
     "get_tax_position": "2cb73ca7b40a8670724cd6014cb33e60b0c03d09a536976fef57bfaddc1e67f7",
     "get_today_brief": "c1b006e6ee70be2d273bfea5582f4a7ae72fe41411f36370726ee6a4325cacc6",
-    "get_upcoming_bills": "924033842d2e0d1cc61b44cc97c3a8fc7864fee85752d3790ea1b7ed12c3bce4",
+    "get_upcoming_bills": "df6d87bda4198f04a9e6832884ea7492d30822eb1235a46d2a0f120f9f9e4580",
     "search_transactions": "7938640dcdab14282a7da2a7079a95ebc544241521ac4b7c569200812d9da3c4",
 }
 
