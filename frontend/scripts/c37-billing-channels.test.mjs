@@ -47,6 +47,17 @@ const info = {
 };
 const html = renderToStaticMarkup(React.createElement(PlanPicker, { info, context: "onboarding", previewOnly: true, channelOverride: "play" }));
 assert.doesNotMatch(html, /Paid plans are not available yet|Paid checkout will open when billing is live/);
-assert.match(html, /Continue with Statements \(free\)/, "onboarding offers the free plan by name");
+assert.match(html, /role="radio" aria-checked="true"[^>]*>Standard/, "B66's approved onboarding pick starts on Standard");
+assert.match(html, /role="radio" aria-checked="false"[^>]*>Statements<\/button>/, "the free option stays selectable while store prices load");
 assert.doesNotMatch(html, /Current plan/, "the default plan is not labelled Current plan");
+
+// Choosing Statements must still offer an enabled free action, even with no
+// store config/price response and Stripe disabled on this Android client.
+const freeHtml = renderToStaticMarkup(React.createElement(PlanPicker, { info, context: "onboarding", previewOnly: true, channelOverride: "play", initialTier: "statements" }));
+const freeAction = freeHtml.match(/<button\b[^>]*>Continue with Statements<\/button>/)?.[0];
+assert.ok(freeAction, "onboarding offers the selected free plan by name");
+assert.doesNotMatch(freeAction, / disabled(?:=|>)/, "free onboarding never waits for a store price");
+assert.match(freeHtml, /Free plan/);
+assert.match(freeHtml, /No trial or payment details needed/);
+assert.doesNotMatch(freeHtml, /Try (?:Standard|Plus) free/);
 console.log("ok  c37-billing-channels");

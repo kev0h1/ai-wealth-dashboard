@@ -9,6 +9,7 @@
 import { launchMode, buildLinkQuery, type LaunchMode } from "@/lib/bankConsentLaunch";
 import { consentToolbarColor, isDarkPreferenceOn } from "@/lib/consentToolbar";
 import { markPendingConsent } from "@/lib/pendingConsent";
+import { accountUpgradePrompt, type AccountUpgradePrompt } from "./subscriptionUpgrade";
 
 export interface ConsentDeps {
   isNative(): boolean;
@@ -38,7 +39,7 @@ export interface StartConsentOptions {
 export type StartConsentResult =
   | { ok: true; mode: LaunchMode }
   /** busy: another start is already in flight (a double tap); the caller does nothing. */
-  | { ok: false; message: string; rejected: boolean; busy?: boolean };
+  | { ok: false; message: string; rejected: boolean; busy?: boolean; upgradePrompt?: AccountUpgradePrompt };
 
 const GENERIC_FAILURE = "Failed to connect. Please try again.";
 
@@ -49,13 +50,14 @@ function isApiError(err: unknown): err is { status: number; detail: unknown; mes
 
 /** A178: the server sends plain copy for a link it could not start (502), a bank
  *  Finexer rejected outright (422) or a plan limit (402). Anything else is generic. */
-export function consentErrorMessage(err: unknown): { message: string; rejected: boolean } {
+export function consentErrorMessage(err: unknown): { message: string; rejected: boolean; upgradePrompt?: AccountUpgradePrompt } {
   const rejected = isApiError(err) && err.status === 422
     && (err.detail as { code?: string } | null)?.code === "BANK_PROVIDER_REJECTED";
   const message = isApiError(err) && (err.status === 402 || err.status === 422 || err.status === 502)
     ? err.message
     : GENERIC_FAILURE;
-  return { message, rejected };
+  const prompt = isApiError(err) && err.status === 402 ? accountUpgradePrompt(err.detail) : null;
+  return { message, rejected, ...(prompt ? { upgradePrompt: prompt } : {}) };
 }
 
 /** The real wiring. api and nativeAuth load lazily so runConsent stays testable in plain Node. */
@@ -110,8 +112,7 @@ async function startConsentOnce(
   } catch (err) {
     // A failed dynamic import resolves to the generic error, never a rejection,
     // so callers (the picker) still clear their connecting state.
-    const { message, rejected } = consentErrorMessage(err);
-    return { ok: false, message, rejected };
+    return { ok: false, ...consentErrorMessage(err) };
   }
   return runConsent(opts, deps);
 }
@@ -145,7 +146,6 @@ export async function runConsent(
     }
     return { ok: true, mode };
   } catch (err) {
-    const { message, rejected } = consentErrorMessage(err);
-    return { ok: false, message, rejected };
+    return { ok: false, ...consentErrorMessage(err) };
   }
 }

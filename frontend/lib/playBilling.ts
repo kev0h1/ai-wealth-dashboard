@@ -91,6 +91,8 @@ export type PlayProductView = {
   productId: string;
   /** The store's own formatted price, e.g. "£5.99". */
   priceString: string;
+  price?: number;
+  currencyCode?: string;
   /** Base plan and offer to hand back to purchaseProduct. */
   planIdentifier: string | null;
   offerToken: string | null;
@@ -123,6 +125,7 @@ export function describeFreeTrial(entry: OfferLike): { periodText: string } | nu
 }
 
 type EntryLike = Pick<Product, "identifier" | "priceString"> &
+  Partial<Pick<Product, "price" | "currencyCode">> &
   OfferLike & { planIdentifier?: string; offerToken?: string };
 
 /** One view per product id. Play returns one entry per base plan and offer;
@@ -143,6 +146,7 @@ export function toProductViews(entries: EntryLike[]): Record<string, PlayProduct
     const view: PlayProductView = {
       productId,
       priceString: entry.priceString,
+      ...(typeof entry.price === "number" && entry.currencyCode ? { price: entry.price, currencyCode: entry.currencyCode } : {}),
       planIdentifier: isSubscription ? entry.identifier : null,
       offerToken: entry.offerToken ?? null,
       freeTrial: describeFreeTrial(entry),

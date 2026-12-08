@@ -285,6 +285,9 @@ async def record_confirmed_renewal_plan(
                 "chosen_at": _now(), "provider": provider, "source": "store"}},
                 "$unset": {"store_change_requested": ""}})
         else:
+            # A fresh store read with no queued replacement settles a request
+            # even when there was never a previously confirmed plan_choice.
+            await subscriptions_col.update_one(flt, {"$unset": {"store_change_requested": ""}})
             await subscriptions_col.update_one({**flt, "plan_choice.source": "store"},
                                                {"$unset": {"plan_choice": ""}})
     except Exception:

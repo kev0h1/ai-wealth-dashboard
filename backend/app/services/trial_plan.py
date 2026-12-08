@@ -168,15 +168,17 @@ async def trial_eligible_for(uid: str) -> bool:
 
 # ── Choices and the paywall data contract ────────────────────────────────────
 
-def choice_options(trial_period: str | None, provider: str | None = None, trial_tier: str | None = None) -> list[dict]:
+def choice_options(trial_period: str | None, provider: str | None = None, trial_tier: str | None = None,
+                   billed_tier: str | None = None) -> list[dict]:
     """The three paid choices plus Statements, each with the price that will
     apply from renewal. Standard is the default when nothing is chosen."""
     period = trial_period if trial_period in SUBSCRIPTION_PERIODS_ENABLED else "monthly"
     out = []
     for name in ("lite", "standard", "plus"):
-        # On the App Store a move UP from a Standard trial is Apple's immediate
-        # upgrade, not a change at renewal.
-        immediate = (provider == "apple" and name == "plus" and (trial_tier or TRIAL_TIER) != "plus")
+        # A Lite product can have Standard trial entitlement. Apple upgrades
+        # the billed product, so Lite -> Standard is paid immediately too.
+        current = billed_tier or trial_tier or TRIAL_TIER
+        immediate = provider == "apple" and int(TIER_BY_NAME[name]) > int(TIER_BY_NAME.get(current, TIER_BY_NAME[TRIAL_TIER]))
         out.append({
             "tier": name, "billing_period": period,
             "price_gbp": TIER_BILLING_PRICES_GBP[name][period],
@@ -239,7 +241,8 @@ async def trial_state(uid: str, doc: dict | None, sub, *, now: datetime | None =
         "reminder_sent_at": timeutil.as_utc(doc["trial_reminder_sent_at"]).isoformat()
         if doc.get("trial_reminder_sent_at") else None,
         "provider": doc.get("provider"),
-        "choices": choice_options(doc.get("billing_period"), doc.get("provider"), doc.get("trial_tier")),
+        "choices": choice_options(doc.get("billing_period"), doc.get("provider"), doc.get("trial_tier"),
+                                  canonical_tier_name(doc.get("tier"))),
         "usage": await usage_snapshot(uid),
         # In-app card: shown from day 12 until the user has chosen. Derived,
         # never stored, so it needs no page-load write.

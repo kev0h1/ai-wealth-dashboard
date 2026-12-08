@@ -79,6 +79,8 @@ export type StoreProductView = {
   productId: string;
   /** The store's own formatted price, e.g. "£5.99". */
   priceString: string;
+  price?: number;
+  currencyCode?: string;
   /** Set only when the store says this user is eligible for the introductory
    *  free trial. Never inferred. */
   freeTrial: { periodText: string } | null;
@@ -121,8 +123,9 @@ export function describeFreeTrial(product: OfferLike): { periodText: string } | 
   return text ? { periodText: text } : null;
 }
 
-export function toProductView(product: Pick<Product, "identifier" | "priceString"> & OfferLike): StoreProductView {
-  return { productId: product.identifier, priceString: product.priceString, freeTrial: describeFreeTrial(product) };
+export function toProductView(product: Pick<Product, "identifier" | "priceString"> & Partial<Pick<Product, "price" | "currencyCode">> & OfferLike): StoreProductView {
+  return { productId: product.identifier, priceString: product.priceString, freeTrial: describeFreeTrial(product),
+    ...(typeof product.price === "number" && product.currencyCode ? { price: product.price, currencyCode: product.currencyCode } : {}) };
 }
 
 /** Loads the given store products by id. Returns plain views keyed by id. */

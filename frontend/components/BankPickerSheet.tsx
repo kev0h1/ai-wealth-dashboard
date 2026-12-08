@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, type ReactNode } from "react";
 import { X, Search, ChevronRight, ChevronDown, Loader2 } from "@/lib/phosphorIcons";
 import { api, ApiError, resolveApiAsset } from "@/lib/api";
+import type { AccountUpgradePrompt } from "@/lib/subscriptionUpgrade";
 import { AGENT_DISCLOSURE, TRADING_NAME_DISCLOSURE } from "@/lib/regulatoryCopy";
 import { LEGACY_BANK_SUBTITLE } from "@/lib/legacyBankProvider";
 import { SheetFrame } from "@/components/SheetFrame";
@@ -118,6 +119,7 @@ export default function BankPickerSheet({ onClose, onConnecting, provider = "fin
   const [query, setQuery] = useState(initialQuery);
   const [connecting, setConnecting] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [upgradePrompt, setUpgradePrompt] = useState<AccountUpgradePrompt | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [loadAttempt, setLoadAttempt] = useState(0);
   const [unavailableVersion, setUnavailableVersion] = useState(0);
@@ -196,6 +198,7 @@ export default function BankPickerSheet({ onClose, onConnecting, provider = "fin
     if (connectingRef.current) return;
     updateConnecting(bank.id);
     setError(null);
+    setUpgradePrompt(null);
     bankReturn.begin();
     closeRef.current = close;
     // A191: the same launch code the Home and Accounts reconnect handlers use.
@@ -220,6 +223,7 @@ export default function BankPickerSheet({ onClose, onConnecting, provider = "fin
         setUnavailableVersion(v => v + 1);
       }
       setError(result.message);
+      setUpgradePrompt(result.upgradePrompt ?? null);
       bankReturn.end();
       updateConnecting(null);
     }
@@ -227,6 +231,7 @@ export default function BankPickerSheet({ onClose, onConnecting, provider = "fin
 
   if (provider === "finexer" && !banksOverride) return <BankConnectionFlow
     banks={available} loading={loading} loadError={loadError} connectionError={error} connecting={connecting}
+    upgradePrompt={upgradePrompt} onDismissUpgrade={() => { setUpgradePrompt(null); setError(null); }}
     onRetry={retryBanks} onConnect={handleSelect} onClose={onClose} preselectName={preselectName} />;
 
   return <SheetFrame

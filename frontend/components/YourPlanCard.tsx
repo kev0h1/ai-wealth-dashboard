@@ -9,10 +9,13 @@ import { ChevronRight, CreditCard, Loader2 } from "@/lib/phosphorIcons";
 import type { SubscriptionInfo } from "@/lib/api";
 import PennyUsageRow from "@/components/PennyUsageRow";
 import PlanPicker from "@/components/PlanPicker";
+import TrialPlanSummary from "@/components/TrialPlanSummary";
 import { refreshPennyUsage } from "@/components/PennySheetProvider";
 import { usePurchaseChannel, PURCHASE_UNAVAILABLE_SENTENCE } from "@/lib/nativeAuth";
 import { SheetFrame } from "@/components/SheetFrame";
 import { api } from "@/lib/api";
+import { PLAN_ORDER } from "@/lib/trialPlans";
+import type { SubscriptionTier } from "@wealth/shared";
 import { appleManageLine, endsOnLine, FIX_PAYMENT_LABEL, googleManageLine, paymentFailedBody, paymentFailedBodyApple, paymentFailedBodyGoogle, PAYMENT_FAILED_TITLE } from "@/lib/billingCopy";
 
 function capitalize(value: string): string {
@@ -95,19 +98,24 @@ export default function YourPlanCard({
   onRetry?: () => void | Promise<void>;
 }) {
   const [pickerOpen, setPickerOpen] = useState(false);
+  const [initialTier, setInitialTier] = useState<SubscriptionTier | undefined>();
   const [fixBusy, setFixBusy] = useState(false);
   const [fixError, setFixError] = useState<string | null>(null);
+  const [retrying, setRetrying] = useState(false);
   const hasPlan = Boolean(info);
 
   useEffect(() => {
     if (!hasPlan || new URLSearchParams(window.location.search).get("plans") !== "1") return;
-    const frame = requestAnimationFrame(() => setPickerOpen(true));
+    const wanted = new URLSearchParams(window.location.search).get("plan");
+    const frame = requestAnimationFrame(() => { setInitialTier(PLAN_ORDER.find(tier => tier === wanted)); setPickerOpen(true); });
     return () => cancelAnimationFrame(frame);
   }, [hasPlan]);
 
   async function retry() {
-    if (onRetry) await onRetry();
-    else await refreshPennyUsage();
+    if (retrying) return;
+    setRetrying(true);
+    try { if (onRetry) await onRetry(); else await refreshPennyUsage(); }
+    finally { setRetrying(false); }
   }
 
   async function fixPayment() {
@@ -131,7 +139,7 @@ export default function YourPlanCard({
   const failed = !info && error;
 
   return <>
-    <div className="glass-card overflow-hidden rounded-2xl">
+    {info?.trial?.active ? <TrialPlanSummary info={info} onChoose={() => setPickerOpen(true)} onRetry={() => void retry()} retrying={retrying} /> : <div className="glass-card overflow-hidden rounded-2xl">
       <button
         type="button"
         onClick={() => { if (info) setPickerOpen(true); else if (error) void retry(); }}
@@ -164,10 +172,10 @@ export default function YourPlanCard({
         {(googleSourced || info?.double_play_subscription === true) && <p className={appleSourced ? "mt-1" : undefined}>{googleManageLine}</p>}
         {channel !== "storekit" && channel !== "play" && channel !== "stripe_web" && info?.tier === "statements" && <p className={(appleSourced || googleSourced || info?.double_play_subscription) ? "mt-1" : undefined}>{PURCHASE_UNAVAILABLE_SENTENCE}</p>}
       </div>}
-    </div>
+    </div>}
 
     {pickerOpen && info && <SheetFrame title="Choose what fits" description="Compare all four plans, then choose how often you want a paid plan to renew." onClose={() => setPickerOpen(false)}>
-      <PlanPicker key={`${info.tier}-${info.billing_period ?? "monthly"}`} info={info} context="settings" onContinue={() => { setPickerOpen(false); void refreshPennyUsage(); }} />
+      <PlanPicker key={`${info.tier}-${info.billing_period ?? "monthly"}`} info={info} context="settings" initialTier={initialTier} onPlanUpdated={() => void refreshPennyUsage()} onContinue={() => { setPickerOpen(false); void refreshPennyUsage(); }} />
     </SheetFrame>}
   </>;
 }

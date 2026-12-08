@@ -839,8 +839,63 @@ export interface SubscriptionBillingPeriodDetail {
   per_month_gbp: number;
 }
 
+/** B65/B69: trial entitlement and confirmed renewal are independent. */
+export interface SubscriptionRenewalPlan {
+  tier: SubscriptionTier;
+  billing_period: SubscriptionBillingPeriod | null;
+  price_gbp: number;
+  source: "purchase" | "store" | "checkout" | "choice" | "default";
+}
+
+export interface SubscriptionTrialChoice {
+  tier: SubscriptionTier;
+  billing_period: SubscriptionBillingPeriod | null;
+  price_gbp: number;
+  default: boolean;
+  effective_at: "now" | "renewal" | "period_end";
+  ends_trial?: boolean;
+  action?: "cancel_at_period_end";
+  max_accounts?: number | null;
+  penny_messages_per_month?: number;
+  connector?: boolean;
+}
+
+export interface SubscriptionTrial {
+  active: boolean;
+  eligible: boolean;
+  tier: SubscriptionTier;
+  days_left: number | null;
+  ends_at: string | null;
+  provider?: "stripe" | "apple" | "google" | null;
+  usage: { penny_used: number; penny_limit: number | null; accounts: number } | null;
+  renewal_plan?: SubscriptionRenewalPlan;
+  choices: SubscriptionTrialChoice[];
+  choice: { tier: SubscriptionTier; billing_period: SubscriptionBillingPeriod | null; source?: string } | null;
+  reminder_due: boolean;
+  reminder_sent_at: string | null;
+  /** Request marker only. It never replaces renewal_plan. */
+  pending_store_confirmation?: { tier: SubscriptionTier; billing_period: SubscriptionBillingPeriod | null; requested_at: string | null } | null;
+}
+
+export interface SubscriptionPlanChoiceResult {
+  tier: SubscriptionTier;
+  billing_period: SubscriptionBillingPeriod | null;
+  effective_at: string | null;
+  provider: "stripe" | "apple" | "google";
+  pending_store_confirmation?: boolean;
+  store_action?: {
+    provider: "apple" | "google";
+    action: "none" | "crossgrade" | "upgrade" | "manage_subscription" | "cancel_in_store";
+    product_id?: string;
+    effective_at?: "now" | "renewal";
+    ends_trial?: boolean;
+  };
+}
+
 export interface SubscriptionInfo {
   tier: SubscriptionTier;
+  billed_tier?: SubscriptionTier;
+  trial?: SubscriptionTrial;
   status: string;
   prices_gbp: Record<string, number>;
   billing_prices_gbp?: Record<string, Record<SubscriptionBillingPeriod, number>>;
