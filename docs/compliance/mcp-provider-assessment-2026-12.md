@@ -1,58 +1,66 @@
-# MCP assistant provider assessment: Anthropic (Claude) and OpenAI (ChatGPT) (F43)
+# MCP assistant provider assessment: Anthropic (Claude) and OpenAI (ChatGPT) (F43, updated F48)
 
-Prepared 2026-12-04 for Kevin's sign-off. All sources below were opened on 2026-12-04 (page read via fetch tool, which summarises the page; Kevin or his adviser should re-read the quoted passages before relying on them). Where a source could not be opened or did not state a fact, the field says "Not verified: Kevin to confirm". Nothing here is stated from memory. This is an assessment of providers' published terms, not legal advice; consumer versus business plan differences are open questions for Kevin and his compliance adviser.
+Prepared 2026-12-04, updated 2026-12-08 (F48) for Kevin's sign-off. Every page listed below was re-read on 2026-12-08 through a fetch tool that summarises the page and returns quoted passages; quotes are as returned by that tool. Kevin or his adviser should still re-read the quoted passages on the live pages before relying on them. Where a page did not state a fact, the field says "Not stated on the page read" or "Not verified". Nothing here is stated from memory. This is an assessment of providers' published terms, not legal advice.
 
 Scope: the Sorted connector (F3, F22 to F37) is read-only, off in production, and only Claude and ChatGPT are on the allowlist (`backend/app/data/mcp_client_allowlist.json`).
 
-## Sources (all read 2026-12-04)
+## Sources (all read 2026-12-08)
 
-- S1 Anthropic Consumer Terms: https://www.anthropic.com/legal/consumer-terms
-- S2 Anthropic Privacy Policy: https://www.anthropic.com/legal/privacy
-- S3 Anthropic retention article: https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data
-- S4 Anthropic training article: https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training
-- S5 Anthropic custom connectors guide: https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp
-- S6 OpenAI Terms of Use (Europe page content as served): https://openai.com/policies/terms-of-use/
-- S7 OpenAI Privacy Policy (EU version as served): https://openai.com/policies/privacy-policy/
-- S8 OpenAI Data Controls FAQ: https://help.openai.com/en/articles/7730893-data-controls-faq
-- S9 OpenAI developer mode and MCP connectors: https://help.openai.com/en/articles/12584461-developer-mode-apps-and-full-mcp-connectors-in-chatgpt-beta
-- Not opened successfully: https://openai.com/policies/europe-terms-of-use/ (HTTP 404); https://help.openai.com/en/articles/11487775-connectors-in-chatgpt (did not mention MCP connectors).
+- S1 Anthropic Consumer Terms: https://www.anthropic.com/legal/consumer-terms (read 2026-12-08)
+- S2 Anthropic Privacy Policy: https://www.anthropic.com/legal/privacy (read 2026-12-08)
+- S3 Anthropic retention article: https://privacy.claude.com/en/articles/10023548-how-long-do-you-store-my-data (read 2026-12-08)
+- S4 Anthropic consumer training article: https://privacy.claude.com/en/articles/10023580-is-my-data-used-for-model-training (read 2026-12-08)
+- S5 Anthropic custom connectors guide: https://support.claude.com/en/articles/11175166-get-started-with-custom-connectors-using-remote-mcp (read 2026-12-08)
+- S6 OpenAI EU Terms of Use (UK residents are covered by this page): https://openai.com/policies/eu-terms-of-use (read 2026-12-08)
+- S7 OpenAI EU Privacy Policy: https://openai.com/policies/eu-privacy-policy (read 2026-12-08)
+- S8 OpenAI Data Controls FAQ: https://help.openai.com/en/articles/7730893-data-controls-faq (read 2026-12-08)
+- S9 OpenAI developer mode and MCP connectors: https://help.openai.com/en/articles/12584461-developer-mode-apps-and-full-mcp-connectors-in-chatgpt-beta (read 2026-12-08)
+- S10 Anthropic entity and controller article: https://privacy.claude.com/en/articles/9301722 (read 2026-12-08)
+- S11 Anthropic commercial DPA article: https://privacy.claude.com/en/articles/7996862-how-do-i-view-and-sign-your-data-processing-addendum-dpa (read 2026-12-08)
+- S12 Anthropic commercial training article: https://privacy.claude.com/en/articles/7996868-is-my-data-used-for-model-training (read 2026-12-08)
+- S13 Anthropic Data Processing Addendum: https://www.anthropic.com/legal/data-processing-addendum (read 2026-12-08)
+- S14 OpenAI Rest of World Privacy Policy: https://openai.com/policies/row-privacy-policy (read 2026-12-08)
+- S15 OpenAI data residency for ChatGPT Enterprise and Edu: https://help.openai.com/en/articles/9903489-data-residency-and-compliance-in-chatgpt-enterprise-and-edu (read 2026-12-08)
+- S16 Data Privacy Framework list: https://www.dataprivacyframework.gov/list (fetched 2026-12-08, page content not readable; not verified, page could not be read)
+- Superseded from the 2026-12-04 draft: the OpenAI Terms and Privacy pages previously cited at /policies/terms-of-use/ and /policies/privacy-policy/; the Europe page is at /policies/eu-terms-of-use (the old "europe-terms-of-use" URL returned 404). help.openai.com article 11487775 (connectors in ChatGPT) was not used.
+- Correction note (2026-12-08): the 2026-12-04 draft said consumer training was "implied on" by the terms and that the training article did not state a default. The training article (S4) says the opposite of the terms and privacy policy, see the Anthropic training row below. The draft also said the UK Addendum was not verified for both providers, and that ChatGPT Pro could connect custom MCP servers; both are corrected below.
 
 ## Anthropic: Claude Free, Pro, Max
 
 | Field | Finding | Source |
 |---|---|---|
-| Contracting entity, UK consumers | Not verified: Kevin to confirm. The terms name "Anthropic Ireland, Limited" (27/29 Orwell Road, Rathgar, Dublin 6) for consumers in the EEA or Switzerland. The page did not clearly name an entity for the UK. | S1 |
-| Controller for UK/EEA personal data | "Anthropic Ireland, Limited" is controller for European Region residents (privacy policy section 9). The page read describes the controller as covering residents of the EEA, UK and Switzerland, so the UK appears to be covered; the terms contracting entity for the UK remains unconfirmed above. | S2 |
-| Governing law | Irish law for EEA/Switzerland consumers (section 14). UK position Not verified: Kevin to confirm. | S1 |
-| Processing location | Data may be transferred to "our servers in the US, or to other countries outside the European Economic Area". No UK or EU-only processing option found. | S2 section 5 |
-| Retention | Personal data kept "for as long as reasonably necessary" (section 6). Model improvement on: de-identified data up to 5 years in training pipelines. Model improvement off: Not verified: Kevin to confirm (specific period not stated). Safety-flagged: inputs and outputs up to 2 years, classification scores up to 7 years. | S2, S3 |
-| Deleted chats | Removed from history immediately and deleted from back-end storage within 30 days. | S2 section 4, S3 |
-| Training default and opt-out | Consumer chats may be used for training "unless you opt out through your account settings" (setting called "Model Improvement", in Privacy Settings). Default state: the training article does not state it; the terms wording implies on. Safety-flagged and reported content may be used regardless of opt-out. Incognito chats are not used. | S1 section 4, S2 section 2, S4 |
-| Transfer mechanism | "adequacy decisions", "Standard contractual clauses" and derogations. Whether the UK Addendum or the Data Privacy Framework is used: Not verified: Kevin to confirm. | S2 section 5 |
-| Connector (MCP) data | Custom remote MCP connectors are available on Free, Pro, Max, Ultra, Team and Enterprise plans. Anthropic says raw content from connectors (for example Google Drive or MCP servers) is excluded from training, while content the user copies into a chat may be included. The privacy policy says Claude "may send your Inputs, Outputs, and instructions to Third-Party Services". Retention specific to connector tool results: Not verified: Kevin to confirm. Anthropic places vetting responsibility on the user: "Only connect Claude to servers built and hosted by organizations and applications you trust." | S4, S2 sections 1 and 3, S5 |
-| Consumer versus business | Consumer Terms point API keys and developer offerings to Commercial Terms. Team and Enterprise training and retention terms: Not verified: Kevin to confirm. | S1 |
+| Contracting entity, UK consumers | S10 says: "the agreement is between the user and our Irish subsidiary, Anthropic Ireland, Limited, rather than Anthropic, PBC." The Consumer Terms (S1) name "Anthropic Ireland, Limited" for consumers in the EEA and Switzerland as read; S10 refers to a separate "UK Consumer Terms of Service", which was not opened, so the UK terms are not verified (Kevin to check the live UK terms). | S10, S1 |
+| Controller for UK/EEA personal data | S10: "the data controller for our users in the European Economic Area (EEA), UK, and Switzerland is Anthropic Ireland, Limited." S2 names "Anthropic Ireland, Limited" at 6th Floor, South Bank House, Barrow Street, Dublin 4, D04 TR29 (Ireland). | S10, S2 |
+| Governing law | S1: "These Terms are governed by Irish law", with disputes "brought in a competent court in Ireland"; EEA and Switzerland consumers may also use local courts. The governing law for UK consumers is not stated on the pages read (S1 as read covers Irish law; the separate UK Consumer Terms of Service referred to in S10 were not opened). Kevin to confirm with his adviser. | S1 |
+| Processing location | Data may be transferred to "our servers in the US, or to other countries outside the European Economic Area". No UK or EU-only processing option found. Read on 2026-12-04 and not re-read on 2026-12-08: not re-verified. | S2 section 5 |
+| Retention | S3: "Anthropic retains your personal data for as long as reasonably necessary for the purposes and criteria outlined in our Privacy Policy" (model improvement off, no fixed period given beyond deleted-chat removal below). Model improvement on: de-identified data "for up to 5 years in our model training pipelines". Safety-flagged: "inputs and outputs for up to 2 years and trust and safety classification scores for up to 7 years". Feedback: "for 5 years". | S3, S2 |
+| Deleted chats | "Removed from your chat history immediately" and "Deleted from our back-end storage systems within 30 days". | S3 |
+| Training default and opt-out | The sources conflict, flagged for Kevin. S4 (consumer training article): consumer chat data is not used for training unless the user chooses it, "You choose to allow us to use your chats and coding sessions to improve Claude" (setting "Model Improvement" in Privacy Settings), which reads as opt-in. S2 (privacy policy): "We may use your Inputs and Outputs to train and improve Anthropic AI models, unless you opt out through your account settings." S1 (terms): "...including training our models, unless you opt out of training through your account settings", which reads as opt-out. Safety-flagged or reported content is used for training even if the user opts out (S1, S2). Incognito chats are not used even with Model Improvement on (S4). Whether the default is on or off cannot be settled from these pages: Kevin to confirm in the live Privacy Settings of a new account. | S4, S2, S1 |
+| Transfer mechanism | S2: "adequacy decisions" (EU and UK lists) and "Standard contractual clauses"; "These (and their approved equivalent for the UK and Switzerland) are called standard contractual clauses." Data Privacy Framework and UK Extension: Kevin to check dataprivacyframework.gov/list (the list page could not be read, S16). | S2 |
+| Connector (MCP) data | S5: "Custom connectors using remote MCP are available on Claude, Cowork, and Claude Desktop for users on Free, Pro, Max, Ultra, Team, and Enterprise plans." S4: training "does not include raw content from connectors (e.g. Google Drive), including remote and local MCP servers", though content manually copied into a conversation may be included. S2 says Claude "may send your Inputs, Outputs, and instructions to Third-Party Services" (as read on 2026-12-04). Retention specific to connector tool results: not stated on the pages read. Responsibility: "Only connect Claude to servers built and hosted by organizations and applications you trust." (S5) | S5, S4, S2 |
+| Consumer versus business | S12: "By default, we will not use your inputs or outputs from our commercial products...to train our models" (Team, Enterprise, API). S11: "Anthropic's DPA with Standard Contractual Clauses (SCCs) is automatically incorporated into our Commercial Terms of Service." S13 (the DPA): contains a UK Addendum that "will apply to any processing of Customer Personal Data that is subject to the UK GDPR", citing the "International Data Transfer Addendum to the SCCs, issued by the Information Commissioner". S11 itself does not mention the UK Addendum. | S12, S11, S13 |
 
 ## OpenAI: ChatGPT Free, Plus, Pro
 
 | Field | Finding | Source |
 |---|---|---|
-| Contracting entity, UK consumers | The terms say: EEA/Switzerland, "OpenAI Ireland Ltd"; UK, "OpenAI OpCo, LLC, a Delaware company". | S6 "Who we are" |
-| Controller for UK/EEA personal data | "OpenAI Ireland Limited" (1st Floor, The Liffey Trust Centre, 117-126 Sheriff Street Upper, Dublin 1) under the EU privacy policy section 12. This differs from the UK contracting entity above, so which entity is the UK controller is an open question: Not verified: Kevin to confirm (the UK privacy policy was not separately opened). | S7 |
-| Governing law | "The law of the jurisdiction where you are a resident will govern these Terms" (consumers). | S6 |
-| Processing location | Processing on servers "located outside of the EEA, Switzerland and the UK", including the United States. Regional data residency for consumer plans: Not verified: Kevin to confirm. | S7 |
-| Retention | Personal data kept "only as long as we need" to provide the services or for other legitimate business purposes (section 4). Deleted content removed "within 30 days unless we need to retain it for longer". | S7 |
-| Deleted chats and Temporary Chat | Temporary Chats are deleted within 30 days unless retained for safety or legal reasons; they "are not used to improve OpenAI models". | S7, S8 |
-| Training default and opt-out | "On personal workspaces with ChatGPT Free, Plus, or Pro, data sharing is enabled by default." Opt-out: Settings > Data controls > turn off "Improve the model for everyone". | S8, S6 "Content" |
-| Transfer mechanism | "Standard Contractual Clauses as approved by the European Commission" and "adequacy decisions". UK Addendum and Data Privacy Framework: Not verified: Kevin to confirm. | S7 section 10 |
-| Connector (MCP) data | "Custom MCP server connections and full MCP support are available for ChatGPT Business and Enterprise/Edu customers on ChatGPT web"; "Pro users can connect custom MCP servers with read/fetch permissions." Free and Plus availability: Not verified: Kevin to confirm. Training and retention for connector data: the page gives no statement, so Not verified: Kevin to confirm. The privacy policy lists "data from connected services" among data collected. | S9, S7 section 1 |
-| Consumer versus business | Business and Enterprise/Edu have fuller MCP support; their training defaults: Not verified: Kevin to confirm. | S9 |
+| Contracting entity, UK consumers | S6 says: UK, "OpenAI OpCo, LLC, a Delaware company with its registered office at 1455 3rd Street, San Francisco, CA 94158, United States"; EEA/Switzerland, "OpenAI Ireland Ltd, a company incorporated in the Republic of Ireland". | S6 |
+| Controller for UK/EEA personal data | Two OpenAI policies name different controllers. S7 (EU privacy policy; the 2026-12-04 read placed this in section 12, not re-confirmed on 2026-12-08): "OpenAI Ireland Limited" at 1st Floor, The Liffey Trust Centre, 117-126 Sheriff Street Upper, Dublin 1, D01 YC43, Ireland, for EEA/Switzerland residents. S14 (Rest of World privacy policy): "OpenAI Ireland Limited" for EEA/Switzerland and, for "All Other Regions", "OpenAI OpCo, LLC" at 1455 Third Street, San Francisco, California 94158. The S6 terms put UK residents with OpenAI OpCo, LLC. FLAG FOR KEVIN: which policy applies to UK users is not settled by the pages read, and the entity named differs between them. Kevin to confirm with OpenAI or his adviser. | S7, S14, S6 |
+| Governing law | S6: "The law of the jurisdiction where you are a resident will govern these Terms." | S6 |
+| Processing location | S14: OpenAI processes personal data "in our facilities and servers in the United States, or in countries or territories where our affiliates and partners or our vendors and service providers are located". Data residency: S15 says it is available for ChatGPT Enterprise and Edu only (regions listed include "Europe (EEA + Switzerland)" and "United Kingdom"); Free, Plus and Pro are not mentioned there, so there is no consumer data residency stated. | S14, S15 |
+| Retention | Data kept "for only as long as we need in order to provide our Services" or for legitimate purposes such as security and legal compliance; deleted content removed "within 30 days" (S7) and "within 30 days unless we need to retain it for longer" (S14). | S7, S14 |
+| Deleted chats and Temporary Chat | Temporary Chats are deleted within 30 days unless retained for safety or legal reasons; they "are not used to improve OpenAI models". Read on 2026-12-04 and not re-read on 2026-12-08: not re-verified. | S7, S8 |
+| Training default and opt-out | S8: "On personal workspaces with ChatGPT Free, Plus, or Pro, data sharing is enabled by default." Opt-out: Settings > Data controls > turn off "Improve the model for everyone". S6: "If you do not want us to use your Content to train our models, you have the option to opt out by updating your account settings." Business, Enterprise, Edu: "By default, OpenAI does not use content from ChatGPT Business, Enterprise, Edu, or ChatGPT for Healthcare workspaces to train its models." (S8) | S8, S6 |
+| Transfer mechanism | S7: "Standard Contractual Clauses as approved by the European Commission" and "UK International Data Transfer Addendum", plus EU adequacy decisions and UK Secretary of State regulations. Data Privacy Framework and UK Extension: Kevin to check dataprivacyframework.gov/list (S16 not readable). | S7 |
+| Connector (MCP) data | S9: "Custom MCP server connections and full MCP support are available for ChatGPT Business and Enterprise/Edu customers on ChatGPT web." The page does not mention Pro, Plus or Free for custom MCP servers (the 2026-12-04 draft said Pro users could, which this page read does not support). The page gives no statement on retention or training for connector data. | S9 |
+| Consumer versus business | S8: Business, Enterprise, Edu and ChatGPT for Healthcare workspaces are not used for training by default; consumer plans are on by default with opt-out. Custom MCP is Business and Enterprise/Edu per S9. | S8, S9 |
 
 ## Risk summary
 
-1. Data leaves the UK to US-based provider processing under both providers' own terms. The mechanism is SCCs or adequacy for both, with UK-specific detail unconfirmed (open question).
-2. Training is on by default for consumer plans at both providers, with an opt-out. Anthropic says raw connector content is excluded from training; OpenAI states nothing on connector data in the pages read. Users who do not opt out may have what they paste or what the assistant writes about their finances used for training.
-3. The UK contracting entity is unclear for Anthropic (its privacy policy names Anthropic Ireland as controller for the UK, but the terms name no UK entity) and inconsistent between the terms and privacy policy for OpenAI. Kevin and his adviser should confirm before sign-off.
-4. Retention of connector tool results inside chats follows chat retention (30 days after deletion at both, longer for safety-flagged content). Flagged Anthropic content can be kept 2 to 7 years.
+1. Data leaves the UK to US-based provider processing under both providers' own terms. The mechanism is SCCs or adequacy for both, OpenAI states the UK International Data Transfer Addendum and Anthropic states the UK equivalent of SCCs; Data Privacy Framework and UK Extension coverage is for Kevin to check.
+2. OpenAI consumer plans are on by default with an opt-out. Anthropic consumer default is unresolved: the training article reads as opt-in while the privacy policy and terms read as opt-out (see the table). Anthropic says raw connector content is excluded from training; OpenAI states nothing on connector data in the pages read. Users who do not opt out may have what they paste or what the assistant writes about their finances used for training.
+3. Anthropic: Anthropic Ireland, Limited is stated as contracting entity and controller for UK users (S10), but UK governing law is not stated. OpenAI: the UK entity differs between the terms (OpenAI OpCo, LLC) and the EU privacy policy (OpenAI Ireland Limited); the Rest of World policy names OpenAI OpCo, LLC. Kevin and his adviser should confirm before sign-off.
+4. Retention of connector tool results inside chats follows chat retention (deleted content removed within 30 days at both, longer where retention is needed). Flagged Anthropic content can be kept 2 to 7 years.
 5. Sorted cannot recall data once shared (stated in the consent card and policy wording, see `docs/compliance/finexer-mcp-policy-wording-2026-11.md`).
 
 ## What Sorted's controls mitigate (code checked 2026-12-04)
@@ -66,13 +74,15 @@ Scope: the Sorted connector (F3, F22 to F37) is read-only, off in production, an
 
 ## Open questions for Kevin and his compliance adviser
 
-1. Which Anthropic entity contracts with UK consumers (the privacy policy names Anthropic Ireland as controller)?
-2. Which OpenAI entity is UK controller, given OpenAI OpCo, LLC in the terms and OpenAI Ireland in the privacy policy?
-3. UK Addendum or Data Privacy Framework coverage for each provider.
-4. Retention of MCP tool results and training treatment of OpenAI connector data.
+1. Anthropic: UK governing law for consumers, and whether consumer training is on or off by default (sources conflict).
+2. OpenAI: which privacy policy applies to UK residents (EU policy naming OpenAI Ireland Limited, or Rest of World policy naming OpenAI OpCo, LLC), given the terms name OpenAI OpCo, LLC for the UK.
+3. Data Privacy Framework and UK Extension coverage for each provider: Kevin to check dataprivacyframework.gov/list.
+4. Retention of MCP tool results at both providers and training treatment of OpenAI connector data (not stated on the pages read).
 5. Whether business plans (Team, Business, Enterprise) should be assessed separately, since their terms differ.
 
 ## Sign-off
+
+Reviewed and signed off by Kevin Maingi, Director, AURIQ LTD, date: ____
 
 | Name | Date | Decision (approve / approve with conditions / reject) | Conditions |
 |---|---|---|---|
