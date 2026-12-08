@@ -87,7 +87,7 @@ export default function TrialPlanChoices({ info, channel, storePrices, onOpenSto
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [store, previewOnly, channel]);
 
-  async function confirm() {
+  async function submitChoice() {
     if (saving.current || needsRefresh || !chosen || !matchingChannel || !channelLive || !priceReady) return;
     if (previewOnly) { setError("Preview only. No plan or payment has changed."); return; }
     saving.current = true; setBusy(true); setError(""); setNotice("");
@@ -155,7 +155,7 @@ export default function TrialPlanChoices({ info, channel, storePrices, onOpenSto
       }}>Manage in {where}</button>}
       <p className={`text-xs leading-5 ${muted}`}>{provider === "apple" ? "Cancel in iOS Settings, under Subscriptions, at least 24 hours before the trial ends to avoid a charge." : provider === "google" ? "Cancel in Google Play, under Payments and subscriptions, before the trial ends to avoid a charge." : "Cancel from Settings, Your plan, before the trial ends to avoid a charge."}</p>
     </section>
-    {review && chosen && <SheetFrame title={immediate ? `${PLAN_DETAILS[selected].name} starts and charges now` : selected === "statements" ? "Continue with Statements" : `Choose ${PLAN_DETAILS[selected].name}`} onClose={() => { if (!busy) setReview(false); }} footer={<div className="space-y-2">{error && <p role="alert" className={`text-sm leading-5 ${muted}`}>{error}</p>}<button className={primary} disabled={busy} onClick={() => void confirm()}>{busy ? "Checking…" : store ? `Continue in ${where}` : selected === "statements" ? "Cancel renewal and use Statements" : `Confirm ${PLAN_DETAILS[selected].name}${end ? ` for ${end}` : ""}`}</button></div>}>
+    {review && chosen && <SheetFrame title={immediate ? `${PLAN_DETAILS[selected].name} starts and charges now` : selected === "statements" ? "Continue with Statements" : `Choose ${PLAN_DETAILS[selected].name}`} onClose={() => { if (!busy) setReview(false); }} footer={<div className="space-y-2">{error && <p role="alert" className={`text-sm leading-5 ${muted}`}>{error}</p>}<button className={primary} disabled={busy} onClick={() => void submitChoice()}>{busy ? "Checking…" : store ? `Continue in ${where}` : selected === "statements" ? "Cancel renewal and use Statements" : `Confirm ${PLAN_DETAILS[selected].name}${end ? ` for ${end}` : ""}`}</button></div>}>
       <div className="space-y-4 text-sm leading-6 text-slate-900 dark:text-slate-100">
         <p>{immediate ? "This App Store change is a paid upgrade. Confirming it starts the new plan and ends your free trial immediately. It does not start another free trial." : selected === "statements" ? `Your ${PLAN_DETAILS[trial.tier].name} trial continues ${end ? `until ${end}` : "until it ends"}. After that, Statements is free, with 10 Penny messages a month and no connected accounts.` : `Keep your ${PLAN_DETAILS[trial.tier].name} trial ${end ? `until ${end}` : "until it ends"}. Then your choice is ${PLAN_DETAILS[selected].name}.`}</p>
         <div className="border-y border-slate-200 py-3 dark:border-slate-600" data-divider="choice-price"><p data-divider-content className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><strong className={selected === "statements" ? "text-[19px]" : "money text-[19px] tabular-nums"}>{price(selected, chosen.price_gbp)}</strong>{selected !== "statements" && <span>per {periodUnit(chosen.billing_period)}</span>}</p></div>
