@@ -5,6 +5,11 @@
     "revision": "pixel-frame-2026-11-30",
     "processing": "The standalone build encodes the C22 PNGs as lossless WebP at their original 1080 by 1920 dimensions."
   },
+  "socialImage": {
+    "file": "sorted-social.png",
+    "source": "Approved App first hero typography and copy, the Sorted dark brand master and the C22 Pixel Play dark Left to spend screen.",
+    "processing": "Captured the branded composition in Chrome as a 1200 by 630 PNG."
+  },
   "googlePlayBadge": {
     "file": "google-play-badge.png",
     "source": "https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"

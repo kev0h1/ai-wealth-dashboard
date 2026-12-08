@@ -1,12 +1,13 @@
 {
-  "name": "sorted-marketing-preview",
+  "name": "sorted-marketing-website",
   "private": true,
   "version": "0.1.0",
   "engines": {
     "node": ">=22.18.0"
   },
   "scripts": {
-    "build": "node scripts/build.mjs"
+    "build": "node scripts/build.mjs && node scripts/check-public.mjs",
+    "build:preview": "node scripts/build.mjs --preview"
   },
   "devDependencies": {
     "micromark": "^4.0.3",

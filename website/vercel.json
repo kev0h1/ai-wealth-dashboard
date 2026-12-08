@@ -1,0 +1,48 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "npm ci --include=dev",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "cleanUrls": true,
+  "trailingSlash": false,
+  "rewrites": [
+    {
+      "source": "/robots.txt",
+      "has": [
+        {
+          "type": "host",
+          "value": "^sorted\\.auriqltd\\.co\\.uk$"
+        }
+      ],
+      "destination": "/robots-public.txt"
+    },
+    {
+      "source": "/robots.txt",
+      "missing": [
+        {
+          "type": "host",
+          "value": "^sorted\\.auriqltd\\.co\\.uk$"
+        }
+      ],
+      "destination": "/robots-preview.txt"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "missing": [
+        {
+          "type": "host",
+          "value": "^sorted\\.auriqltd\\.co\\.uk$"
+        }
+      ],
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    }
+  ]
+}
