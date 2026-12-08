@@ -324,9 +324,10 @@ async def apple_verify(body: dict, user: dict = Depends(current_user)):
         "ok": True, "handled": bool(result.get("handled")), "reason": result.get("reason"),
         "tier": result.get("tier"), "status": result.get("status"),
     }
-    if (body or {}).get("renewal_plan") and result.get("handled"):
-        from app.services.trial_plan import record_renewal_plan
-        out["renewal"] = await record_renewal_plan(user["email"], body["renewal_plan"])  # B65
+    if (body or {}).get("renewal_plan"):
+        # B69: the renewal plan is the product bought; a client value is never persisted.
+        from app.services.trial_plan import note_ignored_renewal_plan
+        note_ignored_renewal_plan(result.get("tier"), body["renewal_plan"])
     return out
 
 
