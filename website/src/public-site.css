@@ -1,0 +1,82 @@
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    color-scheme: dark;
+    --canvas: #0f172a;
+    --surface: #1e293b;
+    --ink: #f1f5f9;
+    --muted: #cbd5e1;
+    --line: #334155;
+    --link: #c7d2fe;
+    --focus: #a5b4fc;
+  }
+}
+
+.section h1 {
+  font-size: clamp(2.2rem, 5vw, 4rem);
+  line-height: 1.05;
+}
+
+.section h1 + p {
+  margin-block-start: 18px;
+}
+
+.section .content-intro {
+  max-width: 56ch;
+  font-size: clamp(1.0625rem, 2vw, 1.25rem);
+}
+
+.content-grid {
+  display: grid;
+  gap: clamp(18px, 4vw, 36px);
+  margin-block-start: 32px;
+}
+
+.content-grid > * {
+  border-block-start: 1px solid var(--line);
+  padding-block: 18px;
+}
+
+.content-grid h2, .content-follow h2 {
+  font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+}
+
+.content-page p + p {
+  margin-block-start: 10px;
+}
+
+.content-page .text-link {
+  margin-block-start: 6px;
+}
+
+.content-follow {
+  border-block-start: 1px solid var(--line);
+}
+
+.plan h2, .steps h2 {
+  font-size: 1.2rem;
+  line-height: 1.3;
+  letter-spacing: normal;
+}
+
+.site-header a[aria-current="page"] {
+  color: var(--link);
+  text-decoration: underline;
+}
+
+.footer-heading nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 12px;
+  max-width: 24rem;
+}
+
+.footer-heading a {
+  width: fit-content;
+  min-width: 44px;
+}
+
+@media (min-width: 760px) {
+  .content-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
