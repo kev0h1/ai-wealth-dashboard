@@ -8,6 +8,14 @@ day 14, with nothing chosen, the plan renews on Standard. Lite or Plus take
 effect at renewal; Statements means cancel at period end. Downgrades happen at
 the next renewal.
 
+B69 (Kevin 2026-12-08): in the apps a trial is bought on the PICKED product
+(each of Lite, Standard and Plus has its own 14-day offer), so the renewal plan
+is simply the product bought and no store switch is needed. A store plan
+change is never recorded from the client: choose_plan only returns the
+store_action the client must perform, and the plan changes when the store
+confirms it (Apple renewal info, Play deferred replacement or the replacement
+purchase). Stripe, where the server swaps the price itself, is unchanged.
+
 Doctrine: nothing here runs at page load. The reminder is sent by the worker
 (app.workers.sync_worker.task_trial_reminder) and made idempotent by one atomic
 stamp (`trial_reminder_sent_at`); everything the screens show is read from the
@@ -26,6 +34,7 @@ logger = logging.getLogger(__name__)
 
 CHOICE_TIERS = ("lite", "standard", "plus", "statements")
 STORE_PROVIDERS = ("apple", "google")
+PENDING_REQUEST_TTL = timedelta(days=3)  # how long an unconfirmed store change request is shown as pending
 
 
 PLAN_CHOICE_MESSAGES = {
@@ -237,8 +246,29 @@ async def trial_state(uid: str, doc: dict | None, sub, *, now: datetime | None =
         "reminder_due": bool(ends and (ends - now) <= timedelta(days=TRIAL_REMINDER_DAYS_BEFORE_END)
                             ),
         "renewal_plan": renewal_plan_of(doc),
+        "pending_store_confirmation": pending_store_confirmation(doc),
     })
     return block
+
+
+def pending_store_confirmation(doc: dict) -> dict | None:
+    """A client-initiated store plan change the store has not confirmed yet
+    (B69), or None. It disappears by itself once the confirmed renewal plan
+    matches the request (or Statements is confirmed as a store cancel)."""
+    req = doc.get("store_change_requested")
+    if not isinstance(req, dict) or doc.get("provider") not in STORE_PROVIDERS:
+        return None
+    tier = req.get("tier")
+    if tier == "statements":
+        if doc.get("cancel_at_period_end"):
+            return None
+    elif tier == renewal_plan_of(doc)["tier"]:
+        return None
+    requested = req.get("requested_at")
+    if requested and timeutil.as_utc(requested) < _now() - PENDING_REQUEST_TTL:
+        return None  # never completed in the store: stop saying it is pending
+    return {"tier": tier, "billing_period": req.get("billing_period"),
+            "requested_at": timeutil.as_utc(requested).isoformat() if requested else None}
 
 
 # ── Recording a choice ───────────────────────────────────────────────────────
@@ -256,8 +286,14 @@ def _store_action(provider: str, tier: str, period: str | None, current_tier: st
 
     if provider == "apple" and _rank(tier) > _rank(current_tier):
         return apple_upgrade_action(tier, period)  # a store upgrade is charged and applied now
-    return {"provider": provider, "action": "crossgrade" if provider == "apple" else "deferred_replacement",
-            "product_id": default_product_id(tier, period or "monthly"), "effective_at": "renewal"}
+    product_id = default_product_id(tier, period or "monthly")
+    if provider == "apple":
+        return {"provider": provider, "action": "crossgrade", "product_id": product_id, "effective_at": "renewal"}
+    # Play: the app cannot request a replacement mode, so the client opens
+    # Play's subscription management on the target product. Nothing here is
+    # recorded until Play confirms it.
+    return {"provider": provider, "action": "manage_subscription", "product_id": product_id,
+            "effective_at": "renewal"}
 
 
 async def choose_plan(uid: str, tier: str, billing_period: str | None = None) -> dict:
@@ -296,18 +332,32 @@ async def choose_plan(uid: str, tier: str, billing_period: str | None = None) ->
     result: dict = {"tier": tier, "billing_period": None if tier == "statements" else period,
                     "effective_at": timeutil.as_utc(effective_at).isoformat() if effective_at else None,
                     "provider": provider}
+    if provider in STORE_PROVIDERS:
+        # B69: the store owns the change. Never write plan_choice (or any plan)
+        # from the client's word: the confirmed plan only moves from the
+        # store's own notification or a re-verification. The only thing kept
+        # is a request marker, so the trial block can say "pending store
+        # confirmation"; it grants nothing and changes no plan.
+        confirmed = renewal_plan_of(doc)["tier"]
+        result["store_action"] = _store_action(provider, tier, period, confirmed)
+        result["pending_store_confirmation"] = result["store_action"]["action"] != "none"
+        marker_filter = {"_id": doc["_id"]} if doc.get("_id") else {"user_id": uid, "provider": provider}
+        if result["pending_store_confirmation"]:
+            await subscriptions_col.update_one(marker_filter, {"$set": {"store_change_requested": {
+                "tier": tier, "billing_period": result["billing_period"], "requested_at": now,
+                "provider": provider}}})
+        elif doc.get("store_change_requested"):
+            await subscriptions_col.update_one(marker_filter, {"$unset": {"store_change_requested": ""}})
+        return result
     fields: dict = {"plan_choice": {"tier": tier, "billing_period": result["billing_period"],
                                     "chosen_at": now, "provider": provider}, "updated_at": now}
-    if provider in STORE_PROVIDERS:
-        result["store_action"] = _store_action(provider, tier, period, canonical_tier_name(doc.get("tier")))
-    else:
-        from app.services import billing
-        await billing.apply_stripe_plan_choice(doc, tier, period)
-        if tier == "statements":
-            fields["cancel_at_period_end"] = True
-        elif doc.get("cancel_at_period_end") and (doc.get("plan_choice") or {}).get("tier") == "statements":
-            # Changed their mind after choosing Statements: keep the plan.
-            fields["cancel_at_period_end"] = False
+    from app.services import billing
+    await billing.apply_stripe_plan_choice(doc, tier, period)
+    if tier == "statements":
+        fields["cancel_at_period_end"] = True
+    elif doc.get("cancel_at_period_end") and (doc.get("plan_choice") or {}).get("tier") == "statements":
+        # Changed their mind after choosing Statements: keep the plan.
+        fields["cancel_at_period_end"] = False
     await subscriptions_col.update_one({"_id": doc["_id"]} if doc.get("_id") else {"user_id": uid, "provider": provider},
                                        {"$set": fields})
     return result
@@ -316,8 +366,9 @@ async def choose_plan(uid: str, tier: str, billing_period: str | None = None) ->
 # ── Day-12 reminder ──────────────────────────────────────────────────────────
 
 def renewal_plan_of(doc: dict) -> dict:
-    """The plan this trial will renew on: the stored choice (made at checkout
-    or later via trial-choice), else the plan the document is billed on."""
+    """The CONFIRMED plan this trial will renew on: the stored choice (Stripe
+    checkout or trial-choice, or a store-confirmed change), else the product
+    the document is billed on, which for a store trial is the product bought."""
     choice = doc.get("plan_choice") or {}
     tier = choice.get("tier") or canonical_tier_name(doc.get("tier")) or TRIAL_TIER
     period = choice.get("billing_period") or doc.get("billing_period") or "monthly"
@@ -327,7 +378,8 @@ def renewal_plan_of(doc: dict) -> dict:
     if period not in SUBSCRIPTION_PERIODS_ENABLED:
         period = "monthly"
     return {"tier": tier, "billing_period": period, "price_gbp": TIER_BILLING_PRICES_GBP[tier][period],
-            "source": choice.get("source") or ("choice" if choice else "default")}
+            "source": choice.get("source") or ("choice" if choice else (
+                "purchase" if doc.get("provider") in STORE_PROVIDERS else "default"))}
 
 
 def reminder_copy(usage: dict, trial_period: str | None, provider: str | None = None,
@@ -406,17 +458,13 @@ async def send_day12_reminder(doc: dict, *, now: datetime | None = None, subs_co
     return {"sent": True, "emailed": emailed}
 
 
-async def record_renewal_plan(uid: str, renewal_plan) -> dict | None:
-    """B65 (Kevin 2026-12-06): the plan picked at trial checkout. Store trials
-    are always bought on the Standard product, so the client sends the plan
-    the user picked with the purchase verification and the server records it
-    as the renewal plan (the client then performs the returned store_action,
-    a crossgrade or deferred replacement at renewal). Best effort: a refusal
-    leaves the default (the billed plan) and never fails the purchase."""
+def note_ignored_renewal_plan(product_tier: str | None, renewal_plan) -> None:
+    """B69: a store purchase is bought on the picked product, so the renewal
+    plan is the product itself. A `renewal_plan` sent by an older client is
+    never persisted; when it disagrees with the product it is logged."""
     if not isinstance(renewal_plan, dict):
-        return None
-    try:
-        return await choose_plan(uid, renewal_plan.get("tier"), renewal_plan.get("billing_period"))
-    except Exception:
-        logger.warning("trial_plan: could not record the renewal plan", exc_info=True)
-        return None
+        return
+    sent = canonical_tier_name(renewal_plan.get("tier"))
+    if sent and sent != canonical_tier_name(product_tier):
+        logger.info("trial_plan: ignored a client renewal_plan (%s) that differs from the purchased product (%s)",
+                    sent, product_tier)

@@ -127,8 +127,9 @@ async def play_verify_purchase(body: dict, user: dict = Depends(current_user)):
             user["email"], body.get("purchase_token"), body.get("product_id"),
         )
         if body.get("renewal_plan") and isinstance(result, dict):
-            from app.services.trial_plan import record_renewal_plan
-            result = {**result, "renewal": await record_renewal_plan(user["email"], body["renewal_plan"])}  # B65
+            # B69: the renewal plan is the product bought; a client value is never persisted.
+            from app.services.trial_plan import note_ignored_renewal_plan
+            note_ignored_renewal_plan(result.get("tier"), body["renewal_plan"])
         return result
     except PlayNotEnabled:
         raise HTTPException(status_code=503, detail=_UNAVAILABLE)

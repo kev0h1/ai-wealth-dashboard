@@ -319,15 +319,16 @@ def test_bad_choice_and_no_subscription_are_refused(cols, stripe_rec):
         _run(trial_plan.choose_plan(UID, "lite", "six_months"))
 
 
-@pytest.mark.parametrize("provider,action", [("apple", "crossgrade"), ("google", "deferred_replacement")])
-def test_store_choice_records_intent_and_returns_the_store_action(cols, provider, action):
+@pytest.mark.parametrize("provider,action", [("apple", "crossgrade"), ("google", "manage_subscription")])
+def test_store_choice_returns_the_store_action_and_records_no_plan(cols, provider, action):
     _start_trial(cols, provider=provider, source=provider, stripe_subscription_id=None)
     res = _run(trial_plan.choose_plan(UID, "lite", "annual"))
     assert res["store_action"] == {"provider": provider, "action": action,
                                    "product_id": "sorted.lite.annual", "effective_at": "renewal"}
-    assert cols["subscriptions_col"].docs[0]["plan_choice"]["tier"] == "lite"
+    assert "plan_choice" not in cols["subscriptions_col"].docs[0]  # B69: the store has not confirmed it
     cancel = _run(trial_plan.choose_plan(UID, "statements"))
     assert cancel["store_action"]["action"] == "cancel_in_store"
+    assert "plan_choice" not in cols["subscriptions_col"].docs[0]
 
 
 # ── day-12 reminder ──────────────────────────────────────────────────────────
@@ -513,18 +514,6 @@ def test_pick_lite_then_change_to_standard_renews_on_standard(cols, stripe_rec):
     assert pick_subscription_doc([cols["subscriptions_col"].docs[0]])[1].tier == Tier.STANDARD
 
 
-@pytest.mark.parametrize("provider,action,pick", [("apple", "crossgrade", "lite"), ("google", "deferred_replacement", "plus")])
-def test_store_trial_records_the_picked_plan_and_names_the_store_action(cols, provider, action, pick):
-    _start_trial(cols, provider=provider, source=provider, stripe_subscription_id=None)
-    res = _run(trial_plan.record_renewal_plan(UID, {"tier": pick, "billing_period": "annual"}))
-    assert res["store_action"]["action"] == action and res["store_action"]["product_id"] == f"sorted.{pick}.annual"
-    doc = cols["subscriptions_col"].docs[0]
-    assert trial_plan.renewal_plan_of(doc)["tier"] == pick
-    same = _run(trial_plan.record_renewal_plan(UID, {"tier": "standard", "billing_period": "monthly"}))
-    assert same["store_action"] == {"provider": provider, "action": "none"}
-    assert _run(trial_plan.record_renewal_plan(UID, "junk")) is None
-
-
 def test_statements_then_changing_mind_uncancels_and_keeps_the_new_plan(cols, stripe_rec):
     _run(billing.handle_event(_stripe_event("trialing", price="price_standard")))
     cols["subscriptions_col"].docs[0]["_id"] = "d1"
@@ -587,7 +576,7 @@ def test_plus_trial_changed_down_applies_at_renewal_on_every_platform(cols, stri
     assert stripe_rec.calls[0][2]["items"] == [{"id": "si_1", "price": "price_lite"}]
     assert pick_subscription_doc(cols["subscriptions_col"].docs)[1].tier == Tier.PLUS
     cols["subscriptions_col"].docs.clear()
-    for provider, action in (("apple", "crossgrade"), ("google", "deferred_replacement")):
+    for provider, action in (("apple", "crossgrade"), ("google", "manage_subscription")):
         cols["subscriptions_col"].docs[:] = [_trial_doc(provider=provider, source=provider, tier="plus",
                                                         trial_tier="plus", stripe_subscription_id=None)]
         res = _run(trial_plan.choose_plan(UID, "standard", "monthly"))
@@ -615,11 +604,12 @@ def test_plus_up_from_a_standard_trial_still_waits_for_renewal_off_apple(cols, s
     assert _run(trial_plan.choose_plan(UID, "plus", "monthly"))["effective_at"]
 
 
-def test_apple_plus_trial_bought_directly_needs_no_upgrade(cols):
+def test_apple_plus_trial_bought_directly_renews_on_plus_with_no_action(cols):
     _start_trial(cols, provider="apple", source="apple", stripe_subscription_id=None, tier="plus", trial_tier="plus")
-    res = _run(trial_plan.record_renewal_plan(UID, {"tier": "plus", "billing_period": "monthly"}))
+    res = _run(trial_plan.choose_plan(UID, "plus", "monthly"))
     assert res["store_action"] == {"provider": "apple", "action": "none"}
-    assert cols["subscriptions_col"].docs[0]["plan_choice"]["tier"] == "plus"
+    assert res["pending_store_confirmation"] is False
+    assert "plan_choice" not in cols["subscriptions_col"].docs[0]
 
 
 def test_one_trial_per_person_whatever_the_plan(cols):

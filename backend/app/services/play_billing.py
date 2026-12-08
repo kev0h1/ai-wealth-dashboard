@@ -446,6 +446,15 @@ async def _process_subscription(token: str, *, expected_uid: str | None, expecte
             trial_ends_at=mapping.trial_ends_at, trial_started_at=mapping.trial_started_at,
             cancel_at_period_end=mapping.cancel_at_period_end, signed_at=signed_at,
         )
+        # B69: Play's own report of a queued (deferred) replacement is the
+        # confirmation of a plan change made in Play's subscription settings;
+        # no queued replacement clears a previously confirmed one. The
+        # replacement purchase itself arrives later with linkedPurchaseToken.
+        queued = products.get((line.get("deferredItemReplacement") or {}).get("productId"))
+        if queued is not None and queued.kind == "subscription" and queued.product_id != product.product_id:
+            await store_subscriptions.record_confirmed_renewal_plan(PROVIDER, sid, queued.tier, queued.billing_period)
+        elif result.get("handled"):
+            await store_subscriptions.record_confirmed_renewal_plan(PROVIDER, sid, None)
     elif mapping.action == "past_due":
         result = await _apply_past_due(uid, product, sid, mapping, signed_at)
     elif mapping.action == "expired":

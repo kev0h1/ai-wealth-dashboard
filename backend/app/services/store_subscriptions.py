@@ -234,6 +234,8 @@ async def upsert_store_subscription(
     double = False
     if status in ("active", "trialing"):
         update["$unset"] = {"past_due_since": "", "grace_until": "", "ended_at": ""}
+        if status == "active":
+            update["$unset"]["store_change_requested"] = ""  # B69: a renewal is the store's confirmation
         if status == "active" and existing.get("plan_choice") and (
                 existing.get("status") == "trialing" or existing["plan_choice"].get("tier") == tier):
             # The first renewal has happened under the store's own product:
@@ -263,6 +265,30 @@ async def upsert_store_subscription(
         "tier": tier, "status": status, "billing_period": billing_period,
         "double_subscription": double, **effects,
     }
+
+
+async def record_confirmed_renewal_plan(
+    provider: str, provider_subscription_id: str, tier: str | None, billing_period: str | None = None,
+) -> None:
+    """B69: the store confirmed which plan the next renewal is on (Apple's
+    renewal info autoRenewProductId, Play's deferred item replacement). This
+    is the only place a store renewal plan is written. `tier=None` clears a
+    previously confirmed store plan (the store no longer has a change queued).
+    Either way the client's change request is settled. Never raises."""
+    try:
+        from app.db.collections import subscriptions_col
+
+        flt = {"provider": provider, "provider_subscription_id": provider_subscription_id}
+        if tier:
+            await subscriptions_col.update_one(flt, {"$set": {"plan_choice": {
+                "tier": tier, "billing_period": billing_period,
+                "chosen_at": _now(), "provider": provider, "source": "store"}},
+                "$unset": {"store_change_requested": ""}})
+        else:
+            await subscriptions_col.update_one({**flt, "plan_choice.source": "store"},
+                                               {"$unset": {"plan_choice": ""}})
+    except Exception:
+        logger.warning("store billing: could not record the confirmed renewal plan", exc_info=True)
 
 
 async def _current_doc(
