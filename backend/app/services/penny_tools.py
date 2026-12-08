@@ -8604,6 +8604,9 @@ async def execute_tool(uid: str, name: str, args: dict) -> dict:
         if name in CARD_OFFER_TOOL_NAMES:  # G472: one card rate or offer at a time
             from app.services.penny_card_offers import PROPOSE_EXECUTORS as _CARD_OFFER_EXECUTORS
             return await _CARD_OFFER_EXECUTORS[name](uid, args)
+        if name == "what_if_payday":  # G520
+            from app.services.penny_what_if_payday import exec_what_if_payday
+            return await exec_what_if_payday(uid, args.get("date"))
         if name == "get_pay_split":
             from app.services.penny_pay_split import exec_get_pay_split
             return await exec_get_pay_split(uid, args.get("reference"))
@@ -8710,6 +8713,12 @@ TOOL_SCHEMAS.append(PAYDAY_PLAN_SCHEMA)
 from app.services.penny_pay_split import PAY_SPLIT_SCHEMA  # noqa: E402
 
 TOOL_SCHEMAS.append(PAY_SPLIT_SCHEMA)
+
+
+# G520: the what-if payday read tool, appended last. The executor lives in penny_what_if_payday.py.
+from app.services.penny_what_if_payday import WHAT_IF_PAYDAY_SCHEMA  # noqa: E402
+
+TOOL_SCHEMAS.append(WHAT_IF_PAYDAY_SCHEMA)
 
 
 # B60: the safety buffer view fields and propose tools, appended last so no line
