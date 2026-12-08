@@ -8,7 +8,7 @@ Sorted (AURIQ LTD) offers an optional, read-only connector (F3, F22 to F37) thro
 
 ## 2. Method
 
-1. 2026-11-24 (F24): identified which AI clients can connect. Open dynamic client registration was replaced by an allowlist (`backend/app/data/mcp_client_allowlist.json`); only Claude and ChatGPT are listed, matched on exact redirect URIs, and every other client is blocked. Adding a client requires a documented review of its retention, training and processing terms, which is the purpose of this assessment.
+1. 2026-11-26 (F24): identified which AI clients can connect. Open dynamic client registration was replaced by an allowlist (`backend/app/data/mcp_client_allowlist.json`); only Claude and ChatGPT are listed, matched on exact redirect URIs, and every other client is blocked. Adding a client requires a documented review of its retention, training and processing terms, which is the purpose of this assessment.
 2. 2026-12-04 (F43): first read of each provider's consumer terms, privacy policy and training and retention articles.
 3. 2026-12-08 (F48): re-read every page listed under Sources through a fetch tool that summarises the page and returns quoted passages (quotes below are as returned by that tool), covering for each provider: consumer and business terms, privacy policy, training and retention controls, contracting entity, controller and international transfer mechanism. Where a page did not state a fact, the finding says "Not stated on the page read" or "not verified". Nothing here is stated from memory.
 4. 2026-12-08: compared the findings against what the connector itself sends and does (section 4): OAuth access tokens from allowlisted clients only (F37), no raw transaction rows under any scope, masked output (account numbers, sort codes and IBANs stripped), merchant names only from Sorted's cleaned name (F41), debt output limited to facts (F42), and accounts whose bank consent has ended excluded at request time (F40).
@@ -87,7 +87,7 @@ R1. Anthropic consumer training default. Anthropic's own pages describe it diffe
 
 R2. OpenAI names different entities in different policies. The terms (S6) name OpenAI OpCo, LLC for UK residents; the EU privacy policy (S7) names OpenAI Ireland Limited for EEA/Switzerland residents; the Rest of World privacy policy (S14) names OpenAI Ireland Limited for EEA/Switzerland and OpenAI OpCo, LLC for all other regions. Which policy applies to UK users is not stated outright on the pages read.
 
-R3. Data Privacy Framework and UK Extension listing. The official list page (S16) could not be read through the fetch tool, so no finding is drawn from it. The listing for each provider was checked manually by the director on: ______ (date). Result: ______.
+R3. Data Privacy Framework and UK Extension listing. The official list page (S16) could not be read through the fetch tool, so no finding is drawn from it. Manual check of the listing for each provider by the director: date ______; result ______ (entered at sign-off; not yet recorded).
 
 R4. Pages and rows read on 2026-12-04 and not re-read on 2026-12-08 (Anthropic processing location, OpenAI Temporary Chat) are marked as such in section 3. The UK Consumer Terms of Service referred to in S10 were not opened, so UK governing law for Anthropic consumers is recorded as not stated on the pages read.
 
