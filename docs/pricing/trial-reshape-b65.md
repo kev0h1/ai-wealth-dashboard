@@ -36,14 +36,14 @@ Lite is 5 accounts for everyone (there are no paying subscribers to grandfather,
 ## Data contract for B66
 
 - `GET /subscription` gains `trial` `{active, eligible, tier, days_left, ends_at, renewal_plan{tier, billing_period, price_gbp, source}, choice, reminder_due, reminder_sent_at, provider, usage{penny_used, penny_limit, accounts}, choices[{tier, billing_period, price_gbp, default, effective_at, ...}]}`, plus `billed_tier` and `plan_choice`.
-- `POST /subscription/trial-choice {tier, billing_period}` records the choice. Stripe is changed server-side; for Apple and Google the response carries `store_action` (`crossgrade`, `deferred_replacement` or `cancel_in_store`, with `product_id`) for the client to perform.
+- `POST /subscription/trial-choice {tier, billing_period}`: on Stripe the server records the choice (it swaps the price itself). For Apple and Google nothing is recorded (B69): the response carries `store_action` (`crossgrade`, `upgrade`, `manage_subscription` or `cancel_in_store`, with `product_id`) and `pending_store_confirmation`, and the plan moves only when the store confirms it.
 - Limit hits carry `upgrade_prompt` `{kind, current_tier, suggested_tier, billing_period, price_gbp, suggested_limit, blocking: false, dismissible: true}`: on 402 `CONNECTION_LIMIT_REACHED`, 402 `PENNY_LIMIT_REACHED` and the connector error.
 
 ## B69: store trials on every product (Kevin 2026-12-08)
 
 - `trial_tier` comes from the PRODUCT bought: Lite gives `standard`, Standard gives `standard`, Plus gives `plus`. Renewal is that product.
 - A store plan change is never recorded from the client. `POST /subscription/trial-choice` on an App Store or Play trial writes no `plan_choice`; it returns `store_action` (Apple `crossgrade` at renewal, or `upgrade` now for a move up, which ends the trial; Play `manage_subscription` with the target `product_id`, since the native plugin has no replacement mode) and `pending_store_confirmation: true`. The only write is a request marker (`store_change_requested`) that grants nothing and changes no plan.
-- The plan moves only on the store's own word: Apple's renewal info (`autoRenewProductId` on DID_CHANGE_RENEWAL_PREF), Play's `deferredItemReplacement` on the purchase, or the replacement purchase itself (`linkedPurchaseToken`) at renewal. Any of these settles the marker.
+- The plan moves only on the store's own word: Apple's renewal info (`autoRenewProductId` on DID_CHANGE_RENEWAL_PREF), Play's `deferredItemReplacement` on the purchase, or the replacement purchase itself (`linkedPurchaseToken`) at renewal. Any of these settles the marker, and an unconfirmed request stops showing as pending after 3 days.
 - `GET /subscription` `trial.renewal_plan` is the CONFIRMED renewal plan (`source`: `purchase` for the product bought, `store` once confirmed, `checkout`/`choice` on Stripe). `trial.pending_store_confirmation` is `{tier, billing_period, requested_at}` while a requested change is unconfirmed, else null. The day-12 reminder uses the confirmed renewal plan.
 - Stripe is unchanged: the server swaps the price itself, so the choice is confirmed and recorded at once.
 - One trial per person across Lite, Standard, Plus and platforms is unchanged (`trial_block_reason`, including the B64 shared store account check). A store trial granted anyway is entitled but flagged `trial_repeat`.

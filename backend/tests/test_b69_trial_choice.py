@@ -47,3 +47,12 @@ def test_a_lite_store_trial_after_any_earlier_trial_is_flagged_not_a_second_tria
     apple = next(d for d in cols["subscriptions_col"].docs if d.get("provider") == "apple")
     assert apple["trial_repeat"] == "already_used"
     assert _run(trial_plan.trial_eligible_for(UID)) is False
+
+
+def test_an_unconfirmed_store_request_stops_showing_as_pending_after_three_days(cols):
+    _start_trial(cols, provider="google", source="google", stripe_subscription_id=None)
+    _run(trial_plan.choose_plan(UID, "lite", "monthly"))
+    doc = cols["subscriptions_col"].docs[0]
+    assert trial_plan.pending_store_confirmation(doc)["tier"] == "lite"
+    doc["store_change_requested"]["requested_at"] = _now() - timedelta(days=4)
+    assert trial_plan.pending_store_confirmation(doc) is None

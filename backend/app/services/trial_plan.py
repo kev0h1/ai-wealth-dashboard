@@ -34,6 +34,7 @@ logger = logging.getLogger(__name__)
 
 CHOICE_TIERS = ("lite", "standard", "plus", "statements")
 STORE_PROVIDERS = ("apple", "google")
+PENDING_REQUEST_TTL = timedelta(days=3)  # how long an unconfirmed store change request is shown as pending
 
 
 PLAN_CHOICE_MESSAGES = {
@@ -264,6 +265,8 @@ def pending_store_confirmation(doc: dict) -> dict | None:
     elif tier == renewal_plan_of(doc)["tier"]:
         return None
     requested = req.get("requested_at")
+    if requested and timeutil.as_utc(requested) < _now() - PENDING_REQUEST_TTL:
+        return None  # never completed in the store: stop saying it is pending
     return {"tier": tier, "billing_period": req.get("billing_period"),
             "requested_at": timeutil.as_utc(requested).isoformat() if requested else None}
 
