@@ -3,6 +3,7 @@ import { join } from "node:path";
 import { micromark } from "micromark";
 import { gfmTable, gfmTableHtml } from "micromark-extension-gfm-table";
 import { stripMcpSections } from "../../frontend/lib/legalContent.ts";
+import { assertPublicLegalCopy } from "./legal-copy.mjs";
 
 const abbreviatedOffice = "124 City Road, London, EC1V 2NX, United Kingdom";
 
@@ -36,6 +37,8 @@ export async function loadLegalPages(repoRoot, registeredOffice) {
     const markdown = stripMcpSections(await readFile(source, "utf8"), false)
       .replaceAll(abbreviatedOffice, registeredOffice);
     const { title, body } = splitTitle(markdown, source);
-    return { slug, title, html: render(body) };
+    const html = render(body);
+    assertPublicLegalCopy(`${title} ${html}`, slug, source);
+    return { slug, title, html };
   }));
 }

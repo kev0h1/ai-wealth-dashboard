@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
-import { dirname, join, relative } from 'node:path';
+import { basename, dirname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { assertPublicLegalCopy } from '../src/legal-copy.mjs';
 import { directions, screenFile, screens, themes } from '../src/marketing-screens.mjs';
 const root = dirname(dirname(fileURLToPath(import.meta.url)));
 const repo = dirname(root);
@@ -46,6 +47,8 @@ for (const path of outputs) {
     assert.doesNotMatch(html, /<form\b|<script\b|<iframe\b|\bon\w+\s*=/i, `${path}: no collection or runtime script`);
     assert.doesNotMatch(html, /[—–]/, `${path}: copy uses British punctuation`);
     assert.match(html, /noindex,nofollow/, `${path}: design proposals stay unindexed`);
+    const document = basename(path).match(/^(terms|privacy)-(?:light|dark)\.html$/)?.[1];
+    if (document) assertPublicLegalCopy(html, document, relative(output, path));
   }
 }
 for (const { webp } of screenshots) {
