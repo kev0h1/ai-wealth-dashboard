@@ -336,7 +336,9 @@ TOOL_SCHEMAS = [
                 "(same as Home and Upcoming); quote it verbatim and never quote a "
                 "different pay figure. Dates are expected, not promised, money may "
                 "move earlier or later. Figures are authoritative: quote them "
-                "verbatim, never recompute, derive, or round them yourself."
+                "verbatim, never recompute, derive, or round them yourself. The lists are "
+                "capped: when `truncated` is true, say 'and N more' (bills_total or "
+                "income_total minus the items shown) and never call the list complete."
             ),
             "parameters": {
                 "type": "object",
@@ -2463,6 +2465,8 @@ async def _exec_get_upcoming_bills(
         if card_payments_only:
             income = []
     cap = 30 if filtered else 10
+    bills_total, income_total = len(bills), len(income)
+    truncated = bills_total > cap or income_total > cap
     # G420: cached/stored reads only, same filters as the UI walk (see the helper).
     activity_inputs = await load_activity_inputs(uid)
     return {
@@ -2472,6 +2476,10 @@ async def _exec_get_upcoming_bills(
             "matched_bills": len(bills), "matched_income": len(income),
         } if filtered else None,
         "expected_income": expected_income,
+        # G519: the lists below are capped; say so, with the true counts.
+        "truncated": truncated,
+        "bills_total": bills_total,
+        "income_total": income_total,
         # G420: only accounts with something in the window (same rule as the
         # Upcoming By account list); an idle account is omitted, not listed.
         "by_account": by_account_with_activity(all_bills, all_income, inflows=resp.get("internal_inflows") or [], **activity_inputs),

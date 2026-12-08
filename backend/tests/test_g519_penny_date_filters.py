@@ -116,3 +116,44 @@ def test_mcp_mask_still_drops_key_and_leaks_nothing_new(monkeypatch):
     assert masked is not None
     assert "expected_income" in str(masked)
     assert '"key"' not in str(masked) and "'key'" not in str(masked)
+
+
+def _many(monkeypatch, n_bills, n_income=1):
+    _setup(monkeypatch)
+    bills = [{"name": f"B{i}", "amount": 1.0, "expected_date": "2026-12-23", "kind": "bill"} for i in range(n_bills)]
+    income = [{"name": f"I{i}", "amount": 1.0, "expected_date": "2026-12-23"} for i in range(n_income)]
+
+    async def build(cached, uid=None):
+        return {"upcoming_bills": bills, "upcoming_income": income}
+
+    monkeypatch.setattr(pt, "_build_cashflow_response", build)
+
+
+def test_unfiltered_truncation_flag_and_totals(monkeypatch):
+    _many(monkeypatch, 11, 12)
+    r = _call({})
+    assert r["truncated"] is True and r["bills_total"] == 11 and r["income_total"] == 12
+    assert len(r["upcoming_bills"]) == 10 and len(r["upcoming_income"]) == 10
+
+
+def test_filtered_truncation_flag_and_totals(monkeypatch):
+    _many(monkeypatch, 31)
+    r = _call({"on_or_after": "2026-12-22"})
+    assert r["truncated"] is True and r["bills_total"] == 31
+    assert len(r["upcoming_bills"]) == 30
+
+
+def test_exactly_at_cap_is_not_truncated(monkeypatch):
+    _many(monkeypatch, 10, 10)
+    r = _call({})
+    assert r["truncated"] is False and r["bills_total"] == 10
+    _many(monkeypatch, 30)
+    r = _call({"on_or_after": "2026-12-22"})
+    assert r["truncated"] is False and r["bills_total"] == 30
+
+
+def test_truncation_fields_survive_mcp_mask_without_identifiers(monkeypatch):
+    from app.services import mcp_mask
+    _many(monkeypatch, 11)
+    masked = mcp_mask.mask_output("get_upcoming_bills", _call({}))
+    assert masked["truncated"] is True and masked["bills_total"] == 11
