@@ -231,6 +231,11 @@ async def _validate_subscription_checkout(uid: str, trial: bool) -> None:
     """
     from app.db.collections import subscriptions_col
 
+    if trial:
+        # B65: one trial per person, whichever provider or Sorted account.
+        from app.services.trial_plan import trial_block_reason
+        if await trial_block_reason(uid):
+            raise BillingError("The introductory trial has already been used")
     doc = await subscriptions_col.find_one(_stripe_doc_filter(uid))
     if not doc:
         return
@@ -641,6 +646,17 @@ async def _handle_subscription_upsert(sub_obj: dict) -> dict:
     stale = _stale_subscription_event(existing, sub_obj, status)
     if stale:
         return {"handled": False, "reason": stale}
+    from app.services.trial_plan import trial_marker_fields
+    subscription_fields.update(trial_marker_fields(existing, status, tier))
+    if status == "trialing" and not existing.get("plan_choice"):
+        # B65 (Kevin 2026-12-06): the plan picked at checkout is the plan the
+        # trial renews on. The subscription is billed on it, entitlement is
+        # Standard for the trial (trial_tier), and a later trial-choice
+        # replaces it.
+        subscription_fields["plan_choice"] = {
+            "tier": tier, "billing_period": billing_period, "chosen_at": now,
+            "provider": "stripe", "source": "checkout",
+        }
     if sub_obj.get("created"):
         subscription_fields["stripe_created"] = sub_obj["created"]
     if sub_obj.get("status") == "canceled":
@@ -652,6 +668,11 @@ async def _handle_subscription_upsert(sub_obj: dict) -> dict:
         newly_past_due = _stamp_past_due(subscription_fields, existing, now)
     elif status in ("active", "trialing"):
         update["$unset"] = {"past_due_since": "", "grace_until": "", "ended_at": ""}
+        if status == "active" and existing.get("plan_choice") and (
+                existing.get("status") == "trialing" or existing["plan_choice"].get("tier") == tier):
+            # The renewal has happened: the choice has been applied.
+            update["$unset"]["plan_choice"] = ""
+            update["$unset"]["trial_tier"] = ""
     # A document already "expired" that Stripe now reports active or
     # trialing (the user resubscribed through a new Checkout) is simply
     # overwritten, which is what re-enables sync: nothing else is stored.
@@ -866,12 +887,11 @@ async def _handle_invoice_paid(invoice_obj: dict) -> dict:
 
 
 async def _handle_trial_will_end(sub_obj: dict) -> dict:
-    """Stripe fires this three days before a trial ends. Sends the
-    conversion reminder (the same copy and the same trial_reminder_sent_at
-    dedup as the daily task_trial_reminder, so a user is never reminded
-    twice) and nothing else."""
+    """Stripe fires this three days before a trial ends. B65: the reminder is
+    now sent on day 12 by the worker (app.services.trial_plan, with real usage
+    and the three choices), so this webhook sends nothing and a user is never
+    reminded twice."""
     from app.db.collections import subscriptions_col
-    from app.services import billing_lifecycle
 
     uid = await _resolve_uid(sub_obj)
     if not uid:
@@ -879,29 +899,52 @@ async def _handle_trial_will_end(sub_obj: dict) -> dict:
     doc = await subscriptions_col.find_one(_stripe_doc_filter(uid))
     if not doc or doc.get("status") != "trialing":
         return {"handled": False, "reason": "not trialing"}
-    if doc.get("cancel_at_period_end"):
-        # Already cancelled: nothing will be charged, so a "will be charged"
-        # reminder would be wrong.
-        return {"handled": True, "action": "trial_will_end", "uid": uid, "notified": False, "reason": "cancelled"}
-    if doc.get("trial_reminder_sent_at"):
-        return {"handled": True, "action": "trial_will_end", "uid": uid, "notified": False, "reason": "already reminded"}
-    copy = billing_lifecycle.trial_reminder_copy(doc)
-    if not copy:
-        return {"handled": False, "reason": "no price or trial end to remind about"}
-    # G473: stamp first (filter needs the stamp absent) so the daily task and
-    # this webhook cannot both send; a failed send clears the stamp again.
-    claim = await subscriptions_col.update_one(
-        {**_stripe_doc_filter(uid), "trial_reminder_sent_at": None},
-        {"$set": {"trial_reminder_sent_at": datetime.now(timezone.utc)}},  # naive-ok: persisted audit instant
-    )
-    if not claim.modified_count:
-        return {"handled": True, "action": "trial_will_end", "uid": uid, "notified": False, "reason": "already reminded"}
-    sent = await billing_lifecycle.notify(uid, copy[0], copy[1])
-    if not sent:
-        await subscriptions_col.update_one(
-            _stripe_doc_filter(uid), {"$unset": {"trial_reminder_sent_at": ""}},
+    return {"handled": True, "action": "trial_will_end", "uid": uid, "notified": False,
+            "reason": "the day-12 reminder is sent by the worker"}
+
+
+async def apply_stripe_plan_choice(doc: dict, tier: str, billing_period: str) -> None:
+    """B65: make a plan choice real at Stripe so it lands at renewal, never
+    sooner. Trialing: swap the price (the trial and its end are untouched, no
+    proration). Statements: cancel at period end. A paying subscriber's
+    downgrade: a subscription schedule that switches price at the period end.
+    Raises BillingError when Stripe is not configured for it."""
+    sub_id = doc.get("stripe_subscription_id")
+    if not sub_id:
+        raise BillingError("no Stripe subscription to change")
+    if not BILLING_ENABLED:
+        raise BillingNotLive()
+    stripe_mod = _stripe()
+    stripe_mod.api_key = STRIPE_SECRET_KEY
+    stripe_mod.api_version = STRIPE_API_VERSION
+    if tier == "statements":
+        stripe_mod.Subscription.modify(sub_id, cancel_at_period_end=True)
+        return
+    if doc.get("cancel_at_period_end") and (doc.get("plan_choice") or {}).get("tier") == "statements":
+        stripe_mod.Subscription.modify(sub_id, cancel_at_period_end=False)  # undo an earlier Statements choice
+    price_id = _price_id_for("subscription", tier, billing_period)
+    if not price_id:
+        raise BillingError(f"no Stripe price configured for subscription:{tier}")
+    sub = stripe_mod.Subscription.retrieve(sub_id)
+    item = ((sub.get("items") or {}).get("data") or [None])[0]
+    if not item:
+        raise BillingError("the Stripe subscription has no item")
+    if doc.get("status") == "trialing":
+        stripe_mod.Subscription.modify(
+            sub_id, items=[{"id": item["id"], "price": price_id}], proration_behavior="none",
         )
-    return {"handled": True, "action": "trial_will_end", "uid": uid, "notified": sent}
+        return
+    current_price = (item.get("price") or {}).get("id")
+    schedule = stripe_mod.SubscriptionSchedule.create(from_subscription=sub_id)
+    phase = (schedule.get("phases") or [{}])[0]
+    stripe_mod.SubscriptionSchedule.modify(
+        schedule["id"], end_behavior="release", proration_behavior="none",
+        phases=[
+            {"items": [{"price": current_price, "quantity": 1}],
+             "start_date": phase.get("start_date"), "end_date": phase.get("end_date")},
+            {"items": [{"price": price_id, "quantity": 1}]},
+        ],
+    )
 
 
 async def _dispatch_event(event_type: str, event: dict) -> dict:

@@ -123,9 +123,13 @@ async def play_verify_purchase(body: dict, user: dict = Depends(current_user)):
     if not isinstance(body, dict):
         raise HTTPException(status_code=400, detail="Malformed request")
     try:
-        return await play_billing.verify_client_purchase(
+        result = await play_billing.verify_client_purchase(
             user["email"], body.get("purchase_token"), body.get("product_id"),
         )
+        if body.get("renewal_plan") and isinstance(result, dict):
+            from app.services.trial_plan import record_renewal_plan
+            result = {**result, "renewal": await record_renewal_plan(user["email"], body["renewal_plan"])}  # B65
+        return result
     except PlayNotEnabled:
         raise HTTPException(status_code=503, detail=_UNAVAILABLE)
     except PlayRefused as refusal:

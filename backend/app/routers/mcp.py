@@ -424,12 +424,12 @@ async def check_mcp_allowance(uid: str) -> dict:
     calendar month, else return `{used, limit, resets_on, tier}`.
 
     Backed by `app.core.subscription.mcp_allowance`, which folds any active
-    MCP call pack (F9) into `limit` — `limit` is 0 for Statements/Lite/
-    Standard (not included in the tier at all, a distinct error from
-    running out, and packs don't apply), tier + pack calls for Plus
+    MCP call pack (F9) into `limit` — `limit` is 0 for Statements and Lite
+    (not included in the tier at all, a distinct error from running out,
+    and packs don't apply), tier + pack calls for Standard and Plus
     (5000 base), `None` if the tier were ever configured unlimited
     (no tier is today)."""
-    from app.core.subscription import mcp_allowance
+    from app.core.subscription import mcp_allowance, upgrade_prompt
 
     allowance = await mcp_allowance(uid)
     limit = allowance["limit"]
@@ -441,8 +441,9 @@ async def check_mcp_allowance(uid: str) -> dict:
     if limit == 0:
         raise McpError(
             -32002,
-            "The connector is included in Plus",
-            {"tier": allowance["tier"], "limit": 0, "resets_on": resets_on},
+            "The connector is included in Standard and Plus",
+            {"tier": allowance["tier"], "limit": 0, "resets_on": resets_on,
+             "upgrade_prompt": upgrade_prompt(allowance["tier"], "connector")},
         )
 
     if allowance["used"] >= limit:

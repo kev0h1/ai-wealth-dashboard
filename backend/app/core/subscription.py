@@ -59,6 +59,12 @@ SUBSCRIPTION_BILLING_PERIODS = {
     "annual":       {"months": 12, "label": "Yearly"},
 }
 SUBSCRIPTION_TRIAL_DAYS = 14
+# B65 (Kevin 2026-12-06): every trial is a 14-day Standard trial, whichever
+# paid plan is chosen. Statements never trials. The marker below is stamped on
+# a subscription document when a trial starts so the trial is entitled as
+# Standard even if the document is billed on another tier.
+TRIAL_TIER = "standard"
+TRIAL_REMINDER_DAYS_BEFORE_END = 2   # the day-12 reminder of a 14-day trial
 
 # B22: Kevin's agreed pricing of 2026-09-11 (TODO.md B22 notes). Every
 # longer-period total is set here explicitly, not computed from the
@@ -162,12 +168,44 @@ PENNY_TOPUP = {"messages": PENNY_TOPUP_PACKS[1]["messages"], "price_gbp": PENNY_
 # F9: one MCP connector call pack, same mechanics as the Penny packs above
 # (`_settle_packs`/`mcp_allowance` below share the implementation with
 # `settle_topups`/`penny_allowance`). Every paid tier has the same
-# `mcp_tool_calls_per_month` (5000, B53); the connector itself is gated
-# separately by MCP_CONNECTOR_ENABLED. Plus is the DEFAULT_TIER today (see
-# module docstring) so nobody needs the pack yet.
+# `mcp_tool_calls_per_month` (5000 on Standard and Plus, 0 on Lite and Statements); the connector itself is gated
+# separately by MCP_CONNECTOR_ENABLED. B65 (Kevin 2026-12-06): the connector is
+# Standard and Plus only; Lite and Statements are 0. Plus is the DEFAULT_TIER
+# today (see module docstring) so nobody needs the pack yet.
 MCP_CALL_PACKS = [
     {"id": "mcp_1000", "calls": 1000, "price_gbp": 2.99, "badge": None},
 ]
+
+# B65: the plan a user is offered when they hit a limit on their own. Facts
+# only (a limit and a price), never a claim about money saved, and never
+# blocking: the client shows it as a dismissible prompt.
+_NEXT_TIER_UP = {"statements": "lite", "lite": "standard", "standard": "plus"}
+
+
+def upgrade_prompt(tier_name: str, kind: str) -> dict | None:
+    """Non-blocking upgrade-prompt data for a limit hit (B65). `kind` is what
+    was hit ("accounts", "penny_messages", "connector"). None when there is no
+    higher plan. B66 renders it; this only supplies the data."""
+    from_name = canonical_tier_name(tier_name) or tier_name
+    suggested = _NEXT_TIER_UP.get(from_name)
+    if suggested == "lite" and kind == "connector":
+        suggested = "standard"  # Lite has no connector, so the first plan that does
+    if suggested is None:
+        return None
+    limits = TIER_LIMITS[TIER_BY_NAME[suggested]]
+    key = {"accounts": "max_accounts", "penny_messages": "penny_messages_per_month",
+           "connector": "mcp_tool_calls_per_month"}.get(kind)
+    return {
+        "kind": kind,
+        "current_tier": from_name,
+        "suggested_tier": suggested,
+        "billing_period": "monthly",
+        "price_gbp": TIER_PRICES_GBP[suggested],
+        "suggested_limit": limits.get(key) if key else None,
+        "blocking": False,
+        "dismissible": True,
+    }
+
 
 # None = unlimited
 TIER_LIMITS = {
@@ -184,10 +222,10 @@ TIER_LIMITS = {
     Tier.LITE: {
         "open_banking":                True,
         "max_banks":                   None,
-        "max_accounts":                10,
+        "max_accounts":                5,
         "refresh":                     "4h",
         "penny_messages_per_month":    40,
-        "mcp_tool_calls_per_month":    5000,
+        "mcp_tool_calls_per_month":    0,
         "history_days":                None,
         "statement_uploads_per_month": None,
     },
@@ -252,7 +290,15 @@ class Subscription:
         grace_until: datetime | None = None,
         provider: str | None = None,
         is_test_purchase: bool = False,
+        billed_tier: Tier | None = None,
+        plan_choice: dict | None = None,
     ):
+        # B65: `tier` is what the user is entitled to NOW; `billed_tier` is the
+        # plan that will be billed (they differ only during a trial, which is
+        # always a Standard trial). `plan_choice` is the user's pending choice
+        # for the first renewal, when they made one.
+        self.billed_tier = billed_tier if billed_tier is not None else tier
+        self.plan_choice = plan_choice
         # C46: the document is an Apple Sandbox (TestFlight / App Review)
         # purchase. It grants access like any other but is never a paying
         # customer: ops views and every paying-user figure read this.
@@ -352,6 +398,15 @@ def _subscription_from_doc(doc: dict, default_tier: Tier) -> Subscription:
         elif stored_name:
             logger.info("subscription: unrecognised tier '%s' mapped to default tier '%s' for user", stored_name, TIER_NAMES[tier])
 
+    billed_tier = tier
+    # B65: every trial is a Standard trial, whichever paid plan the document is
+    # billed on. Only a document that carries the marker (written when the
+    # trial started under B65) is affected, so a trial already running on
+    # another tier keeps the tier it began with.
+    trial_name = (doc.get("trial_tier") or "").strip().lower()
+    if doc.get("status") == "trialing" and trial_name in TIER_BY_NAME:
+        tier = TIER_BY_NAME[trial_name]
+
     return Subscription(
         tier, doc.get("status", "active"),
         billing_period=doc.get("billing_period"),
@@ -362,6 +417,8 @@ def _subscription_from_doc(doc: dict, default_tier: Tier) -> Subscription:
         grace_until=grace_until,
         provider=provider,
         is_test_purchase=is_test,
+        billed_tier=billed_tier,
+        plan_choice=doc.get("plan_choice") if isinstance(doc.get("plan_choice"), dict) else None,
     )
 
 
@@ -699,8 +756,8 @@ async def penny_allowance(email: str, *, persist: bool = True) -> dict:
 async def mcp_allowance(email: str, *, persist: bool = True) -> dict:
     """This calendar month's MCP connector call allowance for `email` — the
     F9 twin of `penny_allowance` above, sharing `_settle_packs` via
-    `settle_mcp_packs`. Every paid tier has `mcp_tool_calls_per_month` 5000
-    (B53); Statements has 0; a tier without the connector gets
+    `settle_mcp_packs`. Standard and Plus have `mcp_tool_calls_per_month` 5000
+    (B65); Lite and Statements have 0; a tier without the connector gets
     NO pack credit folded in even if it somehow holds an active pack
     (`limit` stays 0), since a pack only makes sense on top of a tier that
     already has the connector.
@@ -860,12 +917,14 @@ async def check_connection_limit(email: str) -> None:
                     "limit": max_banks,
                     "kind": "banks",
                     "message": f"Your {sub.tier_name.title()} plan allows up to {max_banks} connected banks.",
+                    "upgrade_prompt": upgrade_prompt(sub.tier_name, "accounts"),
                 },
             )
 
     if max_accounts is not None:
         account_count = await accounts_col.count_documents({"user_id": email})
         if account_count >= max_accounts:
+            message = f"Your {sub.tier_name.title()} plan allows up to {max_accounts} connected accounts."
             raise HTTPException(
                 status_code=402,
                 detail={
@@ -873,7 +932,9 @@ async def check_connection_limit(email: str) -> None:
                     "current_tier": sub.tier_name,
                     "limit": max_accounts,
                     "kind": "accounts",
-                    "message": f"Your {sub.tier_name.title()} plan allows up to {max_accounts} connected accounts.",
+                    "connected": account_count,
+                    "message": message,
+                    "upgrade_prompt": upgrade_prompt(sub.tier_name, "accounts"),
                 },
             )
 

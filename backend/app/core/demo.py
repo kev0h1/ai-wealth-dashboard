@@ -58,6 +58,7 @@ _BLOCKED = [
     ("POST", r"^/admin/fix-card-transactions$"),
     ("POST", r"^/billing/play/purchase$"),
     ("POST", r"^/subscription/select-free$"),
+    ("POST", r"^/subscription/trial-choice$"),  # B65
     # G470: reads an uploaded document with a paid model; the demo identity has no documents of its own.
     ("POST", r"^/card-terms/extract$"),
 ]

@@ -75,8 +75,8 @@ ALLOWLIST: set[tuple[str, int]] = {
     ("app/routers/billing.py", 196),
     # ValueError raised by app.core.subscription.grant_pack with an authored
     # message ("pack_id must be one of: ..."); admin-only endpoint.
-    ("app/routers/subscription.py", 334),
-    ("app/routers/subscription.py", 366),
+    ("app/routers/subscription.py", 367),
+    ("app/routers/subscription.py", 399),
     # app.services.safe_calc._CalcError — "Internal only" per its own
     # docstring, every raise site in that module is a static, authored,
     # already-calm string written for this exact Penny-facing surface.
@@ -94,7 +94,7 @@ ALLOWLIST: set[tuple[str, int]] = {
     # again; none of these is a new exception site. Line re-derived
     # empirically post-merge (AST scan of the merged file), not carried
     # forward from any one branch.
-    ("app/routers/mcp.py", 658),
+    ("app/routers/mcp.py", 659),
     # penny_tools.py: `except HTTPException as e: return _tool_error(str(e.detail))`
     # / `return {"error": str(e.detail)}` — forwarding HTTPException.detail
     # raised by our own _validate_*/_normalise_* helpers a few lines above
@@ -142,7 +142,7 @@ ALLOWLIST: set[tuple[str, int]] = {
     # letter of "reaches an HTTP response body", allowlisted rather than
     # silently skipped; tighten this if the webhook response is ever
     # surfaced anywhere a person reads it.
-    ("app/services/billing.py", 554),
+    ("app/services/billing.py", 559),
     # G351: goal_schedule.validate raises ValueError with messages authored in
     # app/services/goal_schedule.py ("The end date is before the start date."),
     # forwarded to the user as a 400 or a Penny tool error; the HTTPException

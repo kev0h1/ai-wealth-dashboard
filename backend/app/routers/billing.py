@@ -320,10 +320,14 @@ async def apple_verify(body: dict, user: dict = Depends(current_user)):
         err = _apple_error(403, "APPLE_ACCOUNT_MISMATCH", "This purchase belongs to a different account.")
         err.detail["owner_hint"] = exc.owner_hint
         raise err
-    return {
+    out = {
         "ok": True, "handled": bool(result.get("handled")), "reason": result.get("reason"),
         "tier": result.get("tier"), "status": result.get("status"),
     }
+    if (body or {}).get("renewal_plan") and result.get("handled"):
+        from app.services.trial_plan import record_renewal_plan
+        out["renewal"] = await record_renewal_plan(user["email"], body["renewal_plan"])  # B65
+    return out
 
 
 @router.post("/webhooks/apple", status_code=200)

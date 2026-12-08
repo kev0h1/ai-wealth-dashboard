@@ -9,7 +9,7 @@ from app.core.config import BILLING_ENABLED, BILLING_PAST_DUE_GRACE_DAYS, PRIMAR
 from app.core.subscription import (
     MCP_CALL_PACKS, PENNY_TOPUP, PENNY_TOPUP_LIFETIME_DAYS, PENNY_TOPUP_PACKS,
     SUBSCRIPTION_PERIODS_ENABLED, SUBSCRIPTION_TRIAL_DAYS, SUBSCRIPTION_TRIAL_PERIODS,
-    TIER_BILLING_PRICES_GBP, TIER_BY_NAME, TIER_LIMITS, TIER_PRICES_GBP,
+    TIER_BILLING_PRICES_GBP, TIER_BY_NAME, TIER_LIMITS, TIER_NAMES, TIER_PRICES_GBP,
     billing_period_detail, get_subscription, grant_pack, pick_subscription_doc, mcp_allowance,
     penny_allowance,
 )
@@ -139,6 +139,7 @@ async def get_subscription_info(user: dict = Depends(current_user)):
     # client never labels a plan the user only has by default as "Current".
     from app.services.billing_channels import billing_channels as _billing_channels
     channels = await _billing_channels(BILLING_ENABLED)
+    picked = None
     try:
         docs = [d async for d in subscriptions_col.find({"user_id": email})]
         picked = pick_subscription_doc(docs)[0]
@@ -150,7 +151,17 @@ async def get_subscription_info(user: dict = Depends(current_user)):
         tier_source = None  # unknown: the client then shows the plain label
         tier_expires_at = None
 
+    # B65: the paywall data contract (B66 renders it). Read from stored state
+    # only; the reminder itself is sent by the worker, never from here.
+    try:
+        from app.services.trial_plan import trial_state
+        trial_block = await trial_state(email, picked, sub)
+    except Exception:
+        trial_block = None
     return {
+        "trial": trial_block,
+        "billed_tier": TIER_NAMES.get(getattr(sub, "billed_tier", None), sub.tier_name),
+        "plan_choice": getattr(sub, "plan_choice", None),
         "trial_eligible": trial_eligible,
         "tier":         sub.tier_name,
         "status":       sub.status,
@@ -198,6 +209,28 @@ async def get_subscription_info(user: dict = Depends(current_user)):
         "mcp":          mcp,
         "mcp_packs":    MCP_CALL_PACKS,
     }
+
+
+@router.post("/subscription/trial-choice")
+async def choose_plan_for_renewal(body: dict, user: dict = Depends(current_user)):
+    """B65: record the plan for the first renewal (during a trial) or a
+    downgrade at the next renewal (a paying subscriber). Takes effect at
+    renewal, never now. Stripe is updated here; for Apple and Google the
+    response carries `store_action` for the client to perform, and the store's
+    renewal notification is what applies it. Statements means cancel at period
+    end."""
+    from app.services import billing
+    from app.services.trial_plan import PLAN_CHOICE_MESSAGES, PlanChoiceError, choose_plan
+
+    if not isinstance(body, dict):
+        raise HTTPException(400, "Send a JSON object")
+    try:
+        return await choose_plan(user["email"], body.get("tier"), body.get("billing_period"))
+    except PlanChoiceError as exc:
+        code = exc.code
+        raise HTTPException(400, PLAN_CHOICE_MESSAGES.get(code, "That plan change is not possible"))
+    except billing.BillingError:
+        raise HTTPException(409, "That plan change could not be made right now")
 
 
 @router.post("/subscription/select-free")

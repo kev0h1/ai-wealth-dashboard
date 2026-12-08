@@ -65,7 +65,7 @@ MOUNTED_GUARDED = [
     ("DELETE", "/account"), ("GET", "/penny/conversations/export"),
     ("POST", "/auth/identities/apple"), ("DELETE", "/auth/identities/apple"), ("DELETE", "/connections/{connection_id}"),
     ("POST", "/billing/checkout"), ("POST", "/billing/portal"), ("POST", "/billing/apple/verify"),
-    ("GET", "/billing/apple/account-token"), ("POST", "/billing/play/purchase"), ("POST", "/subscription/select-free"),
+    ("GET", "/billing/apple/account-token"), ("POST", "/billing/play/purchase"), ("POST", "/subscription/select-free"), ("POST", "/subscription/trial-choice"),
     # G470: a paid model reads an uploaded document; the demo identity has none of its own.
     ("POST", "/card-terms/extract"),
 ]

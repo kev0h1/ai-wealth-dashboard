@@ -835,71 +835,27 @@ async def task_refresh_investment_prices(ctx):
 
 
 async def task_trial_reminder(ctx):
-    """B22: legal disclosure reminder a few days before a 14-day
-    introductory trial converts into a paid subscription. This is NOT
-    gated by app.services.notifications.notif_pref like the other pushes
-    in this module — it is the conversion-warning disclosure UK consumer
-    rules and both app stores expect before a trial silently renews into a
-    charge, not an optional nudge a user can turn off.
+    """B65: the day-12 reminder of a 14-day trial (two days before it ends).
+    Push, plus an email through the transactional provider, with the user's
+    real usage and the three choices with prices (app.services.trial_plan.
+    reminder_copy); the in-app card is derived from the same stored state. Like
+    the conversion disclosure it replaces, it is not gated by notif_pref: it is
+    the notice that a trial is about to renew into a charge.
 
-    Runs daily. Every subscriptions_col doc with status "trialing" is
-    fetched, then in Python: skip anything already reminded
-    (trial_reminder_sent_at set), skip anything whose trial_ends_at isn't
-    within the next 3 days. The survivors get one push naming the amount
-    (from app.core.subscription.TIER_BILLING_PRICES_GBP, the same table
-    GET /subscription reads — never recomputed here) and the exact charge
-    date, then trial_reminder_sent_at is stamped so it can never fire
-    twice for the same trial.
-
-    There is no generic in-app notification-feed insert helper in
-    app.services.notifications today (its collection,
-    notification_state_col, only records per-check-type dedup state, not
-    a user-facing feed) — this reminder is push-only until one exists.
-    """
-    now = datetime.utcnow()
-    warn_cutoff = now + timedelta(days=3)
+    Runs hourly so the reminder lands near day 12 whatever hour the trial
+    began. Idempotent: send_day12_reminder claims an atomic
+    `trial_reminder_sent_at` stamp first, so a re-run, a second worker or a
+    replayed webhook never sends twice. Nothing here runs at page load."""
+    from app.services.trial_plan import send_day12_reminder
 
     trialing = await subscriptions_col.find({"status": "trialing"}).to_list(None)
     sent = 0
     for doc in trialing:
-        uid = doc.get("user_id")
-        trial_ends_at = doc.get("trial_ends_at")
-        if not uid or not isinstance(trial_ends_at, datetime):
+        if doc.get("trial_reminder_sent_at"):
             continue
-        if doc.get("provider") == "apple":
-            # C21: an App Store trial converts at the store's own price (the
-            # iOS price, not the web table this copy quotes) and is cancelled
-            # in iOS Settings, not "Settings, Your plan". Apple sends its own
-            # renewal notice, so this reminder would state the wrong amount.
-            continue
-        if doc.get("trial_reminder_sent_at") or doc.get("cancel_at_period_end"):
-            continue  # already reminded, or cancelled (nothing will be charged)
-        if not (now <= trial_ends_at <= warn_cutoff):
-            continue
-
-        from app.services.billing_lifecycle import trial_reminder_copy
-        copy = trial_reminder_copy(doc)
-        if not copy:
-            logger.warning("trial reminder: no price or trial end to remind about (uid=%s)", uid)
-            continue
-        title, body = copy
-        # G473: stamp first with a filter that needs the stamp to be absent
-        # (None matches missing or null), so a concurrent run or the Stripe
-        # trial_will_end webhook cannot also send. A failed send clears it.
-        if not (await subscriptions_col.update_one(
-            {"_id": doc["_id"], "trial_reminder_sent_at": None},
-            {"$set": {"trial_reminder_sent_at": now}},
-        )).modified_count:
-            continue
-        try:
-            await send_push_to_user(uid, title, body, url="/settings")
-        except Exception:
-            logger.exception("trial reminder push failed for %s", uid)
-            await _restore_stamp(subscriptions_col, doc["_id"], "trial_reminder_sent_at", None)
-            continue
-
-        sent += 1
-
+        outcome = await send_day12_reminder(doc, subs_col=subscriptions_col, push=send_push_to_user)
+        if outcome.get("sent"):
+            sent += 1
     logger.info("trial reminder: sent=%s", sent)
     return {"sent": sent}
 
@@ -1170,9 +1126,8 @@ class WorkerSettings:
         # 04:00 task_reconcile_truelayer tick so the day's snapshot reads
         # freshly-synced data, and well clear of the 06:30/07:00/08:15 jobs.
         cron(task_safe_to_spend_snapshot, hour=5, minute=0, run_at_startup=False),
-        # 09:00 UTC daily: B22's trial-conversion disclosure reminder,
-        # 3 days out from trial_ends_at.
-        cron(task_trial_reminder, hour=9, minute=0, run_at_startup=False),
+        # B65: hourly day-12 trial reminder (idempotent).
+        cron(task_trial_reminder, minute=7, run_at_startup=False),
         # E7: every 5 minutes, the /ops/health trend samples (capped store).
         cron(task_health_samples, minute=set(range(0, 60, 5)), run_at_startup=False),
         # E16: day-rollover warm, 00:05 Europe/London (23:05 UTC in BST,
