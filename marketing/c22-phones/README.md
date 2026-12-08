@@ -13,12 +13,13 @@ B uses 400 pixels, uniformly scaled into the display and captured at 3x. The
 camera has a clear safe strip beneath it, with no clock or system status icons. The original four phone formats,
 144 PNGs, 16 ZIPs and earlier films remain byte for byte unchanged.
 
-The earlier 30 November revision updated the store listing copy. That copy
-stays unchanged in this phone-frame correction. It leads with
-the payday promise and read-only boundary, introduces Penny as Sorted's
-assistant, and explains the free Statements plan and current paid tiers.
-Download it from the phone gallery footer. Field counts, entitlement sources
-and the pending Finexer wording confirmation are recorded in
+The C53 copy revision updates the store listing for the approved B65, B67 and
+B69 plan reshape. It leads with the payday promise and read-only boundary,
+introduces Penny as Sorted's assistant, and explains the free Statements plan,
+current paid tiers and picked-plan trials. Connector benefits and plan
+contrasts are deliberately absent from published copy pending Finexer approval.
+Download it from the phone gallery footer. Regenerated field counts,
+entitlement sources and the pending Finexer approval are recorded in
 `listing-copy-review.md`.
 
 The latest content revision shows two genuine current-account Available figures
@@ -209,8 +210,11 @@ fingerprint. It is not evidence that those earlier images were recaptured from
 today's components. `play-manifest.json` records the new Play exports, the current
 source dependency snapshot and a pinned reference to the preserved manifest.
 `retained-asset-hashes.json` pins all 707 existing marketing files outside the
-37 replaced Play outputs. Every pinned file, including `listing-copy.json`,
-stays unchanged. The earlier frameless pixel-equivalence report is retired;
+37 replaced Play outputs. C53 subsequently regenerates `listing-copy.json`
+for the approved B65/B67/B69 plan reshape and updates its preservation pin; the
+other 706 files stay unchanged. No preservation exemption is added. See
+`listing-copy-review.md` for the release dependency, copy hashes and reproduction
+command. The earlier frameless pixel-equivalence report is retired;
 this correction intentionally changes those 32 images. It also checks every new PNG's IHDR dimensions,
 8-bit RGB colour type, absent alpha, byte size below 8,000,000, embedded source
 metadata and checksum, plus all four ordered ZIPs. The per-file result is

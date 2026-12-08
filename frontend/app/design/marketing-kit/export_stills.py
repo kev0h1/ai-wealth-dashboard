@@ -37,6 +37,10 @@ def validate_copy():
     assert "\u2014" not in json.dumps(CONTENT, ensure_ascii=False), "Use British copy without em dashes"
 
 
+def export_listing_copy():
+    (OUT / "listing-copy.json").write_text(json.dumps(CONTENT["store"], indent=2) + "\n")
+
+
 def save_png(raw, path, provenance):
     info = PngImagePlugin.PngInfo()
     info.add_text("Source", json.dumps(provenance, sort_keys=True))
@@ -52,11 +56,16 @@ def main():
     parser.add_argument("--browser", default="/usr/bin/google-chrome")
     parser.add_argument("--sample", action="store_true", help="Only feed/story in A light and B dark, plus all proof plates")
     parser.add_argument("--proof-only", action="store_true")
+    parser.add_argument("--copy-only", action="store_true", help="Regenerate the listing download without recapturing artwork or changing its provenance")
     parser.add_argument("--features", nargs="+", choices=[f["id"] for f in CONTENT["features"]], help="Export a bounded feature batch; manifest includes all existing PNGs")
     args = parser.parse_args()
     assert urlparse(args.base_url).hostname in {"127.0.0.1", "localhost"}, "Use a local fixture server, never production"
     validate_copy()
     OUT.mkdir(parents=True, exist_ok=True)
+    if args.copy_only:
+        export_listing_copy()
+        print("Regenerated listing-copy.json; artwork and manifests unchanged.")
+        return
     assets = []
     errors = []
     with sync_playwright() as p:
@@ -136,7 +145,7 @@ def main():
     manifest = {"ticket": "C22", "status": "review-draft-not-for-publication", "completeStills": sum(a["kind"] == "campaign-still" for a in assets) == 196,
                 "specificationsChecked": "2026-10-08", "sources": CONTENT["sources"], "reviewChecks": CONTENT["reviewChecks"], "assets": assets}
     (OUT / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
-    (OUT / "listing-copy.json").write_text(json.dumps(CONTENT["store"], indent=2) + "\n")
+    export_listing_copy()
     print(f"Indexed {sum(a['kind'] != 'film' for a in assets)} PNGs; no live API requests.")
 
 
