@@ -322,14 +322,35 @@ TOOL_SCHEMAS = [
         "function": {
             "name": "get_upcoming_bills",
             "description": (
-                "The user's upcoming recurring bills and expected income in the next "
-                "35 days, each with an amount and days away. Use this when the "
-                "question is about what's due, what's coming up, or when the next "
-                "bill/payment lands. Dates are expected, not promised, money may "
+                "The user's upcoming recurring bills, card payments and expected income, "
+                "each with its ISO date (expected_date), weekday and days_away. Use this "
+                "when the question is about what's due, what's coming up, or when the "
+                "next bill/payment lands. Date questions are filtered ON THE SERVER: "
+                "never filter or compare dates yourself. For 'on or after the 22nd' pass "
+                "on_or_after (ISO, inclusive); for 'before the 22nd' pass before (ISO, "
+                "exclusive); both together give a window. For 'before payday' or 'after "
+                "payday' pass relative_to 'payday' with payday_side 'before' or "
+                "'on_or_after'. For card payments only ('card payments', 'card bills') "
+                "pass card_payments_only true. The list returned is already filtered: "
+                "quote it as it is. `expected_income` is the ONE expected pay figure "
+                "(same as Home and Upcoming); quote it verbatim and never quote a "
+                "different pay figure. Dates are expected, not promised, money may "
                 "move earlier or later. Figures are authoritative: quote them "
-                "verbatim, never recompute, derive, or round them yourself."
+                "verbatim, never recompute, derive, or round them yourself. The lists are "
+                "capped: when `truncated` is true, say 'and N more' (bills_total or "
+                "income_total minus the items shown) and never call the list complete."
             ),
-            "parameters": {"type": "object", "properties": {}, "required": []},
+            "parameters": {
+                "type": "object",
+                "properties": {
+                    "on_or_after": {"type": ["string", "null"], "description": "ISO date YYYY-MM-DD. Keep only items dated on or after this day (inclusive)."},
+                    "before": {"type": ["string", "null"], "description": "ISO date YYYY-MM-DD. Keep only items dated before this day (exclusive)."},
+                    "relative_to": {"type": ["string", "null"], "enum": ["payday", None], "description": "'payday': filter relative to the next expected payday; use with payday_side."},
+                    "payday_side": {"type": ["string", "null"], "enum": ["before", "on_or_after", None], "description": "With relative_to 'payday': 'before' keeps items before the next payday, 'on_or_after' keeps items on or after it. Default 'before'."},
+                    "card_payments_only": {"type": ["boolean", "null"], "description": "True keeps only card repayments (payments to a credit card)."},
+                },
+                "required": [],
+            },
         },
     },
     {
@@ -2346,7 +2367,78 @@ async def _load_cashflow_cache(uid: str) -> dict | None:
     return cached
 
 
-async def _exec_get_upcoming_bills(uid: str) -> dict:
+# G519: date filters run on the server so the model never compares dates.
+def _parse_iso_day(value, field: str) -> tuple[date | None, str | None]:
+    if value in (None, ""):
+        return None, None
+    try:
+        return date.fromisoformat(str(value)[:10]), None
+    except ValueError:
+        return None, f"{field} must be an ISO date (YYYY-MM-DD)"
+
+
+def _dated_fields(item_date, days_away=None) -> dict:
+    """ISO date, weekday and days_away for one dated item, from the date itself."""
+    d, _err = _parse_iso_day(item_date, "date")
+    if d is None:
+        return {"weekday": None, "days_away": days_away}
+    return {"weekday": d.strftime("%A"), "days_away": (d - timeutil.user_today()).days}
+
+
+def _is_card_payment(b: dict) -> bool:
+    return bool(b.get("card_dest_account_name") or b.get("card_dest_account_id") or b.get("card_dest_account_bank"))
+
+
+def _in_window(item_date, lo: date | None, hi: date | None) -> bool:
+    if lo is None and hi is None:
+        return True
+    d, _err = _parse_iso_day(item_date, "date")
+    if d is None:
+        return False
+    return (lo is None or d >= lo) and (hi is None or d < hi)
+
+
+async def _expected_income_figure(uid: str, income: list[dict]) -> tuple[dict | None, date | None]:
+    """G519: the ONE expected-pay figure. It is Left to spend's own
+    `payday_income` (the sum of expected credits on the next payday, the same
+    figure Home and Upcoming build from), never an individual predicted
+    credit's amount or a median estimate. Falls back to the same credits
+    summed from this tool's own income list when the engine is unavailable."""
+    next_payday = None
+    amount = None
+    try:
+        sts = await compute_safe_to_spend(uid)
+        if sts.get("status") == "ok":
+            next_payday, _e = _parse_iso_day(sts.get("next_payday"), "next_payday")
+            if _pence(sts.get("payday_income")):
+                amount = sts["payday_income"]
+    except Exception:
+        logger.exception("penny_tools: expected income lookup failed for %s", uid)
+    if next_payday is not None and amount is None:
+        on_day = [float(i.get("amount") or 0) for i in income if _parse_iso_day(i.get("expected_date"), "d")[0] == next_payday]
+        if on_day:
+            amount = round(sum(on_day), 2)
+    if amount is None:
+        return None, next_payday
+    out = {"amount": _incoming_money(amount), "source": "left_to_spend_payday_income"}
+    if next_payday is not None:
+        out["date"] = next_payday.isoformat()
+        out.update(_dated_fields(next_payday.isoformat()))
+    return out, next_payday
+
+
+async def _exec_get_upcoming_bills(
+    uid: str, on_or_after=None, before=None, relative_to=None, payday_side=None,
+    card_payments_only=None,
+) -> dict:
+    lo, err1 = _parse_iso_day(on_or_after, "on_or_after")
+    hi, err2 = _parse_iso_day(before, "before")
+    if err1 or err2:
+        return _tool_error(err1 or err2)
+    if relative_to not in (None, "", "payday"):
+        return _tool_error("relative_to must be 'payday'")
+    if payday_side not in (None, "", "before", "on_or_after"):
+        return _tool_error("payday_side must be 'before' or 'on_or_after'")
     try:
         cached = await _load_cashflow_cache(uid)
         if cached is None:
@@ -2357,18 +2449,46 @@ async def _exec_get_upcoming_bills(uid: str) -> dict:
         return _tool_error("upcoming bills lookup failed")
     bills = resp.get("upcoming_bills") or []
     income = resp.get("upcoming_income") or []
+    all_bills, all_income = bills, income
+    expected_income, next_payday = await _expected_income_figure(uid, income)
+    filtered = bool(lo or hi or relative_to or card_payments_only)
+    if relative_to == "payday":
+        if next_payday is None:
+            return _tool_error("next payday is not known, so relative_to 'payday' cannot be applied")
+        if payday_side == "on_or_after":
+            lo = max(lo, next_payday) if lo else next_payday
+        else:
+            hi = min(hi, next_payday) if hi else next_payday
+    if filtered:
+        bills = [b for b in bills if _in_window(b.get("expected_date"), lo, hi) and (not card_payments_only or _is_card_payment(b))]
+        income = [i for i in income if _in_window(i.get("expected_date"), lo, hi)]
+        if card_payments_only:
+            income = []
+    cap = 30 if filtered else 10
+    bills_total, income_total = len(bills), len(income)
+    truncated = bills_total > cap or income_total > cap
     # G420: cached/stored reads only, same filters as the UI walk (see the helper).
     activity_inputs = await load_activity_inputs(uid)
     return {
+        "filter": {
+            "on_or_after": lo.isoformat() if lo else None, "before": hi.isoformat() if hi else None,
+            "card_payments_only": bool(card_payments_only),
+            "matched_bills": len(bills), "matched_income": len(income),
+        } if filtered else None,
+        "expected_income": expected_income,
+        # G519: the lists below are capped; say so, with the true counts.
+        "truncated": truncated,
+        "bills_total": bills_total,
+        "income_total": income_total,
         # G420: only accounts with something in the window (same rule as the
         # Upcoming By account list); an idle account is omitted, not listed.
-        "by_account": by_account_with_activity(bills, income, inflows=resp.get("internal_inflows") or [], **activity_inputs),
+        "by_account": by_account_with_activity(all_bills, all_income, inflows=resp.get("internal_inflows") or [], **activity_inputs),
         "upcoming_bills": [
             {
                 "name": _mcp_name(b.get("display_name"), b.get("name"), "Payment"), "key": b.get("name"),  # F41
                 "amount": _money(b.get("amount")),
                 "expected_date": b.get("expected_date"),
-                "days_away": b.get("days_away"),
+                **_dated_fields(b.get("expected_date"), b.get("days_away")),
                 "kind": b.get("kind"),
                 # Enrichment pass, 2026-08-27: the engine already computes
                 # these per occurrence (analytics.py's `_build_cashflow_response`
@@ -2395,20 +2515,20 @@ async def _exec_get_upcoming_bills(uid: str) -> dict:
                 "card_dest_account_name": b.get("card_dest_account_name"),
                 "card_dest_account_bank": b.get("card_dest_account_bank"),
             }
-            for b in bills[:10]
+            for b in bills[:cap]
         ],
         "upcoming_income": [
             {
                 "name": _mcp_only_name(i.get("name"), i.get("display_name"), "Income"),  # F41
                 "amount": _money(i.get("amount")),
                 "expected_date": i.get("expected_date"),
-                "days_away": i.get("days_away"),
+                **_dated_fields(i.get("expected_date"), i.get("days_away")),
                 "account_name": i.get("account_name"),
                 "account_bank": i.get("account_bank"),
                 "edited": i.get("edited", False),
                 "rule_label": i.get("rule_label"),
             }
-            for i in income[:10]
+            for i in income[:cap]
         ],
         # G362: pay that has already landed (the balance holds it). Separate
         # from `upcoming_income` so Penny can say pay arrived; never a forecast.
@@ -8374,7 +8494,9 @@ async def execute_tool(uid: str, name: str, args: dict) -> dict:
         if name == "get_safe_to_spend":
             return await _exec_get_safe_to_spend(uid)
         if name == "get_upcoming_bills":
-            return await _exec_get_upcoming_bills(uid)
+            # G519: only forward the filters the model actually sent.
+            _f = {k: args[k] for k in ("on_or_after", "before", "relative_to", "payday_side", "card_payments_only") if args.get(k) not in (None, "")}
+            return await _exec_get_upcoming_bills(uid, **_f)
         if name == "search_transactions":
             return await _exec_search_transactions(
                 uid,
