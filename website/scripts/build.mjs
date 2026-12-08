@@ -1,27 +1,272 @@
-import { cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-const root = dirname(dirname(fileURLToPath(import.meta.url))), dist = join(root, 'dist');
+import sharp from 'sharp';
+import { loadLegalPages } from '../src/legal.mjs';
+import { directions, screenFile, screens, themes } from '../src/marketing-screens.mjs';
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)));
+const repo = dirname(root);
+const dist = join(root, 'dist');
 const facts = JSON.parse(await readFile(join(root, 'src/product-facts.json'), 'utf8'));
-await rm(dist, { recursive: true, force: true }); await mkdir(dist, { recursive: true });
-await cp(join(root, 'public', 'assets'), join(dist, 'assets'), { recursive: true }); await cp(join(root, 'src', 'site.css'), join(dist, 'site.css'));
-let activeTheme = 'light';
-const app = facts.links.app, money = n => n ? `<span class="money">£${n.toFixed(2)}</span>` : 'Free', trial = `Eligible new paid subscriptions get a ${facts.trialDays}-day trial. Card details needed. Renews automatically unless cancelled.`;
-const shot = (kind = 'left', hero = false) => {
-  const stem = kind === 'left' ? 'left-to-spend' : 'upcoming';
-  const dimensions = kind === 'left' ? 'width="390" height="900"' : 'width="780" height="1156"';
-  const label = kind === 'left' ? 'an estimated £242 left to spend' : 'upcoming payments';
-  return `<figure class="product-shot"><img src="assets/${stem}-${activeTheme}.webp" ${dimensions} ${hero ? 'fetchpriority="high"' : 'loading="lazy"'} alt="Fictional Sorted app example showing ${label}"><figcaption>Fictional app view. ${facts.countsLine} ${facts.disclaimer}</figcaption></figure>`;
-};
-const nav = () => `<header class="nav"><a class="brand" href="#top" aria-label="Sorted home"><img src="assets/sorted-icon.png" width="44" height="44" alt=""><span>Sorted</span></a><nav aria-label="Main navigation"><a href="#how">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a></nav><a class="sign-in" href="${app}">Sign in</a><details class="mobile-menu"><summary>Menu</summary><div class="menu-items"><a href="#how">How it works</a><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="${app}">Sign in</a></div></details></header>`;
-const prices = () => `<section class="pricing section" id="pricing"><div><h2>Choose the view that fits your money.</h2><p>Start free with Statements. Bank connections start with Lite. These are web prices; store checkout prices may differ.</p></div><div class="price-list"><article><h3>Statements</h3><strong>${money(facts.prices.statements.monthly)}</strong><span>Upload up to ${facts.limits.statements.statement_uploads_per_month} statements a month. ${facts.limits.statements.penny_messages_per_month} Penny messages. No bank connection.</span></article><article><h3>Lite</h3><strong>${money(facts.prices.lite.monthly)} <small>a month</small></strong><span>Up to ${facts.limits.lite.max_accounts} accounts. ${facts.limits.lite.penny_messages_per_month} Penny messages a month.</span><em>${money(facts.prices.lite.annual)} billed yearly</em></article><article><h3>Standard</h3><strong>${money(facts.prices.standard.monthly)} <small>a month</small></strong><span>Up to ${facts.limits.standard.max_accounts} accounts. ${facts.limits.standard.penny_messages_per_month} Penny messages a month.</span><em>${money(facts.prices.standard.annual)} billed yearly</em></article><article><h3>Plus</h3><strong>${money(facts.prices.plus.monthly)} <small>a month</small></strong><span>${facts.limits.plus.max_accounts === null ? "Unlimited accounts" : `Up to ${facts.limits.plus.max_accounts} accounts`}. ${facts.limits.plus.penny_messages_per_month} Penny messages a month.</span><em>${money(facts.prices.plus.annual)} billed yearly</em></article></div><p class="disclosure">${trial}</p></section>`;
-const shared = () => `<section id="how" class="how section"><h2>Connect, understand, decide.</h2><ol><li><b>Bring in the picture</b><span>Sorted reads the accounts you connect and the bills it has learned.</span></li><li><b>See the estimate</b><span>It works out an estimated amount left to spend before payday.</span></li><li><b>Choose your next step</b><span>Use upcoming payments, plans and Penny to look at what matters next.</span></li></ol></section><section class="privacy section"><div><h2>Your data stays your business.</h2><p>This website has no forms, analytics or tracking cookies. The app’s privacy notice explains how your account information is used.</p><a class="text-link" href="${facts.links.privacy}">Read the privacy notice</a></div><div class="quiet-panel"><p>Need to check something?</p><a href="${app}">Sign in</a></div></section><section class="faq section" id="faq"><h2>A few clear answers.</h2><details><summary>What does Left to spend mean?</summary><p>It is an estimate of what may be left before payday, based on your connected accounts and learned bills.</p><p>${facts.countsLine}</p></details><details><summary>Can Sorted get it wrong?</summary><p>${facts.disclaimer}</p></details><details><summary>Will I be charged after the trial?</summary><p>${trial}</p></details><details><summary>Are the app stores available yet?</summary><p>Store availability is being confirmed. Use the web app to sign in today.</p></details></section>`;
-const footer = () => `<footer id="about"><div><img src="assets/sorted-icon.png" width="44" height="44" alt=""><span>Sorted</span><p>Clearer everyday money decisions.</p></div><div><a href="#features">Features</a><a href="#pricing">Pricing</a><a href="${facts.links.terms}">Terms</a><a href="${facts.links.privacy}">Privacy</a></div><div class="legal"><p>${facts.tradingNameDisclosure} ${facts.agentDisclosure}</p><p>${facts.company.name}, company number ${facts.company.number}. Registered office: ${facts.company.registeredOffice}. <a href="${facts.company.source}">Company record</a>.</p></div></footer>`;
-const productFeatures = () => `<section id="features" class="sequence section"><div><h2>See what is expected before payday.</h2><p>Upcoming brings together the payments Sorted has learned, so the estimate has context.</p><a class="text-link" href="#faq">What this estimate counts</a></div>${shot('upcoming')}<div class="feature-wide"><h2>Plan for a payment, a goal or a little more breathing space.</h2><p>Use Payday plan, goals and set-asides to organise the period. Ask Penny to help you understand the figures.</p></div></section>`;
-const everyday = () => `<section id="features" class="story section"><div><h2>The money question behind the morning scroll.</h2><p>Is that bill covered? Can I make plans? Sorted puts the next decisions in one clear view.</p></div><div class="story-steps"><article><b>Upcoming</b><p>Put learned bills beside the pay period.</p></article><article><b>Payday plan</b><p>Shape the time between paydays.</p></article><article><b>Penny</b><p>Ask a money question in plain language.</p></article><article><b>Set asides</b><p>Give a plan a purpose and check what is held for it.</p></article></div></section>`;
-const questions = () => `<section id="features" class="questions section"><h2>Questions first. Then the evidence.</h2><div><article><h3>What is due before payday?</h3><p>Upcoming gathers learned payments around the time that matters.</p></article><article><h3>What could I set aside?</h3><p>Create a plan and keep its purpose clear.</p></article><article><h3>What should I check?</h3><p>Ask Penny to help you understand your money information.</p></article></div></section>`;
-const a = () => `<main id="top"><section class="hero hero-a"><div><p class="eyebrow">Money, made clearer</p><h1>Know what’s left<br>before payday.</h1><p class="lede">Sorted turns the accounts you connect into an estimated view of everyday money.</p><a class="button" href="#pricing">See plans</a><a class="text-link" href="${app}">Sign in</a></div>${shot('left', true)}</section>${productFeatures()}${prices()}${shared()}${footer()}</main>`;
-const b = () => `<main id="top"><section class="hero hero-b"><picture class="morning"><img src="assets/editorial-morning.webp" width="1200" height="800" fetchpriority="high" alt="An adult checking a phone at a kitchen table"></picture><div><p class="eyebrow">Everyday money</p><h1>Before payday,<br>get the picture.</h1><p class="lede">See an estimated Left to spend before payday, alongside the payments Sorted has learned.</p><a class="button" href="#pricing">See plans</a></div></section><section class="proof section">${shot('left')}<div><h2>An answer with its workings beside it.</h2><p>Left to spend is an estimate, not a promise. It is there to prompt the next check, not make the choice for you.</p><a class="text-link" href="#faq">Read the caveat</a></div></section>${everyday()}${prices()}${shared()}${footer()}</main>`;
-const c = () => `<main id="top"><section class="hero hero-c"><div><h1>One estimate.<br>The details behind it.</h1><p class="lede">Start with an estimated Left to spend, then check the accounts and payments behind it.</p><a class="button" href="#pricing">See plans</a><a class="text-link" href="#features">Explore the questions</a></div>${shot('left', true)}</section>${questions()}${prices()}${shared()}${footer()}</main>`;
-for (const [key, make] of Object.entries({ a, b, c })) for (const theme of ['light', 'dark']) { activeTheme = theme; const content = `${nav()}${make()}`.replaceAll('src="assets/', 'src="../assets/'); const switches = ['a','b','c'].map(v => `<a href="../${v}/${theme}.html">${v.toUpperCase()}</a>`).join(''); const other = theme === 'light' ? 'dark' : 'light'; const html = `<!doctype html><html lang="en-GB" data-theme="${theme}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><link rel="icon" href="../assets/sorted-icon.png"><title>Sorted | Estimated left to spend | Direction ${key.toUpperCase()}</title><meta name="description" content="See an estimated Left to spend, upcoming payments and plans. Fictional product examples; homepage design proposal."><link rel="stylesheet" href="../site.css"></head><body class="variant-${key}"><a class="skip" href="#top">Skip to content</a><div class="review-strip"><span>Homepage preview</span>${switches}<a href="${other}.html">${other}</a><a href="../index.html">Review index</a></div><div class="site">${content}</div></body></html>`; const target = join(dist,key,`${theme}.html`); await mkdir(dirname(target),{recursive:true}); await writeFile(target,html); }
-await writeFile(join(dist,'index.html'),`<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="site.css"><title>Sorted homepage directions</title></head><body><main class="direction-index"><p class="eyebrow">Sorted homepage design round</p><h1>Three directions for review</h1><p>Static preview only. No forms, analytics or tracking cookies.</p><div><a class="button" href="a/light.html">A · Product first</a><a class="button" href="b/light.html">B · Everyday money</a><a class="button" href="c/light.html">C · Clear perspective</a></div></main></body></html>`);
+const legalPages = await loadLegalPages(repo, facts.company.registeredOffice);
+const currency = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+const playUrl = facts.links.google;
+const trial = `Eligible new paid subscribers may be offered one ${facts.trialDays}-day free trial. A card is required. Your subscription renews automatically unless you cancel before the trial ends.`;
+
+const navItems = [
+  ['how', 'How it works'],
+  ['features', 'Features'],
+  ['pricing', 'Pricing'],
+  ['faq', 'FAQ'],
+];
+
+function brand(home, theme) {
+  return `<a class="brand" href="${home}" aria-label="Sorted home" translate="no">
+    <img src="../assets/sorted-logo-${theme}.svg" width="38" height="38" alt="">
+    <span>Sorted</span>
+  </a>`;
+}
+
+function header(home, theme) {
+  const links = navItems.map(([id, label]) => `<a href="${home}#${id}">${label}</a>`).join('');
+  return `<header class="site-header">
+    <div class="wrap header-inner">
+      ${brand(home, theme)}
+      <nav class="desktop-nav" aria-label="Main navigation">${links}</nav>
+      <details class="mobile-menu">
+        <summary><span class="hamburger" aria-hidden="true"></span><span class="sr-only">Menu</span></summary>
+        <nav class="menu-items" aria-label="Main navigation">${links}</nav>
+      </details>
+    </div>
+  </header>`;
+}
+
+function footer(home, legal) {
+  return `<footer class="site-footer">
+    <div class="wrap footer-inner">
+      <div class="footer-heading">
+        <span class="footer-brand" translate="no">Sorted</span>
+        <nav aria-label="Footer">
+          <a href="${home}#features">Features</a>
+          <a href="${home}#pricing">Pricing</a>
+          <a href="${legal.terms}">Terms</a>
+          <a href="${legal.privacy}">Privacy</a>
+        </nav>
+      </div>
+      <div class="legal-disclosure">
+        <p>${facts.tradingNameDisclosure} ${facts.agentDisclosure}</p>
+        <p>${facts.company.name}, company number ${facts.company.number}. Registered office at ${facts.company.registeredOffice}.
+          <a href="${facts.company.source}">Companies House record</a>.</p>
+      </div>
+    </div>
+  </footer>`;
+}
+
+function screenshot(variant, theme, kind) {
+  const hero = kind === 'amount';
+  return `<figure class="product-shot">
+    <div class="product-image">
+      <img src="../assets/${screenFile(variant, theme, kind)}" width="1080" height="1920"
+        ${hero ? 'fetchpriority="high"' : 'loading="lazy" decoding="async"'} alt="${screens[kind].alt}">
+    </div>
+    <figcaption${hero ? ' id="estimate"' : ''}>
+      <strong>Illustrative app screen.</strong> ${hero ? `${facts.countsLine} ${facts.disclaimer}` : screens[kind].caption}
+    </figcaption>
+  </figure>`;
+}
+
+function hero(variant, theme) {
+  return `<section class="hero wrap" aria-labelledby="headline">
+    <div class="hero-copy">
+      <h1 id="headline">Know what’s left before payday.</h1>
+      <p class="lede">See an estimate of what’s left to spend, based on the accounts you connect and the bills Sorted knows about.</p>
+      <div class="get-app">
+        <a class="store-badge" href="${playUrl}">
+          <img src="../assets/google-play-badge.png" width="646" height="250" alt="Get it on Google Play">
+        </a>
+        <span class="store-status">iPhone coming soon</span>
+      </div>
+    </div>
+    ${screenshot(variant, theme, 'amount')}
+  </section>`;
+}
+
+const how = `<section id="how" class="section wrap">
+  <h2>How Sorted works</h2>
+  <ol class="steps">
+    <li><h3>Connect your accounts</h3><p>Choose which UK bank accounts to connect through open banking.</p></li>
+    <li><h3>See what’s left</h3><p>Check your estimated Left to spend after upcoming bills, set-asides and your buffer.</p></li>
+    <li><h3>Make your next move</h3><p>Review upcoming payments and see whether an account may need topping up.</p></li>
+  </ol>
+</section>`;
+
+function feature(variant, theme, kind, title, copy) {
+  return `<article class="feature">
+    <div class="feature-copy"><h3>${title}</h3><p>${copy}</p></div>
+    ${screenshot(variant, theme, kind)}
+  </article>`;
+}
+
+function features(variant, theme) {
+  return `<section id="features" class="section wrap features">
+    <h2>See what’s due before payday</h2>
+    <div class="feature-list">
+      ${feature(variant, theme, 'upcoming', 'Upcoming payments', 'See the bills and one-off payments Sorted knows about, and which accounts may need attention.')}
+      ${feature(variant, theme, 'cover', 'Suggested moves', 'If an account looks short for a payment, Sorted may suggest a transfer. You make any transfer in your bank app.')}
+    </div>
+    <div class="planning">
+      <div><h3>Payday plan and set-asides</h3><p>See what your next pay period needs for bills, goals and one-off payments.</p></div>
+      <div><h3>Ask Penny</h3><p>Ask a question about your money and check the figures behind the answer.</p></div>
+    </div>
+  </section>`;
+}
+
+function planRow(key, title, description) {
+  const plan = facts.prices[key];
+  return `<article class="plan">
+    <h3>${title}</h3>
+    <p class="plan-price">${plan.monthly ? `<strong>${currency.format(plan.monthly)}</strong> a month` : '<strong>Free</strong>'}</p>
+    <p>${description}</p>${plan.annual ? `
+    <p class="yearly"><span>${currency.format(plan.annual)}</span> billed yearly</p>` : ''}
+  </article>`;
+}
+
+function pricing() {
+  const { statements, lite, standard, plus } = facts.limits;
+  const paidPlan = plan => `${plan.max_accounts === null ? 'Unlimited accounts' : `Up to ${plan.max_accounts} accounts`}. ${plan.penny_messages_per_month} Penny messages a month.`;
+  return `<section id="pricing" class="pricing">
+    <div class="wrap section">
+      <h2>Plans and pricing</h2>
+      <p>Start free with Statements. Check the price and billing period shown in the app before you subscribe.</p>
+      <div class="price-list">
+        ${planRow('statements', 'Statements', `Up to ${statements.statement_uploads_per_month} statement uploads and ${statements.penny_messages_per_month} Penny messages a month. Manual uploads only.`)}
+        ${planRow('lite', 'Lite', paidPlan(lite))}
+        ${planRow('standard', 'Standard', paidPlan(standard))}
+        ${planRow('plus', 'Plus', paidPlan(plus))}
+      </div>
+      <p class="trial-disclosure">${trial}</p>
+    </div>
+  </section>`;
+}
+
+function privacySection(privacy) {
+  return `<section class="section wrap privacy">
+    <div>
+      <h2>Your data and privacy</h2>
+      <p>This website uses no forms, analytics or tracking cookies. Our privacy policy explains how Sorted uses your account and bank data.</p>
+      <a class="text-link" href="${privacy}">Read the privacy policy</a>
+    </div>
+  </section>`;
+}
+
+const answers = [
+  ['What does Left to spend mean?', `<p>It’s an estimate of what may be left before payday. ${facts.countsLine}</p>`],
+  ['Can Sorted get it wrong?', `<p>${facts.disclaimer}</p>`],
+  ['Will I be charged after the trial?', `<p>${trial}</p>`],
+  ['Where can I get Sorted?', `<p>Download Sorted on <a href="${playUrl}">Google Play</a> for Android. The iPhone app is coming soon.</p>`],
+];
+
+function faq() {
+  return `<section class="section wrap faq" id="faq">
+    <h2>Frequently asked questions</h2>
+    <div class="faq-list">
+      ${answers.map(([question, answer]) => `<details>
+        <summary><span>${question}</span><span class="disclosure-icon" aria-hidden="true"></span></summary>
+        <div class="faq-answer">${answer}</div>
+      </details>`).join('')}
+    </div>
+  </section>`;
+}
+
+function reviewControls(variant, theme, filename) {
+  const other = theme === 'light' ? 'dark' : 'light';
+  const switchers = Object.keys(directions).map(key =>
+    `<a href="../${key}/${filename(theme)}"${key === variant ? ' aria-current="true"' : ''} aria-label="Direction ${key.toUpperCase()}">${key.toUpperCase()}</a>`,
+  ).join('');
+  return `<nav class="review-strip" aria-label="Review controls">
+    ${switchers}
+    <a href="${filename(other)}">${theme === 'light' ? 'Dark theme' : 'Light theme'}</a>
+    <a href="../index.html">Review index</a>
+  </nav>`;
+}
+
+function page({ title, description, body, theme = 'light', variant, filename }) {
+  const base = variant ? '../' : '';
+  return `<!doctype html>
+<html lang="en-GB" data-theme="${theme}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="theme-color" content="${theme === 'light' ? '#f0f2f7' : '#0f172a'}">
+  <meta name="description" content="${description}">
+  <link rel="icon" href="${base}assets/sorted-icon.png">
+  <link rel="preload" href="${base}assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="${base}site.css">
+  <title>${title.replaceAll('&', '&amp;')}</title>
+</head>
+<body${variant ? ` class="variant-${variant}"` : ''}>
+  <a class="skip" href="#content">Skip to content</a>${variant ? `
+  ${reviewControls(variant, theme, filename)}` : ''}
+  ${body}
+</body>
+</html>
+`;
+}
+
+await rm(dist, { recursive: true, force: true });
+await mkdir(dist, { recursive: true });
+await cp(join(root, 'public/assets'), join(dist, 'assets'), { recursive: true });
+await copyFile(join(root, 'src/site.css'), join(dist, 'site.css'));
+
+for (const variant of Object.keys(directions)) {
+  const directory = join(dist, variant);
+  await mkdir(directory, { recursive: true });
+  for (const theme of themes) {
+    for (const kind of Object.keys(screens)) {
+      const source = screenFile(variant, theme, kind, 'png');
+      const destination = screenFile(variant, theme, kind);
+      await sharp(join(repo, 'frontend/public/design-media/c22/phones', source))
+        .webp({ lossless: true, effort: 6 })
+        .toFile(join(dist, 'assets', destination));
+    }
+    const filename = mode => `${mode}.html`;
+    const home = filename(theme);
+    const legal = { privacy: `privacy-${theme}.html`, terms: `terms-${theme}.html` };
+    const head = header(home, theme);
+    const foot = footer(home, legal);
+    await writeFile(join(directory, home), page({
+      title: 'Sorted | Know what’s left before payday',
+      description: 'See an estimated Left to spend, check upcoming payments and download Sorted on Google Play.',
+      variant, theme, filename,
+      body: `${head}<main id="content">${hero(variant, theme)}${how}${features(variant, theme)}${pricing()}${privacySection(legal.privacy)}${faq()}</main>${foot}`,
+    }));
+
+    for (const { slug, title, html } of legalPages) {
+      await writeFile(join(directory, legal[slug]), page({
+        title: slug === 'privacy' ? 'Sorted Privacy Policy' : title,
+        description: slug === 'privacy' ? 'How Sorted handles your personal data.' : 'The terms and conditions for using Sorted.',
+        variant, theme, filename: mode => `${slug}-${mode}.html`,
+        body: `${head}<main id="content" class="legal-page">
+          <article class="legal-document"><h1>${title.replaceAll('&', '&amp;')}</h1>${html}</article>
+        </main>${foot}`,
+      }));
+    }
+  }
+}
+
+await writeFile(join(dist, 'index.html'), page({
+  title: 'Sorted website review',
+  description: 'Two directions for the public Sorted website.',
+  body: `<main id="content" class="direction-index wrap">
+    <h1>Sorted website review</h1>
+    <div class="direction-list">
+      ${Object.entries(directions).map(([key, title]) => `<article>
+        <h2>${title}</h2>
+        <a class="text-link" href="${key}/light.html">Light theme <span class="sr-only">for ${title}</span></a>
+        <a class="text-link" href="${key}/dark.html">Dark theme <span class="sr-only">for ${title}</span></a>
+      </article>`).join('')}
+    </div>
+  </main>`,
+}));

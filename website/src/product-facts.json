@@ -1,10 +1,10 @@
 {
   "prices": {
     "statements": {
-      "monthly": 0.0,
-      "three_months": 0.0,
-      "six_months": 0.0,
-      "annual": 0.0
+      "monthly": 0,
+      "three_months": 0,
+      "six_months": 0,
+      "annual": 0
     },
     "lite": {
       "monthly": 5.99,
@@ -75,15 +75,11 @@
   "company": {
     "name": "AURIQ LTD",
     "number": "16813875",
-    "registeredOffice": "124 City Road, London, EC1V 2NX, United Kingdom",
+    "registeredOffice": "124-128 City Road, London, EC1V 2NX, United Kingdom",
     "source": "https://find-and-update.company-information.service.gov.uk/company/16813875",
-    "verified": "2026-10-23"
+    "verified": "2026-12-08"
   },
   "links": {
-    "app": "https://wealth.auriqltd.co.uk",
-    "terms": "https://wealth.auriqltd.co.uk/terms",
-    "privacy": "https://wealth.auriqltd.co.uk/privacy",
-    "apple": null,
-    "google": null
+    "google": "https://play.google.com/store/apps/details?id=co.uk.auriqltd.sorted"
   }
 }
