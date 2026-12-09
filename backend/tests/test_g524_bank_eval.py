@@ -22,10 +22,11 @@ def _score(case, truths, facts, outcome, turn=0):
     return checks.score_turn(built, dict(dict(answered=True, declined=False, tools=[], calls=[], results=[], thread_text="", proposal=False), **outcome))
 
 
-def test_both_banks_load_with_269_cases():
+def test_both_banks_load_with_269_cases():  # the gap count is not pinned: other items flip answerable flags
     cases = [c for p in BANKS for c in B.bank_cases(p)]
     assert len(cases) == 269 and len({(c["bank"], c["id"]) for c in cases}) == 269
-    assert sum(c["custom"] for c in cases) > 0 and sum(not c["answerable"] for c in cases) == 42
+    flags = sum(not q["answerable_today"] for p in BANKS for q in json.loads(p.read_text())["questions"])
+    assert sum(c["custom"] for c in cases) > 0 and sum(not c["answerable"] for c in cases) == flags
 
 
 def test_money_from_truth_pass_and_fail():
