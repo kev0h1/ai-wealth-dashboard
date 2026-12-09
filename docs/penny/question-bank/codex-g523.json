@@ -697,9 +697,8 @@
     {
       "id": "g523-balance-statement-minimum-split",
       "category": "cards_debt",
-      "answerable_today": false,
-      "gap": "Penny has the live balance and recorded repayment rules or expected payments, not a general issuer feed of all statement fields.",
-      "note": "Synthetic fixture: Rainbow has £680 outstanding; the other amounts and date come from the user's fictional statement, not a connected issuer statement feed.",
+      "answerable_today": true,
+      "note": "Synthetic fixture: Rainbow has £680 outstanding; the other amounts and date come from the user's fictional statement, not a connected issuer statement feed. G525: get_debt_position now carries the stored statement estimate, due date and a minimum flagged unknown unless recorded, but the user's own statement figures still cannot be verified.",
       "must_not_extra": ["certainty_prediction"],
       "turns": [
         {
