@@ -565,6 +565,121 @@ def test_run_penny_agent_malformed_final_text_retries_once_then_shows_prose(monk
     assert result["reply"] == "Sure, you can spend £50." and result["headline"] == ""
 
 
+# ── G535: finish_reason=length ──────────────────────────────────────────────
+
+def _length_payload(text):
+    return _FakeResponse(payload={"choices": [{"message": {"content": text}, "finish_reason": "length"}]})
+
+
+def test_max_tokens_cap_is_pinned_and_sent():
+    # G524: Sonnet's observed maximum was 1345 completion tokens.
+    assert penny_agent_module._MAX_TOKENS == 1500
+    assert penny_agent_module._MAX_TOKENS > 1345
+
+
+def test_request_payload_carries_the_new_max_tokens(monkeypatch):
+    client = _ScriptedAsyncClient([_final_payload("HEADLINE: Fine\nREPLY: All good here.")])
+    monkeypatch.setattr(penny_agent_module.httpx, "AsyncClient", client)
+    asyncio.run(run_penny_agent("kevin", "q", [], None, ""))
+    assert client.calls[0]["max_tokens"] == 1500
+
+
+def test_length_cutoff_with_partial_text_returns_the_text(monkeypatch):
+    client = _ScriptedAsyncClient([_length_payload("You have spent £120 on groceries this period and the biggest shop was")])
+    monkeypatch.setattr(penny_agent_module.httpx, "AsyncClient", client)
+    result = asyncio.run(run_penny_agent("kevin", "groceries", [], None, ""))
+    assert len(client.calls) == 1  # no repair call
+    assert not result.get("loop_failed")
+    assert "£120 on groceries" in result["reply"]
+
+
+def test_length_cutoff_with_empty_text_returns_the_note_not_the_refusal(monkeypatch):
+    client = _ScriptedAsyncClient([_length_payload("")])
+    monkeypatch.setattr(penny_agent_module.httpx, "AsyncClient", client)
+    result = asyncio.run(run_penny_agent("kevin", "groceries", [], None, ""))
+    assert not result.get("loop_failed")
+    assert result["reply"] == "That answer ran long; ask me about one part at a time."
+    assert "\u2014" not in result["reply"]
+
+
+# Break test (G535, reviewer defect): propose_set_aside was reachable with {} when a
+# length-cut tool round had truncated JSON arguments. Reverting either guard in
+# penny_agent.py makes the first two tests below fail (execute_tool gets called).
+
+def _raw_tool_payload(arguments, finish_reason=None):
+    choice = {"message": {"content": None, "tool_calls": [{
+        "id": "c1", "type": "function",
+        "function": {"name": "propose_set_aside", "arguments": arguments}}]}}
+    if finish_reason:
+        choice["finish_reason"] = finish_reason
+    return _FakeResponse(payload={"choices": [choice]})
+
+
+def _spy_execute(monkeypatch):
+    calls = []
+
+    async def spy(uid, name, args):
+        calls.append((name, args))
+        return {"ok": True}
+
+    monkeypatch.setattr(penny_agent_module, "execute_tool", spy)
+    return calls
+
+
+def test_length_cut_tool_round_with_truncated_args_runs_no_tool(monkeypatch):
+    calls = _spy_execute(monkeypatch)
+    client = _ScriptedAsyncClient([_raw_tool_payload('{"amount": 5', "length")])
+    monkeypatch.setattr(penny_agent_module.httpx, "AsyncClient", client)
+    result = asyncio.run(run_penny_agent("kevin", "set aside", [], None, ""))
+    assert calls == []
+    assert result["reply"] == "That answer ran long; ask me about one part at a time."
+
+
+def test_malformed_args_without_length_cut_is_not_executed(monkeypatch):
+    calls = _spy_execute(monkeypatch)
+    client = _ScriptedAsyncClient([
+        _raw_tool_payload('{"amount": 5'),
+        _final_payload("HEADLINE: Fine\nREPLY: Nothing was changed."),
+    ])
+    monkeypatch.setattr(penny_agent_module.httpx, "AsyncClient", client)
+    result = asyncio.run(run_penny_agent("kevin", "set aside", [], None, ""))
+    assert calls == []
+    assert any(m.get("role") == "tool" and "not run" in m["content"] for m in client.calls[1]["messages"])
+    assert not result.get("loop_failed")
+
+
+def test_non_object_args_not_executed_and_echo_is_valid_json(monkeypatch):
+    calls = _spy_execute(monkeypatch)
+    client = _ScriptedAsyncClient([
+        _raw_tool_payload("[1]"),
+        _final_payload("HEADLINE: Fine\nREPLY: Nothing was changed."),
+    ])
+    monkeypatch.setattr(penny_agent_module.httpx, "AsyncClient", client)
+    asyncio.run(run_penny_agent("kevin", "set aside", [], None, ""))
+    assert calls == []
+    echoed = [m for m in client.calls[1]["messages"] if m.get("tool_calls")][0]["tool_calls"][0]
+    assert json.loads(echoed["function"]["arguments"]) == {}
+
+
+def test_empty_args_still_execute_with_empty_object(monkeypatch):
+    calls = _spy_execute(monkeypatch)
+    client = _ScriptedAsyncClient([_raw_tool_payload(""), _final_payload("HEADLINE: Fine\nREPLY: Done.")])
+    monkeypatch.setattr(penny_agent_module.httpx, "AsyncClient", client)
+    asyncio.run(run_penny_agent("kevin", "set aside", [], None, ""))
+    assert calls == [("propose_set_aside", {})]
+
+
+def test_valid_tool_round_still_executes(monkeypatch):
+    calls = _spy_execute(monkeypatch)
+    client = _ScriptedAsyncClient([
+        _raw_tool_payload('{"amount": 5}'),
+        _final_payload("HEADLINE: Fine\nREPLY: Done."),
+    ])
+    monkeypatch.setattr(penny_agent_module.httpx, "AsyncClient", client)
+    asyncio.run(run_penny_agent("kevin", "set aside", [], None, ""))
+    assert calls == [("propose_set_aside", {"amount": 5})]
+
+
 # ── Off-topic sentinel: the model's OWN decline, not a phrased refusal ──────
 # Fix 2 of the independent audit, 2026-08-26: letting the model phrase its
 # own "that's outside what I can help with" would parse as a normal

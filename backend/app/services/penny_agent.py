@@ -95,7 +95,16 @@ logger = logging.getLogger(__name__)
 # G534 (2026-12-09): Sonnet 5.5, chosen after the G524 model eval. Verified on
 # openrouter.ai/api/v1/models with `tools` in supported_parameters.
 _MODEL = "anthropic/claude-sonnet-5.5"
-_MAX_TOKENS = 500
+# G535 (2026-12-09): 500 cut Sonnet 5.5 off (finish_reason=length) on 11 of 292
+# G524 eval messages, 8 of them with an empty reply. Observed completion tokens
+# for Sonnet in that data: median 312, p95 about 1100, max 1345 (a long
+# multi-part answer). 1500 covers the max with about 11% margin. It applies to
+# EVERY round: any round with tool_choice "auto" may turn out to be the final
+# answer, so a smaller tool-round cap would only re-create the cut-off; a cap is
+# a ceiling, not a charge, so short tool-call rounds cost the same as before.
+_MAX_TOKENS = 1500
+# Shown when the model ran out of room and nothing usable came back.
+_LENGTH_NOTE = "That answer ran long; ask me about one part at a time."
 _MAX_MODEL_CALLS = 4
 # Budget history, 2026-08-31 (owner-reported bug: "If we move 825£ from my
 # Monzo account, how much will be left" got the generic out-of-scope
@@ -924,6 +933,18 @@ def _last_result_block(last_result: dict | None) -> str:
     return _LAST_RESULT_TEMPLATE.format(n=len(ids), args=shown) + penny_focus.focus_block(focus)
 
 
+def _echo_safe_call(tc: dict) -> dict:
+    """G535: a tool call echoed back to the provider must carry valid JSON arguments, or
+    the next request can be rejected. Unparseable arguments are echoed as "{}" (the call
+    itself is never run, see the loop)."""
+    fn = tc.get("function") or {}
+    try:
+        ok = isinstance(json.loads(fn.get("arguments") or "{}"), dict)
+    except (json.JSONDecodeError, TypeError):
+        ok = False
+    return tc if ok else {**tc, "function": {**fn, "arguments": "{}"}}
+
+
 def safe_prose(raw: str | None) -> str:
     """Model prose that is safe to show: labels removed, control characters
     stripped, capped. Rendered on the client through the whitelisted markdown
@@ -1192,7 +1213,16 @@ async def run_penny_agent(
                 choice = (data.get("choices") or [{}])[0]
                 msg = choice.get("message") or {}
                 tool_calls = msg.get("tool_calls") or []
+                cut_off = choice.get("finish_reason") == "length"  # G535
 
+                if tool_calls and not force_final and cut_off:
+                    # G535 (reviewer defect): a round cut off by the token limit can carry
+                    # truncated tool arguments. Nothing from it is ever executed.
+                    logger.warning("penny_agent: tool round cut off by length for %s, no tool run", uid)
+                    done = {"headline": "", "reply": _LENGTH_NOTE, "tools_used": tools_used, "prose_fallback": True}
+                    if (carried := _focus_out(new_last_result or (None if focus_cleared else focus_in))):
+                        done["last_result"] = carried
+                    return done
                 if tool_calls and not force_final:
                     # Wire format: echo the assistant's own tool_calls turn
                     # back, then one role="tool" message per call, content =
@@ -1201,15 +1231,24 @@ async def run_penny_agent(
                     messages.append({
                         "role": "assistant",
                         "content": msg.get("content"),
-                        "tool_calls": tool_calls,
+                        "tool_calls": [_echo_safe_call(tc) for tc in tool_calls],
                     })
                     for tc in tool_calls:
                         fn = tc.get("function") or {}
                         name = fn.get("name") or ""
                         try:
                             call_args = json.loads(fn.get("arguments") or "{}")
+                            if not isinstance(call_args, dict):
+                                raise TypeError("tool arguments are not an object")
                         except (json.JSONDecodeError, TypeError):
-                            call_args = {}
+                            # G535: malformed arguments never run the tool with {}.
+                            logger.warning("penny_agent: unparseable arguments for tool %s, not run, uid=%s", name, uid)
+                            messages.append({
+                                "role": "tool",
+                                "tool_call_id": tc.get("id"),
+                                "content": json.dumps({"error": "The arguments were not valid JSON, so this tool was not run. Call it again with complete arguments."}),
+                            })
+                            continue
                         # THE consent gate (flow fix, 2026-08-30: PROPOSE_
                         # TOOL_SCHEMAS are now always offered to the model —
                         # see run_penny_agent's own docstring for why gating
@@ -1380,6 +1419,20 @@ async def run_penny_agent(
                     )
                     # G254: ask ONCE more, restating the expected shape. Never
                     # a canned out-of-scope refusal for a loop failure.
+                    if cut_off:
+                        # G535: out of room, not malformed. A repair call would
+                        # run out of room again, so show what was produced, or
+                        # an honest note when nothing usable came back, never
+                        # the generic failure reply.
+                        prose = safe_prose(content)
+                        if prose:
+                            prose = _weekday_fixed(_move_guarded(_guarded(prose, periods, uid), plan_results, uid, all_results), today, uid)
+                            prose = _setup_fixed(prose, tools_used, all_results, uid)
+                        done = {"headline": "", "reply": prose or _LENGTH_NOTE, "tools_used": tools_used, "prose_fallback": True}
+                        logger.warning("penny_agent: finish_reason=length for %s, partial=%s", uid, bool(prose))
+                        if (carried := _focus_out(new_last_result or (None if focus_cleared else focus_in))):
+                            done["last_result"] = carried
+                        return done
                     if not repaired and rounds < _MAX_MODEL_CALLS:
                         repaired = True
                         if stripped:
