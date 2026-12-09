@@ -1203,6 +1203,14 @@ async def run_penny_agent(
                 tool_calls = msg.get("tool_calls") or []
                 cut_off = choice.get("finish_reason") == "length"  # G535
 
+                if tool_calls and not force_final and cut_off:
+                    # G535 (reviewer defect): a round cut off by the token limit can carry
+                    # truncated tool arguments. Nothing from it is ever executed.
+                    logger.warning("penny_agent: tool round cut off by length for %s, no tool run", uid)
+                    done = {"headline": "", "reply": _LENGTH_NOTE, "tools_used": tools_used, "prose_fallback": True}
+                    if (carried := _focus_out(new_last_result or (None if focus_cleared else focus_in))):
+                        done["last_result"] = carried
+                    return done
                 if tool_calls and not force_final:
                     # Wire format: echo the assistant's own tool_calls turn
                     # back, then one role="tool" message per call, content =
@@ -1218,8 +1226,17 @@ async def run_penny_agent(
                         name = fn.get("name") or ""
                         try:
                             call_args = json.loads(fn.get("arguments") or "{}")
+                            if not isinstance(call_args, dict):
+                                raise TypeError("tool arguments are not an object")
                         except (json.JSONDecodeError, TypeError):
-                            call_args = {}
+                            # G535: malformed arguments never run the tool with {}.
+                            logger.warning("penny_agent: unparseable arguments for tool %s, not run, uid=%s", name, uid)
+                            messages.append({
+                                "role": "tool",
+                                "tool_call_id": tc.get("id"),
+                                "content": json.dumps({"error": "The arguments were not valid JSON, so this tool was not run. Call it again with complete arguments."}),
+                            })
+                            continue
                         # THE consent gate (flow fix, 2026-08-30: PROPOSE_
                         # TOOL_SCHEMAS are now always offered to the model —
                         # see run_penny_agent's own docstring for why gating

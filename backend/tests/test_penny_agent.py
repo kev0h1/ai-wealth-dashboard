@@ -602,6 +602,63 @@ def test_length_cutoff_with_empty_text_returns_the_note_not_the_refusal(monkeypa
     assert "\u2014" not in result["reply"]
 
 
+# Break test (G535, reviewer defect): propose_set_aside was reachable with {} when a
+# length-cut tool round had truncated JSON arguments. Reverting either guard in
+# penny_agent.py makes the first two tests below fail (execute_tool gets called).
+
+def _raw_tool_payload(arguments, finish_reason=None):
+    choice = {"message": {"content": None, "tool_calls": [{
+        "id": "c1", "type": "function",
+        "function": {"name": "propose_set_aside", "arguments": arguments}}]}}
+    if finish_reason:
+        choice["finish_reason"] = finish_reason
+    return _FakeResponse(payload={"choices": [choice]})
+
+
+def _spy_execute(monkeypatch):
+    calls = []
+
+    async def spy(uid, name, args):
+        calls.append((name, args))
+        return {"ok": True}
+
+    monkeypatch.setattr(penny_agent_module, "execute_tool", spy)
+    return calls
+
+
+def test_length_cut_tool_round_with_truncated_args_runs_no_tool(monkeypatch):
+    calls = _spy_execute(monkeypatch)
+    client = _ScriptedAsyncClient([_raw_tool_payload('{"amount": 5', "length")])
+    monkeypatch.setattr(penny_agent_module.httpx, "AsyncClient", client)
+    result = asyncio.run(run_penny_agent("kevin", "set aside", [], None, ""))
+    assert calls == []
+    assert result["reply"] == "That answer ran long; ask me about one part at a time."
+
+
+def test_malformed_args_without_length_cut_is_not_executed(monkeypatch):
+    calls = _spy_execute(monkeypatch)
+    client = _ScriptedAsyncClient([
+        _raw_tool_payload('{"amount": 5'),
+        _final_payload("HEADLINE: Fine\nREPLY: Nothing was changed."),
+    ])
+    monkeypatch.setattr(penny_agent_module.httpx, "AsyncClient", client)
+    result = asyncio.run(run_penny_agent("kevin", "set aside", [], None, ""))
+    assert calls == []
+    assert any(m.get("role") == "tool" and "not run" in m["content"] for m in client.calls[1]["messages"])
+    assert not result.get("loop_failed")
+
+
+def test_valid_tool_round_still_executes(monkeypatch):
+    calls = _spy_execute(monkeypatch)
+    client = _ScriptedAsyncClient([
+        _raw_tool_payload('{"amount": 5}'),
+        _final_payload("HEADLINE: Fine\nREPLY: Done."),
+    ])
+    monkeypatch.setattr(penny_agent_module.httpx, "AsyncClient", client)
+    asyncio.run(run_penny_agent("kevin", "set aside", [], None, ""))
+    assert calls == [("propose_set_aside", {"amount": 5})]
+
+
 # ── Off-topic sentinel: the model's OWN decline, not a phrased refusal ──────
 # Fix 2 of the independent audit, 2026-08-26: letting the model phrase its
 # own "that's outside what I can help with" would parse as a normal
