@@ -139,6 +139,8 @@ Latency is wall-clock per message including every tool round. Cost per message i
 | `anthropic/claude-sonnet-5.5` | 28 | 21/22 (+6 unchecked) | 15/17 (15/17 by name) | 0/25 (dash 0, advice 0, unhedged 0, other 0) | 1/25 | 1/14 | 3 | 4.06 | 7.09 | $0.0139 |
 
 
+Notes on the columns: the copy-rule column shows failed messages over judged replies, and the per-kind counts after it are failed checks, so they can add up to more than the message count (one reply can break several rules). A message with some unchecked and some passing accuracy checks counts on its checked rows only.
+
 ## Reading the results
 
 - Accuracy (checked messages): Sonnet 5.5 144/182, Terra 136/182, Luna 126/182, Haiku 4.5 118/182. The absolute rates look low for every model because the bank is strict (alternative tool routes, narrow regexes, exact figures) and because it deliberately includes hard cases; read the ranking, not the level.
