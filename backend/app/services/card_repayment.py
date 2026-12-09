@@ -371,6 +371,30 @@ def _only_issuer_and_filler(text: str, issuer: str) -> bool:
     return True
 
 
+def _issuer_named_by_debit(debit: dict, text: str) -> str | None:
+    if bank_code_of(debit) in _CARD_SPEND_CODES or not text or _NOT_A_CARD_WORDS.search(text):
+        return None
+    issuers = [key for key in CARD_ISSUERS if _names_issuer(text, key) and _only_issuer_and_filler(text, key)]
+    return issuers[0] if len(issuers) == 1 else None
+
+
+def _uses_card_issuer_form(text: str, issuer: str) -> bool:
+    forms = CARD_ISSUERS[issuer]["card_forms"]
+    return bool(forms) and bool(re.search(
+        r"(?<![A-Za-z0-9])(?:" + "|".join(forms) + r")(?![A-Za-z0-9])", text, re.I))
+
+
+def card_direct_debit_issuer(debit: dict) -> str | None:
+    """Recognise a direct debit with an explicit card issuer form."""
+    if debit.get("transaction_type") != "debit" or debit.get("is_pending"):
+        return None
+    text = _text(debit)
+    if not is_direct_debit(debit) and not re.search(r"\b(?:direct\s+debit|ddr?|d/d)\b", text, re.I):
+        return None
+    issuer = _issuer_named_by_debit(debit, text)
+    return issuer if issuer and _uses_card_issuer_form(text, issuer) else None
+
+
 def _holds_loan_with(issuer: str, accounts: dict[str, dict]) -> bool:
     """The user holds a loan or mortgage account whose provider is this issuer, so
     a bare issuer name on a debit could be that product's instalment."""
@@ -410,15 +434,10 @@ def debit_only_repayment(
     bank = accounts.get(debit.get("account_id"))
     if bank is None or refine_transfer_target(bank) is not None:
         return None  # unknown account, or a card, savings or investment account
-    if bank_code_of(debit) in _CARD_SPEND_CODES:
-        return None
     text = _text(debit)
-    if not text or _NOT_A_CARD_WORDS.search(text):
+    issuer = _issuer_named_by_debit(debit, text)
+    if not issuer:
         return None
-    named = [key for key in CARD_ISSUERS if _names_issuer(text, key) and _only_issuer_and_filler(text, key)]
-    if len(named) != 1:
-        return None
-    issuer = named[0]
     held = [(i, accounts[i]) for i in cards_by_issuer.get(issuer, []) if i in accounts]
     if not held:
         return None
@@ -430,10 +449,6 @@ def debit_only_repayment(
     if len(held) > 1 and len(printed) != 1:
         return None
     card_id = printed[0] if printed else (held[0][0] if len(held) == 1 else None)
-    if _holds_loan_with(issuer, accounts):
-        forms = CARD_ISSUERS[issuer]["card_forms"]
-        specific = bool(forms) and bool(re.search(
-            r"(?<![A-Za-z0-9])(?:" + "|".join(forms) + r")(?![A-Za-z0-9])", text, re.I))
-        if not (specific or printed):
-            return None
+    if _holds_loan_with(issuer, accounts) and not (printed or _uses_card_issuer_form(text, issuer)):
+        return None
     return {"issuer": issuer, "card_account_id": str(card_id) if card_id is not None else None}

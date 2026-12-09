@@ -177,21 +177,27 @@ def _candidate_bill(bill: dict) -> bool:
     return bill.get("kind") == "movement" or bill.get("category") in ("Transfer", "Debt")
 
 
-def resolve_card_for_bill(bill: dict, cards: list[dict]) -> tuple[str | None, str, list[str]]:
-    """The single guarded entry point: resolve a learned series or planned one-off
-    to a card only when it is repayment-shaped, free of non-card debt words and the
-    card is identifiable. Used by the cashflow build and by POST /planned."""
+def card_issuer_for_bill(bill: dict, cards: list[dict]) -> str | None:
+    """Identify the issuer named by a repayment-shaped bill."""
     text = f"{bill.get('display_name') or ''} {bill.get('name') or ''}"
     norm = _norm(text)
     issuer = _issuer_of(norm)
     if not issuer or not _repayment_shaped(bill, text) or not _card_identified(norm, issuer, cards):
-        return None, "none", []
+        return None
     if bill.get("planned") and not _leftover_known(norm, issuer, cards):
+        return None
+    return issuer
+
+
+def resolve_card_for_bill(bill: dict, cards: list[dict]) -> tuple[str | None, str, list[str]]:
+    """Resolve a repayment-shaped learned series or planned one-off to a card."""
+    if not card_issuer_for_bill(bill, cards):
         return None, "none", []
     try:
         amount = abs(float(bill.get("amount")))
     except (TypeError, ValueError):
         amount = None
+    text = f"{bill.get('display_name') or ''} {bill.get('name') or ''}"
     return resolve_card(text, cards, amount=amount)
 
 
