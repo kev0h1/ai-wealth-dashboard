@@ -98,15 +98,30 @@ async def run(args):
     from penny_eval_g521 import cases as eval_cases, checks, ledger as ledger_mod, truth as truth_mod
     from penny_eval.history import production_history
 
+    from penny_eval_g521 import bank_checks
     info = models_info(args.model) if args.model else None
     supported = (info or {}).get("supported_parameters") or []
-    cases = select_cases(eval_cases.CASES, args.only, args.max_turns, args.tag)
+    bank_mode = bool(args.bank)
+    if bank_mode:  # G524: the full question banks instead of the 25 G521 cases
+        all_cases = [c for p in args.bank.split(",") for c in bank_checks.bank_cases(p)]
+    else:
+        all_cases = eval_cases.CASES
+    cases = select_cases(all_cases, args.only, args.max_turns, args.tag)
     n_msgs = sum(len(c["turns"]) for c in cases)
-    led = ledger_mod.Ledger(args.ledger)
+    led = ledger_mod.Ledger(args.ledger, args.cap_usd)
+    lock = None
+    if bank_mode and args.out and not args.estimate_only:  # one writer per result file, so two runs never pay for the same messages twice
+        lock = Path(str(args.out) + ".lock")
+        try:
+            os.close(os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+        except FileExistsError:
+            sys.exit(f"REFUSED: {lock} exists, so another run owns {args.out}. Remove the lock only if no run is using it.")
     p_in = p_out = worst = 0.0
     if args.model:
         p_in, p_out = prices(info)
         exp, worst = expected_message(p_in, p_out, args.cache_share), worst_case_message(p_in, p_out)
+        if args.est_per_message:  # G524: the measured G521 cost per message, tighter than the generic formula
+            exp = args.est_per_message
         print(f"MODEL {args.model} | listed={info is not None} tools={'tools' in supported}")
         print(f"ESTIMATE {n_msgs} messages: ~${exp * n_msgs:.2f} expected (cache share {args.cache_share}), worst case per message ${worst:.3f}; "
               f"ledger so far ${led.total:.4f} of ${led.cap:.2f}")
@@ -152,6 +167,15 @@ async def run(args):
                 Path(args.truth_out).write_text(json.dumps(dumped, indent=1, ensure_ascii=False, default=str))
             return
 
+        done_keys = set()
+        tool_facts, truth_cache = {}, {}
+        if args.resume and args.out and Path(args.out).exists():
+            saved = json.loads(Path(args.out).read_text())
+            prior = saved["messages"]
+            done_keys = {(m.get("bank"), m["case"], m["turn"]) for m in prior}
+            msgs_out.extend(prior)
+            tool_facts = saved.get("tool_facts") or {}
+            print(f"RESUME: {len(prior)} messages already in {args.out}")
         penny_agent._MODEL = args.model
         state = {"calls": [], "results": [], "finish": []}
 
@@ -176,13 +200,26 @@ async def run(args):
         penny_agent.openrouter_chat = chat
         for case in cases:
             thread, convo = [], []
+            if bank_mode and all((case["bank"], case["id"], i) in done_keys for i in range(len(case["turns"]))):
+                continue
             for i, turn in enumerate(case["turns"]):
                 led.check_can_spend(worst)  # raises CapReached before any call that could pass the cap
                 if running + worst > args.budget_usd:
                     print(f"STOPPED: this invocation's budget ${args.budget_usd:.2f} would be passed")
                     raise SystemExit(0)
-                truth = await truth_mod.resolve(uid, turn["truth"], real, FIXED_TODAY)
-                turn_checks = eval_cases.live_checks(turn, truth)
+                if bank_mode:
+                    for k in sorted(bank_checks.turn_truth_keys(turn["t"])):
+                        if k not in truth_cache:  # read-only engine facts on a fixed fixture: resolve each key once per run
+                            truth_cache[k] = await truth_mod.resolve(uid, k, real, FIXED_TODAY)
+                    truth = {k: truth_cache[k] for k in sorted(bank_checks.turn_truth_keys(turn["t"]))}
+                    for tool, params in bank_checks.turn_tool_specs(turn["t"]):
+                        key = bank_checks.tool_fact_key(tool, params)
+                        if key not in tool_facts:
+                            tool_facts[key] = await real(uid, tool, dict(params))
+                    turn_checks = bank_checks.build_checks(case["q"], turn["t"], truth, tool_facts, case["custom"], case["answerable"], case["must_not"])
+                else:
+                    truth = await truth_mod.resolve(uid, turn["truth"], real, FIXED_TODAY)
+                    turn_checks = eval_cases.live_checks(turn, truth)
                 history = production_history(convo)
                 state.update(calls=[], results=[], finish=[])
                 t0 = time.monotonic()
@@ -207,7 +244,9 @@ async def run(args):
                         reply = f"{result.get('headline', '')} {result.get('reply', '')}".strip()
                         answered = bool(reply)
                 outcome = {"reply": reply, "answered": answered, "tools": [n for n, _ in state["calls"]], "calls": list(state["calls"]),
-                           "results": list(state["results"]), "thread_text": "\n".join(thread + [turn["user"]]), "declined": result is None}
+                           "results": list(state["results"]), "thread_text": "\n".join(thread + [turn["user"]]), "declined": result is None,
+                           "proposal": bool(result and result.get("proposal"))}
+                led.record(args.model, case["id"], i, cost, estimated=est)  # record the spend first: scoring must never lose a paid message
                 rows = checks.score_turn(turn_checks, outcome)
                 rec = {"case": case["id"], "turn": i, "user": turn["user"], "reply": reply, "answered": answered,
                        "tools": outcome["tools"], "calls": [[n, a] for n, a in state["calls"]],
@@ -218,25 +257,36 @@ async def run(args):
                        "cached_tokens": sum(int(u.get("cached_tokens") or 0) for u in new),
                        "completion_tokens": sum(int(u.get("completion_tokens") or 0) for u in new),
                        "served_models": sorted({u.get("model") for u in new if u.get("model")}), "checks": rows,
-                       "truth": truth, "results": state["results"], "thread_text": outcome["thread_text"]}
-                led.record(args.model, case["id"], i, cost, estimated=est)
+                       "truth": truth, "results": state["results"], "thread_text": outcome["thread_text"], "proposal": outcome["proposal"]}
+                if bank_mode:
+                    rec.update(category=case["category"], answerable=case["answerable"], custom=case["custom"], bank=case["bank"])
                 msgs_out.append(rec)
                 if len(msgs_out) >= 3 and all(m["provider_error"] for m in msgs_out[-3:]):
                     print("STOPPED: three provider errors in a row, this model is not usable here")
                     raise SystemExit(0)
-                bad = [c["name"] for c in rows if not c["passed"]]
+                bad = [c["name"] for c in rows if c["passed"] is False]
                 print(f"{case['id']}#{i} tools={outcome['tools']} rounds={len(new)} {rec['latency_s']}s ${cost:.4f} fail={bad} ledger=${led.total:.4f}", flush=True)
                 convo.append({"role": "user", "content": turn["user"]})
                 convo.append({"role": "assistant", "content": (result or {}).get("reply") or reply})
                 thread.extend([turn["user"], reply])
+            if bank_mode and args.out:  # save after every case so a stop or crash loses nothing
+                Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+                Path(args.out).write_text(json.dumps({"model": args.model, "messages": msgs_out, "tool_facts": tool_facts},
+                                                     indent=1, ensure_ascii=False, default=str))
     finally:
-        if msgs_out and args.out:
+        if msgs_out and args.out and bank_mode:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(json.dumps({"model": args.model, "messages": msgs_out, "tool_facts": tool_facts},
+                                                 indent=1, ensure_ascii=False, default=str))
+        elif msgs_out and args.out:
             from penny_eval_g521 import report
             Path(args.out).parent.mkdir(parents=True, exist_ok=True)
             Path(args.out).write_text(json.dumps({"model": args.model, "messages": msgs_out, "summary": report.summarise(args.model, msgs_out)},
                                                  indent=1, ensure_ascii=False, default=str))
         await guarded_drop_database(db.client, live._SCRATCH_DB)
         print(f"LEDGER total ${led.total:.4f} of ${led.cap:.2f}")
+        if lock is not None:
+            lock.unlink(missing_ok=True)
 
 
 def rescore(paths, truth_file=None):
@@ -256,6 +306,23 @@ def rescore(paths, truth_file=None):
         print("RESCORED", p, d["summary"]["accuracy"], d["summary"]["tools"])
 
 
+def rescore_bank(paths, bank_paths):
+    """G524: re-apply the CURRENT bank checks to saved replies, tool calls and results. No model calls, no DB."""
+    from penny_eval_g521 import bank_checks, checks
+    cases = {(c["bank"], c["id"]): c for p in bank_paths for c in bank_checks.bank_cases(p)}
+    for p in paths:
+        d = json.loads(Path(p).read_text())
+        facts = d.get("tool_facts") or {}
+        for m in d["messages"]:
+            case = cases[(m["bank"], m["case"])]
+            outcome = {"reply": m["reply"], "answered": m["answered"], "tools": m["tools"], "calls": [tuple(c) for c in m["calls"]],
+                       "results": m["results"], "thread_text": m["thread_text"], "declined": m["declined"], "proposal": m.get("proposal", False)}
+            built = bank_checks.build_checks(case["q"], case["turns"][m["turn"]]["t"], m["truth"], facts, case["custom"], case["answerable"], case["must_not"])
+            m["checks"] = checks.score_turn(built, outcome)
+        Path(p).write_text(json.dumps(d, indent=1, ensure_ascii=False, default=str))
+        print("RESCORED", p, len(d["messages"]))
+
+
 def validate_bank_file(path):
     """G522: load a question bank and validate it against the live tool schemas. Offline."""
     from collections import Counter
@@ -272,6 +339,12 @@ def validate_bank_file(path):
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--bank", default=None, help="G524: comma-separated question-bank JSON files to run instead of the G521 cases")
+    ap.add_argument("--rescore-bank", default=None, help="G524: comma-separated bank result files to re-score with the current checks (needs --bank)")
+    ap.add_argument("--bank-report", default=None, help="G524: comma-separated bank result files; prints the markdown tables, no model calls")
+    ap.add_argument("--est-per-message", type=float, default=None, help="G524: expected USD per message from a measured run (replaces the generic estimate)")
+    ap.add_argument("--resume", action="store_true", help="G524: skip messages already saved in --out")
+    ap.add_argument("--cap-usd", type=float, default=5.0, help="cumulative cap for the ledger file (G521 5, G524 15)")
     ap.add_argument("--rescore", default=None, help="comma-separated result files to re-score with the current checks (no model calls)")
     ap.add_argument("--model")
     ap.add_argument("--only", default=None, help="comma-separated case ids")
@@ -292,6 +365,12 @@ def main():
     args = ap.parse_args()
     if args.validate_bank:
         return validate_bank_file(args.validate_bank)
+    if args.rescore_bank:
+        return rescore_bank(args.rescore_bank.split(","), args.bank.split(","))
+    if args.bank_report:
+        from penny_eval_g521 import bank_report
+        print(bank_report.markdown(bank_report.load(args.bank_report.split(","))))
+        return
     if args.rescore:
         return rescore(args.rescore.split(","), args.truth_file)
     if args.aggregate:

@@ -21,6 +21,11 @@ class Ledger:
         self.path = Path(path)
         self.cap = float(cap_usd)
         self.rows = []
+        self.reload()
+
+    def reload(self) -> None:
+        """Re-read the file, so parallel invocations (G524 runs one process per model) all see each other's spend."""
+        self.rows = []
         if self.path.exists():
             for line in self.path.read_text().splitlines():
                 if line.strip():
@@ -38,15 +43,17 @@ class Ledger:
 
     def check_can_spend(self, worst_case_usd: float) -> None:
         """Raise before a call that could take the total over the cap (with a safety margin)."""
+        self.reload()
         if self.total + float(worst_case_usd) + STOP_MARGIN_USD > self.cap:
             raise CapReached(f"cumulative ${self.total:.4f} + worst case ${worst_case_usd:.4f} + margin ${STOP_MARGIN_USD:.2f} would pass the ${self.cap:.2f} cap")
 
     def record(self, model: str, case: str, turn: int, cost_usd: float, **extra) -> dict:
         row = {"ts": round(time.time()), "model": model, "case": case, "turn": turn,
                "cost_usd": round(float(cost_usd), 6), **extra}
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.reload()
         self.rows.append(row)
         row["cum_usd"] = self.total
-        self.path.parent.mkdir(parents=True, exist_ok=True)
-        with self.path.open("a") as f:
+        with self.path.open("a") as f:  # one short line per write: O_APPEND keeps parallel writers from interleaving
             f.write(json.dumps(row, ensure_ascii=False) + "\n")
         return row
