@@ -16,6 +16,7 @@ Usage (from backend/):
     PENNY_EVAL_LIVE=1 PYTHONPATH=.:tests .venv/bin/python scripts/penny_model_eval_g521.py --model anthropic/claude-haiku-4.5 \
         --confirm-live --ledger ../docs/penny/model-eval-2026-12-ledger.jsonl --out /tmp/g521/haiku45.json [--only K1-card-on-or-after-22]
     .venv/bin/python scripts/penny_model_eval_g521.py --aggregate /tmp/g521/a.json,/tmp/g521/b.json   (no model calls)
+    --validate-bank docs/penny/question-bank/claude-g522.yaml   (G522, no model calls)
     --dump-truth   print the engine-computed expected answers, no model calls
 """
 import argparse
@@ -255,6 +256,20 @@ def rescore(paths, truth_file=None):
         print("RESCORED", p, d["summary"]["accuracy"], d["summary"]["tools"])
 
 
+def validate_bank_file(path):
+    """G522: load a question bank and validate it against the live tool schemas. Offline."""
+    from collections import Counter
+    from penny_eval_g521 import bank
+    from app.services import penny_tools
+    b = bank.load_bank(path)
+    errs = bank.validate_bank(b, list(penny_tools.TOOL_SCHEMAS) + list(penny_tools.PROPOSE_TOOL_SCHEMAS))
+    qs = b.get("questions") or []
+    print(f"{len(qs)} questions", dict(Counter(q["category"] for q in qs)), "gaps:", sum(not q["answerable_today"] for q in qs))
+    for e in errs:
+        print("ERROR", e)
+    sys.exit(1 if errs else 0)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rescore", default=None, help="comma-separated result files to re-score with the current checks (no model calls)")
@@ -273,7 +288,10 @@ def main():
     ap.add_argument("--cache-share", type=float, default=0.0, help="assumed share of prompt tokens read from cache, for the estimate only")
     ap.add_argument("--allow-date-drift", action="store_true")
     ap.add_argument("--aggregate", default=None, help="comma-separated result files; prints the markdown table, no model calls")
+    ap.add_argument("--validate-bank", default=None, help="G522: validate a question bank YAML (no model calls, no DB), print the count per category")
     args = ap.parse_args()
+    if args.validate_bank:
+        return validate_bank_file(args.validate_bank)
     if args.rescore:
         return rescore(args.rescore.split(","), args.truth_file)
     if args.aggregate:
