@@ -483,7 +483,16 @@ TOOL_SCHEMAS = [
                 "being charged, projected debt-free month, and a per-card breakdown. "
                 "Use this for any question about debt, cards owed on, or interest "
                 "being paid. The projected debt-free month is an estimate, not a "
-                "promise. Figures are authoritative: quote them verbatim, never "
+                "promise. Each card also carries a `statement` block from stored "
+                "data: credit limit and utilisation (null when the bank reports no "
+                "limit, never guess one), the statement balance with its basis "
+                "(estimated unless the user entered it), the statement close and "
+                "payment due date (ISO date, weekday, days_away), and the minimum "
+                "payment. When `minimum_known` is false the issuer minimum is NOT "
+                "known: say so, never estimate it, and never present the user's "
+                "payment plan or learned payment as the minimum. Hedge the "
+                "estimated statement balance and due date. Figures are "
+                "authoritative: quote them verbatim, never "
                 "recompute, derive, or round them yourself."
             ),
             "parameters": {"type": "object", "properties": {}, "required": []},
@@ -3749,6 +3758,75 @@ _DEBT_CARD_CAP = 10
 _DEBT_ROUTE_CAP = 5
 
 
+async def _card_statement_facts(uid: str, plan_cards: list) -> dict[str, dict]:
+    """G525: per-card statement facts from STORED data only (Finexer credit_limit
+    on the account, the user's card_terms, the engine's estimated statement).
+    Never calls a provider. Keyed by account id; a failure returns {} so the
+    debt position still answers without the block."""
+    ids = [str(c.get("account_id")) for c in plan_cards if c.get("account_id")]
+    if not ids:
+        return {}
+    try:
+        from bson import ObjectId
+        from app.db.collections import accounts_col
+        from app.services.card_statements import has_statement_dates, load_statement_bills
+        keys = list(ids) + [ObjectId(i) for i in ids if ObjectId.is_valid(i)]
+        accounts = {str(a["_id"]): a async for a in accounts_col.find({"user_id": uid, "_id": {"$in": keys}})}
+        terms = {str(d.get("account_id")): d async for d in card_terms_col.find({"user_id": uid})}
+        bills: dict = {}
+        if any(has_statement_dates(terms[i]) for i in ids if i in terms):
+            try:
+                bills = await load_statement_bills(uid, cards=list(accounts.values()), terms=terms)
+            except Exception:
+                logger.exception("penny_tools: get_debt_position statement bills failed for %s", uid)
+    except Exception:
+        logger.exception("penny_tools: get_debt_position statement facts failed for %s", uid)
+        return {}
+    out: dict[str, dict] = {}
+    for aid in ids:
+        acc, t, bill = accounts.get(aid) or {}, terms.get(aid) or {}, bills.get(aid) or {}
+        limit = acc.get("credit_limit")
+        limit = float(limit) if isinstance(limit, (int, float)) and not isinstance(limit, bool) and limit > 0 else None
+        owed = max(0.0, -float(acc.get("balance") or 0.0))
+        est = bill.get("estimated_bill")
+        # G525: the minimum is known only when a numeric value is recorded on
+        # the user's card terms or supplied by issuer data on the account. The
+        # free-text min_payment_note, a fixed payment and the learned payment
+        # are never the minimum.
+        minimum, source = None, None
+        for src, doc in (("card_terms", t), ("issuer", acc)):
+            v = doc.get("minimum_payment")
+            if isinstance(v, (int, float)) and not isinstance(v, bool) and v > 0:
+                minimum, source = float(v), src
+                break
+        due = bill.get("payment_due")
+        block = {
+            "credit_limit": _money(limit, 2) if limit is not None else None,
+            "limit_known": limit is not None,
+            "utilisation_pct": round(owed / limit * 100, 1) if limit is not None else None,
+            "statement_balance": _money(est, 2) if est is not None else None,
+            "statement_balance_basis": (
+                None if est is None else "entered by the user" if bill.get("user_entered")
+                else "estimated from the card balance and transactions since the statement closed, not an issuer statement"
+            ),
+            "statement_close": ({"date": bill["statement_close"], **_dated_fields(bill["statement_close"])} if bill.get("statement_close") else None),
+            "payment_due": ({"date": due, **_dated_fields(due)} if due else None),
+            "minimum_payment": _money(minimum, 2) if minimum is not None else None,
+            "minimum_known": minimum is not None,
+            "minimum_source": source,
+        }
+        if minimum is None:
+            block["minimum_note"] = "The issuer minimum is not known. Say so; never estimate it."
+            if t.get("min_payment_note"):
+                block["minimum_user_note"] = str(t["min_payment_note"])[:200]
+        if limit is None:
+            block["limit_note"] = "No credit limit is stored for this card. Say so; never guess one."
+        if est is not None or due:
+            block["hedge"] = "Statement figures are estimates from stored data. Say 'about' and 'expected', and point to the card statement for the exact amount."
+        out[aid] = block
+    return out
+
+
 async def _exec_get_debt_position(uid: str) -> dict:
     try:
         plan = await get_debt_plan_cached(uid)
@@ -3760,9 +3838,11 @@ async def _exec_get_debt_position(uid: str) -> dict:
     totals = plan.get("totals") or {}
     all_cards = plan.get("cards") or []
     cards = []
+    statements = await _card_statement_facts(uid, all_cards[:_DEBT_CARD_CAP])
     for c in all_cards[:_DEBT_CARD_CAP]:
         movement = c.get("movement") or {}
         cards.append({
+            **({"statement": statements[str(c.get("account_id"))]} if str(c.get("account_id")) in statements else {}),
             "name": c.get("name"),
             "debt": _money(c.get("debt")),
             "payoff_month": c.get("payoff_month"),
