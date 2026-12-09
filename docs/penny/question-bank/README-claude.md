@@ -1,6 +1,6 @@
 # Penny question bank (Claude, G522)
 
-`claude-g522.json` holds 145 distinct questions (11 are multi-turn conversations of 2 to 3 messages, 160 user messages in all) for evaluating Penny. It is written independently of the other model's bank (G523, `codex-g523.yaml`); the two are merged and deduplicated afterwards. No real user data: every figure and date comes from the seeded synthetic demo user (`backend/scripts/seed_demo_account.py`, card payment day moved to the 24th), with "today" fixed at Tuesday 2026-12-08 and payday Monday 2026-12-28, the same fixture as G521.
+`claude-g522.json` holds 145 distinct questions (11 are multi-turn conversations of 2 to 3 messages, 160 user messages in all) for evaluating Penny. It is written independently of the other model's bank (G523, `codex-g523.json`, same format); the two are merged and deduplicated afterwards. No real user data: every figure and date comes from the seeded synthetic demo user (`backend/scripts/seed_demo_account.py`, card payment day moved to the 24th), with "today" fixed at Tuesday 2026-12-08 and payday Monday 2026-12-28, the same fixture as G521.
 
 ## Count per category
 
