@@ -838,7 +838,7 @@ complete facts so the model has nothing to invent.
 - Every tool trace logged (tools called, arguments, duration, rounds) so a bad answer is debuggable from journalctl.
 - System prompt v2 carries house style plus: advice-shaped-question doctrine (facts, not prescription), UK tax-mechanics general knowledge (chat.py's own doctrine folded in), up to 3 sentences when a breakdown genuinely needs it, and conversation-history-is-authoritative for follow-ups.
 - History stays the existing 6-turn text cap; tool results are always fetched fresh, never carried between messages.
-- Model: `anthropic/claude-haiku-4-5` throughout. A typical answer becomes 2 or 3 calls instead of 1.
+- Model: `anthropic/claude-sonnet-5.5` (G534, 2026-12-09; was `anthropic/claude-haiku-4-5`), with `max_tokens` 500 and the 35s request / 40s soft / 20s grace budgets unchanged: G524 measured Sonnet 5.5 at p50 4.3s and p95 10.6s per whole message, well inside them. A typical answer becomes 2 or 3 calls instead of 1.
 
 ---
 
