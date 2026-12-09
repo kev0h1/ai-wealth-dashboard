@@ -27,6 +27,7 @@ from app.db.collections import (
     finexer_consents_col, finexer_customers_col, finexer_providers_col,
     accounts_col, transactions_col,
 )
+from app.db.scoped import include_duplicates
 from app.services.categorisation import rule_categorise_directed, user_identity, is_own_transfer, canonical_merchant_key
 from app.services import looks_paid, txn_dedupe
 from app.services.notifications import notify_after_sync
@@ -1324,7 +1325,10 @@ def _num(v) -> float:
         return 0.0
 
 
-async def _apply_count_rule(account_id: str, consent_id: str, listing_rows: list, walk_started: datetime) -> int:
+async def _apply_count_rule(
+    account_id: str, consent_id: str, listing_rows: list, walk_started: datetime, *,
+    rechecked_groups: frozenset | set = frozenset(),
+) -> int:
     """A207 rule 2 at ingest. The full, unfiltered walk of one consent IS
     Finexer's own count (a plain GET listing, no bank refresh), so no extra
     request is made. Only groups with a row first seen in THIS walk are
@@ -1336,7 +1340,11 @@ async def _apply_count_rule(account_id: str, consent_id: str, listing_rows: list
     rows = await transactions_col.find({"account_id": account_id}, txn_dedupe.ROW_FIELDS).to_list(None)
     fresh = {txn_dedupe.group_key(r) for r in rows if (r.get("first_seen") or datetime.min) >= walk_started}
     fresh.discard(None)
-    scoped = [r for r in rows if txn_dedupe.group_key(r) in fresh]
+    scoped = [
+        row for row in rows
+        if txn_dedupe.group_key(row) in fresh
+        and (not rechecked_groups or _backfill_group(row) not in rechecked_groups)
+    ]
     result = txn_dedupe.analyse_account(scoped, [{"consent_id": consent_id, "groups": groups, "ids": ids}])
     marked = 0
     for kept_id, dup_id, reason in result["plan"]:
@@ -1352,6 +1360,69 @@ async def _apply_count_rule(account_id: str, consent_id: str, listing_rows: list
         logger.info("A207: marked %d copy(ies) beyond Finexer's own count for one account", marked)
     if result["undecided"]:
         logger.info("A207: %d same-slot group(s) left whole (no running balance, no count decision)", len(result["undecided"]))
+    return marked
+
+
+def _backfill_group(doc: dict):
+    """A208's account-local candidate group, with a conservative currency boundary."""
+    key = txn_dedupe.group_key(doc)
+    if key is None:
+        return None
+    return (*key, str(doc.get("currency") or "GBP").upper())
+
+
+async def _recheck_backfilled_groups(
+    account_id: str, user_id: str, consent_id: Optional[str], listing_rows: Optional[list], groups: set,
+) -> int:
+    """Apply A207 to the booked groups that gained identifying fields.
+
+    Only a complete, unfiltered listing can supply count evidence.
+    """
+    if not groups:
+        return 0
+    by_currency: dict[str, list] = {}
+    for raw in listing_rows or []:
+        by_currency.setdefault(str(raw.get("currency") or "GBP").upper(), []).append(raw)
+    listings = {}
+    for currency, raw_rows in by_currency.items():
+        counts, ids = listing_groups(raw_rows)
+        listings[currency] = [{"consent_id": consent_id, "groups": counts, "ids": ids}]
+
+    marked = 0
+    try:
+        for group in groups:
+            day, _, direction, currency = group
+            start = datetime.combine(day, datetime.min.time())
+            query = {
+                "user_id": user_id, "account_id": account_id, "transaction_type": direction,
+                "date": {"$gte": start, "$lt": start + timedelta(days=1)},
+            }
+            for attempt in range(2):
+                try:
+                    # Flagged rows preserve the pairwise claim and balance evidence on retries.
+                    with include_duplicates():
+                        rows = await transactions_col.find(query, txn_dedupe.ROW_FIELDS).to_list(None)
+                    rows = [row for row in rows if _backfill_group(row) == group]
+                    result = txn_dedupe.analyse_account(rows, listings.get(currency))
+                    by_id = {row["_id"]: row for row in rows}
+                    for kept_id, dup_id, reason in result["plan"]:
+                        row = by_id[dup_id]
+                        evidence = {key: row.get(key) for key in ("bank_txn_id", "running_balance", "date", "amount", "currency")}
+                        changed = await transactions_col.update_one(
+                            {"_id": dup_id, "user_id": user_id, "account_id": account_id,
+                             "transaction_type": direction, "duplicate_of": {"$exists": False}, **evidence},
+                            {"$set": {"duplicate_of": kept_id, "duplicate_reason": reason,
+                                      "duplicate_marked_at": datetime.utcnow()}},  # naive-ok: persisted audit stamp
+                        )
+                        marked += changed.modified_count
+                    break
+                except Exception:
+                    if attempt:
+                        logger.exception("A208: duplicate recheck failed twice for one affected group")
+    finally:
+        if marked:
+            logger.info("A208: marked %d duplicate(s) after a transaction field backfill", marked)
+            await mark_stale(user_id)
     return marked
 
 
@@ -1402,11 +1473,13 @@ async def _upsert_finexer_transactions(
     identity: dict | None = None,
     dedupe: dict | None = None,
     consent_id: str | None = None,
+    backfill_groups: Optional[set] = None,
 ) -> tuple[list, list]:
     """Walk and upsert (see `_upsert_finexer_walk`); G177: if the walk raises
     part way, rows already written still mark the cashflow cache stale.
     `dedupe` (A184) is set only for an account re-keyed onto a new consent."""
-    state = {"changed": False, "dedupe": dedupe, "consent_id": consent_id}
+    state = {"changed": False, "dedupe": dedupe, "consent_id": consent_id,
+             "backfill_groups": backfill_groups}
     try:
         return await _upsert_finexer_walk(txns, account_id, user_id, identity, state)
     finally:
@@ -1642,7 +1715,11 @@ async def _upsert_finexer_walk(
         if txn_id not in stored_ids:
             kept = await txn_dedupe.find_existing_match(transactions_col, account_id, tdoc, txn_id, payload_ids)
             if kept is not None:
-                await txn_dedupe.record_alias(transactions_col, kept, txn_id, tdoc)
+                gained = await txn_dedupe.record_alias(transactions_col, kept, txn_id, tdoc)
+                if gained and state.get("backfill_groups") is not None:
+                    key = _backfill_group(kept)
+                    if key is not None:
+                        state["backfill_groups"].add(key)
                 state["aliased"] = state.get("aliased", 0) + 1
                 continue
 
@@ -1656,9 +1733,16 @@ async def _upsert_finexer_walk(
                 "activity_date": min(tdoc["date"], now),
             }},
             upsert=True,
-            projection=TXN_MATERIAL_PROJECTION,
+            projection={**TXN_MATERIAL_PROJECTION, "bank_txn_id": 1, "running_balance": 1},
             return_document=ReturnDocument.BEFORE,
         )
+        if before is not None and state.get("backfill_groups") is not None:
+            gained_bank_id = tdoc.get("bank_txn_id") and not before.get("bank_txn_id")
+            gained_balance = tdoc.get("running_balance") is not None and before.get("running_balance") is None
+            if gained_bank_id or gained_balance:
+                key = _backfill_group(tdoc)
+                if key is not None:
+                    state["backfill_groups"].add(key)
         if txn_materially_changed(before, tdoc):
             state["changed"] = True
         if before is None:
@@ -1919,53 +2003,65 @@ async def _walk_transactions(
     first_txn_logged = False
     walk_started = datetime.utcnow()  # naive-ok: Mongo UTC convention, compared with first_seen
     listing_rows: list = []  # A207: every booked row of this walk, for Finexer's own count
+    backfill_groups: set = set()  # A208: existing rows that gained identity evidence
     out = {"ok": True, "rows": 0, "new": [], "pending": [], "dropped": 0, "debit": 0, "credit": 0,
            "fields": {"rows": 0, "party": 0, "party_account": 0, "merchant": 0, "category_group": 0, "bank_code": 0}}
-    while url:
-        tr = await _get(client, url, params if first_page else None, counter=counter)
-        first_page = False
-        if tr.status_code != 200:
-            logger.warning("Finexer transactions failed for %s: HTTP %s", account_id, tr.status_code)
-            out["ok"] = False
-            break
-        txn_data = tr.json()
-        txns = txn_data.get("data") or txn_data.get("results") or []
-        out["rows"] += len(txns)
-        if txns and not first_txn_logged and not force_pending:
-            logger.info("FINEXER first transaction shape for account %s: %s", account_id, _shape(txns[0]))
-            first_txn_logged = True
-        if force_pending:
-            kept = []
+    try:
+        while url:
+            tr = await _get(client, url, params if first_page else None, counter=counter)
+            first_page = False
+            if tr.status_code != 200:
+                logger.warning("Finexer transactions failed for %s: HTTP %s", account_id, tr.status_code)
+                out["ok"] = False
+                break
+            txn_data = tr.json()
+            txns = txn_data.get("data") or txn_data.get("results") or []
+            out["rows"] += len(txns)
+            if txns and not first_txn_logged and not force_pending:
+                logger.info("FINEXER first transaction shape for account %s: %s", account_id, _shape(txns[0]))
+                first_txn_logged = True
+            if force_pending:
+                kept = []
+                for t in txns:
+                    if not isinstance(t, dict):
+                        continue
+                    st = str(t.get("status") or "").strip().lower()
+                    if st in ("", "pending"):
+                        kept.append({**t, "status": "pending"})
+                    else:
+                        out["dropped"] += 1
+                txns = kept
             for t in txns:
-                if not isinstance(t, dict):
-                    continue
-                st = str(t.get("status") or "").strip().lower()
-                if st in ("", "pending"):
-                    kept.append({**t, "status": "pending"})
-                else:
-                    out["dropped"] += 1
-            txns = kept
-        for t in txns:
-            if isinstance(t, dict):
-                out["credit" if _infer_transaction_type(t) == "credit" else "debit"] += 1
-        for key, n in _count_fields(txns).items():
-            out["fields"][key] += n
-        if not force_pending:
-            listing_rows.extend(t for t in txns if isinstance(t, dict))
-        extra = {"consent_id": consent_id} if consent_id else {}
-        if dedupe is not None:
+                if isinstance(t, dict):
+                    out["credit" if _infer_transaction_type(t) == "credit" else "debit"] += 1
+            for key, n in _count_fields(txns).items():
+                out["fields"][key] += n
+            if not force_pending:
+                listing_rows.extend(t for t in txns if isinstance(t, dict))
+            extra = {"consent_id": consent_id} if consent_id else {}
+            if dedupe is not None:
+                extra["dedupe"] = dedupe
+            if not force_pending:
+                extra["backfill_groups"] = backfill_groups
             new, pending_rows = await _upsert_finexer_transactions(
-                txns, account_id, user_id, identity=identity, dedupe=dedupe, **extra,
+                txns, account_id, user_id, identity=identity, **extra,
             )
-        else:
-            new, pending_rows = await _upsert_finexer_transactions(txns, account_id, user_id, identity=identity, **extra)
-        out["new"].extend(new)
-        out["pending"].extend(pending_rows)
-        next_url = (txn_data.get("paging") or {}).get("next")
-        url = _carry_params(next_url, params) if next_url else None
+            out["new"].extend(new)
+            out["pending"].extend(pending_rows)
+            next_url = (txn_data.get("paging") or {}).get("next")
+            url = _carry_params(next_url, params) if next_url else None
+    finally:
+        if backfill_groups:
+            try:
+                full_listing = listing_rows if url is None and not params and consent_id else None
+                await _recheck_backfilled_groups(account_id, user_id, consent_id, full_listing, backfill_groups)
+            except Exception:
+                logger.exception("A208: could not complete the affected groups' duplicate recheck")
     if out["ok"] and not force_pending and not params and consent_id:
         try:
-            await _apply_count_rule(account_id, consent_id, listing_rows, walk_started)
+            await _apply_count_rule(
+                account_id, consent_id, listing_rows, walk_started, rechecked_groups=backfill_groups,
+            )
         except Exception:
             logger.exception("A207 count rule failed; rows left as they are")
     return out

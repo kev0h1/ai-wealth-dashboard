@@ -43,7 +43,7 @@ Derived (NEVER stored — always computed live):
                       inclusive (>=1) — user pay config via preferences
     per_period_slice  ceil5(remaining / periods_left) when remaining>0 else 0
     period_label      pay_period.period_rhythm_label(cfg) — "monthly",
-                      "weekly", "every 2 weeks", or null when the user's
+                      "weekly", "every 2 weeks", "every 4 weeks", or null when the user's
                       rhythm is "custom" (irregular — frontend falls back
                       to unqualified copy rather than a wrong label)
     on_track          progress >= amount * elapsed_fraction, where
@@ -787,6 +787,8 @@ def _periods_per_month(cfg: dict) -> float | None:
         return DAYS_PER_MONTH / 7
     if t == "biweekly":
         return DAYS_PER_MONTH / 14
+    if t == "four_weekly":
+        return DAYS_PER_MONTH / 28
     return None
 
 

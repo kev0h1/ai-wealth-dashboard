@@ -27,6 +27,7 @@ const WEEKEND = [{ value: 0, label: "Sunday" }, { value: 6, label: "Saturday" }]
 const MODES: Array<{ value: PayMode; label: string; desc: string }> = [
   { value: "monthly_pay_date", label: "Monthly, on a set date", desc: "The same date every month" },
   { value: "biweekly", label: "Every two weeks", desc: "Counted from a recent payday" },
+  { value: "four_weekly", label: "Every four weeks", desc: "13 paydays a year, counted from a recent payday" },
   { value: "last_day", label: "Last day of the month", desc: "28th to 31st, whichever ends the month" },
   { value: "last_weekday_of_month", label: "Last Monday to Friday of the month", desc: "You choose the weekday" },
   { value: "calendar_month", label: "Calendar month", desc: "Budget from the 1st to the last day, whenever you are paid" },
@@ -108,7 +109,7 @@ export default function PayPeriodPicker({
         </div>
       )}
 
-      {draft.mode === "biweekly" && (
+      {(draft.mode === "biweekly" || draft.mode === "four_weekly") && (
         <div className="pt-4">
           <p className={LABEL}>A recent payday</p>
           <DateField

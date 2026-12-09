@@ -694,7 +694,7 @@ def _to_date_str(val) -> str:
 
 def _period_label(start: _date, end: _date, rhythm: str | None) -> str:
     """Short label for a period: "Mar", or "w/c 3 Mar" for weekly rhythms."""
-    if rhythm in ("weekly", "every 2 weeks"):
+    if rhythm in ("weekly", "every 2 weeks", "every 4 weeks"):
         return f"w/c {start.day} {start.strftime('%b')}"
     return end.strftime("%b")
 

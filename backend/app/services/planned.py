@@ -21,11 +21,54 @@ from app.core import timeutil
 EXPIRY_GRACE_DAYS = 7
 
 from app.db.collections import (
+    accounts_col,
     planned_expenses_col,
     transactions_col,
+    yapily_accounts_col,
     yapily_transactions_col,
 )
+from app.services.account_kinds import is_credit_card_account
+from app.services.card_attribution import card_issuer_for_bill, resolve_card_for_bill
+from app.services.card_repayment import card_direct_debit_issuer, card_issuer_key, debit_only_repayment
+from app.services.own_account_transfers import counterparty_matches_account
 from app.services import response_cache
+
+
+def _card_repayment_destination(
+    txn: dict, accounts: dict[str, dict], cards_by_issuer: dict[str, list[str]],
+) -> tuple[str | None, str | None]:
+    """Return a known card ID or the issuer of a proven direct debit."""
+    if txn.get("transaction_type") != "debit" or txn.get("is_pending"):
+        return None, None
+    if txn.get("custom_category") not in (None, "Transfer", "Debt"):
+        return None, None
+    source = accounts.get(str(txn.get("account_id") or ""))
+    if source and is_credit_card_account(source):
+        return None, None
+
+    marker = txn.get("own_transfer_match")
+    link = marker.get("card_repayment") if isinstance(marker, dict) else None
+    if isinstance(link, dict) and str(link.get("card_account_id") or "") in accounts:
+        return str(link["card_account_id"]), None
+
+    rule = txn.get("card_repayment_rule")
+    if isinstance(rule, dict) and str(rule.get("card_account_id") or "") in accounts:
+        return str(rule["card_account_id"]), None
+
+    counterparties = [
+        (account_id, account) for account_id, account in accounts.items()
+        if counterparty_matches_account(txn, account)
+    ]
+    if counterparties:
+        account_id, account = counterparties[0]
+        card_id = account_id if len(counterparties) == 1 and is_credit_card_account(account) else None
+        return card_id, None
+
+    match = debit_only_repayment(txn, accounts, cards_by_issuer)
+    card_id = str((match or {}).get("card_account_id") or "")
+    if card_id:
+        return card_id, None
+    return None, card_direct_debit_issuer(txn)
 
 
 async def settle_planned_expenses(uid: str) -> bool:
@@ -41,7 +84,18 @@ async def settle_planned_expenses(uid: str) -> bool:
     if not active_docs:
         return False
 
-    # Collect already-claimed transaction IDs so we never double-assign.
+    account_docs = []
+    for col in (accounts_col, yapily_accounts_col):
+        account_docs.extend(await col.find({"user_id": uid}).to_list(None))
+    accounts = {str(account["_id"]): account for account in account_docs if account.get("_id") is not None}
+    cards = [account for account in accounts.values() if is_credit_card_account(account)]
+    card_ids = {str(card["_id"]) for card in cards}
+    cards_by_issuer: dict[str, list[str]] = {}
+    for card in cards:
+        if issuer := card_issuer_key(card):
+            cards_by_issuer.setdefault(issuer, []).append(str(card["_id"]))
+
+    # Collect transaction IDs that another plan has already claimed.
     claimed_settled = await planned_expenses_col.distinct(
         "matched_txn_id",
         {"user_id": uid, "status": "settled", "matched_txn_id": {"$ne": None}},
@@ -91,25 +145,49 @@ async def settle_planned_expenses(uid: str) -> bool:
         for col in (transactions_col, yapily_transactions_col):
             txns = await col.find(
                 txn_query,
-                {"_id": 1, "amount": 1, "date": 1, "category": 1, "custom_category": 1},
+                {"_id": 1, "amount": 1, "date": 1, "category": 1, "custom_category": 1,
+                 "transaction_type": 1, "account_id": 1, "merchant_name": 1, "description": 1,
+                 "is_pending": 1, "bank_code": 1, "party_sort_code": 1, "party_number": 1,
+                 "own_transfer_match": 1, "card_repayment_rule": 1},
             ).to_list(None)
             candidates.extend(txns)
 
-        # A Transfer is the user's own money moving — it can never settle a planned expense.
-        candidates = [
-            t for t in candidates
-            if (t.get("custom_category") or t.get("category")) != "Transfer"
-        ]
+        stored_card_id = str(doc.get("card_dest_account_id") or "")
+        target_card_id = stored_card_id if stored_card_id in card_ids else ""
+        card_plan = bool(stored_card_id)
+        target_issuer = None
+        if not stored_card_id:
+            # Older plans have no stored card destination. Preserve the guarded
+            # name resolution, but do not use today's balance as evidence: a
+            # booked repayment may already have reduced the card balance to zero.
+            bill = {"name": doc.get("name"), "planned": True}
+            target_card_id, attribution, _ = resolve_card_for_bill(bill, cards)
+            plan_issuer = card_issuer_for_bill(bill, cards)
+            card_plan = plan_issuer is not None
+            if attribution == "none" and plan_issuer not in cards_by_issuer:
+                # A legacy plan can name an issuer whose card is off-feed.
+                # Only a corresponding card-specific direct debit can close it.
+                target_issuer = plan_issuer
 
-        # Filter by amount tolerance and exclude already-claimed txns
+        # Check amount and availability before resolving the debit's payee.
+        # Missing or ambiguous card destinations require further evidence.
         eligible = []
         for txn in candidates:
             txn_id_str = str(txn["_id"])
             if txn_id_str in already_claimed or txn_id_str in claimed_this_run:
                 continue
             txn_amount = abs(float(txn.get("amount", 0)))
-            if abs(txn_amount - p_amount) <= tolerance:
-                eligible.append(txn)
+            if abs(txn_amount - p_amount) > tolerance:
+                continue
+            if card_plan:
+                if not (target_card_id or target_issuer):
+                    continue
+                card_id, issuer = _card_repayment_destination(txn, accounts, cards_by_issuer)
+                if (card_id, issuer) != (target_card_id or None, target_issuer):
+                    continue
+            elif (txn.get("custom_category") or txn.get("category")) == "Transfer":
+                continue
+            eligible.append(txn)
 
         if eligible:
             # Pick best match: smallest date delta, then smallest amount delta
@@ -124,8 +202,8 @@ async def settle_planned_expenses(uid: str) -> bool:
             best = sorted(eligible, key=_sort_key)[0]
             best_id_str = str(best["_id"])
 
-            await planned_expenses_col.update_one(
-                {"_id": doc_id},
+            result = await planned_expenses_col.update_one(
+                {"_id": doc_id, "user_id": uid, "status": "planned"},
                 {"$set": {
                     "status":         "settled",
                     "matched_txn_id": best_id_str,
@@ -133,20 +211,20 @@ async def settle_planned_expenses(uid: str) -> bool:
                 }},
             )
             claimed_this_run.add(best_id_str)
-            changed = True
+            changed |= bool(result.modified_count)
 
         elif timeutil.user_today() > pdate_d + timedelta(days=EXPIRY_GRACE_DAYS):
             # Window has closed with no match → expire
-            await planned_expenses_col.update_one(
-                {"_id": doc_id},
+            result = await planned_expenses_col.update_one(
+                {"_id": doc_id, "user_id": uid, "status": "planned"},
                 {"$set": {
                     "status":     "expired",
                     "expired_at": datetime.now(),
                 }},
             )
-            changed = True
+            changed |= bool(result.modified_count)
 
     if changed:
-        response_cache.invalidate(uid)
+        await response_cache.ainvalidate(uid)
 
     return changed
