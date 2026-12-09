@@ -92,7 +92,9 @@ from app.services.penny_tools import (
 
 logger = logging.getLogger(__name__)
 
-_MODEL = "anthropic/claude-haiku-4-5"
+# G534 (2026-12-09): Sonnet 5.5, chosen after the G524 model eval. Verified on
+# openrouter.ai/api/v1/models with `tools` in supported_parameters.
+_MODEL = "anthropic/claude-sonnet-5.5"
 _MAX_TOKENS = 500
 _MAX_MODEL_CALLS = 4
 # Budget history, 2026-08-31 (owner-reported bug: "If we move 825£ from my
