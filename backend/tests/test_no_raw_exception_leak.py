@@ -94,7 +94,7 @@ ALLOWLIST: set[tuple[str, int]] = {
     # again; none of these is a new exception site. Line re-derived
     # empirically post-merge (AST scan of the merged file), not carried
     # forward from any one branch.
-    ("app/routers/mcp.py", 661),
+    ("app/routers/mcp.py", 659),
     # penny_tools.py: `except HTTPException as e: return _tool_error(str(e.detail))`
     # / `return {"error": str(e.detail)}` — forwarding HTTPException.detail
     # raised by our own _validate_*/_normalise_* helpers a few lines above
@@ -114,27 +114,27 @@ ALLOWLIST: set[tuple[str, int]] = {
     # every line below again. Re-derived empirically post-merge by an AST
     # scan of the merged file (the same scan this test runs), not by
     # arithmetic on either side's shift comment.
-    ("app/services/penny_tools.py", 5441),
-    ("app/services/penny_tools.py", 5606),  # ValueError from compute_intent_preview, see above
+    ("app/services/penny_tools.py", 5525),
+    ("app/services/penny_tools.py", 5690),  # ValueError from compute_intent_preview, see above
     # G341 adds five lines for the legacy explainer alias; each entry still
     # points to the identical authored return expression, verified against
     # the pre-change source. No handler or exception policy changed.
     # G296 and A170 shift these same authored HTTPException forwards;
     # no handlers or exceptions changed. Entries map to identical source lines.
-    ("app/services/penny_tools.py", 6148),
-    ("app/services/penny_tools.py", 6168),
-    ("app/services/penny_tools.py", 6204),
-    ("app/services/penny_tools.py", 6227),
-    ("app/services/penny_tools.py", 6369),
-    ("app/services/penny_tools.py", 6374),
-    ("app/services/penny_tools.py", 6379),
-    ("app/services/penny_tools.py", 6477),
-    ("app/services/penny_tools.py", 6482),
-    ("app/services/penny_tools.py", 6487),
-    ("app/services/penny_tools.py", 7428),
-    ("app/services/penny_tools.py", 8137),
-    ("app/services/penny_tools.py", 8151),
-    ("app/services/penny_tools.py", 8195),  # G412: authored HTTPException detail from the card-terms route validator
+    ("app/services/penny_tools.py", 6232),
+    ("app/services/penny_tools.py", 6252),
+    ("app/services/penny_tools.py", 6288),
+    ("app/services/penny_tools.py", 6311),
+    ("app/services/penny_tools.py", 6453),
+    ("app/services/penny_tools.py", 6458),
+    ("app/services/penny_tools.py", 6463),
+    ("app/services/penny_tools.py", 6561),
+    ("app/services/penny_tools.py", 6566),
+    ("app/services/penny_tools.py", 6571),
+    ("app/services/penny_tools.py", 7512),
+    ("app/services/penny_tools.py", 8221),
+    ("app/services/penny_tools.py", 8235),
+    ("app/services/penny_tools.py", 8279),  # G412: authored HTTPException detail from the card-terms route validator
     # app.services.billing._handle_checkout_completed: `str(exc)` here is an
     # authored ValueError message from grant_pack (see above), returned as
     # the body of a Stripe *webhook* response — read by Stripe's own retry

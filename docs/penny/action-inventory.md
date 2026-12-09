@@ -28,7 +28,7 @@ Kevin's rule: any view the app has, Penny can show; any write the app can do, Pe
 
 ## 1. Penny tool list
 
-### Read tools, 31, all in `TOOL_SCHEMAS`
+### Read tools, 34, all in `TOOL_SCHEMAS`
 
 | Tool | Kind | Backend action it maps to |
 |---|---|---|
@@ -45,6 +45,9 @@ Kevin's rule: any view the app has, Penny can show; any write the app can do, Pe
 | `plan_consolidation(target_account_id_or_name, amount?, include_savings?, exclude_account_ids_or_names?)` | read (G334) | `build_today_payload` account eligibility, the move planner |
 | `get_payday_plan` | read (B60) | `app.services.companion.compute_today_items` (the live payday plan item, else the preview, never persisted) |
 | `what_if_payday(date)` | read (G520) | `app.services.penny_what_if_payday`: the window inputs, pooled walk and per-account walk rerun with a hypothetical pay date, nothing stored; Penny only, not on the connector |
+| `what_if_pay_amount(amount?, change?)` | read (G526) | `app.services.penny_what_if_scenarios`: the same window inputs and pooled walk with a different pay on the expected payday, nothing stored; Penny only, not on the connector |
+| `what_if_bill_change(bill, new_date?, new_amount?, occurrence_date?)` | read (G526) | same module: one occurrence of a bill moved and/or re-priced, nothing stored; Penny only, not on the connector |
+| `what_if_instalments(dates, total?, amount_each?, label?, account?)` | read (G526) | same module: a purchase split into instalments on given dates, nothing stored; Penny only, not on the connector |
 | `get_pay_split(reference?)` | read (B60) | `app.services.money_shape.get_money_shape_cached` + the `pay_split_reference` preference |
 | `preview_goal_schedule(description?, start_amount?, step_amount?, step_unit?, count?, end_date?, start_date?, percent?, pay_amount?, amounts?, funding_pot?, source_account_id_or_name?, goal_ref?, name?, ask_date?)` | read (G351, G355) | `app.services.goal_schedule` (the schedule engine) via `penny_goal_schedule.py`; also reports the source account suggestion |
 | `check_affordability(amount, timeframe?)` | read | `app.services.affordability` |
@@ -59,9 +62,9 @@ Kevin's rule: any view the app has, Penny can show; any write the app can do, Pe
 | `get_fill_candidates(account_id_or_name?)` | read | `GET /allocations/fill-candidates` |
 | `calculate(expression)` | read | `app.services.safe_calc.evaluate` (AST whitelist, never `eval`) |
 | `preview_trend_intent(category, answer)` | read (B17) | `app.services.spend_impact.compute_intent_preview` (`POST /spend/intent-preview`), `answer='one_off'` short-circuits without an engine call |
-| `get_spend_by_weekday(months?)` | read (G528) | `spend_verdict._load_period_txns` + `spending.classify_flow` per weekday, in `penny_app_reads.py`; on the connector as `insights:read` |
+| `get_spend_by_weekday(months?)` | read (G528) | `spend_verdict._load_period_txns` + `spending.classify_flow` per weekday, in `penny_app_reads.py`; Penny only, not on the connector |
 | `get_transfer_review` | read (G528) | the stored Review transfers state (`analytics.get_review_state`), in `penny_app_reads.py`; Penny only, not on the connector |
-| `get_grow_ladder` | read (G528) | `GET /grow` ladder rung states and period gate, in `penny_app_reads.py`; on the connector as `plans:read` |
+| `get_grow_ladder` | read (G528) | `GET /grow` ladder rung states and period gate, in `penny_app_reads.py`; Penny only, not on the connector |
 | `get_receipts(shop?, item?, date_from?, date_to?, limit?)` | read (G528) | `shopping_baskets` (the Receipts screen's scanned receipts and item lines), in `penny_app_reads.py`; Penny only, not on the connector |
 
 ### Propose/write tools, 54, in `PROPOSE_TOOL_SCHEMAS`

@@ -14,14 +14,10 @@ up or decides a state itself:
   sentences copied from PRIVACY.md and SECURITY.md (see SECURITY_DATA_SOURCES,
   which tests/test_penny_app_reads_g528.py checks against those files).
 
-MCP exposure (decided here, enforced in app/routers/mcp.py and the tests):
-- get_spend_by_weekday: exposed, insights:read. Aggregates only, no rows, no free text.
-- get_grow_ladder: exposed, plans:read. Rung keys, titles and states plus the server's
-  own detail lines, the same class of figure as get_savings_position.
-- get_transfer_review: NOT exposed. Its items are bank rows (merchant names,
-  descriptions, dates and amounts) and the connector never returns transaction rows.
-- get_receipts: NOT exposed. Item names come from a photo of a shop receipt, which
-  is untrusted third-party text, and the connector exposes no raw purchase detail.
+MCP exposure: none. All four tools are Penny only (kept out of the connector via
+_EXCLUDED_TOOLS in app/routers/mcp.py), because the connector's data scope stays as
+submitted to Finexer (F48). get_transfer_review returns bank rows, get_receipts returns
+untrusted photo text, and the weekday and ladder reads are simply outside that scope.
 """
 import logging
 from datetime import date, datetime, timedelta
@@ -127,8 +123,7 @@ RECEIPTS_SCHEMA = {
 NEW_SCHEMAS = [SPEND_BY_WEEKDAY_SCHEMA, TRANSFER_REVIEW_SCHEMA, GROW_LADDER_SCHEMA, RECEIPTS_SCHEMA]
 
 # Tools that must never be offered over the MCP connector (see module docstring).
-MCP_EXCLUDED = frozenset({"get_transfer_review", "get_receipts"})
-MCP_SCOPES = {"get_spend_by_weekday": "insights:read", "get_grow_ladder": "plans:read"}
+MCP_EXCLUDED = frozenset({"get_spend_by_weekday", "get_transfer_review", "get_grow_ladder", "get_receipts"})
 
 
 def _money(amount, decimals: int = 2) -> dict:

@@ -266,9 +266,9 @@ def test_tools_list_excludes_search_transactions_and_every_propose_tool():
     assert "get_spend_verdict" in names
     # B17 (2026-09-08, B12 stage 5) added `preview_trend_intent` to
     # TOOL_SCHEMAS as a read tool, scoped "insights:read" in mcp.py's own
-    # TOOL_SCOPES — 18 + 1 + 1 (get_investment_value, G271/G338) + 1 (plan_consolidation, G334) + 1 (get_set_asides, B59) + 1 (get_payday_plan, B60) + 1 (get_pay_split, B60) + 1 (preview_goal_schedule, G351) + 2 (get_spend_by_weekday, get_grow_ladder, G528) = 27.
+    # TOOL_SCOPES — 18 + 1 + 1 (get_investment_value, G271/G338) + 1 (plan_consolidation, G334) + 1 (get_set_asides, B59) + 1 (get_payday_plan, B60) + 1 (get_pay_split, B60) + 1 (preview_goal_schedule, G351) = 25.
     assert "preview_trend_intent" in names
-    assert len(names) == 27
+    assert len(names) == 25
 
 
 def test_tools_list_hides_tools_outside_the_granted_scopes():

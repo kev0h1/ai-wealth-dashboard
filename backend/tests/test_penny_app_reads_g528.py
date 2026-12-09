@@ -222,12 +222,12 @@ def test_explainer_text_is_traceable_to_the_policies():
         assert word not in prose
 
 
-def test_mcp_decisions_are_enforced():
+def test_all_four_tools_are_penny_only_and_never_on_the_connector():
+    assert reads.MCP_EXCLUDED == {"get_spend_by_weekday", "get_transfer_review", "get_grow_ladder", "get_receipts"}
     names = {t["function"]["name"] for t in TOOL_SCHEMAS}
-    assert set(reads.NEW_SCHEMAS[i]["function"]["name"] for i in range(4)) <= names
+    exposed = {t["function"]["name"] for t in mcp_module.MCP_TOOLS}
     for tool in reads.MCP_EXCLUDED:
-        assert tool in mcp_module._EXCLUDED_TOOLS and tool not in mcp_module.TOOL_SCOPES
-        assert tool not in {t["function"]["name"] for t in mcp_module.MCP_TOOLS}
-    for tool, scope in reads.MCP_SCOPES.items():
-        assert mcp_module.TOOL_SCOPES[tool] == scope
-        assert tool in {t["function"]["name"] for t in mcp_module.MCP_TOOLS}
+        assert tool in names
+        assert tool in mcp_module._EXCLUDED_TOOLS
+        assert tool not in mcp_module.TOOL_SCOPES
+        assert tool not in exposed

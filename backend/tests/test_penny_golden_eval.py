@@ -257,7 +257,7 @@ PINNED_TOOL_DESCRIPTION_HASHES = {
     "get_account_activity": "a177a9327880d3e518b6164b375da8926fb345a9ac20b3675904c6ed1e20e3f7",
     "get_accounts": "635f1a49e599affcc455cba594ddffdd6e69d5ec17d29aa41e701a1bbba83c9b",
     "get_category_spend": "8a9dce2167d309f5eab3cb026098bc2c9fc9b6a615e4479e4b91343f641fab18",
-    "get_debt_position": "4384fc55409fa7e83abb58d1edd609406ee2d36085f5fe3839e36da194480fbf",
+    "get_debt_position": "5837f54ff53ab48cbb00f7afe3729ee989028c95cf919df4d1230ed91c35afea",
     "get_goals": "7b86b15a50184eee52984f959b3b71c4816dc03235e0ec8e28fe9c1b89140605",
     "get_insights": "8b00e5bbbe65e52a364501da51e20887de7f37701a9873093971dbe5ce78894b",
     "get_mirror": "62c640cc13425dff91c281793ad8570f1ec4f0858d82ccfed6ca421781cce73e",

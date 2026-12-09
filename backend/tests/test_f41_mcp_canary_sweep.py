@@ -27,7 +27,6 @@ REVIEWED = {
     "get_account_activity", "get_mirror", "get_fill_candidates", "calculate",
     "preview_trend_intent", "plan_consolidation", "get_set_asides",
     "get_payday_plan", "get_pay_split", "preview_goal_schedule",
-    "get_spend_by_weekday", "get_grow_ladder",  # G528
 }
 
 _ARGS = {

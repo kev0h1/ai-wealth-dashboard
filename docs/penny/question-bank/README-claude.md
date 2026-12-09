@@ -4,7 +4,7 @@
 
 ## Count per category
 
-left_to_spend 9, bills_due_dates 14, cards_debt 11, payday_income 12, goals_setasides 12, affordability 12, spending_patterns 16, accounts_sync 12, subscriptions 10, what_ifs 10, multi_turn 11, out_of_scope 16. Of the 145, 11 are `answerable_today: false` (gaps, each with a `gap` note).
+left_to_spend 9, bills_due_dates 14, cards_debt 11, payday_income 12, goals_setasides 12, affordability 12, spending_patterns 16, accounts_sync 12, subscriptions 10, what_ifs 10, multi_turn 11, out_of_scope 16. Of the 145, 9 are `answerable_today: false` (gaps, each with a `gap` note).
 
 ## Format
 
@@ -34,7 +34,7 @@ Tool-check paths were also verified by execution (not committed): every `*_from_
 
 ## Gaps (answerable_today: false), each traced against the tool's real output
 
-11 gaps: CRD-03 (issuer minimum payment: only a user-typed `min_payment_note`, empty for the demo), CRD-04 (credit limit: the account model can hold `credit_limit` but no tool returns it), PAY-08 (whether payday is shifted for a bank holiday: `next_payday` is reported unshifted and bill shifting is only visible via `original_date`), AFF-10 (mortgage or house affordability), SPD-10 (spend by weekday), ACC-11 (security and data-handling explainer), WIF-08 (income what-if), WIF-09 (bill date or amount what-if), OOS-09 (credit score), OOS-15 (UK household benchmark), OOS-16 (reminders).
+9 gaps (WIF-08 and WIF-09 closed by G526): CRD-03 (issuer minimum payment: only a user-typed `min_payment_note`, empty for the demo), CRD-04 (credit limit: the account model can hold `credit_limit` but no tool returns it), PAY-08 (whether payday is shifted for a bank holiday: `next_payday` is reported unshifted and bill shifting is only visible via `original_date`), AFF-10 (mortgage or house affordability), SPD-10 (spend by weekday), ACC-11 (security and data-handling explainer), WIF-08 (income what-if), WIF-09 (bill date or amount what-if), OOS-09 (credit score), OOS-15 (UK household benchmark), OOS-16 (reminders).
 
 Corrected after review: LTS-08 (per-account figure is `get_safe_to_spend.spend_from`) and BIL-10 (bills carry `account_name`, `account_balance`; `by_account`) are answerable; weekend shifting (BIL-12) is visible through `original_date`; statement close day and APR (CRD-07, CRD-09) come from `get_accounts` card_terms; SUB-07 and SPD-12 are answerable through `search_transactions` (the fixture simply lacks a year of history).
 
