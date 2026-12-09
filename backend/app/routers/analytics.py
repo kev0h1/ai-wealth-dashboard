@@ -57,7 +57,7 @@ from app.services.categorisation import (
 )
 from app.services.account_kinds import is_credit_card_account, is_debt_account
 from app.services.spending import try_build_spending_context
-from app.services.categories import get_category_kinds, is_non_spend, is_spend, kind_of, CategoryKinds, BUILTIN_CATEGORY_KINDS, MOVEMENT, INCOME, COMMITMENT, is_card_repayment
+from app.services.categories import NOT_INCOME_CREDIT_CATEGORIES, get_category_kinds, is_non_spend, is_spend, kind_of, CategoryKinds, BUILTIN_CATEGORY_KINDS, MOVEMENT, INCOME, COMMITMENT, is_card_repayment
 from app.services import recurring_judge as _recurring_judge
 from app.services.recurring_judge import gate_failure_reason, judge_suspect_series, apply_verdicts, anomalous_amounts_by_key
 from app.services.bnpl import is_bnpl_txn, build_bnpl_projections
@@ -927,7 +927,7 @@ def _detect_recurring(txns: list, min_occurrences: int = 2, trusted_categories: 
         txns = [t for t in txns if not is_bnpl_txn(t)]
     else:
         txns = [t for t in txns
-                if (t.get("custom_category") or t.get("category")) != "Transfer"]
+                if (t.get("custom_category") or t.get("category")) not in NOT_INCOME_CREDIT_CATEGORIES]
     buckets: dict[str, list] = defaultdict(list)
     date_merged_keys: set[str] = set()
     for t in txns:
@@ -2999,7 +2999,7 @@ async def _compute_cashflow_patterns(uid: str) -> dict:
 
     debits_180  = [t for t in raw if t.get("transaction_type") == "debit"]
     credits_180 = [t for t in raw if t.get("transaction_type") == "credit"
-                   and (t.get("custom_category") or t.get("category") or "Other") not in {"Transfer"}]
+                   and (t.get("custom_category") or t.get("category") or "Other") not in NOT_INCOME_CREDIT_CATEGORIES]
     # BNPL debits, gathered independently of `debits_180` above (which never
     # contains them once `_detect_recurring`'s guard runs — see
     # app/services/bnpl.py). A pay-in-3 plan completes inside ~60 days, so

@@ -134,6 +134,10 @@ BUILTIN_CATEGORY_KINDS: dict[str, str] = {
 #: cash arriving from outside, not a move between the user's own accounts.
 LOAN_PROCEEDS_CATEGORY = "Loan proceeds"
 
+#: G532: credit categories that are never income evidence (recurring income and
+#: salary detection, income suggestions): own-account moves and borrowed cash.
+NOT_INCOME_CREDIT_CATEGORIES = frozenset({"Transfer", LOAN_PROCEEDS_CATEGORY})
+
 #: G266: the built-in category a recurring credit card repayment lands in.
 DEBT_CATEGORY = "Debt"
 

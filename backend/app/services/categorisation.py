@@ -1650,6 +1650,11 @@ async def apply_rules_bulk(user_id: str, structural: bool = False) -> int:
         {"merchant_name": 1, "description": 1, "transaction_type": 1, "category": 1},
     ).to_list(None)
 
+    # G532: the linked-loan evidence the ingest paths use, loaded once and only
+    # when a credit is in this pass.
+    _p3_identity = await user_identity(user_id) if any(
+        r.get("transaction_type") == "credit" for r in raw_txns) else None
+
     for t in raw_txns:
         merchant = t.get("merchant_name") or ""
         description = t.get("description", "")
@@ -1662,13 +1667,14 @@ async def apply_rules_bulk(user_id: str, structural: bool = False) -> int:
             if txn_type == "debit" and is_rent_payee(f"{merchant} {description}"):
                 cat = "Rent"
             else:
-                cat = rule_categorise_directed(merchant, description, is_credit=txn_type == "credit") or (
+                cat = rule_categorise_directed(merchant, description, is_credit=txn_type == "credit",
+                                               identity=_p3_identity) or (
                     "Income" if txn_type == "credit" else "Other")
         elif txn_type == "credit" and raw_cat in ("CREDIT", None):
             # Own-account transfers are already caught above (raw TRANSFER) and by the
             # FT/identity rule. A remaining incoming credit is income unless a rule
             # refines it (e.g. a merchant refund nets against its category).
-            _match = rule_categorise_directed(merchant, description, is_credit=True)
+            _match = rule_categorise_directed(merchant, description, is_credit=True, identity=_p3_identity)
             cat = _match if _match else "Income"
         else:
             cat = rule_categorise_directed(merchant, description, is_credit=False)

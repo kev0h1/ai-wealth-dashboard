@@ -42,7 +42,7 @@ from app.services.spending import classify_flow, SPEND, REFUND, MOVED
 FIXED = ["Bills", "Mortgage", "Rent", "Car finance", "Groceries", "Transport", "Software"]
 FREE = ["Eating Out", "Entertainment", "Shopping", "Subscriptions", "Health", "Beauty",
         "Travel", "Cash", "Charity", "Other"]
-MOVED_CATS = ["Savings", "Investment", "Debt", "Transfer"]
+MOVED_CATS = ["Savings", "Investment", "Debt", "Transfer", "Loan proceeds"]  # G532 added Loan proceeds (movement)
 
 # The table as it stood on main before G280, to prove nothing else moved.
 OLD_TABLE = {
@@ -74,7 +74,7 @@ def test_kind_table_matches_kevins_lists():
 def test_only_cash_charity_other_changed_kind_and_rent_added():
     changed = {c for c in OLD_TABLE if BUILTIN_CATEGORY_KINDS[c] != OLD_TABLE[c]}
     assert changed == {"Cash", "Charity", "Other"}
-    assert set(BUILTIN_CATEGORY_KINDS) - set(OLD_TABLE) == {"Rent"}
+    assert set(BUILTIN_CATEGORY_KINDS) - set(OLD_TABLE) == {"Rent", "Loan proceeds"}
 
 
 def test_unknown_and_unmapped_categories_default_to_discretionary():
@@ -90,7 +90,8 @@ def test_spend_vs_non_spend_set_is_unchanged_so_spending_totals_cannot_shift():
     sees exactly the old answer. Only Rent is new, and it is spend."""
     old_non_spend = {c for c, k in OLD_TABLE.items() if k in (MOVEMENT, INCOME)}
     new_non_spend = {c for c, k in BUILTIN_CATEGORY_KINDS.items() if k in (MOVEMENT, INCOME)}
-    assert old_non_spend == new_non_spend
+    # G532: Loan proceeds is the one new non-spend built-in (movement kind).
+    assert old_non_spend | {"Loan proceeds"} == new_non_spend
     for c in OLD_TABLE:
         old = CategoryKinds(dict(OLD_TABLE))
         for is_debit in (True, False):
@@ -194,7 +195,8 @@ def test_rent_is_in_every_builtin_list():
 
     assert "Rent" in BUILTIN_CATEGORIES
     assert "Rent" in VALID_CATEGORIES
-    assert list(VALID_CATEGORIES) == [c for c in BUILTIN_CATEGORIES]
+    # G532: Loan proceeds is deterministic-only, never offered to the model.
+    assert list(VALID_CATEGORIES) == [c for c in BUILTIN_CATEGORIES if c != "Loan proceeds"]
     assert "Rent" in DEFAULT_RECURRING_CATEGORIES
     from scripts.jev_eval import options
     assert list(options.VALID_CATEGORIES) == list(VALID_CATEGORIES)
@@ -315,4 +317,4 @@ def test_every_ingest_path_and_bulk_rerun_use_the_directed_helper():
             if "rule_categorise(" in line and "import" not in line and "credit_guard(" not in line:
                 assert "is_credit" not in line, (rel, line)
     bulk = (root / "services" / "categorisation.py").read_text()
-    assert "rule_categorise_directed(merchant, description, is_credit=True)" in bulk
+    assert "rule_categorise_directed(merchant, description, is_credit=True, identity=_p3_identity)" in bulk

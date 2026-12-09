@@ -145,3 +145,27 @@ def test_monthly_cashflow_income_and_surplus_inputs_exclude_drawdown(monkeypatch
     assert out["income"] == 2000.0
     assert "Loan proceeds" not in out["cat"]
     assert out["spending"] == 0.0 and out["debt"] == 200.0
+
+
+def test_recurring_detection_and_income_filters_drop_drawdown():
+    from datetime import datetime
+    from app.routers.analytics import _detect_recurring
+    from app.services.categories import NOT_INCOME_CREDIT_CATEGORIES
+
+    assert {"Transfer", "Loan proceeds"} <= NOT_INCOME_CREDIT_CATEGORIES
+    rows = [{"merchant_name": "BARCLAYLOAN", "description": "BARCLAYLOAN FT", "account_id": "a1",
+             "transaction_type": "credit", "category": "Loan proceeds", "date": datetime(2026, m, 1), "amount": 5000.0}
+            for m in (8, 9, 10, 11)]
+    import datetime as _dt
+    assert _detect_recurring(rows, today=_dt.date(2026, 11, 20), is_income=True) == []
+    # the same series filed as Income would have been a candidate (the filter is what removes it)
+    rows_income = [{**r, "category": "Income"} for r in rows]
+    assert _detect_recurring(rows_income, today=_dt.date(2026, 11, 20), is_income=True) != []
+
+
+def test_bulk_and_statement_paths_pass_identity():
+    import inspect
+    from app.services import categorisation
+    from app.routers import statements
+    assert "identity=_p3_identity" in inspect.getsource(categorisation.apply_rules_bulk)
+    assert "identity=identity" in inspect.getsource(statements)
