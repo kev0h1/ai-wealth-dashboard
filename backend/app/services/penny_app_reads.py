@@ -386,6 +386,7 @@ def build_receipts(docs: list[dict], shop=None, item=None, date_from=None, date_
     d_from, d_to = str(date_from or "")[:10], str(date_to or "")[:10]
     out = []
     matched = 0
+    docs = sorted(docs, key=lambda d: str(d.get("purchased_at") or "")[:10], reverse=True)  # newest receipt date first
     for doc in docs:
         iso, weekday = _receipt_date(doc.get("purchased_at"))
         if shop_q and shop_q not in str(doc.get("shop") or "").lower():

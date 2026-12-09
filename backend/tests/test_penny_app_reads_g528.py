@@ -171,7 +171,7 @@ DOCS = [
 
 
 def test_receipts_return_stored_line_items_and_filters():
-    res = reads.build_receipts(DOCS)
+    res = reads.build_receipts(list(reversed(DOCS)))  # order of input must not matter
     assert res["count"] == 2
     tesco = res["receipts"][0]
     assert tesco["weekday"] == "Saturday" and tesco["total"]["formatted"] == "£9.50"
