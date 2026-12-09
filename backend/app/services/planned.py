@@ -29,7 +29,7 @@ from app.db.collections import (
 )
 from app.services.account_kinds import is_credit_card_account
 from app.services.card_attribution import card_issuer_for_bill, resolve_card_for_bill
-from app.services.card_repayment import card_direct_debit_issuer, card_issuer_key, debit_only_repayment
+from app.services.card_repayment import card_issuer_key, card_repayment_evidence
 from app.services.own_account_transfers import counterparty_matches_account
 from app.services import response_cache
 
@@ -64,11 +64,15 @@ def _card_repayment_destination(
         card_id = account_id if len(counterparties) == 1 and is_credit_card_account(account) else None
         return card_id, None
 
-    match = debit_only_repayment(txn, accounts, cards_by_issuer)
-    card_id = str((match or {}).get("card_account_id") or "")
-    if card_id:
+    # G531: the stored evidence, else the same function that wrote it. Recognised but
+    # unidentified (two cards, off-feed) names only the issuer.
+    evidence = txn.get("card_repayment_evidence") or card_repayment_evidence(txn, accounts, cards_by_issuer)
+    if not evidence:
+        return None, None
+    card_id = str(evidence.get("card_account_id") or "")
+    if card_id and card_id in accounts:
         return card_id, None
-    return None, card_direct_debit_issuer(txn)
+    return None, evidence.get("issuer")
 
 
 async def settle_planned_expenses(uid: str) -> bool:
@@ -148,7 +152,8 @@ async def settle_planned_expenses(uid: str) -> bool:
                 {"_id": 1, "amount": 1, "date": 1, "category": 1, "custom_category": 1,
                  "transaction_type": 1, "account_id": 1, "merchant_name": 1, "description": 1,
                  "is_pending": 1, "bank_code": 1, "party_sort_code": 1, "party_number": 1,
-                 "own_transfer_match": 1, "card_repayment_rule": 1},
+                 "own_transfer_match": 1, "card_repayment_rule": 1, "card_repayment_evidence": 1,
+                 "currency": 1},
             ).to_list(None)
             candidates.extend(txns)
 

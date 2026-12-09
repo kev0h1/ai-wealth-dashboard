@@ -452,3 +452,51 @@ def debit_only_repayment(
     if _holds_loan_with(issuer, accounts) and not (printed or _uses_card_issuer_form(text, issuer)):
         return None
     return {"issuer": issuer, "card_account_id": str(card_id) if card_id is not None else None}
+
+
+# ── G531: one evidence record, kept apart from the display category ──────────
+
+CARD_REPAYMENT_EVIDENCE_VERSION = 1
+
+
+def _currency_of(row: dict | None) -> str | None:
+    cur = str((row or {}).get("currency") or "").strip().upper()
+    return cur or None
+
+
+def currencies_compatible(a: str | None, b: str | None) -> bool:
+    """Same currency, or one side unknown (never a reason to refuse alone)."""
+    return not a or not b or a == b
+
+
+def card_repayment_evidence(
+    debit: dict, accounts: dict[str, dict], cards_by_issuer: dict[str, list[str]],
+) -> dict | None:
+    """G531: is this debit a card repayment, and is its destination card known?
+
+    Returns {"issuer", "card_account_id", "identified", "source", "version"} or None.
+    "Recognised" (a dict is returned) means the row repays some card of that issuer.
+    "Identified" means exactly one held issuer card fits, in a compatible currency;
+    two cards of one issuer, or a card that is off-feed, leave `card_account_id` None.
+    The evidence is the debit's own narrative: route 6 (issuer name plus filler) or an
+    explicit card-issuer form with direct-debit wording. It never changes a category."""
+    if debit.get("transaction_type") != "debit" or debit.get("is_pending"):
+        return None
+    bank = accounts.get(debit.get("account_id"))
+    if bank is None or refine_transfer_target(bank) is not None:
+        return None
+    cur = _currency_of(debit)
+    fitting = {
+        issuer: [i for i in ids if i in accounts and currencies_compatible(cur, _currency_of(accounts[i]))]
+        for issuer, ids in cards_by_issuer.items()
+    }
+    hit = debit_only_repayment(debit, accounts, fitting)
+    if hit:
+        card_id = hit.get("card_account_id")
+        return {"issuer": hit["issuer"], "card_account_id": card_id, "identified": bool(card_id),
+                "source": "issuer_name", "version": CARD_REPAYMENT_EVIDENCE_VERSION}
+    issuer = card_direct_debit_issuer(debit)
+    if issuer:
+        return {"issuer": issuer, "card_account_id": None, "identified": False,
+                "source": "direct_debit", "version": CARD_REPAYMENT_EVIDENCE_VERSION}
+    return None

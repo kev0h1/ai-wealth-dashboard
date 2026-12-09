@@ -122,11 +122,21 @@ BUILTIN_CATEGORY_KINDS: dict[str, str] = {
     "Investment":    MOVEMENT,
     "Debt":          MOVEMENT,
     "Transfer":      MOVEMENT,
+    "Loan proceeds": MOVEMENT,        # G532: borrowed cash received, financing not income
     "Income":        INCOME,
     "Cash":          DISCRETIONARY,   # G280: Kevin's reclassification, 2026-10-17
     "Charity":       DISCRETIONARY,   # G280
     "Other":         DISCRETIONARY,   # G280
 }
+
+#: G532: a confirmed loan drawdown credited to a current account. A MOVEMENT kind
+#: (never spend, never income) that is deliberately NOT "Transfer": it is borrowed
+#: cash arriving from outside, not a move between the user's own accounts.
+LOAN_PROCEEDS_CATEGORY = "Loan proceeds"
+
+#: G532: credit categories that are never income evidence (recurring income and
+#: salary detection, income suggestions): own-account moves and borrowed cash.
+NOT_INCOME_CREDIT_CATEGORIES = frozenset({"Transfer", LOAN_PROCEEDS_CATEGORY})
 
 #: G266: the built-in category a recurring credit card repayment lands in.
 DEBT_CATEGORY = "Debt"

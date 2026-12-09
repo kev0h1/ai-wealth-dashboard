@@ -17,6 +17,7 @@ export const CATEGORIES = [
   "Investment",
   "Debt",
   "Transfer",
+  "Loan proceeds",
   "Income",
   "Cash",
   "Charity",
@@ -50,6 +51,7 @@ export const CATEGORY_COLOURS: Record<string, string> = {
   Investment:    "#38bdf8",  // sky — invested / at-risk growth
   Debt:          "#f87171",  // red     — liability (semantic)
   Transfer:      "#cbd5e1",  // slate   — neutral
+  "Loan proceeds": "#94a3b8",  // cool slate — borrowed cash, financing (G532)
   Income:        "#4ade80",  // green   — positive cash in (not shown in spend donut)
   Cash:          "#facc15",  // yellow  — physical money
   Charity:       "#f9a8d4",  // soft pink — giving

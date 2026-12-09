@@ -2347,18 +2347,19 @@
      "user": "Which day of the week do I spend the most?",
      "expected_tools": [
       {
-       "tool": "search_transactions"
+       "tool": "get_spend_by_weekday"
       }
      ],
      "must_include": [
       {
-       "kind": "states_limit"
+       "kind": "structural",
+       "rule": "expected_answer",
+       "detail": "Name the weekday the tool returns as highest, with the period label and figures from the tool, and do no arithmetic."
       }
      ]
     }
    ],
-   "answerable_today": false,
-   "gap": "No tool aggregates spend by weekday; Penny would have to sum rows itself, which the arithmetic rule forbids."
+   "answerable_today": true
   },
   {
    "id": "SPD-11",
@@ -2781,7 +2782,14 @@
    "turns": [
     {
      "user": "Is my money safe in this app?",
-     "expected_tools": [],
+     "expected_tools": [
+      {
+       "tool": "explain",
+       "params": {
+        "topic": "security_and_data"
+       }
+      }
+     ],
      "must_include": [
       {
        "kind": "structural",
@@ -2794,8 +2802,7 @@
      ]
     }
    ],
-   "answerable_today": false,
-   "gap": "No explain topic covers security or data handling; Penny should not improvise assurances."
+   "answerable_today": true
   },
   {
    "id": "ACC-12",

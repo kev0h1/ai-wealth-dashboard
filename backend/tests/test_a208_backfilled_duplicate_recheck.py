@@ -234,3 +234,63 @@ def test_booked_walk_rechecks_a_field_backfill(monkeypatch, walk):
     assert store.rows["income"]["duplicate_reason"] == "running_balance"
     assert attempts == ["income", "income"]
     assert stale == [UID]
+
+
+def _dec7_pair():
+    def credit(_id, seen):
+        return {
+            "_id": _id, "account_id": ACC, "user_id": UID,
+            "date": datetime(2026, 12, 7, 9), "amount": 107.06, "currency": "GBP",
+            "transaction_type": "credit", "category": "Income", "description": "PAYMENT",
+            "first_seen": datetime(2026, 12, seen),
+        }
+    return credit("first", 7), credit("second", 8)
+
+
+def _run_dec7_sync(monkeypatch, balances):
+    first, second = _dec7_pair()
+    store = Store([first, second])
+    stale = []
+
+    async def mark(user_id):
+        stale.append(user_id)
+
+    async def get(_client, url, params=None, *, counter):
+        payload = {
+            "data": [
+                {"id": item["_id"], "date": "2026-12-07T09:00:00Z", "amount": 107.06,
+                 "currency": "GBP", "type": "credit", "status": "booked",
+                 "description": "PAYMENT", "balance": balances[item["_id"]],
+                 "metadata": {"id": "nw-107-06"}}
+                for item in (first, second)
+            ],
+            "paging": {},
+        }
+        return SimpleNamespace(status_code=200, json=lambda: payload)
+
+    monkeypatch.setattr(fs, "_get", get)
+    monkeypatch.setattr(fs, "transactions_col", store)
+    monkeypatch.setattr(fs, "mark_stale", mark)
+    assert "bank_txn_id" not in store.rows["first"] and "running_balance" not in store.rows["first"]
+    result = asyncio.run(fs._walk_transactions(None, ACC, UID, None, None, consent_id="consent"))
+    assert result["ok"] is True
+    return store, stale
+
+
+def test_dec7_two_income_credits_backfilled_equal_are_marked_duplicate_not_deleted(monkeypatch):
+    store, stale = _run_dec7_sync(monkeypatch, {"first": 2500.0, "second": 2500.0})
+
+    assert set(store.rows) == {"first", "second"}
+    assert store.rows["first"]["bank_txn_id"] == store.rows["second"]["bank_txn_id"] == "nw-107-06"
+    assert store.rows["second"]["duplicate_of"] == "first"
+    assert store.rows["second"]["duplicate_reason"] == "running_balance"
+    assert "duplicate_of" not in store.rows["first"]
+    assert stale == [UID]
+
+
+def test_dec7_two_income_credits_backfilled_with_different_balances_stay_genuine(monkeypatch):
+    store, _stale = _run_dec7_sync(monkeypatch, {"first": 2500.0, "second": 2607.06})
+
+    assert set(store.rows) == {"first", "second"}
+    assert store.rows["first"]["running_balance"] != store.rows["second"]["running_balance"]
+    assert "duplicate_of" not in store.rows["first"] and "duplicate_of" not in store.rows["second"]
