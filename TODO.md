@@ -4628,7 +4628,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
   - note (2026-12-09, claude): Kevin 2026-12-09 from gaps PAY-08 and g523-four-weekly-not-monthly-setting. propose_set_pay_period supports calendar month, monthly date, last weekday, biweekly only. Engine change: needs H140 scenarios and lockstep across Left to spend, Upcoming, Payday plan.
 - [ ] **G528. Penny read tools for existing app data it cannot see yet: spend by weekday, transfer-review candidates, Grow ladder rung states and receipts, plus a security and data-handling explainer topic** [owner: claude]
   - note (2026-12-09, claude): Kevin 2026-12-09 from gaps SPD-10, g523-transfer-review-is-not-the-feed, g523-starter-buffer-not-total-savings, g523-receipts-are-not-transaction-lines, ACC-11. Read-only, server-side aggregation (no model arithmetic), explainer text sourced from SECURITY.md/PRIVACY.md only, no improvised assurances; MCP exposure decided per tool.
-- [ ] **G529. A planned card payment settles on the actual bank payment: an Amex or other card direct debit, or any debit matching the plan's card, completes the plan even when categorised Transfer, so it is not deducted again** [owner: codex]
+- [ ] **G529. A planned card payment settles on the actual bank payment: an Amex or other card direct debit, or any debit matching the plan's card, completes the plan even when categorised Transfer, so it is not deducted again** [owner: codex] [priority: p1]
 
 ## H. Repo hygiene
 
