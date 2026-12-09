@@ -3,6 +3,8 @@ import asyncio
 from datetime import datetime
 from types import SimpleNamespace
 
+import pytest
+
 import app.services.planned as planned
 
 UID = "fixture-g529@example.test"
@@ -180,3 +182,27 @@ def test_missing_selected_or_ambiguous_legacy_card_never_falls_back_to_amount_on
     )
 
     assert [plan["status"] for plan in plans] == ["planned", "planned"]
+
+
+@pytest.mark.parametrize("text", ["TRANSFER TO SAVINGS", "STANDING ORDER RENT", "FASTER PAYMENT HOLIDAY FUND"])
+def test_ordinary_transfer_never_settles_a_non_card_planned_expense(monkeypatch, text):
+    plans = _settle(
+        monkeypatch,
+        [_plan("rent", "Rent"), _plan("holiday", "Holiday deposit")],
+        [_debit("own-move", text)],
+        changed=False,
+    )
+
+    assert [plan["status"] for plan in plans] == ["planned", "planned"]
+    assert all("matched_txn_id" not in plan for plan in plans)
+
+
+def test_non_card_planned_expense_still_settles_on_a_real_spend_debit(monkeypatch):
+    plans = _settle(
+        monkeypatch,
+        [_plan("rent", "Rent")],
+        [_debit("own-move", "TRANSFER TO SAVINGS"), _debit("real", "LANDLORD RENT", category="Housing")],
+    )
+
+    assert plans[0]["status"] == "settled"
+    assert plans[0]["matched_txn_id"] == "real"
