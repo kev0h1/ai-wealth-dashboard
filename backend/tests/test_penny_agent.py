@@ -577,7 +577,7 @@ def test_max_tokens_cap_is_pinned_and_sent():
     assert penny_agent_module._MAX_TOKENS > 1345
 
 
-def test_length_cutoff_sends_new_cap(monkeypatch):
+def test_request_payload_carries_the_new_max_tokens(monkeypatch):
     client = _ScriptedAsyncClient([_final_payload("HEADLINE: Fine\nREPLY: All good here.")])
     monkeypatch.setattr(penny_agent_module.httpx, "AsyncClient", client)
     asyncio.run(run_penny_agent("kevin", "q", [], None, ""))

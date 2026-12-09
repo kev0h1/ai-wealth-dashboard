@@ -1400,8 +1400,6 @@ async def run_penny_agent(
                             prose = _weekday_fixed(_move_guarded(_guarded(prose, periods, uid), plan_results, uid, all_results), today, uid)
                             prose = _setup_fixed(prose, tools_used, all_results, uid)
                         done = {"headline": "", "reply": prose or _LENGTH_NOTE, "tools_used": tools_used, "prose_fallback": True}
-                        if not prose:
-                            done["length_note"] = True
                         logger.warning("penny_agent: finish_reason=length for %s, partial=%s", uid, bool(prose))
                         if (carried := _focus_out(new_last_result or (None if focus_cleared else focus_in))):
                             done["last_result"] = carried
