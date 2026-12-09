@@ -52,7 +52,7 @@ from typing import Iterable, Optional
 
 from app.db.scoped import include_duplicates
 
-ROW_FIELDS = {"_id": 1, "account_id": 1, "user_id": 1, "date": 1, "amount": 1, "transaction_type": 1,
+ROW_FIELDS = {"_id": 1, "account_id": 1, "user_id": 1, "date": 1, "amount": 1, "currency": 1, "transaction_type": 1,
               "description": 1, "bank_txn_id": 1, "payment_ref": 1, "first_seen": 1, "duplicate_of": 1,
               "duplicate_reason": 1, "finexer_aliases": 1, "running_balance": 1, "consent_id": 1}
 
@@ -170,8 +170,11 @@ async def find_existing_match(col, account_id: str, tdoc: dict, txn_id: str, pay
     return min(hits, key=keeper_order) if hits else None
 
 
-async def record_alias(col, kept: dict, txn_id: str, tdoc: dict) -> None:
-    """Remember the re-issued id on the kept row and fill gaps only."""
+async def record_alias(col, kept: dict, txn_id: str, tdoc: dict) -> bool:
+    """Remember the re-issued id on the kept row and fill gaps only.
+
+    Returns whether an existing row gained A207 identity evidence.
+    """
     set_fields = {k: tdoc[k] for k in ("bank_txn_id", "bank_code", "payment_ref") if tdoc.get(k) and not kept.get(k)}
     if tdoc.get("running_balance") is not None and kept.get("running_balance") is None:
         set_fields["running_balance"] = tdoc["running_balance"]
@@ -179,6 +182,7 @@ async def record_alias(col, kept: dict, txn_id: str, tdoc: dict) -> None:
     if set_fields:
         update["$set"] = set_fields
     await col.update_one({"_id": kept["_id"]}, update)
+    return "bank_txn_id" in set_fields or "running_balance" in set_fields
 
 
 async def known_ids(col, account_id: str, ids: list) -> tuple:
@@ -200,6 +204,10 @@ def _pair_plan(rows: list) -> list:
     is kept. Pure and deterministic, so a second run plans nothing."""
     ordered = sorted(rows, key=keeper_order)
     kept: list = []
+    # Known balances associated with a keeper, including a child already
+    # planned through id/reference evidence. This stops an older null-balance
+    # row bridging two genuine events whose balances disagree.
+    keeper_balances: dict = {}
     plan: list = []
     # Claim-once for the reference tier, seeded from the data so a second run
     # plans exactly what the first left: keepers of rows already marked by the
@@ -207,25 +215,43 @@ def _pair_plan(rows: list) -> list:
     claimed: set = {r["duplicate_of"] for r in rows if r.get("duplicate_of") and r.get("duplicate_reason") == "reference"}
     claimed |= {r["_id"] for r in rows if r.get("finexer_aliases") and not r.get("duplicate_of")}
     for row in ordered:
+        balance = _rb(row)
+        if row.get("duplicate_of") and row.get("duplicate_reason") != "finexer_count" and balance is not None:
+            keeper_balances.setdefault(row["duplicate_of"], set()).add(balance)
+    tier = {"running_balance": 0, "bank_txn_id": 1, "reference": 2}
+    for row in ordered:
         if row.get("duplicate_of"):
             continue
+        balance = _rb(row)
         match = None
-        for k in kept:
-            reason = same_transaction(k, row)
-            if not reason:
+        for candidate in kept:
+            reason = same_transaction(candidate, row)
+            if not reason or (match and tier[reason] >= tier[match[1]]):
+                continue
+            known = keeper_balances.get(candidate["_id"], ())
+            if balance is not None and any(prior != balance for prior in known):
                 continue
             if reason == "reference":
-                # a re-pull is a LATER fetch: rows first seen together are siblings,
-                # and a kept row is claimed by one copy only.
-                if (k.get("first_seen") or datetime.max) >= (row.get("first_seen") or datetime.max) or k["_id"] in claimed:
+                # Rows first seen together are siblings. A reference can
+                # claim an earlier keeper only once.
+                if (candidate.get("first_seen") or datetime.max) >= (row.get("first_seen") or datetime.max):
                     continue
-                claimed.add(k["_id"])
-            match = (k, reason)
-            break
+                if candidate["_id"] in claimed:
+                    continue
+            match = (candidate, reason)
+            if reason == "running_balance":
+                break
         if match:
-            plan.append((match[0]["_id"], row["_id"], match[1]))
+            keeper, reason = match
+            plan.append((keeper["_id"], row["_id"], reason))
+            if reason == "reference":
+                claimed.add(keeper["_id"])
+            if balance is not None:
+                keeper_balances.setdefault(keeper["_id"], set()).add(balance)
         else:
             kept.append(row)
+            if balance is not None:
+                keeper_balances.setdefault(row["_id"], set()).add(balance)
     return plan
 
 
@@ -263,11 +289,17 @@ def analyse_account(rows: list, listing: Optional[list] = None) -> dict:
         key = group_key(r)
         if key is not None:
             groups.setdefault(key, []).append(r)
+    row_by_id = {r["_id"]: r for r in rows}
+    protected = {kept_id for kept_id, dup_id, _ in plan if _rb(row_by_id[dup_id]) is not None}
+    protected |= {
+        row["duplicate_of"] for row in rows
+        if row.get("duplicate_of") and row.get("duplicate_reason") != "finexer_count" and _rb(row) is not None
+    }
     near, undecided = [], []
     for key, members in groups.items():
         if len(members) < 2:
             continue
-        nulls = [r for r in members if _rb(r) is None]
+        nulls = [r for r in members if _rb(r) is None and r["_id"] not in protected]
         if not nulls:
             near.append({"ids": [r["_id"] for r in members], "why": "running balances differ"})
             continue
