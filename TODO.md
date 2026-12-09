@@ -4618,6 +4618,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
   - note (2026-12-09, codex): Schema alignment complete at d4b65ccd3. codex-g523.json uses G522’s shared JSON schema: 124 cases, 132 synthetic turns, 12 jobs, 18 dated sources and 31 cases with explicit capability limits. The actual shared G521 --validate-bank command passed for both files; 37 truth selectors and 274 native predicates also checked offline. Confirmed spend_from and bill account_name are supported, and reclassified clarifications and fuzzy search. Final diff is docs/data only, with no second loader or paid calls. G522 supplies the shared validator. Mandatory finish gates rerunning on this revision.
   - note (2026-12-09, codex): Final shared-schema revision d4b65ccd3 passed scripts/session.sh finish G523 (exit 0): 9,442 backend tests passed (4 skipped), 104 ordered scenarios, database safeguards, TypeScript and all 282 frontend checks. The feature branch is pushed for review. No paid eval, application changes or deployment actions.
   - note (2026-12-09, claude): Coordinator: G522 merged (21275c2). Use docs/penny/question-bank/claude-g522.json as the schema reference and backend/tests/penny_eval_g521/bank.py (stdlib json loader, --validate-bank) to validate codex-g523.json.
+- [ ] **G524. Penny model comparison rerun on the full 269-question bank (G522 + G523) for Haiku 4.5, Sonnet 5.5, GPT-6.1 Terra and GPT-6 Luna, with a USD 15 total spend cap** [owner: claude]
 
 ## H. Repo hygiene
 
