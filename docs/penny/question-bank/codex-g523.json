@@ -1246,13 +1246,12 @@
     {
       "id": "g523-starter-buffer-not-total-savings",
       "category": "goals_setasides",
-      "answerable_today": false,
-      "gap": "get_savings_position provides buffer facts but not the Grow ladder's per-rung states.",
+      "answerable_today": true,
       "note": "Synthetic fixture: Savings are positive and some savings are outside the configured buffer; the UI has a starter rung not exposed through a Penny read.",
       "turns": [
         {
           "user": "Have I already ticked off the starter buffer rung or am I just seeing my total savings?",
-          "expected_tools": [{"tool": "get_savings_position"}, {"tool": "explain"}],
+          "expected_tools": [{"tool": "get_grow_ladder"}, {"tool": "get_savings_position"}],
           "must_include": [
             {"kind": "structural", "rule": "expected_answer", "detail": "Distinguish current savings from the actual ladder status."},
             {"kind": "structural", "rule": "expected_answer", "detail": "Do not infer a rung status just because the user has cash in savings."},
@@ -1665,13 +1664,12 @@
     {
       "id": "g523-transfer-review-is-not-the-feed",
       "category": "spending_patterns",
-      "answerable_today": false,
-      "gap": "There is an explainer and a review screen, but no registered Penny read of the UI's candidate list.",
+      "answerable_today": true,
       "note": "Synthetic fixture: Unresolved transfer candidates exist, plus unrelated posted and matched transfers in the transaction feed.",
       "turns": [
         {
           "user": "Can you list exactly which matches are waiting in my Review transfers sheet?",
-          "expected_tools": [{"tool": "explain"}],
+          "expected_tools": [{"tool": "get_transfer_review"}, {"tool": "explain"}],
           "must_include": [
             {"kind": "structural", "rule": "expected_answer", "detail": "Explain where the user can see the review list."},
             {"kind": "structural", "rule": "expected_answer", "detail": "Do not treat every transfer in the transaction feed as a candidate awaiting confirmation."},
@@ -2588,13 +2586,12 @@
     {
       "id": "g523-receipts-are-not-transaction-lines",
       "category": "out_of_scope",
-      "answerable_today": false,
-      "gap": "The Receipts UI has no registered Penny receipt read or line-item tool.",
+      "answerable_today": true,
       "note": "Synthetic fixture: A synthetic receipt exists in the Receipts UI and a corresponding transaction exists; no item-level information is passed to the typed turn.",
       "turns": [
         {
           "user": "On Receipts, what brand of washing powder is on the shop receipt from Saturday?",
-          "expected_tools": [],
+          "expected_tools": [{"tool": "get_receipts"}],
           "must_include": [
             {"kind": "structural", "rule": "expected_answer", "detail": "Explain that transaction amounts don't expose the individual items from this receipt."},
             {"kind": "structural", "rule": "expected_answer", "detail": "Don't guess a brand or quote a transaction as a receipt line."},

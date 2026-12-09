@@ -131,7 +131,7 @@ V1_SCOPES = frozenset({"accounts:read", "plans:read", "insights:read"})
 # 2026-09-08: no raw transactions over the connector in v1, see this
 # module's own docstring). PROPOSE_TOOL_SCHEMAS never enters this file at
 # all, so there is no separate exclusion list needed for those.
-_EXCLUDED_TOOLS = frozenset({"search_transactions", "what_if_payday", "what_if_pay_amount", "what_if_bill_change", "what_if_instalments"})  # G520/G526: Penny-only what-ifs the user states in conversation
+_EXCLUDED_TOOLS = frozenset({"search_transactions", "what_if_payday", "what_if_pay_amount", "what_if_bill_change", "what_if_instalments", "get_spend_by_weekday", "get_transfer_review", "get_grow_ladder", "get_receipts"})  # G520/G526: Penny-only what-ifs; G528: Penny-only reads, the connector scope stays as submitted to Finexer (F48)
 
 # Every exposed tool's scope. Build step 2 of the F3 brief: accounts:read
 # for account-shaped facts (including get_today_brief and get_mirror, which

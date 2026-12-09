@@ -28,7 +28,7 @@ Kevin's rule: any view the app has, Penny can show; any write the app can do, Pe
 
 ## 1. Penny tool list
 
-### Read tools, 30, all in `TOOL_SCHEMAS`
+### Read tools, 34, all in `TOOL_SCHEMAS`
 
 | Tool | Kind | Backend action it maps to |
 |---|---|---|
@@ -62,6 +62,10 @@ Kevin's rule: any view the app has, Penny can show; any write the app can do, Pe
 | `get_fill_candidates(account_id_or_name?)` | read | `GET /allocations/fill-candidates` |
 | `calculate(expression)` | read | `app.services.safe_calc.evaluate` (AST whitelist, never `eval`) |
 | `preview_trend_intent(category, answer)` | read (B17) | `app.services.spend_impact.compute_intent_preview` (`POST /spend/intent-preview`), `answer='one_off'` short-circuits without an engine call |
+| `get_spend_by_weekday(months?)` | read (G528) | `spend_verdict._load_period_txns` + `spending.classify_flow` per weekday, in `penny_app_reads.py`; Penny only, not on the connector |
+| `get_transfer_review` | read (G528) | the stored Review transfers state (`analytics.get_review_state`), in `penny_app_reads.py`; Penny only, not on the connector |
+| `get_grow_ladder` | read (G528) | `GET /grow` ladder rung states and period gate, in `penny_app_reads.py`; Penny only, not on the connector |
+| `get_receipts(shop?, item?, date_from?, date_to?, limit?)` | read (G528) | `shopping_baskets` (the Receipts screen's scanned receipts and item lines), in `penny_app_reads.py`; Penny only, not on the connector |
 
 ### Propose/write tools, 54, in `PROPOSE_TOOL_SCHEMAS`
 

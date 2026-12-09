@@ -114,27 +114,27 @@ ALLOWLIST: set[tuple[str, int]] = {
     # every line below again. Re-derived empirically post-merge by an AST
     # scan of the merged file (the same scan this test runs), not by
     # arithmetic on either side's shift comment.
-    ("app/services/penny_tools.py", 5526),
-    ("app/services/penny_tools.py", 5691),  # ValueError from compute_intent_preview, see above
+    ("app/services/penny_tools.py", 5532),
+    ("app/services/penny_tools.py", 5697),  # ValueError from compute_intent_preview, see above
     # G341 adds five lines for the legacy explainer alias; each entry still
     # points to the identical authored return expression, verified against
     # the pre-change source. No handler or exception policy changed.
     # G296 and A170 shift these same authored HTTPException forwards;
     # no handlers or exceptions changed. Entries map to identical source lines.
-    ("app/services/penny_tools.py", 6233),
-    ("app/services/penny_tools.py", 6253),
-    ("app/services/penny_tools.py", 6289),
-    ("app/services/penny_tools.py", 6312),
-    ("app/services/penny_tools.py", 6454),
-    ("app/services/penny_tools.py", 6459),
-    ("app/services/penny_tools.py", 6464),
-    ("app/services/penny_tools.py", 6562),
-    ("app/services/penny_tools.py", 6567),
-    ("app/services/penny_tools.py", 6572),
-    ("app/services/penny_tools.py", 7522),
-    ("app/services/penny_tools.py", 8231),
-    ("app/services/penny_tools.py", 8245),
-    ("app/services/penny_tools.py", 8289),  # G412: authored HTTPException detail from the card-terms route validator
+    ("app/services/penny_tools.py", 6239),
+    ("app/services/penny_tools.py", 6259),
+    ("app/services/penny_tools.py", 6295),
+    ("app/services/penny_tools.py", 6318),
+    ("app/services/penny_tools.py", 6460),
+    ("app/services/penny_tools.py", 6465),
+    ("app/services/penny_tools.py", 6470),
+    ("app/services/penny_tools.py", 6568),
+    ("app/services/penny_tools.py", 6573),
+    ("app/services/penny_tools.py", 6578),
+    ("app/services/penny_tools.py", 7528),
+    ("app/services/penny_tools.py", 8237),
+    ("app/services/penny_tools.py", 8251),
+    ("app/services/penny_tools.py", 8295),  # G412: authored HTTPException detail from the card-terms route validator
     # app.services.billing._handle_checkout_completed: `str(exc)` here is an
     # authored ValueError message from grant_pack (see above), returned as
     # the body of a Stripe *webhook* response — read by Stripe's own retry
