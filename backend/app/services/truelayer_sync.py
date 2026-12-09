@@ -139,7 +139,7 @@ async def _upsert_walk(txns: list, account_id: str, user_id: str, is_card: bool,
             # is a question for the review, not a decision. Don't trust the raw TRANSFER tag for credits —
             # peer payments (e.g. Monzo requests) get tagged TRANSFER by TrueLayer
             # but are Income.
-            category = rule_categorise_directed(merchant, description, is_credit=True) or (
+            category = rule_categorise_directed(merchant, description, is_credit=True, identity=identity) or (
                 "Transfer" if identity is not None and is_own_transfer(f"{merchant} {description}", identity, own_account_id=account_id)
                 else "Income"
             )

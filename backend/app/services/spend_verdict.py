@@ -1089,7 +1089,30 @@ def build_income_rows(txns: list[dict], kind_map: dict, start: date) -> list[dic
     return rows
 
 
-def build_period_payload(period: dict, income_rows: list[dict], today: date) -> dict:
+def build_financing_rows(txns: list[dict], kind_map: dict) -> list[dict]:
+    """G532: borrowed cash received this period (confirmed loan drawdowns), with
+    the source row. Never part of income or Out; shown so the user can see where
+    the cash increase came from."""
+    rows: list[dict] = []
+    for t in txns:
+        flow = classify_flow(kind_map, t["category"], t["debit"], bool(t.get("own_move")), bool(t.get("card_repayment")))
+        if flow.reason != "loan_proceeds":
+            continue
+        rows.append({
+            "id": t["id"],
+            "date": t["date"].isoformat(),
+            "amount": round(t["amount"], 2),
+            "description": t["description"],
+            "merchant_name": t["merchant_name"],
+            "category": t["category"],
+            "account_id": t["account_id"],
+        })
+    rows.sort(key=lambda r: (-abs(r["amount"]), r["date"]))
+    return rows
+
+
+def build_period_payload(period: dict, income_rows: list[dict], today: date,
+                         financing_rows: list[dict] | None = None) -> dict:
     """Extend the pace.py period dict (kept verbatim for compatibility) with
     the single period definition the Spend page reads. Returns a new dict;
     the input is cached and shared, so it is never mutated."""
@@ -1103,6 +1126,8 @@ def build_period_payload(period: dict, income_rows: list[dict], today: date) -> 
         "payday": facts["payday"],
         "label": facts["label"],
         "income_rows": income_rows,
+        "financing_rows": financing_rows or [],
+        "financing_received": round(sum(r["amount"] for r in financing_rows or []), 2),
     }
 
 
@@ -1137,7 +1162,7 @@ async def compute_spend_verdict(uid: str, offset: int = 0) -> dict:
     txns = await _load_period_txns(uid, start, end)
     cat_agg, moved_groups, income_total = bucket_transactions(txns, kind_map)
     income_rows = build_income_rows(txns, kind_map, start)
-    period = build_period_payload(period, income_rows, timeutil.user_today())
+    period = build_period_payload(period, income_rows, timeutil.user_today(), build_financing_rows(txns, kind_map))
 
     result = assemble_verdict(
         cat_agg=cat_agg,

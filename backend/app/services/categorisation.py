@@ -17,7 +17,7 @@ from app.db.collections import (
     manual_accounts_col,
 )
 from app.services.card_issuers import CARD_ISSUERS
-from app.services.categories import get_category_kinds, kind_of, MOVEMENT, BUILTIN_CATEGORY_KINDS, NON_SPEND_KINDS, GENERIC_MANUAL_CATEGORIES
+from app.services.categories import get_category_kinds, kind_of, MOVEMENT, BUILTIN_CATEGORY_KINDS, NON_SPEND_KINDS, GENERIC_MANUAL_CATEGORIES, LOAN_PROCEEDS_CATEGORY
 # G39: the mortgage/car-finance savings insights (app.routers.savings_insights)
 # already maintain a merchant-keyword trigger list per category, built to
 # detect these two payment types by lender name. Importing it here (rather
@@ -232,7 +232,55 @@ def rule_categorise(merchant: str, description: str, *, is_credit: Optional[bool
     return None
 
 
-def rule_categorise_directed(merchant: str, description: str, *, is_credit: bool) -> Optional[str]:
+# G532: a lender drawdown credit. The rule is deliberately narrow: the WHOLE
+# narrative (after dates and trailing channel codes such as FT are removed) must be
+# a lender drawdown product form, e.g. Barclays' "BARCLAYLOAN FT". Broad lender
+# names, a bare FT, or a large amount never qualify.
+_LOAN_DRAWDOWN_FORM = re.compile(r"^BARCLAYS?\s?LOAN(?:\s+\d{1,16})?$", re.I)
+_NOT_A_DRAWDOWN = re.compile(
+    r"\b(?:refund|refunded|reversal|reversed|returned|rtn|unpaid|repay\w*|instal\w*|fees?|interest|ppi|redress|cashback)\b",
+    re.I,
+)
+_LOAN_WORD = re.compile(r"\bloans?\b", re.I)
+
+
+def _strip_channel_codes(text: str) -> str:
+    """Drop date fragments and trailing bank channel codes (FT, FPI, BGC ...)."""
+    words = strip_date_fragments(text or "").split()
+    while words and words[-1].upper() in _CHANNEL_CODES:
+        words.pop()
+    return " ".join(words)
+
+
+def loan_drawdown_evidence(merchant: str, description: str, *, is_credit: bool,
+                           loan_lenders: Optional[frozenset] = None) -> Optional[str]:
+    """The one direction-aware loan drawdown rule (G532), shared by ingest,
+    statements, bulk replay and structural FT replay.
+
+    Returns the evidence kind, or None:
+      "lender_form"  the narrative is exactly a lender drawdown product form;
+      "linked_loan"  the user has a linked loan account whose lender word is in
+                     the narrative AND the narrative carries the word LOAN.
+    Credits only. Refund/reversal/instalment wording never qualifies."""
+    if not is_credit:
+        return None
+    texts = [t for t in (description or "", merchant or "") if t.strip()]
+    if not texts or any(_NOT_A_DRAWDOWN.search(t) for t in texts):
+        return None
+    for t in texts:
+        if _LOAN_DRAWDOWN_FORM.match(_strip_channel_codes(t).strip()):
+            return "lender_form"
+    if loan_lenders:
+        joined = " ".join(texts)
+        if _LOAN_WORD.search(joined):
+            words = {w for w in re.split(r"[^a-z]+", joined.lower()) if len(w) >= 4}
+            if words & loan_lenders:
+                return "linked_loan"
+    return None
+
+
+def rule_categorise_directed(merchant: str, description: str, *, is_credit: bool,
+                             identity: Optional[dict] = None) -> Optional[str]:
     """`rule_categorise` with the one direction guard every path shares.
 
     G280: a credit whose text matches the Rent rule is a landlord's incoming
@@ -240,6 +288,11 @@ def rule_categorise_directed(merchant: str, description: str, *, is_credit: bool
     merchant refunds still net against their category. Ingest (TrueLayer,
     Finexer, Yapily, statements) and `apply_rules_bulk` all call this, so a
     credit gets the same category whichever path sees it first."""
+    if is_credit and loan_drawdown_evidence(
+        merchant, description, is_credit=True,
+        loan_lenders=(identity or {}).get("loan_lenders"),
+    ):
+        return LOAN_PROCEEDS_CATEGORY  # G532: financing received, never Income
     return credit_guard(rule_categorise(merchant, description, is_credit=is_credit), is_credit=is_credit)
 
 
@@ -312,6 +365,12 @@ async def migrate_mortgage_car_finance_categories() -> dict:
     return {"scanned": scanned, "updated": updated, "user_ids": sorted(user_ids)}
 
 
+_LOAN_LENDER_STOPWORDS = frozenset({
+    "loan", "loans", "personal", "account", "bank", "credit", "finance", "limited", "current", "plc", "truelayer",
+    "finexer", "yapily", "manual", "debt", "unsecured", "secured",
+})
+
+
 async def user_identity(user_id: str) -> dict:
     """Name tokens (from profile) + the user's own account number/sort-code
     digit strings (from their TrueLayer accounts). Used to classify FT transfers.
@@ -329,11 +388,18 @@ async def user_identity(user_id: str) -> dict:
     account_names: dict[str, str] = {}
     account_meta: dict[str, dict] = {}
     from app.services.own_account_transfers import counterparty_key
+    # G532: lender words from the user's linked LOAN accounts (not mortgages).
+    loan_lenders: set[str] = set()
     async for a in accounts_col.find(
         {"user_id": user_id},
         {"account_number": 1, "sort_code": 1, "type": 1, "subtype": 1, "name": 1, "display_name": 1,
-         "provider": 1, "account_type": 1},
+         "provider": 1, "account_type": 1, "account_subtype": 1, "institution": 1},
     ):
+        if str(a.get("account_subtype") or a.get("subtype") or "").upper() == "LOAN":
+            for field in ("name", "display_name", "provider", "institution"):
+                for w in re.split(r"[^a-z]+", str(a.get(field) or "").lower()):
+                    if len(w) >= 4 and w not in _LOAN_LENDER_STOPWORDS:
+                        loan_lenders.add(w)
         # G443: the bank facts the transfer pruning reads (provider, account type).
         account_meta[str(a["_id"])] = {k: a.get(k) for k in ("provider", "name", "display_name", "type", "subtype", "account_type")}
         _nm = a.get("name") or a.get("display_name")
@@ -366,7 +432,7 @@ async def user_identity(user_id: str) -> dict:
             {"user_id": user_id}, {"key_a": 1, "key_b": 1, "source": 1}).to_list(None)))
     except Exception:
         learned_pairs = frozenset()
-    return {"name_tokens": name_tokens, "own_ids": own_ids, "own_map": own_map, "own_keys": own_keys,
+    return {"name_tokens": name_tokens, "own_ids": own_ids, "loan_lenders": frozenset(loan_lenders), "own_map": own_map, "own_keys": own_keys,
             "account_names": account_names, "account_meta": account_meta,
             "ai_pairs": ai_pairs, "ai_blocked": ai_blocked, "learned_pairs": learned_pairs}
 
@@ -501,6 +567,10 @@ def classify_ft(description: str, amount: float, identity: dict, own_account_id=
     evidence = own_transfer_evidence(desc, identity, own_account_id)
     if evidence is not None and evidence["kind"] == "account":
         return "Transfer"
+    # G532: the same direction-aware drawdown rule ingest uses, so structural
+    # replay can never turn a confirmed drawdown back into Income.
+    if amount > 0 and loan_drawdown_evidence("", desc, is_credit=True, loan_lenders=identity.get("loan_lenders")):
+        return LOAN_PROCEEDS_CATEGORY
     # The Income/Other split is only meaningful once we know the user's name.
     if not identity["name_tokens"]:
         return None

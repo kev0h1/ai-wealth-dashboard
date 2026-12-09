@@ -1646,7 +1646,7 @@ async def _upsert_finexer_walk(
             # the user's accounts' sort code AND number (or the A183 counterparty
             # fields below match); the owner's name alone is a question for the
             # transfers review, not a decision.
-            category = rule_categorise_directed(merchant, description, is_credit=True) or (
+            category = rule_categorise_directed(merchant, description, is_credit=True, identity=identity) or (
                 "Transfer" if identity is not None and fields.get("bank_code") != "DD" and is_own_transfer(f"{merchant} {description}", identity, own_account_id=account_id)
                 else "Income"
             )
