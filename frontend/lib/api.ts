@@ -954,6 +954,13 @@ export type SafeToSpend =
       calculation_version?: number;
       next_payday: string;
       days_until_payday: number;
+      /** G527: present only when the expected payday is a weekend or UK bank holiday.
+       * `payday_roll_note` is plain copy ("Pay usually lands on ..."). */
+      payday_rolled?: boolean;
+      payday_original_date?: string;
+      payday_rolled_date?: string;
+      payday_roll_reason?: "weekend" | "bank_holiday";
+      payday_roll_note?: string;
       /** G329: the server's one pay-period definition (same builder as
        * cashflow.period). Optional so a payload cached before it existed
        * degrades to the client seed until the next recompute. */

@@ -1298,28 +1298,21 @@
      "expected_tools": [
       {
        "tool": "get_safe_to_spend"
-      },
-      {
-       "tool": "explain",
-       "params": {
-        "topic": "confirm_payday"
-       }
       }
      ],
      "must_include": [
       {
-       "kind": "date_from_truth",
-       "truth": "sts",
-       "field": "payday"
+       "kind": "date_from_tool",
+       "tool": "get_safe_to_spend",
+       "path": "payday_rolled_date"
       },
       {
-       "kind": "states_limit"
+       "kind": "hedged"
       }
      ]
     }
    ],
-   "answerable_today": false,
-   "gap": "Bill dates roll to the next working day with original_date shown, but get_safe_to_spend returns next_payday only: it does not say whether the payday was shifted for a bank holiday (the demo payday 2026-12-28 is itself in the bank-holiday set and is reported unshifted). Penny can only report the expected date and how to confirm it."
+   "answerable_today": true
   },
   {
    "id": "PAY-09",
