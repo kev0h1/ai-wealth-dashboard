@@ -648,6 +648,27 @@ def test_malformed_args_without_length_cut_is_not_executed(monkeypatch):
     assert not result.get("loop_failed")
 
 
+def test_non_object_args_not_executed_and_echo_is_valid_json(monkeypatch):
+    calls = _spy_execute(monkeypatch)
+    client = _ScriptedAsyncClient([
+        _raw_tool_payload("[1]"),
+        _final_payload("HEADLINE: Fine\nREPLY: Nothing was changed."),
+    ])
+    monkeypatch.setattr(penny_agent_module.httpx, "AsyncClient", client)
+    asyncio.run(run_penny_agent("kevin", "set aside", [], None, ""))
+    assert calls == []
+    echoed = [m for m in client.calls[1]["messages"] if m.get("tool_calls")][0]["tool_calls"][0]
+    assert json.loads(echoed["function"]["arguments"]) == {}
+
+
+def test_empty_args_still_execute_with_empty_object(monkeypatch):
+    calls = _spy_execute(monkeypatch)
+    client = _ScriptedAsyncClient([_raw_tool_payload(""), _final_payload("HEADLINE: Fine\nREPLY: Done.")])
+    monkeypatch.setattr(penny_agent_module.httpx, "AsyncClient", client)
+    asyncio.run(run_penny_agent("kevin", "set aside", [], None, ""))
+    assert calls == [("propose_set_aside", {})]
+
+
 def test_valid_tool_round_still_executes(monkeypatch):
     calls = _spy_execute(monkeypatch)
     client = _ScriptedAsyncClient([

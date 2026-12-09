@@ -933,6 +933,18 @@ def _last_result_block(last_result: dict | None) -> str:
     return _LAST_RESULT_TEMPLATE.format(n=len(ids), args=shown) + penny_focus.focus_block(focus)
 
 
+def _echo_safe_call(tc: dict) -> dict:
+    """G535: a tool call echoed back to the provider must carry valid JSON arguments, or
+    the next request can be rejected. Unparseable arguments are echoed as "{}" (the call
+    itself is never run, see the loop)."""
+    fn = tc.get("function") or {}
+    try:
+        ok = isinstance(json.loads(fn.get("arguments") or "{}"), dict)
+    except (json.JSONDecodeError, TypeError):
+        ok = False
+    return tc if ok else {**tc, "function": {**fn, "arguments": "{}"}}
+
+
 def safe_prose(raw: str | None) -> str:
     """Model prose that is safe to show: labels removed, control characters
     stripped, capped. Rendered on the client through the whitelisted markdown
@@ -1219,7 +1231,7 @@ async def run_penny_agent(
                     messages.append({
                         "role": "assistant",
                         "content": msg.get("content"),
-                        "tool_calls": tool_calls,
+                        "tool_calls": [_echo_safe_call(tc) for tc in tool_calls],
                     })
                     for tc in tool_calls:
                         fn = tc.get("function") or {}
