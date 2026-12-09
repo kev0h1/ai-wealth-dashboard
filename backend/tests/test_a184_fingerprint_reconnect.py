@@ -167,7 +167,7 @@ def _world(monkeypatch, accounts, consent_id=CONSENT, client=None, consent_last_
     async def _providers(counter=None):
         return []
 
-    async def _upsert(txns, account_id, user_id, identity=None, dedupe=None, consent_id=None):
+    async def _upsert(txns, account_id, user_id, identity=None, dedupe=None, consent_id=None, *, backfill_groups=None):
         upserts.append((account_id, dedupe))
         return ([t for t in txns if t.get("status") != "pending"], [])
 
