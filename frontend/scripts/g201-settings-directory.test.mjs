@@ -58,6 +58,7 @@ assert.equal(settingsPayPeriodLabel({type:"monthly_pay_date",day:11}), "Monthly 
 assert.equal(settingsPayPeriodLabel({type:"monthly_pay_date",day:21}), "Monthly · 21st");
 assert.equal(settingsPayPeriodLabel({type:"weekly",weekday:5}), "Weekly · Friday");
 assert.equal(settingsPayPeriodLabel({type:"biweekly",weekday:5,referenceDate:"2026-10-02"}), "Every two weeks · Friday");
+assert.equal(settingsPayPeriodLabel({type:"four_weekly",weekday:5,referenceDate:"2026-10-02"}), "Every four weeks · Friday");
 assert.equal(settingsPlanLabel(null, false), "Checking…");
 assert.equal(settingsPlanLabel(null, true), "Could not load plan");
 assert.equal(settingsPlanLabel({tier:"standard",usage:{penny_limit:150,penny_messages:37,penny_remaining:113,penny_topup_messages:100}},true),"Standard · 113 messages left", "server remaining is not inflated by top-ups");

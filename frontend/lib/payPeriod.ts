@@ -157,6 +157,7 @@ export type PayPeriodConfig =
   | { type: "monthly_pay_date"; day: number }   // day 1-31: period from day N to day N-1 next month; the day is clamped to the month length, so 31 is the last day
   | { type: "weekly"; weekday: number }          // 0=Sun…6=Sat, 7-day periods
   | { type: "biweekly"; weekday: number; referenceDate: string }  // ISO payday reference
+  | { type: "four_weekly"; weekday: number; referenceDate: string }  // G527: 28-day cycle from an ISO payday, 13 periods a year
   | { type: "custom"; start: string; end: string };  // one period; prev/next shift by same duration
 
 export const DEFAULT_PAY_PERIOD_CONFIG: PayPeriodConfig = { type: "calendar_month" };
@@ -221,13 +222,21 @@ function weeklyPeriod(refDate: Date, weekday: number): [Date, Date] {
   return [start, end];
 }
 
-function biweeklyPeriod(refDate: Date, weekday: number, referenceDate: string): [Date, Date] {
+function cyclePeriod(refDate: Date, referenceDate: string, cycleDays: number): [Date, Date] {
   const ref = new Date(referenceDate);
   const diffDays = Math.floor((Date.UTC(refDate.getUTCFullYear(), refDate.getUTCMonth(), refDate.getUTCDate()) - ref.getTime()) / 86400000);
-  const periodNum = Math.floor(diffDays / 14);
-  const start = new Date(ref.getTime() + periodNum * 14 * 86400000);
-  const end = new Date(start.getTime() + 13 * 86400000);
+  const periodNum = Math.floor(diffDays / cycleDays);
+  const start = new Date(ref.getTime() + periodNum * cycleDays * 86400000);
+  const end = new Date(start.getTime() + (cycleDays - 1) * 86400000);
   return [start, end];
+}
+
+function biweeklyPeriod(refDate: Date, _weekday: number, referenceDate: string): [Date, Date] {
+  return cyclePeriod(refDate, referenceDate, 14);
+}
+
+function fourWeeklyPeriod(refDate: Date, _weekday: number, referenceDate: string): [Date, Date] {
+  return cyclePeriod(refDate, referenceDate, 28);
 }
 
 function customPeriod(refDate: Date, start: string, end: string): [Date, Date] {
@@ -261,6 +270,7 @@ export function getPayPeriodWithConfig(refDate: Date, config: PayPeriodConfig): 
     case "monthly_pay_date":   return monthlyPayDatePeriod(refDate, config.day);
     case "weekly":             return weeklyPeriod(refDate, config.weekday);
     case "biweekly":           return biweeklyPeriod(refDate, config.weekday, config.referenceDate);
+    case "four_weekly":        return fourWeeklyPeriod(refDate, config.weekday, config.referenceDate);
     case "custom":             return customPeriod(refDate, config.start, config.end);
   }
 }
@@ -272,8 +282,8 @@ export function getPayPeriodWithConfig(refDate: Date, config: PayPeriodConfig): 
  * period_rhythm_label so a client-side estimate (e.g. CommitmentSheet's
  * live "≈ £X" preview, before there's a saved doc to ask the server about)
  * agrees with what the server says once saved. "biweekly" here is a strict
- * 14-day cycle (labelled "Every two weeks" in PayPeriodSettingsSheet.tsx),
- * not a 4-weekly or twice-a-month cadence.
+ * 14-day cycle (labelled "Every two weeks" in the pay period picker);
+ * "four_weekly" (G527) is a 28-day cycle, not monthly.
  */
 export function periodRhythmLabel(config: PayPeriodConfig): string | null {
   switch (config.type) {
@@ -286,6 +296,8 @@ export function periodRhythmLabel(config: PayPeriodConfig): string | null {
       return "weekly";
     case "biweekly":
       return "every 2 weeks";
+    case "four_weekly":
+      return "every 4 weeks";
     default:
       return null; // "custom" — irregular, no clean rhythm to name
   }

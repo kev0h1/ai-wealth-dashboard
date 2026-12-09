@@ -1,0 +1,107 @@
+{
+  "name": "G527 four-weekly: 13 periods a year, so the payday slides a day earlier each year",
+  "today": "2027-01-05",
+  "pay_period_config": {
+    "type": "four_weekly",
+    "weekday": 5,
+    "referenceDate": "2026-01-02"
+  },
+  "confirmed_income_streams": [],
+  "accounts": [
+    {
+      "_id": "acc-a",
+      "name": "Harbour Current",
+      "provider": "barclays",
+      "type": "BANK",
+      "subtype": "TRANSACTION",
+      "balance": 1000.0,
+      "currency": "GBP",
+      "status": "connected",
+      "include_in_safe_to_spend": true
+    }
+  ],
+  "manual_accounts": [],
+  "cashflow_cache": {
+    "recurring_spend": [
+      {
+        "key": "RENT",
+        "avg_amount": 500.0,
+        "avg_interval": 30,
+        "next_date": "2027-01-08",
+        "account_id": "acc-a",
+        "account_name": "Harbour Current",
+        "account_bank": "barclays",
+        "account_balance": 1000.0,
+        "is_credit_card": false,
+        "category": "Bills"
+      },
+      {
+        "key": "PHONE",
+        "avg_amount": 40.0,
+        "avg_interval": 30,
+        "next_date": "2027-01-20",
+        "account_id": "acc-a",
+        "account_name": "Harbour Current",
+        "account_bank": "barclays",
+        "account_balance": 1000.0,
+        "is_credit_card": false,
+        "category": "Bills"
+      },
+      {
+        "key": "GYM",
+        "avg_amount": 25.0,
+        "avg_interval": 30,
+        "next_date": "2027-02-03",
+        "account_id": "acc-a",
+        "account_name": "Harbour Current",
+        "account_bank": "barclays",
+        "account_balance": 1000.0,
+        "is_credit_card": false,
+        "category": "Bills"
+      }
+    ],
+    "recurring_income": [
+      {
+        "key": "acme|payroll::acc-a",
+        "display_name": "Acme Payroll",
+        "avg_amount": 2000.0,
+        "avg_interval": 28,
+        "next_date": "2027-01-29",
+        "account_id": "acc-a",
+        "account_name": "Harbour Current",
+        "account_bank": "barclays",
+        "account_balance": 1000.0,
+        "category": "Income",
+        "occurrences": 2,
+        "amounts_recent": [
+          2000.0,
+          2000.0
+        ]
+      }
+    ],
+    "bnpl_commitments": [],
+    "avg_daily_spend": 0
+  },
+  "transactions": [],
+  "commitments": [],
+  "allocations": [],
+  "card_terms": [],
+  "expected": {
+    "left_to_spend": 460.0,
+    "accounts": {
+      "acc-a": {
+        "spend_from": 460.0,
+        "after_payments": 460.0,
+        "low_point": 460.0,
+        "verdict": "covered"
+      }
+    },
+    "cover_plan": {
+      "moves_total": 0,
+      "moves": []
+    },
+    "payday_plan": null,
+    "at_risk_count": 0,
+    "notes": "Four-weekly pay counted from Friday 2 Jan 2026. 13 periods of 28 days make 364 days, not 365 or 366, so each year the payday falls one day earlier in the calendar: the 13th period boundary after the reference is 2 Jan 2026 + 364 days = Fri 1 Jan 2027. Today is Tue 5 Jan 2027: 368 days after the reference, 368 // 28 = 13, so the period starts 1 Jan 2027 and ends 28 Jan 2027, and the next payday is Fri 29 Jan (24 days away). Bills before payday: rent 500 on 8 Jan and phone 40 on 20 Jan. The gym 25 on 3 Feb is after payday and the salary 2,000 on 29 Jan is dated payday, so both belong to the next period. Available = 1,000 - 500 - 40 = 460. Left to spend 460, after payments 460, low point 460, covered. Days into the period is 5 so there is no payday plan (companion shows one only within the first 3 days). At risk 0."
+  }
+}
