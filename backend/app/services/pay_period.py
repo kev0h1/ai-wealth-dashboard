@@ -116,13 +116,14 @@ def period_rhythm_label(config: dict) -> str | None:
 
 # ── G527: a payday that falls on a weekend or UK bank holiday ───────────────
 #
-# The period engine's payday is a plain calendar date. Banks do not move money
-# on a weekend or an England and Wales bank holiday, so the date the pay
-# ACTUALLY lands can differ. The ONE roll rule already in the app is the
-# bill-date one (`analytics._next_working_day`: forward to the next working day,
-# the same holiday set), so the payday note uses it too rather than inventing a
-# second rule. Informational only: no figure, window or boundary moves, and the
-# wording is hedged ("is expected to"), because the employer may pay earlier.
+# The period engine's payday is a plain calendar date. Employers cannot pay on
+# a weekend or an England and Wales bank holiday, so (Kevin 2026-12-09) pay
+# usually lands on the PREVIOUS working day, chaining back across weekends and
+# holidays (Easter, Christmas). This is the opposite direction to bill dates,
+# which roll FORWARD (`analytics._next_working_day`, unchanged). Informational
+# only: no figure, window or boundary uses the rolled date (the period walk,
+# Left to spend, Upcoming and the payday plan all keep the calendar payday),
+# and the wording is hedged ("usually lands").
 _WEEKDAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 
@@ -132,23 +133,32 @@ def _ordinal_day(n: int) -> str:
     return f"{n}{ {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th') }"
 
 
+def _previous_working_day(d: _date) -> _date:
+    """The latest working day on or before `d` (weekends and England and Wales
+    bank holidays skipped, chaining back as far as needed)."""
+    from app.routers.analytics import UK_BANK_HOLIDAYS_EW
+    while d.weekday() >= 5 or d.isoformat() in UK_BANK_HOLIDAYS_EW:
+        d -= timedelta(days=1)
+    return d
+
+
 def payday_roll(payday: _date | None) -> dict:
     """Roll facts for a payday date: `payday_rolled` False (and the rest None)
     when it is a working day; else the original date, the date it is expected
-    to land (next working day), the reason ("weekend" or "bank_holiday") and a
+    to land (previous working day), the reason ("weekend" or "bank_holiday") and a
     plain-English note."""
     none = {"payday_rolled": False, "payday_original_date": None, "payday_rolled_date": None,
             "payday_roll_reason": None, "payday_roll_note": None}
     if payday is None:
         return none
-    from app.routers.analytics import UK_BANK_HOLIDAYS_EW, _next_working_day
+    from app.routers.analytics import UK_BANK_HOLIDAYS_EW
     if payday.weekday() >= 5:
         reason = "weekend"
     elif payday.isoformat() in UK_BANK_HOLIDAYS_EW:
         reason = "bank_holiday"
     else:
         return none
-    landed = _next_working_day(payday)
+    landed = _previous_working_day(payday)
     why = (f"the {_ordinal_day(payday.day)} is a {_WEEKDAY_NAMES[payday.weekday()]}"
            if reason == "weekend" else f"{_WEEKDAY_NAMES[payday.weekday()]} {payday.day} {_MONTHS[payday.month - 1]} is a bank holiday")
     return {
@@ -156,7 +166,7 @@ def payday_roll(payday: _date | None) -> dict:
         "payday_original_date": payday.isoformat(),
         "payday_rolled_date": landed.isoformat(),
         "payday_roll_reason": reason,
-        "payday_roll_note": f"Payday is expected to move to {_WEEKDAY_NAMES[landed.weekday()]} {landed.day} {_MONTHS[landed.month - 1]} because {why}.",
+        "payday_roll_note": f"Pay usually lands on {_WEEKDAY_NAMES[landed.weekday()]} {landed.day} {_MONTHS[landed.month - 1]} because {why}.",
     }
 
 

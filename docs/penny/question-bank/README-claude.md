@@ -36,7 +36,7 @@ Tool-check paths were also verified by execution (not committed): every `*_from_
 
 10 gaps: CRD-03 (issuer minimum payment: only a user-typed `min_payment_note`, empty for the demo), CRD-04 (credit limit: the account model can hold `credit_limit` but no tool returns it), AFF-10 (mortgage or house affordability), SPD-10 (spend by weekday), ACC-11 (security and data-handling explainer), WIF-08 (income what-if), WIF-09 (bill date or amount what-if), OOS-09 (credit score), OOS-15 (UK household benchmark), OOS-16 (reminders).
 
-G527: PAY-08 is answerable now: `get_safe_to_spend` returns `payday_rolled`, `payday_original_date`, `payday_rolled_date`, `payday_roll_reason` and `payday_roll_note` when the expected payday falls on a weekend or bank holiday (rolled to the next working day, the same rule bill dates use).
+G527: PAY-08 is answerable now: `get_safe_to_spend` returns `payday_rolled`, `payday_original_date`, `payday_rolled_date`, `payday_roll_reason` and `payday_roll_note` when the expected payday falls on a weekend or bank holiday (rolled back to the previous working day).
 
 Corrected after review: LTS-08 (per-account figure is `get_safe_to_spend.spend_from`) and BIL-10 (bills carry `account_name`, `account_balance`; `by_account`) are answerable; weekend shifting (BIL-12) is visible through `original_date`; statement close day and APR (CRD-07, CRD-09) come from `get_accounts` card_terms; SUB-07 and SPD-12 are answerable through `search_transactions` (the fixture simply lacks a year of history).
 

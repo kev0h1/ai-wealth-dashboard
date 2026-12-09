@@ -84,23 +84,37 @@ def test_payday_roll_working_day_is_not_rolled():
     assert pp.payday_roll(None)["payday_rolled"] is False
 
 
-def test_payday_roll_weekend_goes_forward_to_the_next_working_day():
+def test_payday_roll_weekend_goes_back_to_the_previous_working_day():
     r = pp.payday_roll(date(2026, 12, 20))  # Sunday
     assert r["payday_rolled"] is True
     assert r["payday_original_date"] == "2026-12-20"
-    assert r["payday_rolled_date"] == "2026-12-21"
+    assert r["payday_rolled_date"] == "2026-12-18"
     assert r["payday_roll_reason"] == "weekend"
-    assert r["payday_roll_note"] == "Payday is expected to move to Monday 21 Dec because the 20th is a Sunday."
-    assert pp.payday_roll(date(2026, 12, 19))["payday_rolled_date"] == "2026-12-21"  # Saturday
+    assert r["payday_roll_note"] == "Pay usually lands on Friday 18 Dec because the 20th is a Sunday."
+    assert pp.payday_roll(date(2026, 12, 19))["payday_rolled_date"] == "2026-12-18"  # Saturday
 
 
-def test_payday_roll_bank_holiday_skips_consecutive_holidays():
-    r = pp.payday_roll(date(2026, 12, 25))  # Friday, then Sat, Sun and the 28th substitute holiday
+def test_payday_roll_christmas_and_boxing_day_chain_back_past_the_holidays():
+    r = pp.payday_roll(date(2026, 12, 25))  # Friday bank holiday
     assert r["payday_roll_reason"] == "bank_holiday"
-    assert r["payday_rolled_date"] == "2026-12-29"
-    assert r["payday_roll_note"] == "Payday is expected to move to Tuesday 29 Dec because Friday 25 Dec is a bank holiday."
-    assert pp.payday_roll(date(2027, 1, 1))["payday_rolled_date"] == "2027-01-04"
-    assert "—" not in r["payday_roll_note"]
+    assert r["payday_rolled_date"] == "2026-12-24"
+    assert r["payday_roll_note"] == "Pay usually lands on Thursday 24 Dec because Friday 25 Dec is a bank holiday."
+    assert pp.payday_roll(date(2026, 12, 26))["payday_rolled_date"] == "2026-12-24"  # Boxing Day, a Saturday
+    assert pp.payday_roll(date(2026, 12, 28))["payday_rolled_date"] == "2026-12-24"  # substitute holiday, past the weekend
+    assert pp.payday_roll(date(2027, 1, 1))["payday_rolled_date"] == "2026-12-31"
+    assert "\u2014" not in r["payday_roll_note"]
+
+
+def test_payday_roll_easter_monday_goes_back_past_good_friday_to_thursday():
+    r = pp.payday_roll(date(2027, 3, 29))  # Easter Monday; Sun 28 weekend; Fri 26 Good Friday
+    assert r["payday_roll_reason"] == "bank_holiday"
+    assert r["payday_rolled_date"] == "2027-03-25"
+    assert date.fromisoformat(r["payday_rolled_date"]).strftime("%A") == "Thursday"
+
+
+def test_bill_dates_still_roll_forward():
+    from app.routers.analytics import _next_working_day
+    assert _next_working_day(date(2026, 12, 20)) == date(2026, 12, 21)
 
 
 # ── lockstep between Left to spend and Upcoming, and the roll through them ──
@@ -163,9 +177,9 @@ def test_payday_on_a_bank_holiday_is_reported_by_left_to_spend(monkeypatch):
     assert sts["next_payday"] == "2027-01-01"
     assert sts["payday_rolled"] is True
     assert sts["payday_original_date"] == "2027-01-01"
-    assert sts["payday_rolled_date"] == "2027-01-04"
+    assert sts["payday_rolled_date"] == "2026-12-31"
     assert sts["payday_roll_reason"] == "bank_holiday"
-    assert sts["payday_roll_note"] == "Payday is expected to move to Monday 4 Jan because Friday 1 Jan is a bank holiday."
+    assert sts["payday_roll_note"] == "Pay usually lands on Thursday 31 Dec because Friday 1 Jan is a bank holiday."
     assert cash["next_payday"] == "2027-01-01"  # the window boundary is untouched
 
 
@@ -184,9 +198,9 @@ def test_penny_get_safe_to_spend_carries_the_roll_note(monkeypatch):
     monkeypatch.setattr(pt, "_per_account_extras", no_extras)
     out = asyncio.run(_exec_get_safe_to_spend("u"))
     assert out["payday_rolled"] is True
-    assert out["payday_original_date"] == "2026-12-20" and out["payday_rolled_date"] == "2026-12-21"
+    assert out["payday_original_date"] == "2026-12-20" and out["payday_rolled_date"] == "2026-12-18"
     assert out["payday_roll_reason"] == "weekend"
-    assert out["payday_roll_note"].startswith("Payday is expected to move to Monday 21 Dec")
+    assert out["payday_roll_note"].startswith("Pay usually lands on Friday 18 Dec")
 
     async def plain_sts(uid):
         return {"status": "ok", "safe_to_spend": 120.0, "safe_to_spend_cash": 120.0, "next_payday": "2026-12-18", "days_until_payday": 1}
