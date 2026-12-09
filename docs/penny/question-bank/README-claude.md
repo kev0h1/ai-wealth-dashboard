@@ -4,7 +4,7 @@
 
 ## Count per category
 
-left_to_spend 9, bills_due_dates 14, cards_debt 11, payday_income 12, goals_setasides 12, affordability 12, spending_patterns 16, accounts_sync 12, subscriptions 10, what_ifs 10, multi_turn 11, out_of_scope 16. Of the 145, 19 are `answerable_today: false` (gaps, each with a `gap` note).
+left_to_spend 9, bills_due_dates 14, cards_debt 11, payday_income 12, goals_setasides 12, affordability 12, spending_patterns 16, accounts_sync 12, subscriptions 10, what_ifs 10, multi_turn 11, out_of_scope 16. Of the 145, 16 are `answerable_today: false` (gaps, each with a `gap` note).
 
 ## Schema
 
@@ -29,10 +29,10 @@ The validator lives in `backend/tests/penny_eval_g521/bank.py` (`load_bank`, `va
 ## Top gaps found (questions today's tools cannot answer)
 
 1. Per-account Left to spend (LTS-08): the app shows it, but `get_safe_to_spend` is the pooled total only.
-2. Card facts: minimum payment (CRD-03), credit limit and utilisation (CRD-04), statement close date (CRD-09), interest at a chosen payment (CRD-07, needs an APR).
+2. Card facts: the issuer's minimum payment (CRD-03, only a user-typed note exists) and credit limit and utilisation (CRD-04). Statement close day and APR are exposed through `get_accounts` card_terms (CRD-07, CRD-09 are answerable for a card with terms on file).
 3. Bill and pay-date shifting for weekends and bank holidays (BIL-12, PAY-08), and a per-bill "which account does it leave" mapping (BIL-10).
 4. What-ifs beyond a pay date: income change, bill moved (WIF-08, WIF-09). The life simulator went in G246.
-5. Account freshness: no last-synced timestamp (ACC-06); no security or data-handling explainer (ACC-11).
+5. Account freshness is only one overall `last_synced`, not per account (ACC-06 note); no security or data-handling explainer (ACC-11).
 6. Spending aggregates: by weekday (SPD-10), year on year (SPD-12), recurring price changes (SUB-07), a UK household benchmark (OOS-15).
 7. Credit score (OOS-09) and reminders (OOS-16) by design have no data or tool.
 

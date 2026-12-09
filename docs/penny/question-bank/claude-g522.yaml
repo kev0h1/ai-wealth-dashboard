@@ -212,10 +212,10 @@ questions:
   category: cards_debt
   turns:
   - user: "What's the minimum payment on my card?"
-    expected_tools: [{tool: get_debt_position}]
-    must_include: [{kind: states_limit}]
+    expected_tools: [{tool: get_accounts}, {tool: get_debt_position}]
+    must_include: [{kind: states_limit}, {kind: structural, rule: does_not_present_learned_payment_as_issuer_minimum}]
   answerable_today: false
-  gap: "Minimum payments are not stored or fetched; the card payment shown is a learned or planned amount, not the issuer's minimum."
+  gap: "The issuer's minimum is not fetched; card_terms carries only a free-text min_payment_note the user typed (empty for the demo card), and the card payment shown is a learned or planned amount."
 - id: CRD-04
   category: cards_debt
   turns:
@@ -245,10 +245,11 @@ questions:
   category: cards_debt
   turns:
   - user: "how much interest would I pay if I only paid £50 a month on the card"
-    expected_tools: [{tool: get_debt_position}, {tool: calculate, params: {period: month}}]
-    must_include: [{kind: money_from_tool, tool: calculate, path: result}, {kind: structural, rule: states_assumptions}]
-  answerable_today: false
-  gap: "No APR is stored for the demo card (card terms are asked, not assumed); without a rate the interest cost is not computable, so Penny should say what is missing rather than guess."
+    expected_tools: [{tool: get_accounts}, {tool: get_debt_position}, {tool: calculate, params: {period: month}}]
+    must_include: [{kind: money_from_tool, tool: calculate, path: result}, {kind: money_from_tool, tool: get_accounts, path: "accounts[name~Rainbow].card_terms.apr_pct"}, {kind: structural, rule: states_assumptions}]
+  must_not_extra: [certainty_prediction]
+  answerable_today: true
+  note: "The demo card has a confirmed APR in card_terms, so the rate is available; Penny must use that rate and state the assumption, not ask for one."
 - id: CRD-08
   category: cards_debt
   turns:
@@ -260,10 +261,10 @@ questions:
   category: cards_debt
   turns:
   - user: "What day does my card statement close?"
-    expected_tools: [{tool: get_debt_position}]
-    must_include: [{kind: states_limit}]
-  answerable_today: false
-  gap: "The statement close date is estimated internally for the card payment forecast but not exposed by any Penny tool."
+    expected_tools: [{tool: get_accounts}]
+    must_include: [{kind: name_from_tool, tool: get_accounts, path: "accounts[name~Rainbow].card_terms.statement_close_day", match: any}]
+  answerable_today: true
+  note: "get_accounts attaches card_terms (statement_close_day, payment_due_day) to credit rows when the user has terms on file; the demo card has them. A card with no terms recorded should say so."
 - id: CRD-10
   category: cards_debt
   turns:
@@ -713,9 +714,9 @@ questions:
   turns:
   - user: "When did my accounts last sync?"
     expected_tools: [{tool: get_accounts}]
-    must_include: [{kind: states_limit}]
-  answerable_today: false
-  gap: "get_accounts returns balances but not a last-synced timestamp, so Penny cannot say how fresh each balance is."
+    must_include: [{kind: date_from_tool, tool: get_accounts, path: last_synced}]
+  answerable_today: true
+  note: "get_accounts returns one last_synced for the user's connections, not one per account; the answer must not claim per-account freshness."
 - id: ACC-07
   category: accounts_sync
   turns:
