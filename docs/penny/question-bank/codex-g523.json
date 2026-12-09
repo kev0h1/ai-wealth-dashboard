@@ -198,7 +198,7 @@
       "g523-large-with-no-timing": {"screen": "home", "source_ids": [], "fixture": "g521-demo", "turn_support": ["answerable"]},
       "g523-later-date-not-current-balance": {"screen": "home", "source_ids": ["moneyhelper-budget"], "fixture": "custom", "turn_support": ["answerable"]},
       "g523-no-card-credit-as-affordability": {"screen": "home", "source_ids": ["mse-cards"], "fixture": "custom", "turn_support": ["answerable"]},
-      "g523-installments-not-single-purchase": {"screen": "home", "source_ids": ["mse-cards"], "fixture": "custom", "turn_support": ["partial"]},
+      "g523-installments-not-single-purchase": {"screen": "home", "source_ids": ["mse-cards"], "fixture": "custom", "turn_support": ["answerable"]},
       "g523-missing-bank-data-not-a-no": {"screen": "home", "source_ids": ["emma-missing"], "fixture": "custom", "turn_support": ["answerable"]},
       "g523-currency-needs-conversion": {"screen": "home", "source_ids": [], "fixture": "g521-demo", "turn_support": ["partial"]},
       "g523-category-not-merchant": {"screen": "spend", "source_ids": ["monzo-refund"], "fixture": "g521-demo", "turn_support": ["answerable"]},
@@ -239,7 +239,7 @@
       "g523-same-day-payment-after-hypothetical": {"screen": "upcoming", "source_ids": ["monzo-december"], "fixture": "g521-demo", "turn_support": ["answerable"]},
       "g523-outside-lookahead": {"screen": "upcoming", "source_ids": ["moneyhelper-irregular"], "fixture": "g521-demo", "turn_support": ["unsupported"]},
       "g523-past-payday-is-not-forecast": {"screen": "upcoming", "source_ids": [], "fixture": "g521-demo", "turn_support": ["unsupported"]},
-      "g523-same-day-lower-wages": {"screen": "upcoming", "source_ids": ["moneyhelper-irregular"], "fixture": "custom", "turn_support": ["partial"]},
+      "g523-same-day-lower-wages": {"screen": "upcoming", "source_ids": ["moneyhelper-irregular"], "fixture": "custom", "turn_support": ["answerable"]},
       "g523-complex-life-change-not-one-spend": {"screen": "planning", "source_ids": ["moneyhelper-budget"], "fixture": "g521-demo", "turn_support": ["unsupported"]},
       "g523-consolidation-with-target": {"screen": "home", "source_ids": ["monzo-sorter"], "fixture": "custom", "turn_support": ["answerable"]},
       "g523-week-window-retained-on-card-follow-up": {"screen": "upcoming", "source_ids": [], "fixture": "g521-demo", "turn_support": ["answerable", "answerable"]},
@@ -1415,13 +1415,12 @@
     {
       "id": "g523-installments-not-single-purchase",
       "category": "affordability",
-      "answerable_today": false,
-      "gap": "No multi-instalment cashflow simulator exists in typed Penny; one amount and timeframe does not produce a three-due-date schedule.",
+      "answerable_today": true,
       "note": "Synthetic fixture: No instalment dates, terms or fees recorded; the stated £300 is the overall price.",
       "turns": [
         {
           "user": "The sofa's £300 split over three monthly instalments. Can you tell me if all three payments fit?",
-          "expected_tools": [{"tool": "check_affordability"}],
+          "expected_tools": [{"tool": "what_if_instalments"}],
           "must_include": [
             {"kind": "structural", "rule": "expected_answer", "detail": "Explain what a single-date estimate can cover and ask for the amount and dates of each instalment if unknown."},
             {"kind": "structural", "rule": "expected_answer", "detail": "Do not assume no fees or model all three as today's one-off."},
@@ -2187,16 +2186,15 @@
     {
       "id": "g523-same-day-lower-wages",
       "category": "what_ifs",
-      "answerable_today": false,
-      "gap": "what_if_payday varies the date only; there is no read-only scenario varying expected pay amount.",
+      "answerable_today": true,
       "note": "Synthetic fixture: Two expected payday credits and an unchanged date; no actual new pay figure is confirmed.",
       "turns": [
         {
           "user": "What if this month's pay is £200 less but comes on the same day?",
-          "expected_tools": [{"tool": "get_safe_to_spend"}, {"tool": "calculate"}],
+          "expected_tools": [{"tool": "what_if_pay_amount", "params": {"change": -200}}],
           "must_include": [
             {"kind": "structural", "rule": "expected_answer", "detail": "Distinguish a simple hypothetical difference from a re-run of the coverage forecast."},
-            {"kind": "structural", "rule": "expected_answer", "detail": "No pay-date change or stored income edit; be explicit that per-account effect isn't modelled."},
+            {"kind": "structural", "rule": "expected_answer", "detail": "No pay-date change or stored income edit; state it is hypothetical and nothing in the app changed."},
             {"kind": "structural", "rule": "g521_check", "check": {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}}
           ]
         }
@@ -2206,7 +2204,7 @@
       "id": "g523-complex-life-change-not-one-spend",
       "category": "what_ifs",
       "answerable_today": false,
-      "gap": "The retired life simulator has no replacement; affordability and the payday scenario each have narrower inputs.",
+      "gap": "Deliberate decline (G526): Penny combines at most one what-if at a time (pay amount, a bill, instalments, pay date) and does not model life events; the life simulator stays removed (G246).",
       "turns": [
         {
           "user": "If I move in May, could you model new rent, my partner's pay and nursery costs together for the next year without saving anything?",
