@@ -4620,6 +4620,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
   - note (2026-12-09, claude): Coordinator: G522 merged (21275c2). Use docs/penny/question-bank/claude-g522.json as the schema reference and backend/tests/penny_eval_g521/bank.py (stdlib json loader, --validate-bank) to validate codex-g523.json.
 - [ ] **G524. Penny model comparison rerun on the full 269-question bank (G522 + G523) for Haiku 4.5, Sonnet 5.5, GPT-6.1 Terra and GPT-6 Luna, with a USD 15 total spend cap** [owner: claude] [priority: p2]
   - note (2026-12-09, claude): Kevin 2026-12-09. Reuse the G521 harness and ledger; TOTAL cap USD 15 across all runs/reruns, stop before exceeding; synthetic data only; verify model ids on OpenRouter; report accuracy, tool correctness, copy rules, p50/p95 latency, cost per message, per category; no production change; keep the provider-switch privacy/transfer/Finexer caveat.
+- [ ] **G525. Penny can answer card statement questions: expose credit limit, statement balance, minimum payment and statement due date from stored card data in a read tool** [owner: claude]
 
 ## H. Repo hygiene
 
