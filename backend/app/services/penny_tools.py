@@ -196,6 +196,9 @@ def _explain_tool_description(connector_enabled: bool | None = None) -> str:
         "(a) a SCREEN or general-information topic ('what does this "
         "page show') — home, spend, planning, upcoming, insights, tax, "
         "grow, debt, accounts, isa_capability, saving_vs_investing, "
+        "security_and_data ('is my money safe', 'how is my data protected', "
+        "'do you share my data'; quoted only from the privacy and security "
+        "policies, never add an assurance of your own), "
         f"categorisation{mcp_clause}. "
         "(b) a JARGON TERM the app uses ('what does X mean', 'what is "
         "an aim') — moved, carried_vs_float, aim, reserved, dormant, "
@@ -5351,9 +5354,12 @@ _BASICS_COPY: dict[str, str] = {
     for c in MONEY_BASICS
 }
 
+from app.services.penny_app_reads import SECURITY_DATA_COPY as _SECURITY_DATA_COPY  # noqa: E402
+
 _ALL_EXPLAIN_COPY: dict[str, str] = {
     **_PAGE_EXPLAINER_COPY, **_TOPIC_COPY,
     **_TERMS_COPY, **_NUMBERS_COPY, **_ACTIONS_COPY, **_BASICS_COPY,
+    "security_and_data": _SECURITY_DATA_COPY,  # G528: sourced only from PRIVACY.md and SECURITY.md
 }
 _EXPLAIN_TOPIC_ALIASES = {
     # Kept only so older internal tool calls resolve after the public topic rename.
@@ -8708,6 +8714,18 @@ async def execute_tool(uid: str, name: str, args: dict) -> dict:
                 uid, args.get("target_account_id_or_name"), amount=args.get("amount"),
                 include_savings=args.get("include_savings") is True, exclude_account_ids_or_names=args.get("exclude_account_ids_or_names"),
             )
+        if name == "get_spend_by_weekday":  # G528
+            from app.services.penny_app_reads import exec_get_spend_by_weekday
+            return await exec_get_spend_by_weekday(uid, args.get("months"))
+        if name == "get_transfer_review":  # G528
+            from app.services.penny_app_reads import exec_get_transfer_review
+            return await exec_get_transfer_review(uid)
+        if name == "get_grow_ladder":  # G528
+            from app.services.penny_app_reads import exec_get_grow_ladder
+            return await exec_get_grow_ladder(uid)
+        if name == "get_receipts":  # G528
+            from app.services.penny_app_reads import exec_get_receipts
+            return await exec_get_receipts(uid, args.get("shop"), args.get("item"), args.get("date_from"), args.get("date_to"), args.get("limit"))
         if name == "get_set_asides":
             from app.services.penny_set_asides import exec_get_set_asides
             return await exec_get_set_asides(uid)
@@ -8841,6 +8859,13 @@ TOOL_SCHEMAS.append(PAY_SPLIT_SCHEMA)
 from app.services.penny_what_if_payday import WHAT_IF_PAYDAY_SCHEMA  # noqa: E402
 
 TOOL_SCHEMAS.append(WHAT_IF_PAYDAY_SCHEMA)
+
+
+# G528: spend by weekday, transfer review candidates, Grow ladder states and receipts, appended last.
+# The executors live in penny_app_reads.py; get_transfer_review and get_receipts are Penny only.
+from app.services.penny_app_reads import NEW_SCHEMAS as _G528_SCHEMAS  # noqa: E402
+
+TOOL_SCHEMAS.extend(_G528_SCHEMAS)
 
 
 # B60: the safety buffer view fields and propose tools, appended last so no line
