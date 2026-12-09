@@ -105,6 +105,7 @@ _PROJECTION = {
     "account_id": 1, "linked_offline_account_id": 1, "linked_goal_id": 1,
     "currency": 1, "party_sort_code": 1, "party_number": 1, "bank_code": 1,
     "card_repayment_rule": 1, "card_repayment_taught": 1, "correction_scope": 1,
+    "card_repayment_evidence": 1,
     "first_seen": 1, "activity_date": 1,  # G468: the earliest known instant times a leg
 }
 
@@ -529,7 +530,14 @@ def find_card_repayment_ids(docs: list[dict], kinds, cards: list[CardAccount]) -
     wins) landing on one of the user's credit card accounts (the per-
     transaction form of the learned card destination), or the row's text
     matching one of those cards. A Debt debit leaving a card is never a
-    repayment. Without either, the row is a loan repayment and counts."""
+    repayment. Without either, the row is a loan repayment and counts.
+
+    G531: the credit fallback pairs only within one currency (an unknown currency is
+    compatible) and only when the closest credit is unambiguous: two credits on
+    different cards at the same gap pair with neither. The stored
+    `card_repayment_evidence` of the transaction, or the same evidence read live from a
+    direct debit's own narrative, also proves it, whether or not the card is identified."""
+    from app.services.card_repayment import card_direct_debit_issuer, currencies_compatible
     # G381: a debit the repayment rule filed (`card_repayment_rule`), a row the user
     # taught as "Paying off one of my cards" (`card_repayment_taught`), and later
     # Debt debits from a payee the user taught that way. A user answer is evidence
@@ -562,18 +570,31 @@ def find_card_repayment_ids(docs: list[dict], kinds, cards: list[CardAccount]) -
                 d.get("merchant_name") or "", d.get("description") or "") in taught_keys):
             out.add(_txn_id(d))
             continue
+        if d.get("card_repayment_evidence") or card_direct_debit_issuer(
+                {**d, "transaction_type": "debit"}):
+            out.add(_txn_id(d))
+            continue
         if not cards:
             continue
         amt = abs(float(d.get("amount") or 0))
         cents = round(amt * 100)
-        best, gap_best = None, None
+        best, gap_best, tied = None, None, False
+        d_cur = str(d.get("currency") or "").upper() or None
         for c in (cents - 2, cents - 1, cents, cents + 1, cents + 2):
             for cr in credits.get(c, ()):
                 if _txn_id(cr) in used or abs(abs(float(cr.get("amount") or 0)) - amt) >= PAIR_AMOUNT_TOLERANCE:
                     continue
+                if not currencies_compatible(d_cur, str(cr.get("currency") or "").upper() or None):
+                    continue
                 gap = abs((cr["date"] - d["date"]).days)
-                if gap <= PAIR_WINDOW_DAYS and (best is None or gap < gap_best):
-                    best, gap_best = cr, gap
+                if gap > PAIR_WINDOW_DAYS:
+                    continue
+                if best is None or gap < gap_best:
+                    best, gap_best, tied = cr, gap, False
+                elif gap == gap_best and str(cr.get("account_id")) != str(best.get("account_id")):
+                    tied = True
+        if tied:
+            best = None
         if best is not None:
             used.add(_txn_id(best))
             out.add(_txn_id(d))

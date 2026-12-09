@@ -23,7 +23,7 @@ from app.services.card_repayment import (  # noqa: F401  G381: re-exported, one 
     CARD_REPAY_DAYS, DIRECT_DEBIT_CODE, _CARD_PAYMENT_WORDING, _ISSUER_PRINTED, _PAN_FRAGMENT, _card_tail,
     _card_tail_from_name, _fragment_matches_card, _names_issuer, _pan_fragments, _provider_code, _text,
     bank_code_of, card_issuer_key, card_repayment_issuer, is_direct_debit, refine_transfer_target,
-    same_bank_card_repayment, card_account_type_repayment, debit_only_repayment,
+    same_bank_card_repayment, card_account_type_repayment, debit_only_repayment, card_repayment_evidence,
 )
 from app.services.account_kinds import own_transfer_account_class, own_transfer_leg_categories
 from app.services.card_names import last_four
@@ -1430,6 +1430,43 @@ def card_repayment_rule_hits(rows: list[dict], accounts: dict[str, dict], paired
     return hits
 
 
+def card_repayment_evidence_hits(rows: list[dict], accounts: dict[str, dict], paired_ids: set[str]) -> dict[str, dict]:
+    """G531: {row id: evidence} for every unpaired debit that reads as a card repayment,
+    whether or not its card can be named. Evidence only: no category is changed here.
+    A user's own category (other than Transfer or Debt) always wins."""
+    cards_by_issuer: dict[str, list[str]] = {}
+    for account_id, account in accounts.items():
+        issuer_key = card_issuer_key(account)
+        if issuer_key:
+            cards_by_issuer.setdefault(issuer_key, []).append(account_id)
+    hits: dict[str, dict] = {}
+    for row in rows:
+        rid = str(row.get("_id"))
+        if (rid in paired_ids or row.get("transaction_type") != "debit"
+                or row.get("custom_category") not in (None, "Transfer", "Debt")):
+            continue
+        evidence = card_repayment_evidence(row, accounts, cards_by_issuer)
+        if evidence:
+            hits[rid] = evidence
+    return hits
+
+
+async def _apply_card_repayment_evidence(transaction_collection, user_id: str, rows: list[dict],
+                                         hits: dict[str, dict]) -> int:
+    """G531: store (or unset) `card_repayment_evidence`. Idempotent; the category is untouched."""
+    changed = 0
+    for row in rows:
+        rid = str(row.get("_id"))
+        prior = row.get("card_repayment_evidence")
+        hit = hits.get(rid)
+        if hit == prior or (hit is None and not prior):
+            continue
+        update = {"$set": {"card_repayment_evidence": hit}} if hit else {"$unset": {"card_repayment_evidence": ""}}
+        result = await transaction_collection.update_one({"_id": row["_id"], "user_id": user_id}, update)
+        changed += 1 if getattr(result, "modified_count", 0) else 0
+    return changed
+
+
 async def _apply_card_repayment_rules(transaction_collection, user_id: str, rows: list[dict], hits: dict[str, dict],
                                       paired_ids: set[str] = frozenset()) -> int:
     """Write the route 6 category and marker, and unwind a marker whose row no
@@ -1508,7 +1545,7 @@ async def reconcile_own_account_transfers(
         movement_categories = {name for name, kind in kinds.items() if kind == MOVEMENT}
     projection = {"account_id": 1, "amount": 1, "currency": 1, "date": 1, "transaction_type": 1,
                   "merchant_name": 1, "description": 1, "category": 1, "custom_category": 1,
-                  "is_pending": 1, "own_transfer_match": 1, "card_repayment_rule": 1,
+                  "is_pending": 1, "own_transfer_match": 1, "card_repayment_rule": 1, "card_repayment_evidence": 1,
                   "party_sort_code": 1, "party_number": 1, "bank_code": 1,
                   "first_seen": 1, "activity_date": 1}  # G468: the earliest known instant times a leg
     rows = [] if confirmed_only else await transaction_collection.find(
@@ -1628,6 +1665,9 @@ async def reconcile_own_account_transfers(
         await _learn_repeated_series(pair_collection, user_id, series_seen, learned_pairs,
                                      dismissed_keys=dismissed_keys, blocked=named_blocked)
     changed += await _apply_card_repayment_rules(transaction_collection, user_id, rows, rule_hits, selected_ids)
+    if not confirmed_only and len(accounts) >= 2:
+        changed += await _apply_card_repayment_evidence(
+            transaction_collection, user_id, rows, card_repayment_evidence_hits(rows, accounts, selected_ids))
     for row, category in singles:
         prior = row.get("own_transfer_match") or {}
         marker = {

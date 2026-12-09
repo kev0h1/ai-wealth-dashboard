@@ -1,0 +1,160 @@
+{
+  "name": "Two Amex cards, Amex DDR from the current account (G531): the repayment is recognised, its card is not identified, and it is reserved once as an ordinary payment",
+  "today": "2026-10-12",
+  "pay_period_config": {
+    "type": "last_friday"
+  },
+  "confirmed_income_streams": [],
+  "accounts": [
+    {
+      "_id": "acc-bc",
+      "name": "Barclays Current",
+      "provider": "barclays",
+      "type": "BANK",
+      "subtype": "TRANSACTION",
+      "balance": 1500.0,
+      "currency": "GBP",
+      "status": "connected",
+      "include_in_safe_to_spend": true
+    },
+    {
+      "_id": "acc-ax1",
+      "name": "Amex Gold",
+      "provider": "amex",
+      "type": "CREDIT",
+      "subtype": "CREDIT_CARD",
+      "balance": -300.0,
+      "currency": "GBP",
+      "status": "connected",
+      "include_in_safe_to_spend": true
+    },
+    {
+      "_id": "acc-ax2",
+      "name": "Amex Platinum",
+      "provider": "amex",
+      "type": "CREDIT",
+      "subtype": "CREDIT_CARD",
+      "balance": -200.0,
+      "currency": "GBP",
+      "status": "connected",
+      "include_in_safe_to_spend": true
+    }
+  ],
+  "manual_accounts": [],
+  "cashflow_cache": {
+    "recurring_spend": [
+      {
+        "key": "COUNCIL TAX",
+        "avg_amount": 150.0,
+        "avg_interval": 30,
+        "next_date": "2026-10-20",
+        "account_id": "acc-bc",
+        "account_name": "Barclays Current",
+        "account_bank": "barclays",
+        "account_balance": 1500.0,
+        "is_credit_card": false,
+        "category": "Bills"
+      },
+      {
+        "key": "AMERICAN EXPRESS DDR",
+        "avg_amount": 75.53,
+        "avg_interval": 30,
+        "next_date": "2026-10-24",
+        "account_id": "acc-bc",
+        "account_name": "Barclays Current",
+        "account_bank": "barclays",
+        "account_balance": 1500.0,
+        "is_credit_card": false,
+        "category": "Debt"
+      }
+    ],
+    "recurring_income": [
+      {
+        "key": "acme|payroll::acc-bc",
+        "display_name": "Acme Payroll",
+        "avg_amount": 3000.0,
+        "avg_interval": 30,
+        "next_date": "2026-10-30",
+        "account_id": "acc-bc",
+        "account_name": "Barclays Current",
+        "account_bank": "barclays",
+        "account_balance": 1500.0,
+        "category": "Income",
+        "occurrences": 3,
+        "amounts_recent": [
+          3000.0,
+          3000.0,
+          3000.0
+        ]
+      }
+    ],
+    "bnpl_commitments": [],
+    "avg_daily_spend": 0
+  },
+  "transactions": [
+    {
+      "account_id": "acc-ax1",
+      "date": "2026-10-02",
+      "amount": 300.0,
+      "transaction_type": "debit",
+      "description": "SUPERMARKET",
+      "merchant_name": "SUPERMARKET",
+      "category": "Groceries"
+    },
+    {
+      "account_id": "acc-bc",
+      "date": "2026-08-24",
+      "amount": 75.53,
+      "transaction_type": "debit",
+      "description": "AMERICAN EXPRESS 3764 DDR",
+      "merchant_name": "AMERICAN EXPRESS",
+      "category": "Transfer",
+      "bank_code": "DD",
+      "card_repayment_evidence": {
+        "issuer": "american_express",
+        "card_account_id": null,
+        "identified": false,
+        "source": "direct_debit",
+        "version": 1
+      }
+    },
+    {
+      "account_id": "acc-bc",
+      "date": "2026-09-24",
+      "amount": 75.53,
+      "transaction_type": "debit",
+      "description": "AMERICAN EXPRESS 3764 DDR",
+      "merchant_name": "AMERICAN EXPRESS",
+      "category": "Transfer",
+      "bank_code": "DD",
+      "card_repayment_evidence": {
+        "issuer": "american_express",
+        "card_account_id": null,
+        "identified": false,
+        "source": "direct_debit",
+        "version": 1
+      }
+    }
+  ],
+  "commitments": [],
+  "allocations": [],
+  "card_terms": [],
+  "expected": {
+    "left_to_spend": 1274.47,
+    "accounts": {
+      "acc-bc": {
+        "spend_from": 1274.47,
+        "after_payments": 1274.47,
+        "low_point": 1274.47,
+        "verdict": "covered"
+      }
+    },
+    "cover_plan": {
+      "moves_total": 0,
+      "moves": []
+    },
+    "payday_plan": null,
+    "at_risk_count": 0,
+    "notes": "Today is Mon 12 Oct 2026, pay is the last Friday (30 Oct), so the window is 12 Oct to 29 Oct. Barclays holds 1,500; the two Amex cards (-300 and -200) are not spendable cash. Two earlier Barclays debits read AMERICAN EXPRESS ... DDR for 75.53 (24 Aug, 24 Sep). Under G531 each is recognised as a card repayment (Amex direct debit evidence, stored beside its Transfer label) but the card is NOT identified because two Amex cards fit, so the series is left unattributed and nothing is replaced. It is predicted as an ordinary 75.53 monthly payment, next 24 Oct (a Saturday, so it shows on Mon 26 Oct, inside the window). Since G413 no card growth is reserved. The only other bill in the window is council tax 150 on 20 Oct. Cash walk: 1,500 - 150 = 1,350, then - 75.53 = 1,274.47, lowest point 1,274.47. Left to spend 1,274.47, reserved once (not dropped, not doubled). Barclays after payments 1,274.47, equal to the pool. The repayment is covered, so no move and at risk 0. Period day 18, so no payday plan."
+  }
+}

@@ -31,7 +31,7 @@ SAME_CYCLE_DAYS = 14
 _GENERIC = {
     "pay", "paying", "paid", "off", "payment", "payments", "repayment", "card", "cards", "credit", "the", "and",
     "direct", "debit", "bill", "bills", "from", "for", "account", "acc", "my", "our", "monthly", "balance",
-    "statement", "full", "minimum", "min",
+    "statement", "full", "minimum", "min", "ddr", "dd",
 }
 
 
@@ -72,18 +72,26 @@ def _owed(card: dict) -> float | None:
     return max(0.0, -bal) if bal is not None else None
 
 
-def resolve_card(text, cards: list[dict], *, amount: float | None = None) -> tuple[str | None, str, list[str]]:
+def resolve_card(text, cards: list[dict], *, amount: float | None = None,
+                 currency: str | None = None) -> tuple[str | None, str, list[str]]:
     """Resolve a payee name to one credit card.
 
     Returns (card_id or None, status, candidate ids) where status is "unique",
     "ambiguous" or "none". Only an issuer named in `text` can resolve; a
     distinguishing word ("corporate") narrows between cards of that issuer; a
-    card that owes less than `amount` is not a candidate."""
+    card that owes less than `amount` is not a candidate; G531: nor is a card in a
+    different currency from `currency` (an unknown currency is compatible)."""
     norm = _norm(text)
     issuer = _issuer_of(norm)
     if not issuer:
         return None, "none", []
     candidates = [c for c in cards if is_credit_card_account(c) and _card_issuer(c) == issuer]
+    if currency:
+        from app.services.card_repayment import currencies_compatible
+
+        cur = str(currency).upper()
+        candidates = [c for c in candidates
+                      if currencies_compatible(cur, str(c.get("currency") or "").upper() or None)]
     if amount is not None:
         feasible = [c for c in candidates if (o := _owed(c)) is None or o + 0.01 >= amount]
         candidates = feasible
@@ -198,7 +206,7 @@ def resolve_card_for_bill(bill: dict, cards: list[dict]) -> tuple[str | None, st
     except (TypeError, ValueError):
         amount = None
     text = f"{bill.get('display_name') or ''} {bill.get('name') or ''}"
-    return resolve_card(text, cards, amount=amount)
+    return resolve_card(text, cards, amount=amount, currency=bill.get("currency"))
 
 
 def attribute_card_bills(bills: list[dict], cards: list[dict]) -> list[dict]:
