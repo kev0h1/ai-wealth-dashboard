@@ -119,3 +119,13 @@ def test_mcp_mask_keeps_card_statement_facts_and_no_identifiers(monkeypatch):
     for k in ("credit_limit", "utilisation_pct", "statement_balance", "payment_due", "minimum_known"):
         assert k in st
     assert st["payment_due"]["date"] == DUE
+
+
+def test_failed_statement_read_is_flagged_not_silent(monkeypatch):
+    _world(monkeypatch, account={"balance": -680.0}, terms=DATES, bill=BILL)
+
+    async def boom(uid, **kw):
+        raise RuntimeError("x")
+    monkeypatch.setattr(card_statements, "load_statement_bills", boom)
+    st = _run()
+    assert st["statement_balance"] is None and "never guess" in st["statement_unavailable"]

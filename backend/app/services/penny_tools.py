@@ -3774,11 +3774,13 @@ async def _card_statement_facts(uid: str, plan_cards: list) -> dict[str, dict]:
         accounts = {str(a["_id"]): a async for a in accounts_col.find({"user_id": uid, "_id": {"$in": keys}})}
         terms = {str(d.get("account_id")): d async for d in card_terms_col.find({"user_id": uid})}
         bills: dict = {}
+        bills_failed = False
         if any(has_statement_dates(terms[i]) for i in ids if i in terms):
             try:
                 bills = await load_statement_bills(uid, cards=list(accounts.values()), terms=terms)
             except Exception:
                 logger.exception("penny_tools: get_debt_position statement bills failed for %s", uid)
+                bills_failed = True
     except Exception:
         logger.exception("penny_tools: get_debt_position statement facts failed for %s", uid)
         return {}
@@ -3819,6 +3821,8 @@ async def _card_statement_facts(uid: str, plan_cards: list) -> dict[str, dict]:
             block["minimum_note"] = "The issuer minimum is not known. Say so; never estimate it."
             if t.get("min_payment_note"):
                 block["minimum_user_note"] = str(t["min_payment_note"])[:200]
+        if bills_failed:
+            block["statement_unavailable"] = "The statement estimate could not be read just now. Say so; never guess it."
         if limit is None:
             block["limit_note"] = "No credit limit is stored for this card. Say so; never guess one."
         if est is not None or due:
