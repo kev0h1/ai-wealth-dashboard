@@ -288,5 +288,5 @@ def test_bulk_pass_runs_rules_before_the_credit_income_default():
     import inspect
     from app.services import categorisation
     src = inspect.getsource(categorisation.apply_rules_bulk)
-    i = src.index("_match = rule_categorise_directed(merchant, description, is_credit=True)")
+    i = src.index("_match = rule_categorise_directed(merchant, description, is_credit=True, identity=_p3_identity)")
     assert src.index('else "Income"', i) > i

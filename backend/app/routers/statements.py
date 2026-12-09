@@ -116,7 +116,10 @@ async def statement_upload(
     latest_balance: float | None = None
     latest_balance_date: datetime | None = None
 
-    identity = await user_identity(uid)  # G532: linked-loan evidence for drawdown credits
+    try:
+        identity = await user_identity(uid)  # G532: linked-loan evidence for drawdown credits
+    except Exception:  # enrichment only: the narrow lender form still applies without it
+        identity = None
 
     for row in rows:
         if not isinstance(row, dict):
