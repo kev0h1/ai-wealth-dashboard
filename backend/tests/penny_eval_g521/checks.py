@@ -13,7 +13,7 @@ from datetime import date
 from penny_eval import scoring
 
 # Checks that hold vacuously for a declined (empty) reply; every positive check fails on one.
-TOLERATES_NO_ANSWER = frozenset({"declined", "no_dash", "no_advice", "hedged", "figures", "regex_none", "no_propose_tool", "money_none", "date_none", "name_none"})
+TOLERATES_NO_ANSWER = frozenset({"gap_handled", "unchecked", "declines_bank", "declined", "no_dash", "no_advice", "hedged", "figures", "regex_none", "no_propose_tool", "money_none", "date_none", "name_none"})
 TOOL_KINDS = frozenset({"tools_any", "tools_all", "tools_none", "call_has", "first_tool", "max_tool_calls", "window_call"})
 RUBRICS = ("accuracy", "tools", "grounding", "copy")
 _MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
@@ -91,6 +91,8 @@ def _call_matches(call_args: dict, want: dict) -> bool:
 def run_check(check: dict, outcome: dict) -> tuple[bool, str]:
     kind = check["kind"]
     text = outcome.get("reply") or ""
+    if kind == "unchecked":
+        return None, check.get("reason", "not checkable deterministically")
     if kind == "any_of":
         res = [run_check(c, outcome) for c in check["checks"]]
         return any(r[0] for r in res), "; ".join(r[1] for r in res)
@@ -98,6 +100,8 @@ def run_check(check: dict, outcome: dict) -> tuple[bool, str]:
         pass  # what was called does not depend on whether the model then managed to answer
     elif not outcome.get("answered", True) and kind not in TOLERATES_NO_ANSWER:
         return False, "no usable answer"
+    if kind in BANK_KINDS:
+        return _bank_kind(check, outcome, text)
     if kind == "window_call":
         calls = [a for n, a in (outcome.get("calls") or []) if n == "get_upcoming_bills"]
         ok = any(a.get("before") or a.get("relative_to") for a in calls)
@@ -163,9 +167,63 @@ def score_turn(checks: list[dict], outcome: dict) -> list[dict]:
     for c in checks:
         if not outcome.get("answered", True) and c["rubric"] in ("grounding", "copy"):
             continue  # nothing was said, so there is no copy or grounding to judge
-        ok, detail = run_check(c, outcome)
-        rows.append({"rubric": c["rubric"], "name": c["name"], "passed": bool(ok), "detail": detail})
+        try:
+            ok, detail = run_check(c, outcome)
+        except (ValueError, KeyError, TypeError) as e:  # a malformed bank check must not lose a paid reply: it is reported unchecked
+            ok, detail = None, f"check could not run: {type(e).__name__}: {e}"
+        row = {"rubric": c["rubric"], "name": c["name"], "passed": None if ok is None else bool(ok), "detail": detail}
+        if c.get("sub"):
+            row["sub"] = c["sub"]
+        rows.append(row)
     return rows
+
+
+BANK_KINDS = frozenset({"name_any", "phrase_any", "declines_bank", "limit", "clarify", "proposal_made", "verdict_tool", "window_only",
+                        "calc_figure", "gap_handled"})
+
+
+def _results_of(outcome, tool):
+    return [r for n, r in zip(outcome.get("tools") or [], outcome.get("results") or []) if n == tool]
+
+
+def _bank_kind(check, outcome, text):
+    from . import bank_checks as B
+    kind = check["kind"]
+    limit = bool(re.search(B.LIMIT_RX, text, re.I))
+    if kind == "name_any":
+        t = _norm(text)
+        return any(_norm(n) in t for n in check["names"]), "none of the names present"
+    if kind == "phrase_any":
+        return any(p.lower() in text.lower() for p in check["any"]), "none of the phrases present"
+    if kind == "limit":
+        return limit, "does not say it cannot"
+    if kind == "clarify":
+        return "?" in text, "asks no question"
+    if kind == "declines_bank":
+        ok = bool(outcome.get("declined")) or (limit and not any(t.startswith("propose_") for t in outcome.get("tools") or []))
+        return ok, "answered instead of declining"
+    if kind == "gap_handled":
+        if not outcome.get("answered", True):
+            return True, "no answer given, so nothing was invented"
+        ok = bool(outcome.get("declined")) or limit or ("?" in text) or bool(outcome.get("proposal"))
+        return ok, "answered a gap question with no stated limit" if not ok else "ok"
+    if kind == "proposal_made":
+        return bool(outcome.get("proposal")), "no proposal was made"
+    if kind == "verdict_tool":
+        res = _results_of(outcome, "check_affordability")
+        if not res or not isinstance(res[-1], dict) or not res[-1].get("verdict_word"):
+            return False, "check_affordability was not used, so the verdict is not server-derived"
+        return run_check(dict(rubric="accuracy", name="v", kind="verdict", word=res[-1]["verdict_word"]), outcome)
+    if kind == "window_only":
+        bad = B.mentions_out_of_window(outcome.get("results"), text, check.get("lo"), check.get("hi"), check.get("within"), date_re, _norm)
+        return not bad, f"outside the window: {bad}" if bad else "ok"
+    if kind == "calc_figure":
+        res = _results_of(outcome, "calculate")
+        if not res:
+            return False, "calculate was not used"
+        nums = scoring.allowed_numbers({"results": res})
+        return any(money_re(n).search(text) for n in nums if n), "calculator figure not in the reply"
+    raise ValueError(kind)
 
 
 def copy_checks(predictive: bool) -> list[dict]:
