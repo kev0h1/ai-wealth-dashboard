@@ -347,8 +347,9 @@ async def _run(uid: str, build):
         if c is None:
             return {"insufficient_data": True, "reason": "no account data connected yet"}
         return build(c)
-    except ValueError as e:
-        return _tool_error(str(e))
+    except ValueError as refusal:
+        authored = str(refusal)  # every ValueError here is raised by this module with a designed message
+        return _tool_error(authored)
     except Exception:
         logger.exception("penny_tools: what-if scenario failed for %s", uid)
         return _tool_error("what-if lookup failed")
