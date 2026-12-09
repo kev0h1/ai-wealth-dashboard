@@ -16,6 +16,7 @@ Usage (from backend/):
     PENNY_EVAL_LIVE=1 PYTHONPATH=.:tests .venv/bin/python scripts/penny_model_eval_g521.py --model anthropic/claude-haiku-4.5 \
         --confirm-live --ledger ../docs/penny/model-eval-2026-12-ledger.jsonl --out /tmp/g521/haiku45.json [--only K1-card-on-or-after-22]
     .venv/bin/python scripts/penny_model_eval_g521.py --aggregate /tmp/g521/a.json,/tmp/g521/b.json   (no model calls)
+    .venv/bin/python scripts/penny_model_eval_g521.py --bank ../docs/penny/question-bank/codex-g523.yaml --list-bank
     --dump-truth   print the engine-computed expected answers, no model calls
 """
 import argparse
@@ -93,13 +94,36 @@ def select_cases(cases, only, max_turns, tag=None):
     return cases
 
 
+def _bank(path):
+    """Load a bank only when explicitly requested, leaving G521 unchanged."""
+    from penny_eval_g521 import question_bank
+    return question_bank.load(path)
+
+
+def _print_bank(bank):
+    from penny_eval_g521 import question_bank
+    s = question_bank.summary(bank)
+    print(f"QUESTION BANK {bank['title']} | {s['cases']} cases, {s['turns']} turns | "
+          f"answerable={s['answerable']} partial={s['partial']} unsupported={s['unsupported']} | "
+          f"g521-demo={s['demo_cases']} cases/{s['demo_turns']} turns | "
+          f"custom={s['custom_cases']} cases/{s['custom_turns']} turns")
+    for case in bank["cases"]:
+        states = ", ".join(turn["support"] for turn in case["turns"])
+        print(f"{case['id']}\t{case['job']}\t{case['fixture']}\t{states}")
+
+
 async def run(args):
     from penny_eval_g521 import cases as eval_cases, checks, ledger as ledger_mod, truth as truth_mod
     from penny_eval.history import production_history
 
+    bank = _bank(args.bank) if args.bank else None
+    if bank:
+        from penny_eval_g521 import question_bank
+        cases = question_bank.select(bank["cases"], args.only, args.max_turns, args.tag, demo_only=True)
+    else:
+        cases = select_cases(eval_cases.CASES, args.only, args.max_turns, args.tag)
     info = models_info(args.model) if args.model else None
     supported = (info or {}).get("supported_parameters") or []
-    cases = select_cases(eval_cases.CASES, args.only, args.max_turns, args.tag)
     n_msgs = sum(len(c["turns"]) for c in cases)
     led = ledger_mod.Ledger(args.ledger)
     p_in = p_out = worst = 0.0
@@ -125,6 +149,13 @@ async def run(args):
     from app.db.guard import guarded_drop_database
     from app.services import penny_agent, penny_tools
 
+    # Importing any app module above the scratch setup can bind Mongo handles
+    # permanently to the wrong database. Refuse before either seeding or cleanup.
+    if db.name != live._SCRATCH_DB:
+        sys.exit("REFUSED: database handles are not bound to the scratch database.")
+    if bank:
+        question_bank.validate_tools(bank, penny_tools.TOOL_SCHEMAS + penny_tools.PROPOSE_TOOL_SCHEMAS)
+
     if timeutil.user_today() != FIXED_TODAY and not args.allow_date_drift:
         sys.exit(f"REFUSED: the corpus is dated {FIXED_TODAY}; today is {timeutil.user_today()}. Pass --allow-date-drift to run anyway.")
     seed.CARD_PAYMENT_DAY = CARD_PAYMENT_DAY
@@ -142,7 +173,7 @@ async def run(args):
         led.record("(seed pipelines)", "seed", 0, sum(float(u.get("cost_usd") or 0) for u in seed_usage))
         real = penny_tools.execute_tool
         if args.dump_truth:
-            keys = sorted({t["truth"] for c in cases for t in c["turns"]})
+            keys = sorted({t["truth"] for c in cases for t in c["turns"] if t.get("truth")})
             dumped = {}
             for k in keys:
                 dumped[k] = await truth_mod.resolve(uid, k, real, FIXED_TODAY)
@@ -180,8 +211,8 @@ async def run(args):
                 if running + worst > args.budget_usd:
                     print(f"STOPPED: this invocation's budget ${args.budget_usd:.2f} would be passed")
                     raise SystemExit(0)
-                truth = await truth_mod.resolve(uid, turn["truth"], real, FIXED_TODAY)
-                turn_checks = eval_cases.live_checks(turn, truth)
+                truth = await truth_mod.resolve(uid, turn["truth"], real, FIXED_TODAY) if turn.get("truth") else {}
+                turn_checks = (question_bank.bind_checks(turn, truth) if bank else eval_cases.live_checks(turn, truth))
                 history = production_history(convo)
                 state.update(calls=[], results=[], finish=[])
                 t0 = time.monotonic()
@@ -238,18 +269,25 @@ async def run(args):
         print(f"LEDGER total ${led.total:.4f} of ${led.cap:.2f}")
 
 
-def rescore(paths, truth_file=None):
+def rescore(paths, truth_file=None, bank_path=None):
     """Re-apply the CURRENT checks to saved replies, tool calls, tool results and engine truth. No model calls, no DB."""
-    from penny_eval_g521 import cases as eval_cases, checks, report
-    by_id = {c["id"]: c for c in eval_cases.CASES}
+    from penny_eval_g521 import cases as eval_cases, checks, question_bank, report
+    bank = _bank(bank_path) if bank_path else None
+    by_id = {c["id"]: c for c in (bank["cases"] if bank else eval_cases.CASES)}
     fresh = json.loads(Path(truth_file).read_text()) if truth_file else {}
     for p in paths:
         d = json.loads(Path(p).read_text())
         for m in d["messages"]:
+            if m["case"] not in by_id:
+                raise SystemExit(f"REFUSED: result case {m['case']!r} is not in the selected corpus")
             turn = by_id[m["case"]]["turns"][m["turn"]]
             outcome = {"reply": m["reply"], "answered": m["answered"], "tools": m["tools"], "calls": [tuple(c) for c in m["calls"]],
                        "results": m["results"], "thread_text": m["thread_text"], "declined": m["declined"]}
-            m["checks"] = checks.score_turn(eval_cases.live_checks(turn, {**fresh.get(turn["truth"], {}), **m["truth"]}), outcome)
+            saved_truth = m.get("truth") or {}
+            key = turn.get("truth")
+            truth = {**fresh.get(key, {}), **saved_truth} if key else saved_truth
+            built = question_bank.bind_checks(turn, truth) if bank else eval_cases.live_checks(turn, truth)
+            m["checks"] = checks.score_turn(built, outcome)
         d["summary"] = report.summarise(d["model"], d["messages"])
         Path(p).write_text(json.dumps(d, indent=1, ensure_ascii=False, default=str))
         print("RESCORED", p, d["summary"]["accuracy"], d["summary"]["tools"])
@@ -258,6 +296,8 @@ def rescore(paths, truth_file=None):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rescore", default=None, help="comma-separated result files to re-score with the current checks (no model calls)")
+    ap.add_argument("--bank", default=None, help="JSON-compatible YAML question bank; opt-in and never part of the default G521 corpus")
+    ap.add_argument("--list-bank", action="store_true", help="validate and list an opt-in question bank offline")
     ap.add_argument("--model")
     ap.add_argument("--only", default=None, help="comma-separated case ids")
     ap.add_argument("--tag", default=None, help="only cases carrying this tag (core = the 13-message subset for the dearer models)")
@@ -274,18 +314,25 @@ def main():
     ap.add_argument("--allow-date-drift", action="store_true")
     ap.add_argument("--aggregate", default=None, help="comma-separated result files; prints the markdown table, no model calls")
     args = ap.parse_args()
-    if args.rescore:
-        return rescore(args.rescore.split(","), args.truth_file)
-    if args.aggregate:
-        from penny_eval_g521 import report
-        print(report.markdown_table(report.load_results(args.aggregate.split(","))))
-        return
-    if not args.model and not args.dump_truth:
-        sys.exit("--model is required")
-    _gate(args)
-    if args.dump_truth and not args.model:
-        args.model = None
-    asyncio.run(run(args))
+    from penny_eval_g521.question_bank import QuestionBankError
+    try:
+        if args.list_bank:
+            if not args.bank:
+                ap.error("--list-bank requires --bank PATH")
+            _print_bank(_bank(args.bank))
+            return
+        if args.rescore:
+            return rescore(args.rescore.split(","), args.truth_file, args.bank)
+        if args.aggregate:
+            from penny_eval_g521 import report
+            print(report.markdown_table(report.load_results(args.aggregate.split(","))))
+            return
+        if not args.model and not args.dump_truth:
+            sys.exit("--model is required")
+        _gate(args)
+        asyncio.run(run(args))
+    except QuestionBankError as exc:
+        ap.error(str(exc))
 
 
 if __name__ == "__main__":

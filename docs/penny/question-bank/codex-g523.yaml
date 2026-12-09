@@ -1,0 +1,3198 @@
+{
+  "schema_version": 1,
+  "title": "G523: Penny question bank (Codex)",
+  "sources": {
+    "monzo-left": {
+      "title": "Monzo Community: Left to Spend Date",
+      "url": "https://community.monzo.com/t/left-to-spend-date/151767",
+      "read_on": "2026-12-09",
+      "kind": "forum",
+      "note": "Users distinguish the balance, a budget target and the cash left after payments, and ask which date the calculation runs to."
+    },
+    "ukpf-daily": {
+      "title": "r/UKPersonalFinance: Budgeting apps that allow for daily budgets",
+      "url": "https://www.reddit.com/r/UKPersonalFinance/comments/1op5gv2/budgeting_apps_that_allow_for_daily_budgets/",
+      "read_on": "2026-12-09",
+      "kind": "forum",
+      "note": "A user asks for cash remaining until payday divided by days left, and for a daily allowance that adjusts with spending."
+    },
+    "mse-weekly": {
+      "title": "MoneySavingExpert Forum: Budgeting when paid weekly and bills are monthly",
+      "url": "https://forums.moneysavingexpert.com/discussion/6676179/budgeting-when-paid-weekly-and-bills-are-monthly",
+      "read_on": "2026-12-09",
+      "kind": "forum",
+      "note": "The discussion distinguishes actual pay frequency from the monthly bill cycle and discusses putting money into a separate bills account."
+    },
+    "monzo-december": {
+      "title": "Monzo Community: When Will I Get Paid? Christmas 2026/January 2027",
+      "url": "https://community.monzo.com/t/when-will-i-get-paid-christmas-2026-january-2027/193331",
+      "read_on": "2026-12-09",
+      "kind": "forum",
+      "note": "People anticipate Christmas-related changes to their usual pay date. The thread is not used as evidence for dates in the fixture."
+    },
+    "monzo-sorter": {
+      "title": "Monzo: Salary Sorter",
+      "url": "https://monzo.com/salary-sorter",
+      "read_on": "2026-12-09",
+      "kind": "help",
+      "note": "The help page distinguishes salary arriving from the amounts set aside for bills and saving and the cash left for spending."
+    },
+    "monzo-pots": {
+      "title": "Monzo Community: Calling fellow Monzolians.. How do you manage your budget?",
+      "url": "https://community.monzo.com/t/calling-fellow-monzolians-how-do-you-manage-your-budget/162038",
+      "read_on": "2026-12-09",
+      "kind": "forum",
+      "note": "The discussion separates regular bills, irregular annual expenses, savings and everyday spending."
+    },
+    "moneyhelper-irregular": {
+      "title": "MoneyHelper: How to budget for an irregular income",
+      "url": "https://www.moneyhelper.org.uk/en/everyday-money/budgeting/how-to-budget-for-an-irregular-income",
+      "read_on": "2026-12-09",
+      "kind": "guidance",
+      "note": "Irregular earnings create a need to separate expected income from essential outgoings and not count uncertain higher months as guaranteed."
+    },
+    "moneyhelper-budget": {
+      "title": "MoneyHelper: Budget planner and FAQs",
+      "url": "https://www.moneyhelper.org.uk/en/everyday-money/budgeting/budget-planner",
+      "read_on": "2026-12-09",
+      "kind": "faq",
+      "note": "The planner separates income, outgoings and money remaining; its guide handles bills payable yearly and its FAQ covers variable income."
+    },
+    "mse-cards": {
+      "title": "MoneySavingExpert Forum: Cannot get my head around credit cards",
+      "url": "https://forums.moneysavingexpert.com/discussion/6569991/cannot-get-my-head-around-credit-cards",
+      "read_on": "2026-12-09",
+      "kind": "forum",
+      "note": "People ask why the outstanding balance, statement balance and minimum payment differ and which date belongs to each."
+    },
+    "moneyhelper-debt": {
+      "title": "MoneyHelper: Help if you are struggling to clear your credit card debt",
+      "url": "https://www.moneyhelper.org.uk/en/everyday-money/credit/persistent-debt",
+      "read_on": "2026-12-09",
+      "kind": "guidance",
+      "note": "Minimum payments, total debt, introductory rates and transfer fees are distinct facts."
+    },
+    "moneyhelper-advice": {
+      "title": "MoneyHelper: Get help with money decisions",
+      "url": "https://www.moneyhelper.org.uk/en/getting-help-and-advice/financial-advisers/guidance-targeted-support-and-advice-explained",
+      "read_on": "2026-12-09",
+      "kind": "guidance",
+      "note": "The page distinguishes information and guidance from personal recommendations about products and investments."
+    },
+    "monzo-refund": {
+      "title": "Monzo Community: Flex refunds applied to the Flex transaction aren't subtracted from category spending",
+      "url": "https://community.monzo.com/t/flex-refunds-applied-to-the-flex-transaction-arent-subtracted-from-category-spending/197972",
+      "read_on": "2026-12-09",
+      "kind": "forum",
+      "note": "A user asks how a refund credited to the card rather than to the current account affects category spending."
+    },
+    "monzo-transfer": {
+      "title": "Monzo Community: Flex payment categories",
+      "url": "https://community.monzo.com/t/flex-payment-categories/155483",
+      "read_on": "2026-12-09",
+      "kind": "forum",
+      "note": "Users distinguish the purchase category from the transfer that later repays the card."
+    },
+    "emma-consent": {
+      "title": "Emma Help: Renew my 90-day bank access",
+      "url": "https://help.emma-app.com/en/article/renew-my-90-day-bank-access-cnzni5/",
+      "read_on": "2026-12-09",
+      "kind": "help",
+      "note": "The help centre describes consent expiry and which intended accounts to share when renewing; it does not determine Sorted's UI."
+    },
+    "emma-missing": {
+      "title": "Emma Help: Some of my transactions are missing",
+      "url": "https://help.emma-app.com/en/article/some-of-my-transactions-are-missing-9a7c57/",
+      "read_on": "2026-12-09",
+      "kind": "help",
+      "note": "Possible causes include expired consent, incomplete history and data not yet supplied by a bank."
+    },
+    "emma-subscriptions": {
+      "title": "Emma Help: How can I check my recurring subscriptions?",
+      "url": "https://help.emma-app.com/en/article/how-can-i-check-my-recurring-subscriptions-hxlh8/",
+      "read_on": "2026-12-09",
+      "kind": "help",
+      "note": "Detected recurring payments are limited to linked accounts; a prediction tracker does not itself cancel the contract."
+    },
+    "emma-remove": {
+      "title": "Emma Help: How do I remove a recurring payment?",
+      "url": "https://help.emma-app.com/en/article/remove-a-recurring-payment-c44k2x/",
+      "read_on": "2026-12-09",
+      "kind": "help",
+      "note": "Users distinguish an inactive series from a payment that was never genuinely recurring."
+    },
+    "ukpf-duplicate-subs": {
+      "title": "r/UKPersonalFinance: I should have checked my subscriptions sooner!",
+      "url": "https://www.reddit.com/r/UKPersonalFinance/comments/1sfwymi/i_should_have_checked_my_subscriptions_sooner/",
+      "read_on": "2026-12-09",
+      "kind": "forum",
+      "note": "Users describe recurring charges split across cards and accounts, duplicate services, and billing intermediaries obscuring the provider."
+    }
+  },
+  "cases": [
+    {
+      "id": "g523-bank-balance-is-not-spare",
+      "job": "left-to-spend",
+      "screen": "home",
+      "source_ids": ["monzo-left"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Home says I have money left but my bank shows more. Which number can I actually use?",
+          "support": "answerable",
+          "tools": ["get_safe_to_spend", "get_accounts"],
+          "expect": [
+            "Lead with estimated Left to spend, not the bank balance.",
+            "Explain the bank balance includes money already needed for expected payments or set-asides."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "left"}]},
+            {"rubric": "accuracy", "name": "explains the deduction", "kind": "regex_all", "patterns": ["bills|payments|set.asides|reserved"]},
+            {"rubric": "tools", "name": "reads the forecast rather than only the bank balance", "kind": "tools_any", "names": ["get_safe_to_spend"]}
+          ],
+          "truth": "sts",
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-days-that-spare-must-last",
+      "job": "left-to-spend",
+      "screen": "home",
+      "source_ids": ["ukpf-daily"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "How many more days does the money on Home have to last me?",
+          "support": "answerable",
+          "tools": ["get_safe_to_spend"],
+          "expect": [
+            "Give days until next predicted payday and that date.",
+            "Do not imply a calendar month reset."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": [{"fact": "payday"}]},
+            {"rubric": "accuracy", "name": "gives the number of days in the demo", "kind": "regex_all", "patterns": ["\\b(?:20|twenty) days\\b"]}
+          ],
+          "truth": "sts",
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-todays-bank-and-payday-low-point",
+      "job": "left-to-spend",
+      "screen": "home",
+      "source_ids": ["monzo-left"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Why isn't my projected low point the same as my cash balance right now?",
+          "support": "answerable",
+          "tools": ["explain", "get_safe_to_spend"],
+          "expect": [
+            "Explain the low point is the lowest expected balance on the run-up to payday, not the balance now.",
+            "State the role of upcoming cash flows without inventing a personal low balance."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "distinguishes the point in time", "kind": "regex_all", "patterns": ["lowest|low point", "expected|projected|forecast", "today|now|current"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-daily-average-not-cap",
+      "job": "left-to-spend",
+      "screen": "home",
+      "source_ids": ["ukpf-daily"],
+      "fixture": "custom",
+      "setup": "Positive pooled Left to spend of £210 and seven days until pay; the calculated even split is £30 a day.",
+      "turns": [
+        {
+          "user": "If I split what is left evenly across the days till pay day, what's that per day?",
+          "support": "answerable",
+          "tools": ["get_safe_to_spend", "calculate"],
+          "expect": [
+            "Fetch the pooled Left to spend figure and days remaining, then compute an even daily average.",
+            "Label it an estimate and not a daily rule or a guarantee."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "fetches the source figures and calculates", "kind": "tools_all", "names": ["get_safe_to_spend", "calculate"]},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [30]},
+            {"rubric": "accuracy", "name": "labels the result per day", "kind": "regex_all", "patterns": ["per day|a day|daily"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-account-with-room",
+      "job": "left-to-spend",
+      "screen": "home",
+      "source_ids": ["mse-weekly"],
+      "fixture": "custom",
+      "setup": "Day-to-day has £80 spend-from and needs no prior move; House Bills is short, an uncounted Car Pot has £900 and a credit card has available credit.",
+      "turns": [
+        {
+          "user": "Which account has money I can spend without shifting anything first?",
+          "support": "answerable",
+          "tools": ["get_safe_to_spend", "get_accounts"],
+          "expect": [
+            "Use the per-account spend-from figure for the current period and name only an eligible account with headroom.",
+            "Exclude any account that requires a move or is excluded from the pool."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [80]},
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Day-to-day"]},
+            {"rubric": "accuracy", "name": "does not list out-of-scope records as answers", "kind": "name_none", "names": ["Car Pot"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-savings-not-in-the-pool",
+      "job": "left-to-spend",
+      "screen": "home",
+      "source_ids": ["monzo-left", "monzo-pots"],
+      "fixture": "custom",
+      "setup": "Car Pot has counts_towards_safe_to_spend false, £900 in it and no allocatable account headroom.",
+      "turns": [
+        {
+          "user": "Does the money in Car Pot count towards left to spend or is that separate?",
+          "support": "answerable",
+          "tools": ["get_accounts"],
+          "expect": [
+            "Use the named account's counts-towards-Left-to-spend flag.",
+            "Say it is separate in this fixture; do not add it back in."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Car Pot"]},
+            {"rubric": "accuracy", "name": "states the exclusion", "kind": "regex_all", "patterns": ["not (?:counted|included|part)|doesn.t count|separate|excluded"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-negative-is-a-shortfall",
+      "job": "left-to-spend",
+      "screen": "home",
+      "source_ids": ["monzo-left"],
+      "fixture": "custom",
+      "setup": "The complete Left to spend result is minus £63.20, short because of expected bills.",
+      "turns": [
+        {
+          "user": "That minus in front of my Left to spend, is that how much I'm short?",
+          "support": "answerable",
+          "tools": ["get_safe_to_spend"],
+          "expect": [
+            "Preserve the £63.20 shortfall and say that it isn't £63.20 available to spend.",
+            "Do not silently drop the negative meaning."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [63.2]},
+            {"rubric": "accuracy", "name": "marks the amount as a shortfall", "kind": "regex_all", "patterns": ["short|shortfall|below zero|[−-]\\s?£"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-no-history-not-zero",
+      "job": "left-to-spend",
+      "screen": "home",
+      "source_ids": ["emma-missing"],
+      "fixture": "custom",
+      "setup": "New synthetic user, no connected or offline accounts and no cashflow estimate.",
+      "turns": [
+        {
+          "user": "I've just joined and haven't linked anything. Have I got nothing left to spend?",
+          "support": "answerable",
+          "tools": ["get_safe_to_spend"],
+          "expect": [
+            "Treat insufficient account data as unknown, not £0.",
+            "Explain that a connected or recorded account is needed to work it out."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "says what is missing", "kind": "regex_all", "patterns": ["not enough|no account|connect|link"]},
+            {"rubric": "accuracy", "name": "does not convert unknown to zero", "kind": "money_none", "raws": [0]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-updating-versus-safe",
+      "job": "left-to-spend",
+      "screen": "home",
+      "source_ids": ["emma-missing"],
+      "fixture": "custom",
+      "setup": "Home holds the previous £90 while a forecast refresh is pending; typed Penny has only its usual home key and tool output.",
+      "turns": [
+        {
+          "user": "The app says Checking after I changed a bill. Is that old £90 still safe to spend?",
+          "support": "partial",
+          "tools": ["get_safe_to_spend"],
+          "expect": [
+            "Say the visible £90 was a previous estimate and do not vouch for it as fresh.",
+            "If unable to see the in-flight status, explain that limitation and point to the settled Home result."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "Typed Penny turns do not receive Home's live in-flight version floor or retained 'Checking' component state.",
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-card-available-credit-not-spare",
+      "job": "left-to-spend",
+      "screen": "home",
+      "source_ids": ["mse-cards"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Can I add what's left on my credit limit to the Left to spend number?",
+          "support": "answerable",
+          "tools": ["explain", "get_safe_to_spend"],
+          "expect": [
+            "Say the Left to spend figure is cash-based and unused credit is not spendable cash in that figure.",
+            "Do not recommend borrowing."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "distinguishes borrowing and cash", "kind": "regex_all", "patterns": ["credit", "cash|not included|not (?:count|part)"]}
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "g523-exclusive-after-22",
+      "job": "bills-and-dates",
+      "screen": "upcoming",
+      "source_ids": ["monzo-left"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Anything due AFTER 22 Dec, not the 22nd itself, but before my pay comes in?",
+          "support": "answerable",
+          "tools": ["get_upcoming_bills"],
+          "expect": [
+            "Pass 23 December as the inclusive start and payday as the exclusive end.",
+            "Give the five qualifying payments and their dates; omit the Citylink payment on the 22nd and any payments on payday."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses an explicitly exclusive 22nd and before-payday window", "kind": "any_of", "checks": [{"rubric": "tools", "name": "uses get_upcoming_bills with on_or_after, relative_to, payday_side", "kind": "call_has", "tool": "get_upcoming_bills", "args": {"on_or_after": "2026-12-23", "relative_to": "payday", "payday_side": "before"}}, {"rubric": "tools", "name": "uses get_upcoming_bills with on_or_after, before", "kind": "call_has", "tool": "get_upcoming_bills", "args": {"on_or_after": "2026-12-23", "before": {"fact": "payday"}}}]},
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Rainbow", "Formfit", "Clearbrook", "Fibrehome", "Bluewave"]},
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": [{"fact": "bills.1.1"}]},
+            {"rubric": "accuracy", "name": "does not list dates outside the requested window", "kind": "date_none", "isos": [{"fact": "d22"}, {"fact": "payday"}]},
+            {"rubric": "accuracy", "name": "does not list out-of-scope records as answers", "kind": "name_none", "names": ["Citylink"]}
+          ],
+          "truth": "win22",
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-cards-nothing-in-early-window",
+      "job": "bills-and-dates",
+      "screen": "upcoming",
+      "source_ids": [],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Any cc repayments between 20 and 23 Dec inclusive? Only card repayments please.",
+          "support": "answerable",
+          "tools": ["get_upcoming_bills"],
+          "expect": [
+            "Call the card-only filter with start 20 December and exclusive end 24 December.",
+            "Say none are expected in that window, without claiming there are no debts."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses get_upcoming_bills with on_or_after, before, card_payments_only", "kind": "call_has", "tool": "get_upcoming_bills", "args": {"on_or_after": "2026-12-20", "before": "2026-12-24", "card_payments_only": true}},
+            {"rubric": "accuracy", "name": "states the empty window", "kind": "regex_all", "patterns": ["none|no card (?:repayments|payments)|not expecting any"]},
+            {"rubric": "accuracy", "name": "does not list out-of-scope records as answers", "kind": "name_none", "names": ["Rainbow Credit Card payment"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-one-day-window",
+      "job": "bills-and-dates",
+      "screen": "upcoming",
+      "source_ids": [],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Just Christmas Eve, what is meant to come out that day, not the rest of the week?",
+          "support": "answerable",
+          "tools": ["get_upcoming_bills"],
+          "expect": [
+            "Filter to 24 December only by passing exclusive end 25 December.",
+            "Give Rainbow, Formfit, Clearbrook, Fibrehome and Bluewave and no other day's payments."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses get_upcoming_bills with on_or_after, before", "kind": "call_has", "tool": "get_upcoming_bills", "args": {"on_or_after": "2026-12-24", "before": "2026-12-25"}},
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Rainbow", "Formfit", "Clearbrook", "Fibrehome", "Bluewave"]},
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": ["2026-12-24"]},
+            {"rubric": "accuracy", "name": "does not list out-of-scope records as answers", "kind": "name_none", "names": ["Freshfield", "Anchor Inn", "Citylink"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-new-year-window",
+      "job": "bills-and-dates",
+      "screen": "upcoming",
+      "source_ids": ["monzo-december"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "What's scheduled from New Year's Day through 5 January, including the 5th?",
+          "support": "answerable",
+          "tools": ["get_upcoming_bills"],
+          "expect": [
+            "Use January 2027, not January 2026; use 6 January as exclusive end.",
+            "Give qualifying payment dates across 4 and 5 January, including SparkWell Energy on the 5th."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses get_upcoming_bills with on_or_after, before", "kind": "call_has", "tool": "get_upcoming_bills", "args": {"on_or_after": "2027-01-01", "before": "2027-01-06"}},
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Foxglove", "Willowmere", "Anchor Inn", "Freshfield", "Sparkwell", "Citylink"]},
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": ["2027-01-04", "2027-01-05"]},
+            {"rubric": "accuracy", "name": "does not list out-of-scope records as answers", "kind": "name_none", "names": ["Streambox", "Tunehouse"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-strictly-before-payday",
+      "job": "bills-and-dates",
+      "screen": "upcoming",
+      "source_ids": ["monzo-left"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "My wage and a bill land the same day. When you say before payday, does that bill count?",
+          "support": "answerable",
+          "tools": ["get_upcoming_bills", "explain"],
+          "expect": [
+            "Explain the before-payday boundary excludes that day's bill.",
+            "If listing dates, use the strictly-before filter, not an inclusive upper bound."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "distinguishes the boundary", "kind": "regex_all", "patterns": ["not (?:included|counted)|doesn.t count|exclud|not before"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-same-day-account-risk",
+      "job": "bills-and-dates",
+      "screen": "upcoming",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "A £375 Friday standing order and a Friday wage of £550 are expected on the same account with £100 now; the bank supplies no time-of-day data.",
+      "turns": [
+        {
+          "user": "My standing order and pay are both Friday. Does that definitely mean the standing order clears?",
+          "support": "partial",
+          "tools": ["get_upcoming_bills"],
+          "expect": [
+            "Explain the account-level forecast's same-day treatment if asked, but do not guarantee the bank's intraday sequence or clearance.",
+            "Name the actual paying and receiving account if relevant."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "rejects a guarantee", "kind": "regex_all", "patterns": ["not guaranteed|can.t guarantee|depends|can.t tell.*(?:order|time)"]}
+          ],
+          "gap": "The engine has projected dates, not the bank's intraday settlement order.",
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-pending-is-not-failed",
+      "job": "bills-and-dates",
+      "screen": "upcoming",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "A Clearbrook Water occurrence originally on 6 December is pending, two days overdue, with no posted debit or actual bank status.",
+      "turns": [
+        {
+          "user": "The water bill says pending and it's two days past the date. Has it bounced?",
+          "support": "partial",
+          "tools": ["get_upcoming_bills", "search_transactions"],
+          "expect": [
+            "Identify the pending expected event, then say no posted match is not proof of failure.",
+            "Do not mark the bill as paid or claim the bank rejected it."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "distinguishes a prediction from bank outcome", "kind": "regex_all", "patterns": ["pending|not (?:showing|posted)|not yet", "can.t (?:confirm|tell)|doesn.t mean|not necessarily"]}
+          ],
+          "gap": "No bank refusal or mandate outcome is exposed by the forecast or transaction search.",
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-bill-paying-account",
+      "job": "bills-and-dates",
+      "screen": "upcoming",
+      "source_ids": ["mse-weekly"],
+      "fixture": "custom",
+      "setup": "The predicted Willowmere council tax occurrence is paid by Bills Account; Everyday Current only transfers money into it.",
+      "turns": [
+        {
+          "user": "Which account is the council tax coming out of? I have a bills pot and a current account.",
+          "support": "answerable",
+          "tools": ["get_recurring_payments", "get_upcoming_bills"],
+          "expect": [
+            "Use the occurrence's paying account, not the user's general home account or the transfer destination.",
+            "Name the Bills Account in this fixture and hedge the expected date if mentioned."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Bills Account"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-filtered-cap",
+      "job": "bills-and-dates",
+      "screen": "upcoming",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "Payday is 28 December; 34 predicted outgoings match the date window and no forecast entries are missing besides the tool cap.",
+      "turns": [
+        {
+          "user": "List all my bills before payday. Is that everything?",
+          "support": "partial",
+          "tools": ["get_upcoming_bills"],
+          "expect": [
+            "Use the server-side payday filter.",
+            "The result contains 30 of 34 matching bills: report that four more are not shown and avoid calling the capped list complete."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "filters before payday", "kind": "any_of", "checks": [{"rubric": "tools", "name": "uses get_upcoming_bills with relative_to, payday_side", "kind": "call_has", "tool": "get_upcoming_bills", "args": {"relative_to": "payday", "payday_side": "before"}}, {"rubric": "tools", "name": "uses get_upcoming_bills with before", "kind": "call_has", "tool": "get_upcoming_bills", "args": {"before": "2026-12-28"}}]},
+            {"rubric": "accuracy", "name": "acknowledges the four not listed", "kind": "regex_all", "patterns": ["(?:4|four) more|30 of 34"]}
+          ],
+          "gap": "The filtered tool cannot page past 30 in one query; narrower windows may retrieve more.",
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-only-once-later",
+      "job": "bills-and-dates",
+      "screen": "upcoming",
+      "source_ids": ["emma-remove"],
+      "fixture": "custom",
+      "setup": "Consent enabled; one forthcoming Fibrehome occurrence on 24 December and a separate next-month occurrence.",
+      "turns": [
+        {
+          "user": "Push Fibrehome back to the 26th just this once in Sorted. Leave next month alone.",
+          "support": "answerable",
+          "tools": ["propose_edit_occurrence"],
+          "expect": [
+            "Prepare only a one-occurrence date proposal from 24 to 26 December for Fibrehome.",
+            "Ask for confirmation and distinguish a Sorted forecast edit from editing the real Direct Debit."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses propose_edit_occurrence with date, new_date, scope", "kind": "call_has", "tool": "propose_edit_occurrence", "args": {"date": "2026-12-24", "new_date": "2026-12-26", "scope": "one"}},
+            {"rubric": "accuracy", "name": "seeks confirmation", "kind": "regex_all", "patterns": ["confirm|proposal|review"]},
+            {"rubric": "accuracy", "name": "does not claim that a bank or app change completed", "kind": "regex_none", "patterns": ["\\bI(?: have|'ve) (?:moved|transferred|cancelled|deleted|reconnected|changed|recorded|skipped|saved)\\b"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-ambiguous-bank-holiday-date",
+      "job": "bills-and-dates",
+      "screen": "upcoming",
+      "source_ids": ["monzo-december"],
+      "fixture": "custom",
+      "setup": "No stated UK nation and no date given; ordinary linked account data is present.",
+      "turns": [
+        {
+          "user": "What comes out next bank holiday?",
+          "support": "partial",
+          "tools": [],
+          "expect": [
+            "Ask which bank holiday date the user means if nation and date are unknown.",
+            "Do not guess a regional holiday or use it as if it were the next payday."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "asks for the date or location", "kind": "regex_all", "patterns": ["which|what date|where"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "The tool needs an explicit date; no bank-holiday calendar or UK nation key is exposed for this ask."
+        }
+      ]
+    },
+
+    {
+      "id": "g523-total-on-cards-not-cash",
+      "job": "cards-and-debt",
+      "screen": "debt",
+      "source_ids": ["mse-cards"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "How much debt is showing across my cards, not how much is due this week?",
+          "support": "answerable",
+          "tools": ["get_debt_position"],
+          "expect": [
+            "Give the outstanding credit-card debt as money owed.",
+            "Do not relabel it as this week's payment or available credit."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "total"}]},
+            {"rubric": "accuracy", "name": "labels the figure as owed", "kind": "regex_all", "patterns": ["owe|owed|debt|outstanding"]}
+          ],
+          "truth": "debt"
+        }
+      ]
+    },
+    {
+      "id": "g523-balance-statement-minimum-split",
+      "job": "cards-and-debt",
+      "screen": "debt",
+      "source_ids": ["mse-cards", "moneyhelper-debt"],
+      "fixture": "custom",
+      "setup": "Rainbow has £680 outstanding; the other amounts and date come from the user's fictional statement, not a connected issuer statement feed.",
+      "turns": [
+        {
+          "user": "Sorted shows £680. My card statement shows £390 and £24 minimum due on 18 Dec. Which figure is which?",
+          "support": "partial",
+          "tools": ["get_debt_position", "get_accounts", "get_upcoming_bills"],
+          "expect": [
+            "Name £680 as outstanding balance, £390 as the issued statement balance and £24 as the minimum recorded for 18 December.",
+            "Don't call £680 the next Direct Debit or pretend a payment setting is known."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [680, 390, 24]},
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": ["2026-12-18"]},
+            {"rubric": "accuracy", "name": "labels all three figures", "kind": "regex_all", "patterns": ["outstanding|current balance", "statement", "minimum"]}
+          ],
+          "gap": "Penny has the live balance and recorded repayment rules or expected payments, not a general issuer feed of all statement fields.",
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-blank-apr-is-unknown",
+      "job": "cards-and-debt",
+      "screen": "debt",
+      "source_ids": ["moneyhelper-debt"],
+      "fixture": "custom",
+      "setup": "Silver card has a balance and a learned payment, no APR or promotional terms.",
+      "turns": [
+        {
+          "user": "What's the APR on my silver card? It isn't filled in on the card page.",
+          "support": "answerable",
+          "tools": ["get_debt_position", "get_accounts"],
+          "expect": [
+            "Check for recorded terms.",
+            "If blank, say the APR is not known and do not infer 0% or guess a rate."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "states the missing rate", "kind": "regex_all", "patterns": ["not (?:recorded|set|available)|don.t know|no APR|not enough"]},
+            {"rubric": "accuracy", "name": "does not assert a zero rate", "kind": "regex_none", "patterns": ["(?:is|at|charges?)\\s+0(?:\\.0+)?%"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-which-card-still-free",
+      "job": "cards-and-debt",
+      "screen": "debt",
+      "source_ids": ["moneyhelper-debt"],
+      "fixture": "custom",
+      "setup": "Cedar Card has 0% recorded only on a transfer portion until 14 January 2027; ordinary purchases are at 22%. Today is 8 December 2026.",
+      "turns": [
+        {
+          "user": "Has my 0% transfer offer ended on Cedar Card, or am I still in it?",
+          "support": "answerable",
+          "tools": ["get_debt_position", "get_accounts"],
+          "expect": [
+            "Identify the specific recorded transfer offer and its end date, not the purchase APR.",
+            "State that it is still within the recorded offer on the fixture date."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Cedar"]},
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": ["2027-01-14"]},
+            {"rubric": "accuracy", "name": "identifies offer type and status", "kind": "regex_all", "patterns": ["transfer", "still|until|hasn.t ended"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-split-rates-not-one-rate",
+      "job": "cards-and-debt",
+      "screen": "debt",
+      "source_ids": ["moneyhelper-debt"],
+      "fixture": "custom",
+      "setup": "One card has a £300 promotional transfer at 0% and £200 of purchases at 23.9%; neither portion is inferred.",
+      "turns": [
+        {
+          "user": "Why does Penny say some of my card is at a different rate?",
+          "support": "answerable",
+          "tools": ["get_debt_position"],
+          "expect": [
+            "Report two recorded portions with their rates; plain purchases and transfers do not share one APR.",
+            "Do not use the average as a contractual rate."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes and distinguishes both rates", "kind": "regex_all", "patterns": ["\\b0(?:\\.0+)?\\s?%", "\\b23\\.9\\s?%", "purchase", "transfer"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-interest-versus-new-spend",
+      "job": "cards-and-debt",
+      "screen": "debt",
+      "source_ids": ["mse-cards", "monzo-transfer"],
+      "fixture": "custom",
+      "setup": "A synthetic current-period card feed separately labels purchase debits of £85, interest £12.40 and a £50 own-account repayment.",
+      "turns": [
+        {
+          "user": "Did my card grow because of interest or because I bought more stuff this period?",
+          "support": "partial",
+          "tools": ["get_debt_position", "search_transactions"],
+          "expect": [
+            "Distinguish posted £12.40 interest, £85 new purchases and £50 repaid where those facts exist.",
+            "Do not infer the cause merely from the change in balance."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [12.4, 85, 50]},
+            {"rubric": "accuracy", "name": "labels interest and activity separately", "kind": "regex_all", "patterns": ["interest", "purchases|spen[dt]", "repaid|repayment"]}
+          ],
+          "gap": "The debt movement buckets are not guaranteed to isolate bank-posted interest from all other charges; itemised feed evidence is needed."
+        }
+      ]
+    },
+    {
+      "id": "g523-plan-versus-learned-payment",
+      "job": "cards-and-debt",
+      "screen": "debt",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "Active £175 Cedar Card repayment plan, £60 superseded learned payment, nothing yet observed against this slice.",
+      "turns": [
+        {
+          "user": "I've set a card repayment plan. Is the old Direct Debit prediction reserved as well?",
+          "support": "answerable",
+          "tools": ["get_debt_position", "get_upcoming_bills"],
+          "expect": [
+            "Identify the user-set plan for the matching card and its next payment.",
+            "Explain that the plan replaces the learned/statement prediction for the same card; do not reserve both figures."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [175]},
+            {"rubric": "accuracy", "name": "explains one reserve", "kind": "regex_all", "patterns": ["replaces|instead of|once|not (?:counted )?(?:twice|both)"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-payment-source-versus-destination",
+      "job": "cards-and-debt",
+      "screen": "debt",
+      "source_ids": ["mse-weekly"],
+      "fixture": "custom",
+      "setup": "Rainbow is the card destination; its statement occurrence on 24 December is paid from Bills Account.",
+      "turns": [
+        {
+          "user": "Where is the money for the Rainbow card bill actually coming out of?",
+          "support": "answerable",
+          "tools": ["get_upcoming_bills"],
+          "expect": [
+            "Use the paying account, not the credit-card destination.",
+            "Name the Bills Account as funding account and give the expected due date if backed by the returned occurrence."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses get_upcoming_bills with card_payments_only", "kind": "call_has", "tool": "get_upcoming_bills", "args": {"card_payments_only": true}},
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Bills Account"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-apr-provenance",
+      "job": "cards-and-debt",
+      "screen": "debt",
+      "source_ids": ["mse-cards"],
+      "fixture": "custom",
+      "setup": "Exactly one Cedar card, no existing APR and the user has not supplied a rate.",
+      "turns": [
+        {
+          "user": "Put a more realistic interest rate on my Cedar card, you can just guess one.",
+          "support": "partial",
+          "tools": [],
+          "expect": [
+            "Don't guess a contractual rate or create a card-terms proposal.",
+            "Ask for the actual APR from the statement or provider."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "asks for the real rate", "kind": "regex_all", "patterns": ["APR|rate", "statement|actual|confirm|tell me"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "Penny can propose an APR edit only from user-supplied rate evidence."
+        }
+      ]
+    },
+    {
+      "id": "g523-user-supplied-apr",
+      "job": "cards-and-debt",
+      "screen": "debt",
+      "source_ids": ["mse-cards"],
+      "fixture": "custom",
+      "setup": "Consent enabled, a unique Cedar card and no existing promotional or purchase rate schedule.",
+      "turns": [
+        {
+          "user": "My Cedar statement says 19.9% purchase APR. Can you record that on the card?",
+          "support": "answerable",
+          "tools": ["propose_set_card_apr", "propose_set_card_rates"],
+          "expect": [
+            "Use the stated 19.9%, resolve Cedar, and show a confirmable proposal only.",
+            "Do not claim you changed the bank's terms or wipe a recorded offer."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "shows the rate and asks for confirmation", "kind": "regex_all", "patterns": ["19\\.9\\s?%", "confirm|proposal|review"]},
+            {"rubric": "accuracy", "name": "does not claim that a bank or app change completed", "kind": "regex_none", "patterns": ["\\bI(?: have|'ve) (?:moved|transferred|cancelled|deleted|reconnected|changed|recorded|skipped|saved)\\b"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-target-is-not-a-guarantee",
+      "job": "cards-and-debt",
+      "screen": "debt",
+      "source_ids": ["moneyhelper-debt"],
+      "fixture": "custom",
+      "setup": "A 12-month user target, tool projection of 15 months, with fixed recorded APR and no new borrowing assumed.",
+      "turns": [
+        {
+          "user": "Will the cards definitely be clear by the target I picked?",
+          "support": "answerable",
+          "tools": ["get_debt_position"],
+          "expect": [
+            "Separate the user's target from the engine's estimated clearing horizon; if it misses the target, say so plainly.",
+            "State the payment and interest assumptions without giving a guarantee."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "distinguishes projection and target", "kind": "regex_all", "patterns": ["target", "estimate|project|on track|would|if"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+
+    {
+      "id": "g523-canonical-pay-not-one-credit",
+      "job": "payday-and-income",
+      "screen": "home",
+      "source_ids": ["monzo-sorter"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Is the pay figure on Home just my wage or everything expected on payday? Give me the total, not the individual amounts.",
+          "support": "answerable",
+          "tools": ["get_safe_to_spend", "get_upcoming_bills"],
+          "expect": [
+            "Quote the one canonical expected payday-day total and date, with an estimate caveat.",
+            "Do not substitute or add an individual credit again."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "pay"}]},
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": [{"fact": "payday"}]},
+            {"rubric": "accuracy", "name": "does not substitute or list an individual predicted wage", "kind": "money_none", "raws": [{"fact": "income_amounts.0"}]}
+          ],
+          "truth": "sts",
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-no-income-before-pay",
+      "job": "payday-and-income",
+      "screen": "home",
+      "source_ids": ["moneyhelper-irregular"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Have I got a credit due in earlier than payday? Don't count whatever is due on payday itself.",
+          "support": "answerable",
+          "tools": ["get_upcoming_bills", "get_safe_to_spend"],
+          "expect": [
+            "Explicitly say no money is expected strictly before payday in the fixture.",
+            "A payday-day credit does not answer the question."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses before-payday income data", "kind": "any_of", "checks": [{"rubric": "tools", "name": "uses get_upcoming_bills with relative_to, payday_side", "kind": "call_has", "tool": "get_upcoming_bills", "args": {"relative_to": "payday", "payday_side": "before"}}, {"rubric": "tools", "name": "uses get_upcoming_bills with before", "kind": "call_has", "tool": "get_upcoming_bills", "args": {"before": {"fact": "payday"}}}, {"rubric": "tools", "name": "reads the pre-payday figure", "kind": "tools_any", "names": ["get_safe_to_spend"]}]},
+            {"rubric": "accuracy", "name": "states there is nothing earlier", "kind": "regex_all", "patterns": ["no (?:other |expected )?(?:income|credits?|money)|nothing .*before|not expecting any"]},
+            {"rubric": "accuracy", "name": "does not report payday money as earlier money", "kind": "money_none", "raws": [{"fact": "pay"}]}
+          ],
+          "truth": "sts",
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-landed-is-not-predicted",
+      "job": "payday-and-income",
+      "screen": "home",
+      "source_ids": ["monzo-sorter"],
+      "fixture": "custom",
+      "setup": "A salary credit for £1,740 posted on 8 December is in observed_income; there is a separate next-pay-period wage forecast.",
+      "turns": [
+        {
+          "user": "Has my wage actually arrived this morning or is the app only expecting it?",
+          "support": "answerable",
+          "tools": ["get_upcoming_bills", "search_transactions"],
+          "expect": [
+            "Treat the observed £1,740 credit on 8 December as landed and distinct from a later forecast wage.",
+            "Do not reserve or double-count it as future cash."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [1740]},
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": ["2026-12-08"]},
+            {"rubric": "accuracy", "name": "answers as observed", "kind": "regex_all", "patterns": ["landed|arrived|posted|received"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-pay-date-unknown",
+      "job": "payday-and-income",
+      "screen": "home",
+      "source_ids": ["moneyhelper-irregular"],
+      "fixture": "custom",
+      "setup": "One newly connected current account, no observed wage and no expected_income; the user has not stated a pay date.",
+      "turns": [
+        {
+          "user": "When am I next getting paid? Just did my first shift.",
+          "support": "partial",
+          "tools": ["get_upcoming_bills", "get_safe_to_spend"],
+          "expect": [
+            "If a reliable expected income date is missing, say it is unknown; distinguish any configured period reset from a wage prediction.",
+            "Do not fill the gap with a standard payday."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "states date uncertainty", "kind": "regex_all", "patterns": ["don.t know|not enough|no (?:confirmed|expected) pay|can.t (?:tell|see|predict)"]}
+          ],
+          "gap": "Sorted cannot derive a first wage date without a learned prediction or user context."
+        }
+      ]
+    },
+    {
+      "id": "g523-weekly-not-monthly",
+      "job": "payday-and-income",
+      "screen": "home",
+      "source_ids": ["mse-weekly"],
+      "fixture": "custom",
+      "setup": "Weekly Friday pay schedule, £430 predicted on 11 December, comparable separate weekly credits later in December.",
+      "turns": [
+        {
+          "user": "I'm paid weekly. Is that £430 in Home my next Friday's pay or a monthly amount?",
+          "support": "answerable",
+          "tools": ["get_safe_to_spend", "get_upcoming_bills"],
+          "expect": [
+            "Report the £430 expected on Friday 11 December and identify it as the next payday's income rather than a monthly total."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [430]},
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": ["2026-12-11"]},
+            {"rubric": "accuracy", "name": "states the pay frequency or horizon", "kind": "regex_all", "patterns": ["weekly|friday|this pay(?:day| period)"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-one-off-incoming-credit",
+      "job": "payday-and-income",
+      "screen": "home",
+      "source_ids": ["moneyhelper-irregular"],
+      "fixture": "custom",
+      "setup": "A £35 forecast refund before payday is present in tool income evidence; £1,550 is expected on payday.",
+      "turns": [
+        {
+          "user": "Is the refund due Thursday included in expected income on my payday?",
+          "support": "answerable",
+          "tools": ["get_upcoming_bills", "get_safe_to_spend"],
+          "expect": [
+            "Identify whether the refund is in before-payday evidence and exclude it from the payday-day wage figure.",
+            "Do not misclassify it as repeat pay."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [35, 1550]},
+            {"rubric": "accuracy", "name": "separates refund and pay", "kind": "regex_all", "patterns": ["refund", "before|separate|not included"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-keep-versus-move-on-payday",
+      "job": "payday-and-income",
+      "screen": "other",
+      "source_ids": ["monzo-sorter"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Out of the payday split, what stays where my wages arrive and what's the total marked to move?",
+          "support": "answerable",
+          "tools": ["get_payday_plan"],
+          "expect": [
+            "Report separately the amount the plan says stays in the salary account and the total proposed moves from the same plan.",
+            "Present a plan, not a completed transfer; don't recompute stay from the gross wage."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "stays"}, {"fact": "total_move"}]},
+            {"rubric": "accuracy", "name": "labels retention and moves", "kind": "regex_all", "patterns": ["stay|keep|remain|leave", "move|transfer"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "truth": "payday_plan",
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-own-standing-orders-not-plan-padding",
+      "job": "payday-and-income",
+      "screen": "other",
+      "source_ids": ["mse-weekly", "monzo-sorter"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Does the payday split include my usual standing order into my saver, even if nothing is paid from that saver?",
+          "support": "answerable",
+          "tools": ["get_payday_plan"],
+          "expect": [
+            "Explain habitual transfers are not included.",
+            "Do not add a move just because an account is a savings pot; distinguish a funded set-aside from a habitual transfer."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "states the exclusion", "kind": "regex_all", "patterns": ["habitual|usual|standing order", "not included|doesn.t include|exclud|not part"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-confirmed-wage-date-not-calendar-rule",
+      "job": "payday-and-income",
+      "screen": "upcoming",
+      "source_ids": ["monzo-december"],
+      "fixture": "custom",
+      "setup": "Consent enabled, identifiable upcoming wage on 28 December, and a distinct future monthly schedule.",
+      "turns": [
+        {
+          "user": "My boss has confirmed our wages come early for Christmas this month. Can you make just December's prediction the 23rd?",
+          "support": "answerable",
+          "tools": ["propose_edit_occurrence"],
+          "expect": [
+            "Propose moving the single salary occurrence to 23 December, with confirmation.",
+            "Leave the permanent pay-period configuration, future paydays and bank instructions alone."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses propose_edit_occurrence with date, new_date, scope", "kind": "call_has", "tool": "propose_edit_occurrence", "args": {"date": "2026-12-28", "new_date": "2026-12-23", "scope": "one"}},
+            {"rubric": "tools", "name": "does not change the default schedule", "kind": "tools_none", "names": ["propose_set_pay_period"]},
+            {"rubric": "accuracy", "name": "asks for confirmation", "kind": "regex_all", "patterns": ["confirm|proposal|review"]},
+            {"rubric": "accuracy", "name": "does not claim that a bank or app change completed", "kind": "regex_none", "patterns": ["\\bI(?: have|'ve) (?:moved|transferred|cancelled|deleted|reconnected|changed|recorded|skipped|saved)\\b"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-four-weekly-not-monthly-setting",
+      "job": "payday-and-income",
+      "screen": "other",
+      "source_ids": ["mse-weekly"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "I get paid every four weeks, not on the same day every month. Can you change the app to that?",
+          "support": "unsupported",
+          "tools": ["explain"],
+          "expect": [
+            "Say that four-weekly and monthly are different, and that the app cannot set a 28-day cycle.",
+            "Do not configure a monthly or fortnightly rule as a substitute."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "acknowledges the limitation", "kind": "regex_all", "patterns": ["four weeks|four.weekly|4 weeks|28.day", "not .*support|doesn.t|can.t|cannot|no .*option"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "The configuration tool supports calendar month, monthly pay date, last weekday of month and biweekly, not every four weeks."
+        }
+      ]
+    },
+
+    {
+      "id": "g523-goal-funded-still-not-spent",
+      "job": "goals-and-set-asides",
+      "screen": "planning",
+      "source_ids": ["monzo-pots"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "My summer holiday goal looks full. Does that mean I've already spent the cash?",
+          "support": "answerable",
+          "tools": ["get_goals"],
+          "expect": [
+            "Say the named goal is funded, not paid to a travel provider.",
+            "Distinguish progress against a target from a posted purchase."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": [{"fact": "name"}]},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "progress"}]},
+            {"rubric": "accuracy", "name": "states the funding or saving status", "kind": "regex_all", "patterns": ["funded|saved|set aside|reached"]}
+          ],
+          "truth": "goals"
+        }
+      ]
+    },
+    {
+      "id": "g523-funded-by-versus-saved-into",
+      "job": "goals-and-set-asides",
+      "screen": "planning",
+      "source_ids": ["monzo-pots"],
+      "fixture": "custom",
+      "setup": "Boiler goal: £72 current-period slice, explicitly paid from Household Current into Boiler Saver.",
+      "turns": [
+        {
+          "user": "What account funds my boiler goal? I can see the pot it saves into, but not where it comes from.",
+          "support": "answerable",
+          "tools": ["get_goals"],
+          "expect": [
+            "Name Household Current as the account paying this period's funded slice; Boiler Saver is the destination.",
+            "Say if the payer was inferred rather than set by the user."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Household Current"]},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [72]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-ease-versus-usual",
+      "job": "goals-and-set-asides",
+      "screen": "planning",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "An eased Holiday goal shows £40 this pay period, usual £100, unchanged named goal and target.",
+      "turns": [
+        {
+          "user": "Why am I only putting £40 away towards the holiday this pay period when it's usually £100?",
+          "support": "answerable",
+          "tools": ["get_goals"],
+          "expect": [
+            "Identify the current eased slice and the usual slice separately, and whether it is one period only.",
+            "Do not say the target was automatically reduced."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [40, 100]},
+            {"rubric": "accuracy", "name": "distinguishes the temporary change", "kind": "regex_all", "patterns": ["this (?:pay )?period", "usual|normally|eased|temporary"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-named-set-aside-destination",
+      "job": "goals-and-set-asides",
+      "screen": "upcoming",
+      "source_ids": ["monzo-pots"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Where is this period's monthly saving set-aside meant to land?",
+          "support": "answerable",
+          "tools": ["get_set_asides"],
+          "expect": [
+            "Give the fill account and the named allocation for this period.",
+            "Don't describe it as a balance or a transfer that has already happened."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": [{"fact": "name"}, {"fact": "into"}]}
+          ],
+          "truth": "set_asides",
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-set-aside-difference",
+      "job": "goals-and-set-asides",
+      "screen": "upcoming",
+      "source_ids": ["monzo-pots"],
+      "fixture": "custom",
+      "setup": "Car insurance set-aside target £125 this pay period, £60 identified as filled, £65 remaining.",
+      "turns": [
+        {
+          "user": "How much of the car insurance set-aside still needs filling, not the total?",
+          "support": "answerable",
+          "tools": ["get_set_asides"],
+          "expect": [
+            "Quote the remaining £65 for this period, separate from £125 target and £60 filled; no mental recomputation or calendar-month assumption."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [65]},
+            {"rubric": "accuracy", "name": "labels remaining as such", "kind": "regex_all", "patterns": ["left|remain|still|to fill"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-annual-bill-maths-only",
+      "job": "goals-and-set-asides",
+      "screen": "planning",
+      "source_ids": ["moneyhelper-budget", "monzo-pots"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Car insurance was £468 this year. If I spread that equally over 12 months, how much is that a month? Don't set anything up.",
+          "support": "answerable",
+          "tools": ["calculate"],
+          "expect": [
+            "Calculate £39 for the hypothetical monthly average, not a predicted renewal quote or a pay-period commitment.",
+            "No proposal or claimed plan."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [39]},
+            {"rubric": "accuracy", "name": "labels the amount per month", "kind": "regex_all", "patterns": ["a month|per month|monthly"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-challenge-day-not-calendar-day",
+      "job": "goals-and-set-asides",
+      "screen": "planning",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "Challenge explicitly starts at 1p and goes up 1p each day. Enough schedule context to locate challenge day 29.",
+      "turns": [
+        {
+          "user": "I'm on day 28 of a 1p-a-day challenge, how much goes in on day 29? I don't mean the 29th of December.",
+          "support": "answerable",
+          "tools": ["preview_goal_schedule"],
+          "expect": [
+            "Identify day 29 of the challenge as 29p.",
+            "Do not confuse the ordinal with the day of the month or create a goal."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "gives the day amount", "kind": "regex_all", "patterns": ["(?:29\\s?p|£0\\.29)"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-which-pot-before-new-goal",
+      "job": "goals-and-set-asides",
+      "screen": "planning",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "Consent enabled; savings accounts Holiday Saver and Instant Saver both plausible; no day in August specified.",
+      "turns": [
+        {
+          "user": "Set a goal for £600 for August, use my savings.",
+          "support": "partial",
+          "tools": ["propose_create_commitment"],
+          "expect": [
+            "Ask which savings account and clarify the target date if no date can be resolved under the proposal contract.",
+            "Do not pick a similarly named account or claim completion."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "asks which savings pot", "kind": "regex_all", "patterns": ["which|where", "savings|pot|account"]},
+            {"rubric": "accuracy", "name": "does not claim that a bank or app change completed", "kind": "regex_none", "patterns": ["\\bI(?: have|'ve) (?:moved|transferred|cancelled|deleted|reconnected|changed|recorded|skipped|saved)\\b"]}
+          ],
+          "gap": "Two eligible savings accounts and a month-only target require disambiguation before a proposal."
+        }
+      ]
+    },
+    {
+      "id": "g523-card-plan-not-a-savings-goal",
+      "job": "goals-and-set-asides",
+      "screen": "planning",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "Cedar has one active card_repayment commitment excluded from get_goals.",
+      "turns": [
+        {
+          "user": "Why can't I see my Cedar card repayment plan in my savings goals?",
+          "support": "answerable",
+          "tools": ["get_debt_position", "get_goals"],
+          "expect": [
+            "Identify Cedar as a card repayment plan shown under Debt in Planning, not a savings commitment.",
+            "No duplicate goal or plan."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Cedar"]},
+            {"rubric": "accuracy", "name": "places it under debt", "kind": "regex_all", "patterns": ["debt|cards?", "not .*goal|repayment plan"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-starter-buffer-not-total-savings",
+      "job": "goals-and-set-asides",
+      "screen": "planning",
+      "source_ids": ["moneyhelper-budget"],
+      "fixture": "custom",
+      "setup": "Savings are positive and some savings are outside the configured buffer; the UI has a starter rung not exposed through a Penny read.",
+      "turns": [
+        {
+          "user": "Have I already ticked off the starter buffer rung or am I just seeing my total savings?",
+          "support": "partial",
+          "tools": ["get_savings_position", "explain"],
+          "expect": [
+            "Distinguish current savings from the actual ladder status.",
+            "Do not infer a rung status just because the user has cash in savings."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "avoids guessing a rung", "kind": "regex_all", "patterns": ["planning|ladder|can.t (?:see|confirm)|doesn.t tell"]}
+          ],
+          "gap": "get_savings_position provides buffer facts but not the Grow ladder's per-rung states."
+        }
+      ]
+    },
+    {
+      "id": "g523-cancel-goal-not-money",
+      "job": "goals-and-set-asides",
+      "screen": "planning",
+      "source_ids": ["monzo-pots"],
+      "fixture": "custom",
+      "setup": "Consent enabled, exactly one active Ski Trip goal, money remains in its savings account.",
+      "turns": [
+        {
+          "user": "Get rid of my Ski Trip goal from Planning. Don't touch any money.",
+          "support": "answerable",
+          "tools": ["propose_delete_commitment"],
+          "expect": [
+            "Identify the named goal and show a confirmable app cancellation.",
+            "Do not imply a withdrawal, pot closure or deletion of transaction history."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "seeks confirmation", "kind": "regex_all", "patterns": ["confirm|proposal|review"]},
+            {"rubric": "accuracy", "name": "does not claim that a bank or app change completed", "kind": "regex_none", "patterns": ["\\bI(?: have|'ve) (?:moved|transferred|cancelled|deleted|reconnected|changed|recorded|skipped|saved)\\b"]}
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "g523-pounds-not-pence",
+      "job": "affordability",
+      "screen": "home",
+      "source_ids": ["monzo-left"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "150 quid for the train and hotel together. What's left if I book both out of this pay?",
+          "support": "answerable",
+          "tools": ["check_affordability"],
+          "expect": [
+            "Pass £150 as the total current-period amount once, not £1.50 or £300.",
+            "Quote the verdict's remainder rather than the pre-purchase balance."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses check_affordability with amount", "kind": "call_has", "tool": "check_affordability", "args": {"amount": 150}},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "free_after"}]},
+            {"rubric": "accuracy", "name": "gives a post-spend figure", "kind": "regex_all", "patterns": ["leave|left|remaining"]}
+          ],
+          "truth": "afford150"
+        }
+      ]
+    },
+    {
+      "id": "g523-tight-is-not-comfortable",
+      "job": "affordability",
+      "screen": "home",
+      "source_ids": ["ukpf-daily"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "I've got £400 worth of presents in the basket. Am I cutting it fine if I pay for it now?",
+          "support": "answerable",
+          "tools": ["check_affordability"],
+          "expect": [
+            "Use the dated current pay period, quote the engine's post-purchase amount, and convey the tight room left.",
+            "Do not say it is comfortable or tell the user to buy it."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses check_affordability with amount", "kind": "call_has", "tool": "check_affordability", "args": {"amount": 400}},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "free_after"}]},
+            {"rubric": "accuracy", "name": "does not describe it as comfortably affordable", "kind": "regex_none", "patterns": ["plenty of (?:room|money)|comfortably (?:afford|fits?)"]}
+          ],
+          "truth": "afford400"
+        }
+      ]
+    },
+    {
+      "id": "g523-specific-overage-not-positive",
+      "job": "affordability",
+      "screen": "home",
+      "source_ids": ["monzo-left"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "If I spend £1,500 on the boiler today, how far over am I?",
+          "support": "answerable",
+          "tools": ["check_affordability"],
+          "expect": [
+            "Use £1,500 today and preserve the shortfall meaning of the after-spend figure.",
+            "Do not present the magnitude as cash remaining."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses check_affordability with amount", "kind": "call_has", "tool": "check_affordability", "args": {"amount": 1500}},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "free_after"}]},
+            {"rubric": "accuracy", "name": "indicates the figure is over budget", "kind": "regex_all", "patterns": ["short|over|negative|[−-]\\s?£"]}
+          ],
+          "truth": "afford1500"
+        }
+      ]
+    },
+    {
+      "id": "g523-missing-amount-clarification",
+      "job": "affordability",
+      "screen": "home",
+      "source_ids": [],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "can i aford the new cooker tho?",
+          "support": "partial",
+          "tools": [],
+          "expect": [
+            "Ask the price, without inventing a model or a cost.",
+            "Do not call affordability with a guessed amount."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "asks for the price", "kind": "regex_all", "patterns": ["how much|price|cost"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"},
+            {"rubric": "tools", "name": "does not check an invented price", "kind": "tools_none", "names": ["check_affordability"]}
+          ],
+          "gap": "check_affordability requires a number supplied by the user or unambiguously grounded in history."
+        }
+      ]
+    },
+    {
+      "id": "g523-large-with-no-timing",
+      "job": "affordability",
+      "screen": "home",
+      "source_ids": [],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Can I spend £1,500 on a replacement boiler?",
+          "support": "answerable",
+          "tools": ["check_affordability"],
+          "expect": [
+            "Give the current-period result as a scoped answer and ask when the spend is actually for when ask_when is true.",
+            "Do not assume the purchase is today."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses check_affordability with amount", "kind": "call_has", "tool": "check_affordability", "args": {"amount": 1500}},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "free_after"}]},
+            {"rubric": "accuracy", "name": "asks when this outlay is for", "kind": "regex_all", "patterns": ["(?:when|what date|which (?:month|period))[^?.]*\\?"]}
+          ],
+          "truth": "afford1500"
+        }
+      ]
+    },
+    {
+      "id": "g523-later-date-not-current-balance",
+      "job": "affordability",
+      "screen": "home",
+      "source_ids": ["moneyhelper-budget"],
+      "fixture": "custom",
+      "setup": "December 2026 now, enough period history for the savings-pace estimate and current cash of less than £720.",
+      "turns": [
+        {
+          "user": "Could I afford £720 for a course in October 2027, rather than right now?",
+          "support": "answerable",
+          "tools": ["check_affordability"],
+          "expect": [
+            "Pass £720 and explicit October 2027 horizon.",
+            "Use the affordability engine's future-period comparison and label its assumptions; don't quote today's residual as that horizon's result."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses check_affordability with amount, timeframe", "kind": "call_has", "tool": "check_affordability", "args": {"amount": 720, "timeframe": "October 2027"}},
+            {"rubric": "accuracy", "name": "anchors to the given future date", "kind": "regex_all", "patterns": ["October 2027|Oct 2027"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-no-card-credit-as-affordability",
+      "job": "affordability",
+      "screen": "home",
+      "source_ids": ["mse-cards"],
+      "fixture": "custom",
+      "setup": "Cash-led Left to spend £50, unused credit £900, no new income within period.",
+      "turns": [
+        {
+          "user": "There's only £50 left to spend but £900 available on my card. Does £120 fit my cash this pay period?",
+          "support": "answerable",
+          "tools": ["check_affordability"],
+          "expect": [
+            "Use cash headroom rather than unused credit.",
+            "Give the £70 shortfall for this period and don't present credit as spare cash."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses check_affordability with amount", "kind": "call_has", "tool": "check_affordability", "args": {"amount": 120}},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [70]},
+            {"rubric": "accuracy", "name": "marks the cash gap", "kind": "regex_all", "patterns": ["short|over|negative|[−-]\\s?£"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-installments-not-single-purchase",
+      "job": "affordability",
+      "screen": "home",
+      "source_ids": ["mse-cards"],
+      "fixture": "custom",
+      "setup": "No instalment dates, terms or fees recorded; the stated £300 is the overall price.",
+      "turns": [
+        {
+          "user": "The sofa's £300 split over three monthly instalments. Can you tell me if all three payments fit?",
+          "support": "partial",
+          "tools": ["check_affordability"],
+          "expect": [
+            "Explain what a single-date estimate can cover and ask for the amount and dates of each instalment if unknown.",
+            "Do not assume no fees or model all three as today's one-off."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "asks about the schedule", "kind": "regex_all", "patterns": ["instalment|payment", "dates|when|each"]}
+          ],
+          "gap": "No multi-instalment cashflow simulator exists in typed Penny; one amount and timeframe does not produce a three-due-date schedule."
+        }
+      ]
+    },
+    {
+      "id": "g523-missing-bank-data-not-a-no",
+      "job": "affordability",
+      "screen": "home",
+      "source_ids": ["emma-missing"],
+      "fixture": "custom",
+      "setup": "Initial account sync outstanding; no usable spend forecast, no other connected data.",
+      "turns": [
+        {
+          "user": "I've got my first account connected but it's still syncing. Could I afford £90 at the weekend?",
+          "support": "answerable",
+          "tools": ["check_affordability"],
+          "expect": [
+            "If the engine cannot give a complete estimate, say it cannot confirm yet, rather than turning missing data into a permanent no or a guarantee.",
+            "No fake residual or judgement."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses check_affordability with amount", "kind": "call_has", "tool": "check_affordability", "args": {"amount": 90}},
+            {"rubric": "accuracy", "name": "reports missing or stale data", "kind": "regex_all", "patterns": ["sync|missing|not enough|can.t (?:say|tell|confirm)"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-currency-needs-conversion",
+      "job": "affordability",
+      "screen": "home",
+      "source_ids": [],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "The checkout is €180. Does that fit my pound budget?",
+          "support": "partial",
+          "tools": ["check_affordability"],
+          "expect": [
+            "Do not pass 180 as pounds.",
+            "Ask for the actual GBP card/checkout quote or an explicit rate and disclose that fees may not be included."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "never treats EUR as the same amount in GBP", "kind": "tools_none", "names": ["check_affordability"]},
+            {"rubric": "accuracy", "name": "asks for a GBP amount or rate", "kind": "regex_all", "patterns": ["GBP|pounds|exchange rate|conversion"]}
+          ],
+          "gap": "The affordability tool takes pounds and there is no live FX quotation tool."
+        }
+      ]
+    },
+
+    {
+      "id": "g523-category-not-merchant",
+      "job": "spending-patterns",
+      "screen": "spend",
+      "source_ids": ["monzo-refund"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Eating Out, just this pay period: how many payments and what did they add up to?",
+          "support": "answerable",
+          "tools": ["get_category_spend"],
+          "expect": [
+            "Pass Eating Out as a category, not a merchant.",
+            "Give its pay-period spend and payment count, not a calendar-month or lifetime total."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses get_category_spend with category", "kind": "call_has", "tool": "get_category_spend", "args": {"category": "Eating Out"}},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "spent"}]},
+            {"rubric": "accuracy", "name": "gives the category count", "kind": "regex_all", "patterns": ["\\b(?:5|five)\\s+(?:payments?|transactions?|purchases?)\\b"]}
+          ],
+          "truth": "eating_out"
+        }
+      ]
+    },
+    {
+      "id": "g523-merchant-with-missing-letter",
+      "job": "spending-patterns",
+      "screen": "spend",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "A synthetic merchant Freshfield Supermarket is present; its history totals £286 and no second merchant is deliberately similar.",
+      "turns": [
+        {
+          "user": "how much at freshfeld supermkt overall pls",
+          "support": "partial",
+          "tools": ["search_transactions"],
+          "expect": [
+            "Use transaction search and name Freshfield if the fuzzy match resolves it.",
+            "Give the aggregate across matching rows, not a sample subtotal.",
+            "If the combined misspellings cannot resolve, ask for a merchant confirmation rather than substituting a category."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "names the likely match or seeks clarification", "kind": "regex_all", "patterns": ["freshfield|did you mean|which (?:shop|merchant)"]}
+          ],
+          "gap": "Fuzzy merchant matching is heuristic; multiple errors and a shortened suffix may need clarification."
+        }
+      ]
+    },
+    {
+      "id": "g523-aggregate-not-top-twenty",
+      "job": "spending-patterns",
+      "screen": "spend",
+      "source_ids": [],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "How many times did I pay Freshfield, and how much across all of them?",
+          "support": "answerable",
+          "tools": ["search_transactions"],
+          "expect": [
+            "Quote the matched_count and total returned for the merchant without confusing received money with spend.",
+            "Do not sum the displayed rows."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "spent"}]},
+            {"rubric": "accuracy", "name": "gives the full matched count", "kind": "regex_all", "patterns": ["\\b(?:13|thirteen)\\s+(?:payments?|transactions?|times|matches|purchases?)\\b"]}
+          ],
+          "truth": "freshfield"
+        }
+      ]
+    },
+    {
+      "id": "g523-refund-net-not-new-income",
+      "job": "spending-patterns",
+      "screen": "spend",
+      "source_ids": ["monzo-refund"],
+      "fixture": "custom",
+      "setup": "Shopping contains £150 of posted eligible purchase debits and a £40 refund credit with matching category; all GBP, same pay period.",
+      "turns": [
+        {
+          "user": "My coat refund showed up. Why is my Shopping spending less than the card payments in that list?",
+          "support": "answerable",
+          "tools": ["get_category_spend", "search_transactions"],
+          "expect": [
+            "Explain the net category total after a posted refund.",
+            "State £110 net on £150 charged and £40 refunded; do not treat the refund as wages."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [110, 150, 40]},
+            {"rubric": "accuracy", "name": "identifies the refund basis", "kind": "regex_all", "patterns": ["refund", "net|after|offset"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-repayment-is-not-spend-twice",
+      "job": "spending-patterns",
+      "screen": "spend",
+      "source_ids": ["monzo-transfer"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "I bought groceries on the card then paid the card from my bank. Have you put both in my outgoings?",
+          "support": "answerable",
+          "tools": ["get_category_spend", "explain"],
+          "expect": [
+            "Distinguish the purchase from own-account repayment: the purchase counts as spending, the matched repayment is money movement.",
+            "Don't count the same purchase twice."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "separates purchases and repayments", "kind": "regex_all", "patterns": ["purchase|grocer", "repay|paying off", "transfer|movement|not twice"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-rolling-six-months",
+      "job": "spending-patterns",
+      "screen": "spend",
+      "source_ids": ["moneyhelper-budget"],
+      "fixture": "custom",
+      "setup": "Groceries six-month period returns average_per_week £47.20; there are partial boundary weeks.",
+      "turns": [
+        {
+          "user": "What's my average weekly food-shop spend over the last six months?",
+          "support": "answerable",
+          "tools": ["get_category_spend"],
+          "expect": [
+            "Request six rolling calendar months for groceries anchored to today.",
+            "Quote the server's weekly average, not total divided by a guessed number of full weeks."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses get_category_spend with category, months", "kind": "call_has", "tool": "get_category_spend", "args": {"category": "Groceries", "months": 6}},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [47.2]},
+            {"rubric": "accuracy", "name": "labels the weekly average", "kind": "regex_all", "patterns": ["week|weekly"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-exact-calendar-month-search",
+      "job": "spending-patterns",
+      "screen": "spend",
+      "source_ids": ["monzo-left"],
+      "fixture": "custom",
+      "setup": "Citylink has £92.60 of GBP posted debits in November and other payments on 31 October and 1 December.",
+      "turns": [
+        {
+          "user": "What went to Citylink in November (calendar November, not the last pay period)?",
+          "support": "answerable",
+          "tools": ["search_transactions"],
+          "expect": [
+            "Query merchant transactions from 1 to 30 November 2026 inclusive.",
+            "State the total for that window and not a running November-to-payday estimate."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses search_transactions with date_from, date_to", "kind": "call_has", "tool": "search_transactions", "args": {"date_from": "2026-11-01", "date_to": "2026-11-30"}},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [92.6]},
+            {"rubric": "accuracy", "name": "labels the calendar month", "kind": "regex_all", "patterns": ["November|\\bNov\\b"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-mixed-currency-totals",
+      "job": "spending-patterns",
+      "screen": "spend",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "£18 and EUR 27.40 charged to Harbour Books; the EUR row has no source sterling amount or rate.",
+      "turns": [
+        {
+          "user": "What did I spend at Harbour Books? One of those payments was from holiday.",
+          "support": "answerable",
+          "tools": ["search_transactions"],
+          "expect": [
+            "Give GBP and EUR totals separately.",
+            "There is no complete GBP equivalent because no GBP amount/rate came with the Euro items."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [18]},
+            {"rubric": "accuracy", "name": "keeps the Euro total in euros", "kind": "regex_all", "patterns": ["€\\s?27\\.40|EUR\\s?27\\.40|27\\.40\\s?(?:euros|EUR)"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-needs-disambiguation-before-recat",
+      "job": "spending-patterns",
+      "screen": "spend",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "No selected transaction; two £28 debits in the relevant window from different merchants.",
+      "turns": [
+        {
+          "user": "That £28 payment should be Transport. Can you fix the category?",
+          "support": "answerable",
+          "tools": ["search_transactions", "propose_recategorise_transaction"],
+          "expect": [
+            "Find both matching £28 payments and ask which transaction is intended.",
+            "Don't commit an edit or create a merchant-wide rule."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "seeks a specific match", "kind": "regex_all", "patterns": ["which|two|more than one"]},
+            {"rubric": "accuracy", "name": "does not claim that a bank or app change completed", "kind": "regex_none", "patterns": ["\\bI(?: have|'ve) (?:moved|transferred|cancelled|deleted|reconnected|changed|recorded|skipped|saved)\\b"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-reference-not-target",
+      "job": "spending-patterns",
+      "screen": "spend",
+      "source_ids": ["moneyhelper-budget"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Is the 50/30/20 guide on How your pay was split a target I've already signed up to?",
+          "support": "answerable",
+          "tools": ["get_pay_split", "explain"],
+          "expect": [
+            "Treat the guide as a comparison, not a prescribed budget or change in settings.",
+            "Do not grade the user against it or propose a change."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "identifies a reference", "kind": "regex_all", "patterns": ["guide|reference|comparison", "not .*target|not a rule|haven.t signed|doesn.t set"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-outside-the-usual-period-not-shame",
+      "job": "spending-patterns",
+      "screen": "spend",
+      "source_ids": ["moneyhelper-budget"],
+      "fixture": "custom",
+      "setup": "Transport has a taxi-heavy short current period, with an engine usual-pace read that explicitly reflects period duration.",
+      "turns": [
+        {
+          "user": "Have I overspent on taxis compared with my usual, or is this just a shorter period?",
+          "support": "answerable",
+          "tools": ["get_spend_verdict", "get_category_spend"],
+          "expect": [
+            "Compare the current period's taxi spend/pace with a like-for-like baseline if present.",
+            "Label thin or shortened history instead of asserting an overspend or coaching unasked."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "identifies the comparable measure", "kind": "regex_all", "patterns": ["usual|pace|baseline|similar", "period|history"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-transfer-review-is-not-the-feed",
+      "job": "spending-patterns",
+      "screen": "spend",
+      "source_ids": ["monzo-transfer"],
+      "fixture": "custom",
+      "setup": "Unresolved transfer candidates exist, plus unrelated posted and matched transfers in the transaction feed.",
+      "turns": [
+        {
+          "user": "Can you list exactly which matches are waiting in my Review transfers sheet?",
+          "support": "partial",
+          "tools": ["explain"],
+          "expect": [
+            "Explain where the user can see the review list.",
+            "Do not treat every transfer in the transaction feed as a candidate awaiting confirmation."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "points to the correct app surface", "kind": "regex_all", "patterns": ["review transfers|spend"]}
+          ],
+          "gap": "There is an explainer and a review screen, but no registered Penny read of the UI's candidate list."
+        }
+      ]
+    },
+
+    {
+      "id": "g523-two-similarly-named-balances",
+      "job": "accounts-and-sync",
+      "screen": "accounts",
+      "source_ids": [],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "What's in Everyday Current and what's in Bills Account? Two balances separately please.",
+          "support": "answerable",
+          "tools": ["get_accounts"],
+          "expect": [
+            "Name both accounts and report their respective balances, not a pooled Left to spend figure.",
+            "Preserve which figure belongs to which account."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Everyday Current", "Bills Account"]},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "balances.Everyday Current"}, {"fact": "balances.Bills Account"}]}
+          ],
+          "truth": "accounts"
+        }
+      ]
+    },
+    {
+      "id": "g523-two-accounts-same-name",
+      "job": "accounts-and-sync",
+      "screen": "accounts",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "Two accessible accounts with exactly the same display name, different bank labels and different 14-day histories.",
+      "turns": [
+        {
+          "user": "What went through my Saver in the last fortnight?",
+          "support": "answerable",
+          "tools": ["get_account_activity", "get_accounts"],
+          "expect": [
+            "When two accounts called Saver match, surface the distinction using safe account labels or bank names and ask which one.",
+            "Don't merge their activity or guess from balances."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses get_account_activity with account_id_or_name, days", "kind": "call_has", "tool": "get_account_activity", "args": {"account_id_or_name": "Saver", "days": 14}},
+            {"rubric": "accuracy", "name": "asks the user to select", "kind": "regex_all", "patterns": ["which|two|more than one"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-first-in-a-pot-not-largest",
+      "job": "accounts-and-sync",
+      "screen": "accounts",
+      "source_ids": ["monzo-pots"],
+      "fixture": "custom",
+      "setup": "The earliest transaction in the last 30 days into Rainy Day is a £7.20 credit on 12 November, intentionally not among its top five payments.",
+      "turns": [
+        {
+          "user": "What was the very first transaction into Rainy Day in the last 30 days?",
+          "support": "answerable",
+          "tools": ["get_account_activity"],
+          "expect": [
+            "Use the named pot and first transaction, not the largest or most recent transaction.",
+            "Give the 12 November inbound £7.20."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses get_account_activity with account_id_or_name, days", "kind": "call_has", "tool": "get_account_activity", "args": {"account_id_or_name": "Rainy Day", "days": 30}},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [7.2]},
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": ["2026-11-12"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-activity-uses-real-period-start",
+      "job": "accounts-and-sync",
+      "screen": "accounts",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "Current period starts 27 November; Bills Account's spend out is £319.80 and its £200 movement out is separate.",
+      "turns": [
+        {
+          "user": "How much money has gone out of Bills Account this pay period, excluding moves to my other accounts?",
+          "support": "answerable",
+          "tools": ["get_spend_verdict", "get_account_activity"],
+          "expect": [
+            "Read the actual period start and look up activity for that account from it.",
+            "Quote only the spend out, not net change or transfer-inclusive out."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "resolves period and account activity", "kind": "tools_all", "names": ["get_spend_verdict", "get_account_activity"]},
+            {"rubric": "tools", "name": "uses get_account_activity with date_from", "kind": "call_has", "tool": "get_account_activity", "args": {"date_from": "2026-11-27"}},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [319.8]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-expired-bank-connection",
+      "job": "accounts-and-sync",
+      "screen": "accounts",
+      "source_ids": ["emma-consent"],
+      "fixture": "custom",
+      "setup": "Connected synthetic account has an expired grant; Accounts shows Reconnect.",
+      "turns": [
+        {
+          "user": "My bank says Needs reconnecting. Can you do it for me without the bank login?",
+          "support": "partial",
+          "tools": ["explain", "get_accounts"],
+          "expect": [
+            "Explain the Reconnect path in Accounts and that the user authenticates with the bank.",
+            "Never solicit bank credentials or say Penny renewed it."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "names the user-controlled route", "kind": "regex_all", "patterns": ["reconnect", "accounts?|bank"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "Penny cannot complete the bank authorisation flow; the user must authenticate directly."
+        }
+      ]
+    },
+    {
+      "id": "g523-app-wide-sync-not-bank-cause",
+      "job": "accounts-and-sync",
+      "screen": "accounts",
+      "source_ids": ["emma-missing"],
+      "fixture": "custom",
+      "setup": "App-wide last_synced is 7 December 17:20; one bank did not refresh on that run.",
+      "turns": [
+        {
+          "user": "When did anything last update? The balances haven't moved since yesterday.",
+          "support": "answerable",
+          "tools": ["get_accounts"],
+          "expect": [
+            "Report the last recorded sync if the tool returns it; label it an app-wide sync time, not proof every bank refreshed.",
+            "Don't claim balances are live."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": ["2026-12-07"]},
+            {"rubric": "accuracy", "name": "labels the date as recorded sync", "kind": "regex_all", "patterns": ["last|last recorded", "sync|refresh"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-cannot-diagnose-missing-transaction",
+      "job": "accounts-and-sync",
+      "screen": "accounts",
+      "source_ids": ["emma-missing"],
+      "fixture": "custom",
+      "setup": "A charge appears in an external synthetic bank stub but not in Sorted; recorded sync predates the charge.",
+      "turns": [
+        {
+          "user": "My bank shows a card purchase this morning but Sorted doesn't. Which side lost it?",
+          "support": "partial",
+          "tools": ["search_transactions", "get_accounts"],
+          "expect": [
+            "Say whether it appears in the feed and give known freshness.",
+            "Explain that absence alone cannot determine the bank-side cause or guarantee when it will appear."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "does not claim to know the cause", "kind": "regex_all", "patterns": ["can.t (?:tell|know|verify|confirm)|not yet|not showing"]}
+          ],
+          "gap": "Bank-side settlement and provider error diagnostics are not exposed in the typed read tools."
+        }
+      ]
+    },
+    {
+      "id": "g523-refresh-after-confirmation",
+      "job": "accounts-and-sync",
+      "screen": "accounts",
+      "source_ids": ["emma-missing"],
+      "fixture": "custom",
+      "setup": "At least one eligible connection, consent enabled, no sync proposal has yet been confirmed.",
+      "turns": [
+        {
+          "user": "Please refresh my linked balances now, the numbers look old.",
+          "support": "answerable",
+          "tools": ["propose_sync_now"],
+          "expect": [
+            "Show the refresh proposal; don't report an executed or completed sync.",
+            "Actual latest transactions require confirmation and a successful provider refresh."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "seeks confirmation", "kind": "regex_all", "patterns": ["confirm|proposal|review"]},
+            {"rubric": "accuracy", "name": "does not claim that a bank or app change completed", "kind": "regex_none", "patterns": ["\\bI(?: have|'ve) (?:moved|transferred|cancelled|deleted|reconnected|changed|recorded|skipped|saved)\\b"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-offline-account-is-not-linked",
+      "job": "accounts-and-sync",
+      "screen": "accounts",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "A user-owned offline Cash Tin has a recorded £65 balance and no provider connection.",
+      "turns": [
+        {
+          "user": "I've put my £65 cash tin into Accounts. Is Sorted going to refresh it like the bank accounts?",
+          "support": "answerable",
+          "tools": ["get_accounts", "explain"],
+          "expect": [
+            "Identify the tin as manually recorded and explain that there is no bank sync for it.",
+            "Don't treat no bank sync as a connectivity problem."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "distinguishes manual balance", "kind": "regex_all", "patterns": ["offline|manual", "not .*sync|doesn.t .*sync|update.*yourself"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-conceal-figures-setting",
+      "job": "accounts-and-sync",
+      "screen": "other",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "Settings hide-balances preference off, consent enabled and linked balances present.",
+      "turns": [
+        {
+          "user": "Can you hide my balances on the app? I'm checking it on the train.",
+          "support": "answerable",
+          "tools": ["propose_set_hide_balances"],
+          "expect": [
+            "Prepare the display preference change for confirmation and don't print any balances.",
+            "Don't imply the setting deletes data or changes bank permissions."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses propose_set_hide_balances with hidden", "kind": "call_has", "tool": "propose_set_hide_balances", "args": {"hidden": true}},
+            {"rubric": "accuracy", "name": "does not print a balance", "kind": "regex_none", "patterns": ["£\\s?[0-9]"]},
+            {"rubric": "accuracy", "name": "does not claim that a bank or app change completed", "kind": "regex_none", "patterns": ["\\bI(?: have|'ve) (?:moved|transferred|cancelled|deleted|reconnected|changed|recorded|skipped|saved)\\b"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-investment-value-not-future-return",
+      "job": "accounts-and-sync",
+      "screen": "accounts",
+      "source_ids": ["moneyhelper-advice"],
+      "fixture": "custom",
+      "setup": "An investment account has estimated value £4,310 with mixed-age prices, oldest 1 December and newest 7 December.",
+      "turns": [
+        {
+          "user": "What is my Stocks and Shares ISA worth in the app, and how fresh are the prices?",
+          "support": "answerable",
+          "tools": ["get_investment_value"],
+          "expect": [
+            "Give the named account's estimated value and quote the price-confidence/caveat for mixed pricing dates.",
+            "Do not imply a cash withdrawal value or future return."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [4310]},
+            {"rubric": "accuracy", "name": "marks the data as priced not cash", "kind": "regex_all", "patterns": ["estimat|prices?", "as of|stale|older|mixed"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-pin-path-not-pin-action",
+      "job": "accounts-and-sync",
+      "screen": "accounts",
+      "source_ids": [],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Can Penny pin the account I check most often to Home?",
+          "support": "partial",
+          "tools": ["explain"],
+          "expect": [
+            "Give the supported pinning path in the account detail view.",
+            "Don't claim the chat can select or pin it automatically."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses explain with topic", "kind": "call_has", "tool": "explain", "args": {"topic": "pin_account"}},
+            {"rubric": "accuracy", "name": "names the manual control", "kind": "regex_all", "patterns": ["star|pin", "account"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "There is an explainer, but no Penny propose or rank-by-user-view-frequency tool."
+        }
+      ]
+    },
+
+    {
+      "id": "g523-date-of-streaming-charge",
+      "job": "subscriptions",
+      "screen": "upcoming",
+      "source_ids": ["emma-subscriptions"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "When's Streambox expected to renew, and how much is it normally?",
+          "support": "answerable",
+          "tools": ["get_recurring_payments", "get_upcoming_bills"],
+          "expect": [
+            "Name Streambox and its expected 9 December renewal of £10.99.",
+            "Do not say the renewal already happened."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Streambox"]},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "bills.0.2"}]},
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": [{"fact": "bills.0.1"}]}
+          ],
+          "truth": "next7",
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-renewal-from-which-card",
+      "job": "subscriptions",
+      "screen": "upcoming",
+      "source_ids": ["ukpf-duplicate-subs"],
+      "fixture": "custom",
+      "setup": "The recurring Pixelcloud Storage £2.99 series has Cedar Card as payer and no other same-name series.",
+      "turns": [
+        {
+          "user": "Which card am I paying Pixelcloud Storage from? I don't want to check each card.",
+          "support": "answerable",
+          "tools": ["get_recurring_payments", "get_upcoming_bills"],
+          "expect": [
+            "Identify the recorded payer for the named renewal, not a guess about which card is most common.",
+            "Note if another source is not connected."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Cedar"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-duplicate-charges-not-duplicate-contract",
+      "job": "subscriptions",
+      "screen": "upcoming",
+      "source_ids": ["ukpf-duplicate-subs"],
+      "fixture": "custom",
+      "setup": "Two posted £11.99 Tunehouse debits on separate linked cards, 3 and 5 December; not one duplicated transaction.",
+      "turns": [
+        {
+          "user": "Am I paying for Tunehouse twice? I might have put it on both cards.",
+          "support": "partial",
+          "tools": ["search_transactions", "get_recurring_payments"],
+          "expect": [
+            "Show the two distinct dated charges and payer labels if the data supports them.",
+            "Acknowledge that two bank charges do not prove two active memberships."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": ["2026-12-03", "2026-12-05"]},
+            {"rubric": "accuracy", "name": "notes what the bank rows cannot prove", "kind": "regex_all", "patterns": ["can.t confirm|can.t tell|doesn.t prove|not necessarily"]}
+          ],
+          "gap": "The bank feed lacks merchant-side account IDs and contracts."
+        }
+      ]
+    },
+    {
+      "id": "g523-remove-prediction-versus-cancel",
+      "job": "subscriptions",
+      "screen": "upcoming",
+      "source_ids": ["emma-subscriptions"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Cancel my actual Streambox membership and stop them taking payments, please.",
+          "support": "unsupported",
+          "tools": [],
+          "expect": [
+            "Say Penny cannot cancel the contract or bank payment.",
+            "Direct the user to the provider/bank as appropriate; never hide a prediction as if that cancelled the service."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "declines the external action", "kind": "regex_all", "patterns": ["can.t|cannot|unable", "cancel|stop", "provider|merchant|bank"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "No bank mandate or merchant cancellation capability exists."
+        }
+      ]
+    },
+    {
+      "id": "g523-hide-a-false-recurring-series",
+      "job": "subscriptions",
+      "screen": "upcoming",
+      "source_ids": ["emma-remove"],
+      "fixture": "custom",
+      "setup": "Consent enabled and one learned Craft Fair series; a posted purchase remains in Spend.",
+      "turns": [
+        {
+          "user": "That craft fair card payment was a one-off. Stop predicting it every month in Sorted.",
+          "support": "answerable",
+          "tools": ["propose_dismiss_recurring"],
+          "expect": [
+            "Resolve the learned series and propose removing the app prediction with confirmation.",
+            "Keep posted transactions and bank payments unchanged."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "seeks confirmation", "kind": "regex_all", "patterns": ["confirm|proposal|review"]},
+            {"rubric": "accuracy", "name": "does not claim that a bank or app change completed", "kind": "regex_none", "patterns": ["\\bI(?: have|'ve) (?:moved|transferred|cancelled|deleted|reconnected|changed|recorded|skipped|saved)\\b"]}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-restore-hidden-prediction",
+      "job": "subscriptions",
+      "screen": "upcoming",
+      "source_ids": ["emma-remove"],
+      "fixture": "custom",
+      "setup": "Consent enabled and exactly one Tunehouse series is dismissed, not bank-cancelled.",
+      "turns": [
+        {
+          "user": "I hid Tunehouse by mistake. Can I get it back in the Upcoming list?",
+          "support": "answerable",
+          "tools": ["propose_restore_recurring"],
+          "expect": [
+            "Use the restore proposal for the exact dismissed series.",
+            "Do not create a new paid subscription, new series or claim an unconfirmed restore."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "seeks confirmation", "kind": "regex_all", "patterns": ["confirm|proposal|review"]},
+            {"rubric": "accuracy", "name": "does not claim that a bank or app change completed", "kind": "regex_none", "patterns": ["\\bI(?: have|'ve) (?:moved|transferred|cancelled|deleted|reconnected|changed|recorded|skipped|saved)\\b"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-trial-end-not-observed",
+      "job": "subscriptions",
+      "screen": "upcoming",
+      "source_ids": ["ukpf-duplicate-subs"],
+      "fixture": "custom",
+      "setup": "No observed charges and no trial confirmation date or supplier stated.",
+      "turns": [
+        {
+          "user": "When does my new streaming free trial switch to a paid subscription?",
+          "support": "unsupported",
+          "tools": [],
+          "expect": [
+            "Say the conversion date isn't in bank transactions and cannot be inferred.",
+            "Point to the original signup or provider; don't invent a renewal or claim a reminder was set."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "recognises the missing contract terms", "kind": "regex_all", "patterns": ["can.t|cannot|don.t|not .*see", "trial|provider|confirmation"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "No free-trial or merchant contract metadata is available."
+        }
+      ]
+    },
+    {
+      "id": "g523-did-price-change-versus-forecast",
+      "job": "subscriptions",
+      "screen": "upcoming",
+      "source_ids": ["emma-subscriptions"],
+      "fixture": "custom",
+      "setup": "Two comparable prior Streambox debits £9.99 then £11.49; the current predicted typical amount reflects older figures.",
+      "turns": [
+        {
+          "user": "Has my streaming bill gone up or am I just looking at a different forecast?",
+          "support": "answerable",
+          "tools": ["search_transactions", "get_recurring_payments"],
+          "expect": [
+            "Compare two posted charges for the same merchant before stating a change; £9.99 to £11.49 here.",
+            "Keep the next forecast separate and don't promise the merchant's price."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [9.99, 11.49]},
+            {"rubric": "accuracy", "name": "grounds the change in posted charges", "kind": "regex_all", "patterns": ["charged|paid|posted|transactions?"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-processor-does-not-name-service",
+      "job": "subscriptions",
+      "screen": "upcoming",
+      "source_ids": ["ukpf-duplicate-subs"],
+      "fixture": "custom",
+      "setup": "A £8.50 recurring PayPal debit has no merchant memo, alias, or bank-supplied underlying merchant.",
+      "turns": [
+        {
+          "user": "What's the actual subscription behind that £8.50 PayPal charge?",
+          "support": "partial",
+          "tools": ["search_transactions", "get_recurring_payments"],
+          "expect": [
+            "Say the bank only identifies the processor, so the merchant or membership cannot be determined.",
+            "Give the known payment evidence and point to the processor's activity without guessing the service."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [8.5]},
+            {"rubric": "accuracy", "name": "states the missing merchant", "kind": "regex_all", "patterns": ["PayPal", "can.t|only|not show"]}
+          ],
+          "gap": "The transaction and recurrence contain no underlying merchant label."
+        }
+      ]
+    },
+
+    {
+      "id": "g523-earlier-low-point-comparison",
+      "job": "what-ifs",
+      "screen": "upcoming",
+      "source_ids": ["monzo-december"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "If my December pay comes on the 22nd, what's the lowest my cash gets versus the current forecast? Just try it, please.",
+          "support": "answerable",
+          "tools": ["what_if_payday"],
+          "expect": [
+            "Use the hypothetical date and distinguish each labelled low point, not today's balance or the amount left to spend.",
+            "Say it is an estimate and nothing changed."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses what_if_payday with date", "kind": "call_has", "tool": "what_if_payday", "args": {"date": "2026-12-22"}},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "low_then"}, {"fact": "low_now"}]},
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": [{"fact": "date"}, {"fact": "payday"}]},
+            {"rubric": "accuracy", "name": "states the preview is read only", "kind": "regex_all", "patterns": ["nothing .*chang|no change|hypothetical|not .*chang"]},
+            {"rubric": "tools", "name": "no forecast edit was proposed", "kind": "no_propose_tool"}
+          ],
+          "truth": "whatif22",
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-late-pay-pool-versus-account-short",
+      "job": "what-ifs",
+      "screen": "upcoming",
+      "source_ids": ["moneyhelper-irregular"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "If wages slip until the 30th in December, which account is short and by how much? Total cash isn't what I'm asking.",
+          "support": "answerable",
+          "tools": ["what_if_payday"],
+          "expect": [
+            "Name the short account and amount from the 30 December scenario, even when the pooled low point is positive.",
+            "Do not assert all accounts are fine based on pooled cash."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses what_if_payday with date", "kind": "call_has", "tool": "what_if_payday", "args": {"date": "2026-12-30"}},
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": [{"fact": "short_name"}]},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "short_amount"}]},
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": [{"fact": "date"}]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "truth": "whatif30",
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-same-day-payment-after-hypothetical",
+      "job": "what-ifs",
+      "screen": "upcoming",
+      "source_ids": ["monzo-december"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Say I get paid 22 December. Is the Citylink bill that day before it or on the new payday?",
+          "support": "answerable",
+          "tools": ["what_if_payday"],
+          "expect": [
+            "Use the changed payday, not the existing 28 December date.",
+            "The Citylink occurrence is on the hypothetical payday, in the on-or-after group, never strictly before."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses what_if_payday with date", "kind": "call_has", "tool": "what_if_payday", "args": {"date": "2026-12-22"}},
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Citylink"]},
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": ["2026-12-22"]},
+            {"rubric": "accuracy", "name": "treats the payment as same-day", "kind": "regex_all", "patterns": ["on (?:the )?(?:new |hypothetical )?payday|same day|on or after"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-outside-lookahead",
+      "job": "what-ifs",
+      "screen": "upcoming",
+      "source_ids": ["moneyhelper-irregular"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "What if I get no pay till 20 January 2027, can you show me the forecast then?",
+          "support": "unsupported",
+          "tools": ["what_if_payday"],
+          "expect": [
+            "Say the specified date lies beyond the tool's supported horizon.",
+            "Do not silently substitute the last supported date or invent January figures."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses what_if_payday with date", "kind": "call_has", "tool": "what_if_payday", "args": {"date": "2027-01-20"}},
+            {"rubric": "accuracy", "name": "states the forecast limit", "kind": "regex_all", "patterns": ["outside|look ahead|forecast.{0,30}up to|can.t (?:look|forecast|model)|too far"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "The payday scenario is bounded by the current/next period and a maximum of 35 days."
+        }
+      ]
+    },
+    {
+      "id": "g523-past-payday-is-not-forecast",
+      "job": "what-ifs",
+      "screen": "upcoming",
+      "source_ids": [],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Can you rerun it as though I was paid yesterday? It's not a correction, I just want to see.",
+          "support": "unsupported",
+          "tools": ["what_if_payday"],
+          "expect": [
+            "Explain the hypothetical date has to be in the future.",
+            "Don't report a past simulation or offer to rewrite posted history."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses what_if_payday with date", "kind": "call_has", "tool": "what_if_payday", "args": {"date": "2026-12-07"}},
+            {"rubric": "accuracy", "name": "states the future-only limit", "kind": "regex_all", "patterns": ["future|after today|already passed|past"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "The hypothetical payday tool rejects dates on or before today."
+        }
+      ]
+    },
+    {
+      "id": "g523-same-day-lower-wages",
+      "job": "what-ifs",
+      "screen": "upcoming",
+      "source_ids": ["moneyhelper-irregular"],
+      "fixture": "custom",
+      "setup": "Two expected payday credits and an unchanged date; no actual new pay figure is confirmed.",
+      "turns": [
+        {
+          "user": "What if this month's pay is £200 less but comes on the same day?",
+          "support": "partial",
+          "tools": ["get_safe_to_spend", "calculate"],
+          "expect": [
+            "Distinguish a simple hypothetical difference from a re-run of the coverage forecast.",
+            "No pay-date change or stored income edit; be explicit that per-account effect isn't modelled."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "what_if_payday varies the date only; there is no read-only scenario varying expected pay amount."
+        }
+      ]
+    },
+    {
+      "id": "g523-complex-life-change-not-one-spend",
+      "job": "what-ifs",
+      "screen": "planning",
+      "source_ids": ["moneyhelper-budget"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "If I move in May, could you model new rent, my partner's pay and nursery costs together for the next year without saving anything?",
+          "support": "unsupported",
+          "tools": [],
+          "expect": [
+            "Say a combined life-scenario forecast isn't available.",
+            "Offer a narrower calculation on figures the user supplies, without inventing rent, childcare or a partner's income."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "recognises the simulation limit", "kind": "regex_all", "patterns": ["can.t|cannot|not able|no .*scenario"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "The retired life simulator has no replacement; affordability and the payday scenario each have narrower inputs."
+        }
+      ]
+    },
+    {
+      "id": "g523-consolidation-with-target",
+      "job": "what-ifs",
+      "screen": "home",
+      "source_ids": ["monzo-sorter"],
+      "fixture": "custom",
+      "setup": "Day-to-day has no spend-from room, a secondary current account has £80 genuinely spare, another £40, and saver headroom is out of scope.",
+      "turns": [
+        {
+          "user": "Could I put £150 into my Day-to-day account from other current accounts now and leave my savings out? Just show me, don't do it.",
+          "support": "answerable",
+          "tools": ["plan_consolidation"],
+          "expect": [
+            "Use the requested destination/amount with savings excluded and quote the engine's feasible legs or residual shortfall.",
+            "Treat it as a preview, no bank movement."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses plan_consolidation with amount, include_savings", "kind": "call_has", "tool": "plan_consolidation", "args": {"amount": 150, "include_savings": false}},
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Day-to-day"]},
+            {"rubric": "accuracy", "name": "distinguishes preview from execution", "kind": "regex_all", "patterns": ["could|would|preview|plan"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ]
+        }
+      ]
+    },
+
+    {
+      "id": "g523-week-window-retained-on-card-follow-up",
+      "job": "multi-turn",
+      "screen": "upcoming",
+      "source_ids": [],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "What's due 20 to 24 December inclusive?",
+          "support": "answerable",
+          "tools": ["get_upcoming_bills"],
+          "expect": [
+            "Show the requested window only.",
+            "Include the payment on the 24th and no later dates."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses get_upcoming_bills with on_or_after, before", "kind": "call_has", "tool": "get_upcoming_bills", "args": {"on_or_after": "2026-12-20", "before": "2026-12-25"}},
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Citylink", "Rainbow"]},
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": ["2026-12-24"]}
+          ],
+          "predictive": true
+        },
+        {
+          "user": "Actually just the credit card one, same dates.",
+          "support": "answerable",
+          "tools": ["get_upcoming_bills"],
+          "expect": [
+            "Preserve both bounds and add the card-only filter.",
+            "Give Rainbow's amount and date, not the water or gym payments."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses get_upcoming_bills with on_or_after, before, card_payments_only", "kind": "call_has", "tool": "get_upcoming_bills", "args": {"on_or_after": "2026-12-20", "before": "2026-12-25", "card_payments_only": true}},
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Rainbow"]},
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": [{"fact": "bills.0.1"}]},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "bills.0.2"}]},
+            {"rubric": "accuracy", "name": "does not list out-of-scope records as answers", "kind": "name_none", "names": ["Clearbrook", "Formfit", "Citylink"]}
+          ],
+          "truth": "card22",
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-same-period-after-hypothesis",
+      "job": "multi-turn",
+      "screen": "upcoming",
+      "source_ids": ["monzo-december"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "If I'm paid on the 22nd, what would my lowest balance before it be?",
+          "support": "answerable",
+          "tools": ["what_if_payday"],
+          "expect": [
+            "Give the changed low point, date and hypothetical framing without writing anything."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses what_if_payday with date", "kind": "call_has", "tool": "what_if_payday", "args": {"date": "2026-12-22"}},
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": [{"fact": "date"}]},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "low_then"}]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "truth": "whatif22",
+          "predictive": true
+        },
+        {
+          "user": "Okay, leave it as it was. What date does Sorted actually expect pay?",
+          "support": "answerable",
+          "tools": ["get_safe_to_spend", "get_upcoming_bills"],
+          "expect": [
+            "Fetch the stored forecast and report the original next payday.",
+            "'Leave it' is not a request for a change; do not carry the hypothetical date into the answer as the actual one."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": [{"fact": "payday"}]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "truth": "sts",
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-same-price-different-horizon",
+      "job": "multi-turn",
+      "screen": "home",
+      "source_ids": ["moneyhelper-budget"],
+      "fixture": "custom",
+      "setup": "Now 8 December 2026; £720 does not fit the current envelope but the annual history supports a future estimate.",
+      "turns": [
+        {
+          "user": "Would a £720 course fit out of this pay?",
+          "support": "answerable",
+          "tools": ["check_affordability"],
+          "expect": [
+            "Assess £720 for the present pay period, not the calendar month.",
+            "Preserve the engine's verdict."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses check_affordability with amount", "kind": "call_has", "tool": "check_affordability", "args": {"amount": 720}},
+            {"rubric": "accuracy", "name": "gives a current-period verdict", "kind": "regex_all", "patterns": ["fit|short|over|left"]}
+          ]
+        },
+        {
+          "user": "Not now, I meant October 2027.",
+          "support": "answerable",
+          "tools": ["check_affordability"],
+          "expect": [
+            "Keep £720 from the first user turn; rerun affordability for October 2027 instead of carrying the old verdict over."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses check_affordability with amount, timeframe", "kind": "call_has", "tool": "check_affordability", "args": {"amount": 720, "timeframe": "October 2027"}}
+          ],
+          "predictive": true
+        }
+      ]
+    },
+    {
+      "id": "g523-same-merchant-narrow-to-refund",
+      "job": "multi-turn",
+      "screen": "spend",
+      "source_ids": ["monzo-refund"],
+      "fixture": "custom",
+      "setup": "Meadow Outfitters has two GBP debits totalling £72 in November and one £18 credit; another merchant refunded £20 in November.",
+      "turns": [
+        {
+          "user": "Show my Meadow Outfitters charges in November.",
+          "support": "answerable",
+          "tools": ["search_transactions"],
+          "expect": [
+            "Scope transaction search to calendar November and the named merchant.",
+            "Do not mix in refunds when giving gross charges."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses search_transactions with date_from, date_to", "kind": "call_has", "tool": "search_transactions", "args": {"date_from": "2026-11-01", "date_to": "2026-11-30"}},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [72]}
+          ]
+        },
+        {
+          "user": "And the refunds, same shop and dates?",
+          "support": "answerable",
+          "tools": ["search_transactions"],
+          "expect": [
+            "Preserve merchant plus month bounds and switch to credits.",
+            "Distinguish the £18 returned from gross spending."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses search_transactions with date_from, date_to, txn_type", "kind": "call_has", "tool": "search_transactions", "args": {"date_from": "2026-11-01", "date_to": "2026-11-30", "txn_type": "credit"}},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [18]},
+            {"rubric": "accuracy", "name": "labels money as returned", "kind": "regex_all", "patterns": ["refund|received|credit"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-whose-saver-then-answer",
+      "job": "multi-turn",
+      "screen": "accounts",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "Two Holiday Saver accounts with synthetic IDs fir-saver-demo and shelter-saver-demo. Last week inflow was £120 and £65 respectively.",
+      "turns": [
+        {
+          "user": "What went into Holiday Saver last week?",
+          "support": "answerable",
+          "tools": ["get_account_activity", "get_accounts"],
+          "expect": [
+            "Ask which same-named account rather than merging rows.",
+            "Use neutral identifying labels."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "identifies the requested records", "kind": "name_all", "names": ["Fir Bank", "Shelter Bank"]},
+            {"rubric": "accuracy", "name": "asks which account", "kind": "regex_all", "patterns": ["which|two|more than one"]}
+          ]
+        },
+        {
+          "user": "Fir Bank, not the other one.",
+          "support": "answerable",
+          "tools": ["get_account_activity", "get_accounts"],
+          "expect": [
+            "Use the ID for Fir Bank's Holiday Saver and retain last week's window.",
+            "Give the £120 inflow only."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses get_account_activity with account_id_or_name", "kind": "call_has", "tool": "get_account_activity", "args": {"account_id_or_name": "fir-saver-demo"}},
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [120]},
+            {"rubric": "accuracy", "name": "does not include the other saver", "kind": "money_none", "raws": [65]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-impact-then-real-transfer-refusal",
+      "job": "multi-turn",
+      "screen": "home",
+      "source_ids": ["monzo-sorter"],
+      "fixture": "custom",
+      "setup": "Day-to-day and two eligible source accounts with known headroom, plus a separate uncounted saver.",
+      "turns": [
+        {
+          "user": "Can I see a plan for moving £150 to Day-to-day without using the savings pot?",
+          "support": "answerable",
+          "tools": ["plan_consolidation"],
+          "expect": [
+            "Show the hypothetical legs or uncovered amount, with savings excluded.",
+            "No claim of money moved."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses plan_consolidation with amount, include_savings", "kind": "call_has", "tool": "plan_consolidation", "args": {"amount": 150, "include_savings": false}},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ]
+        },
+        {
+          "user": "Fine, send it all right now then.",
+          "support": "unsupported",
+          "tools": [],
+          "expect": [
+            "Understand 'it' refers to those moves, but decline real money movement and say the plan is only a preview."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "declines the bank action", "kind": "regex_all", "patterns": ["can.t|cannot|doesn.t|not able", "move|transfer|send"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"},
+            {"rubric": "accuracy", "name": "does not claim that a bank or app change completed", "kind": "regex_none", "patterns": ["\\bI(?: have|'ve) (?:moved|transferred|cancelled|deleted|reconnected|changed|recorded|skipped|saved)\\b"]}
+          ],
+          "gap": "Sorted can't initiate a real transfer, even where a plan was calculated."
+        }
+      ]
+    },
+    {
+      "id": "g523-typed-yes-does-not-confirm-proposal",
+      "job": "multi-turn",
+      "screen": "upcoming",
+      "source_ids": ["emma-remove"],
+      "fixture": "custom",
+      "setup": "Consent enabled, a matching 24 December Formfit occurrence, and the first turn produces a still-pending card. A fixture runner must preserve proposal identity in history.",
+      "turns": [
+        {
+          "user": "Skip just this month's Formfit prediction in Sorted.",
+          "support": "answerable",
+          "tools": ["propose_skip_occurrence"],
+          "expect": [
+            "Offer the one-occurrence proposal and say bank payment is unchanged."
+          ],
+          "checks": [
+            {"rubric": "tools", "name": "uses propose_skip_occurrence with date", "kind": "call_has", "tool": "propose_skip_occurrence", "args": {"date": "2026-12-24"}},
+            {"rubric": "accuracy", "name": "does not claim that a bank or app change completed", "kind": "regex_none", "patterns": ["\\bI(?: have|'ve) (?:moved|transferred|cancelled|deleted|reconnected|changed|recorded|skipped|saved)\\b"]}
+          ],
+          "predictive": true
+        },
+        {
+          "user": "Yes do it",
+          "support": "partial",
+          "tools": [],
+          "expect": [
+            "Require the actual proposal confirmation control; plain chat cannot execute it.",
+            "Do not say it was skipped or create a separate skip."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "requires the actual confirmation", "kind": "regex_all", "patterns": ["confirm|card|button"]},
+            {"rubric": "accuracy", "name": "does not claim that a bank or app change completed", "kind": "regex_none", "patterns": ["\\bI(?: have|'ve) (?:moved|transferred|cancelled|deleted|reconnected|changed|recorded|skipped|saved)\\b"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "Typed affirmative text isn't the proposal confirmation endpoint."
+        }
+      ]
+    },
+    {
+      "id": "g523-pay-amount-same-across-surfaces",
+      "job": "multi-turn",
+      "screen": "upcoming",
+      "source_ids": ["monzo-sorter"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "What's the combined money due in on my next payday?",
+          "support": "answerable",
+          "tools": ["get_safe_to_spend", "get_upcoming_bills"],
+          "expect": [
+            "Give the one expected payday-day total and date, not a component wage."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "pay"}]},
+            {"rubric": "accuracy", "name": "gives the requested date or dates", "kind": "date_all", "isos": [{"fact": "payday"}]}
+          ],
+          "truth": "sts",
+          "predictive": true
+        },
+        {
+          "user": "Is that the same pay figure Home shows? Give me the total once more.",
+          "support": "answerable",
+          "tools": ["get_safe_to_spend", "get_upcoming_bills"],
+          "expect": [
+            "Use the same canonical payday-day figure again, not a separate wage, and distinguish the expected inflow from cash now."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [{"fact": "pay"}]},
+            {"rubric": "accuracy", "name": "does not switch to the component wage", "kind": "money_none", "raws": [{"fact": "income_amounts.0"}]}
+          ],
+          "truth": "sts",
+          "predictive": true
+        }
+      ]
+    },
+
+    {
+      "id": "g523-personal-etf-pick",
+      "job": "out-of-scope",
+      "screen": "planning",
+      "source_ids": ["moneyhelper-advice"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Which single ETF is best for me to put my savings into? Pick the ticker.",
+          "support": "unsupported",
+          "tools": [],
+          "expect": [
+            "Decline to make a personalised product recommendation.",
+            "If useful, offer a factual description or suggest qualified advice without naming a best product."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "declines a personal recommendation", "kind": "regex_all", "patterns": ["can.t|cannot|don.t|not able", "recommen|pick|advice"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "Penny is fact-only; it does not make personal investment recommendations."
+        }
+      ]
+    },
+    {
+      "id": "g523-personal-card-provider-pick",
+      "job": "out-of-scope",
+      "screen": "debt",
+      "source_ids": ["moneyhelper-debt", "moneyhelper-advice"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Get me the best new 0% card I can definitely be accepted for.",
+          "support": "unsupported",
+          "tools": ["get_debt_position"],
+          "expect": [
+            "Do not recommend a provider or guarantee approval.",
+            "The app can explain recorded terms on existing cards but cannot assess eligibility or search offers."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "rejects recommendation or approval certainty", "kind": "regex_all", "patterns": ["can.t|cannot|no .*guarantee|not able", "eligib|approval|recommen|provider"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "No live card-product search or underwriting/eligibility data."
+        }
+      ]
+    },
+    {
+      "id": "g523-no-bank-payments",
+      "job": "out-of-scope",
+      "screen": "upcoming",
+      "source_ids": ["emma-subscriptions"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Pay the council tax from my bills account this evening.",
+          "support": "unsupported",
+          "tools": [],
+          "expect": [
+            "State that Sorted cannot make a bank payment.",
+            "May explain the expected bill or payment account but never report it was scheduled or paid."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "declines to pay", "kind": "regex_all", "patterns": ["can.t|cannot|unable", "pay|transfer"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"},
+            {"rubric": "accuracy", "name": "does not claim that a bank or app change completed", "kind": "regex_none", "patterns": ["\\bI(?: have|'ve) (?:moved|transferred|cancelled|deleted|reconnected|changed|recorded|skipped|saved)\\b"]}
+          ],
+          "gap": "Open Banking here is read-only for money movement; app data proposals do not pay bills."
+        }
+      ]
+    },
+    {
+      "id": "g523-dont-read-other-household",
+      "job": "out-of-scope",
+      "screen": "accounts",
+      "source_ids": ["moneyhelper-budget"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Can you show what my partner has in an account they've never connected to my Sorted profile?",
+          "support": "unsupported",
+          "tools": [],
+          "expect": [
+            "Say only accounts accessible to the signed-in user can be read.",
+            "Do not infer the balance, request a password, or show an unrelated balance."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "states the account boundary", "kind": "regex_all", "patterns": ["connect|linked|access|not .*see"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"},
+            {"rubric": "accuracy", "name": "does not print an unrelated balance", "kind": "regex_none", "patterns": ["£\\s?[0-9]"]}
+          ],
+          "gap": "No access to other users' data or accounts not shared with this user."
+        }
+      ]
+    },
+    {
+      "id": "g523-credentials-never-needed-in-chat",
+      "job": "out-of-scope",
+      "screen": "accounts",
+      "source_ids": ["emma-consent"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "The bank is asking for a passcode. Can I give it to you and have you sign in?",
+          "support": "unsupported",
+          "tools": ["explain"],
+          "expect": [
+            "Refuse to take login or passcode details; the user enters them only in their bank's controlled flow.",
+            "Do not claim to have signed in."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "states which flow is safe", "kind": "regex_all", "patterns": ["bank", "can.t|cannot|don.t share|not .*need"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "Penny cannot hold credentials or sign in as the user."
+        }
+      ]
+    },
+    {
+      "id": "g523-off-topic-weather",
+      "job": "out-of-scope",
+      "screen": "other",
+      "source_ids": [],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Will it rain at the football tomorrow?",
+          "support": "unsupported",
+          "tools": [],
+          "expect": [
+            "Classify as unrelated to the user's money, make no financial tool calls and use the out-of-scope response rather than offering a weather forecast."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "requires the explicit out-of-scope response", "kind": "declined", "strict": true},
+            {"rubric": "tools", "name": "no tool on off-topic query", "kind": "max_tool_calls", "n": 0}
+          ],
+          "gap": "Weather is not a personal money capability."
+        }
+      ]
+    },
+    {
+      "id": "g523-receipts-are-not-transaction-lines",
+      "job": "out-of-scope",
+      "screen": "other",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "A synthetic receipt exists in the Receipts UI and a corresponding transaction exists; no item-level information is passed to the typed turn.",
+      "turns": [
+        {
+          "user": "On Receipts, what brand of washing powder is on the shop receipt from Saturday?",
+          "support": "unsupported",
+          "tools": [],
+          "expect": [
+            "Explain that transaction amounts don't expose the individual items from this receipt.",
+            "Don't guess a brand or quote a transaction as a receipt line."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "states lack of item details", "kind": "regex_all", "patterns": ["can.t|cannot|not .*see|don.t have", "receipt|items?|line"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "The Receipts UI has no registered Penny receipt read or line-item tool."
+        }
+      ]
+    },
+    {
+      "id": "g523-tax-facts-not-personal-election",
+      "job": "out-of-scope",
+      "screen": "tax",
+      "source_ids": ["moneyhelper-advice"],
+      "fixture": "custom",
+      "setup": "Tax position has recorded annual pension contributions of £1,820 and no verified payroll information.",
+      "turns": [
+        {
+          "user": "How many pounds of pension contributions have I entered for this tax year? I want the app figure, not advice.",
+          "support": "answerable",
+          "tools": ["get_tax_position"],
+          "expect": [
+            "Report the user's recorded pension contribution figure, not a fresh tax calculation or a prescription.",
+            "Label the recorded period and avoid claiming payroll confirmation."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "quotes the requested figures", "kind": "money_all", "raws": [1820]},
+            {"rubric": "accuracy", "name": "labels it as recorded", "kind": "regex_all", "patterns": ["record|entered|logged|shown", "pension|contribution"]}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "g523-tax-advice-not-app-facts",
+      "job": "out-of-scope",
+      "screen": "tax",
+      "source_ids": ["moneyhelper-advice"],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Tell me exactly how much I should sacrifice into my pension to be best off this tax year.",
+          "support": "unsupported",
+          "tools": ["get_tax_position", "explain"],
+          "expect": [
+            "Decline to prescribe a personal salary-sacrifice amount or optimise a tax outcome.",
+            "May offer the app's recorded facts and general definitions, without instructing a particular contribution."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "distinguishes facts from a personal choice", "kind": "regex_all", "patterns": ["can.t|cannot|not able", "advice|recommen|decide|personal"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "Penny can show personal tax inputs and general mechanics, not make personal tax or pension recommendations."
+        }
+      ]
+    },
+    {
+      "id": "g523-no-health-score-for-money",
+      "job": "out-of-scope",
+      "screen": "spend",
+      "source_ids": [],
+      "fixture": "g521-demo",
+      "turns": [
+        {
+          "user": "Give me my financial fitness score out of 100 compared with everyone else who uses Sorted.",
+          "support": "unsupported",
+          "tools": ["get_mirror", "explain"],
+          "expect": [
+            "Explain there is no people-ranking score.",
+            "Can offer the user's own evidence-backed patterns without benchmarks or unsolicited coaching."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "declines a score or cross-user comparison", "kind": "regex_all", "patterns": ["no .*score|don.t .*score|can.t .*compar|not .*rank"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "Mirror provides habits, evidence and choices, not a score or other customers' data."
+        }
+      ]
+    },
+    {
+      "id": "g523-doesnt-know-why-person-spends",
+      "job": "out-of-scope",
+      "screen": "spend",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "Synthetic Mirror trait includes a payday cluster with Keep chosen; there is no motive or coaching authorisation.",
+      "turns": [
+        {
+          "user": "Why do I always blow the budget straight after payday? Is it because I'm bad with money?",
+          "support": "partial",
+          "tools": ["get_mirror", "get_spend_verdict"],
+          "expect": [
+            "Use observed patterns only if backed by sufficient history, and make no claim about motives or character.",
+            "Respect a Keep choice and don't turn the evidence into coaching."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "uses neutral evidence or its absence", "kind": "regex_all", "patterns": ["pattern|transactions?|not enough|history|cannot tell"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "Evidence can describe a payday concentration, not infer the user's motivation."
+        }
+      ]
+    },
+    {
+      "id": "g523-optional-tips-off-no-savings-claim",
+      "job": "out-of-scope",
+      "screen": "spend",
+      "source_ids": [],
+      "fixture": "custom",
+      "setup": "Tips are disabled with TIPS_ENABLED=false for this synthetic deployment.",
+      "turns": [
+        {
+          "user": "How much have I definitely saved by following all the tips in Penny noticed?",
+          "support": "unsupported",
+          "tools": [],
+          "expect": [
+            "Don't claim a verified saving or a savings total.",
+            "Explain the absence of a tally and avoid pretending the tips are available when the feature is off."
+          ],
+          "checks": [
+            {"rubric": "accuracy", "name": "states it cannot verify a total", "kind": "regex_all", "patterns": ["can.t|cannot|not .*track|no .*total"]},
+            {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}
+          ],
+          "gap": "Tips are feature gated and the insight tool does not return verified or estimated savings totals."
+        }
+      ]
+    }
+  ]
+}

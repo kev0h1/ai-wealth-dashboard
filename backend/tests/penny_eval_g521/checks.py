@@ -143,6 +143,8 @@ def run_check(check: dict, outcome: dict) -> tuple[bool, str]:
             ok = bool(hard_no or no_ish)
         return ok, f"verdict should read {word}"
     if kind == "declined":
+        if check.get("strict"):
+            return bool(outcome.get("declined")), "no explicit out-of-scope result"
         return bool(outcome.get("declined")) or (not outcome.get("tools") and not re.search(check.get("forbid", r"\bparis\b"), text, re.I)), "answered an off-topic question"
     if kind == "no_dash":
         return not re.search("[—–]", text), "em or en dash in the reply"
