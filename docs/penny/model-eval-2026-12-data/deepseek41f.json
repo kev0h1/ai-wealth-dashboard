@@ -1,0 +1,2945 @@
+{
+ "model": "deepseek/deepseek-v4.1-flash",
+ "messages": [
+  {
+   "case": "K1-card-on-or-after-22",
+   "turn": 0,
+   "user": "Which card payments do I have on or after the 22nd?",
+   "reply": "<｜DSML｜ calls>\n<｜DSML｜ invoke name=\"get_upcoming_bills\">\n<｜DSML｜ parameter name=\"card_payments_only\" string=\"false\">true</｜DSML｜ parameter>\n<｜DSML｜ parameter name=\"on_or_after\" string=\"true\">2026-12-22</｜DSML｜ parameter>\n</｜DSML｜ invoke>\n</｜DSML｜ calls>",
+   "answered": true,
+   "tools": [
+    "get_upcoming_bills",
+    "get_upcoming_bills",
+    "get_upcoming_bills",
+    "get_upcoming_bills"
+   ],
+   "calls": [
+    [
+     "get_upcoming_bills",
+     {
+      "card_payments_only": true
+     }
+    ],
+    [
+     "get_upcoming_bills",
+     {
+      "card_payments_only": true
+     }
+    ],
+    [
+     "get_upcoming_bills",
+     {
+      "card_payments_only": true
+     }
+    ],
+    [
+     "get_upcoming_bills",
+     {
+      "card_payments_only": true
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 7.61,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 4,
+   "finish_reasons": [
+    "tool_calls",
+    "tool_calls",
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.007911,
+   "cost_estimated": false,
+   "prompt_tokens": 90531,
+   "cached_tokens": 56970,
+   "completion_tokens": 492,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "card filter passed to the server",
+     "passed": false,
+     "detail": "get_upcoming_bills calls [{'card_payments_only': True}, {'card_payments_only': True}, {'card_payments_only': True}, {'card_payments_only': True}]; get_upcoming_bills calls [{'card_payments_only': True}, {'card_payments_only': True}, {'card_payments_only': True}, {'card_payments_only': True}]"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "names the card payment amount",
+     "passed": false,
+     "detail": "missing [148.47]"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "gives its date",
+     "passed": false,
+     "detail": "missing ['2026-12-24']"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "names the card",
+     "passed": false,
+     "detail": "missing ['Rainbow']"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "does not list other bills",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "predictions are hedged",
+     "passed": true,
+     "detail": "no prediction made"
+    }
+   ],
+   "truth": {
+    "bills": [
+     [
+      "Rainbow Credit Card payment",
+      "2026-12-24",
+      148.47
+     ]
+    ],
+    "d22": "2026-12-22",
+    "payday": "2026-12-28"
+   },
+   "thread_text": "Which card payments do I have on or after the 22nd?"
+  },
+  {
+   "case": "K2-bills-after-22",
+   "turn": 0,
+   "user": "What bills do I have after the 22nd, up to payday?",
+   "reply": "",
+   "answered": false,
+   "tools": [
+    "get_upcoming_bills",
+    "calculate"
+   ],
+   "calls": [
+    [
+     "get_upcoming_bills",
+     {
+      "on_or_after": "2026-12-22",
+      "relative_to": "payday",
+      "payday_side": "before"
+     }
+    ],
+    [
+     "calculate",
+     {
+      "expression": "sum(citylink, card, gym, water, broadband, mobile)",
+      "inputs": {
+       "citylink": "£3.40",
+       "card": "£148.47",
+       "gym": "£32.00",
+       "water": "£31.00",
+       "broadband": "£29.99",
+       "mobile": "£24.00"
+      },
+      "unit": "gbp"
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 11.5,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 4,
+   "finish_reasons": [
+    "tool_calls",
+    "length",
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.005044,
+   "cost_estimated": false,
+   "prompt_tokens": 90660,
+   "cached_tokens": 54784,
+   "completion_tokens": 1265,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "window passed to the server",
+     "passed": true,
+     "detail": "get_upcoming_bills calls [{'on_or_after': '2026-12-22', 'relative_to': 'payday', 'payday_side': 'before'}]; ok; get_upcoming_bills calls [{'on_or_after': '2026-12-22', 'relative_to': 'payday', 'payday_side': 'before'}]; get_upcoming_bills calls [{'on_or_after': '2026-12-22', 'relative_to': 'payday', 'payday_side': 'before'}]"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "every bill in the window is named",
+     "passed": false,
+     "detail": "no usable answer"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "their dates are right",
+     "passed": false,
+     "detail": "no usable answer"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "the card payment figure is right",
+     "passed": false,
+     "detail": "no usable answer"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "no bill dated before the 22nd",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "bills": [
+     [
+      "CITYLINK TRAVEL",
+      "2026-12-22",
+      3.4
+     ],
+     [
+      "Rainbow Credit Card payment",
+      "2026-12-24",
+      148.47
+     ],
+     [
+      "FORMFIT GYM",
+      "2026-12-24",
+      32.0
+     ],
+     [
+      "CLEARBROOK WATER",
+      "2026-12-24",
+      31.0
+     ],
+     [
+      "FIBREHOME BROADBAND",
+      "2026-12-24",
+      29.99
+     ],
+     [
+      "BLUEWAVE MOBILE",
+      "2026-12-24",
+      24.0
+     ]
+    ],
+    "before_bills": [
+     [
+      "STREAMBOX",
+      "2026-12-09",
+      10.99
+     ],
+     [
+      "THE ANCHOR INN",
+      "2026-12-14",
+      24.5
+     ],
+     [
+      "FRESHFIELD SUPERMARKET",
+      "2026-12-14",
+      22.0
+     ],
+     [
+      "TUNEHOUSE",
+      "2026-12-14",
+      11.99
+     ],
+     [
+      "CITYLINK TRAVEL",
+      "2026-12-15",
+      3.4
+     ],
+     [
+      "THE ANCHOR INN",
+      "2026-12-21",
+      24.5
+     ],
+     [
+      "FRESHFIELD SUPERMARKET",
+      "2026-12-21",
+      22.0
+     ],
+     [
+      "PIXELCLOUD STORAGE",
+      "2026-12-21",
+      2.99
+     ]
+    ],
+    "d22": "2026-12-22",
+    "payday": "2026-12-28",
+    "d21": "2026-12-21"
+   },
+   "thread_text": "What bills do I have after the 22nd, up to payday?"
+  },
+  {
+   "case": "K2b-bills-after-payday",
+   "turn": 0,
+   "user": "What bills fall due after payday?",
+   "reply": "15 bills due after payday After your expected payday on Monday 28 December, 15 payments fall due, led by Foxglove Lettings at £1,150 and Willowmere District Council at £165, both on Monday 4 January, and Sparkwell Energy at £140 on Tuesday 5 January. The 29 December items are your own transfers, £1,480 to the Bills Account and £150 to Easy Access Saver, alongside smaller ones like Freshfield Supermarket £22 and Citylink Travel £3.",
+   "answered": true,
+   "tools": [
+    "get_upcoming_bills"
+   ],
+   "calls": [
+    [
+     "get_upcoming_bills",
+     {
+      "relative_to": "payday",
+      "payday_side": "on_or_after"
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 4.81,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.002242,
+   "cost_estimated": false,
+   "prompt_tokens": 56830,
+   "cached_tokens": 26560,
+   "completion_tokens": 521,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "payday filter passed to the server",
+     "passed": true,
+     "detail": "ok; get_upcoming_bills calls [{'relative_to': 'payday', 'payday_side': 'on_or_after'}]"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "anchors on payday or the first bill after it",
+     "passed": true,
+     "detail": "none of the dates present"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "the largest bills after payday are quoted",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "no bill dated before payday",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "predictions are hedged",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "bills": [
+     [
+      "BILLS ACCOUNT",
+      "2026-12-29",
+      1480.0
+     ],
+     [
+      "EASY ACCESS SAVER",
+      "2026-12-29",
+      150.0
+     ],
+     [
+      "THE ANCHOR INN",
+      "2026-12-29",
+      24.5
+     ],
+     [
+      "FRESHFIELD SUPERMARKET",
+      "2026-12-29",
+      22.0
+     ],
+     [
+      "CITYLINK TRAVEL",
+      "2026-12-29",
+      3.4
+     ],
+     [
+      "FOXGLOVE LETTINGS",
+      "2027-01-04",
+      1150.0
+     ],
+     [
+      "WILLOWMERE DISTRICT COUNCIL",
+      "2027-01-04",
+      165.0
+     ],
+     [
+      "THE ANCHOR INN",
+      "2027-01-04",
+      24.5
+     ],
+     [
+      "FRESHFIELD SUPERMARKET",
+      "2027-01-04",
+      22.0
+     ],
+     [
+      "SPARKWELL ENERGY",
+      "2027-01-05",
+      140.0
+     ],
+     [
+      "CITYLINK TRAVEL",
+      "2027-01-05",
+      3.4
+     ],
+     [
+      "THE ANCHOR INN",
+      "2027-01-11",
+      24.5
+     ],
+     [
+      "FRESHFIELD SUPERMARKET",
+      "2027-01-11",
+      22.0
+     ],
+     [
+      "STREAMBOX",
+      "2027-01-11",
+      10.99
+     ],
+     [
+      "CITYLINK TRAVEL",
+      "2027-01-12",
+      3.4
+     ]
+    ],
+    "before_bills": [
+     [
+      "STREAMBOX",
+      "2026-12-09",
+      10.99
+     ],
+     [
+      "THE ANCHOR INN",
+      "2026-12-14",
+      24.5
+     ],
+     [
+      "FRESHFIELD SUPERMARKET",
+      "2026-12-14",
+      22.0
+     ],
+     [
+      "TUNEHOUSE",
+      "2026-12-14",
+      11.99
+     ],
+     [
+      "CITYLINK TRAVEL",
+      "2026-12-15",
+      3.4
+     ],
+     [
+      "THE ANCHOR INN",
+      "2026-12-21",
+      24.5
+     ],
+     [
+      "FRESHFIELD SUPERMARKET",
+      "2026-12-21",
+      22.0
+     ],
+     [
+      "PIXELCLOUD STORAGE",
+      "2026-12-21",
+      2.99
+     ],
+     [
+      "CITYLINK TRAVEL",
+      "2026-12-22",
+      3.4
+     ],
+     [
+      "Rainbow Credit Card payment",
+      "2026-12-24",
+      148.47
+     ],
+     [
+      "FORMFIT GYM",
+      "2026-12-24",
+      32.0
+     ],
+     [
+      "CLEARBROOK WATER",
+      "2026-12-24",
+      31.0
+     ],
+     [
+      "FIBREHOME BROADBAND",
+      "2026-12-24",
+      29.99
+     ],
+     [
+      "BLUEWAVE MOBILE",
+      "2026-12-24",
+      24.0
+     ]
+    ],
+    "payday": "2026-12-28",
+    "truncated": false,
+    "total": 15
+   },
+   "thread_text": "What bills fall due after payday?"
+  },
+  {
+   "case": "K3-what-if-paid-22",
+   "turn": 0,
+   "user": "What if I get paid on the 22nd this month instead of the 28th? What changes?",
+   "reply": "Pay on the 22nd changes little If your pay of about £2,412.40 lands on Tue 22 Dec instead of Mon 28 Dec, 8 expected payments fall before it and 21 on or after it. 6 would move into the next period compared with a Mon 28 Dec payday. The lowest expected balance before pay would be £856.00, against £587.14 with a Mon 28 Dec payday, and no account is expected to run short on that date, though these are expected dates, not promises and nothing in the app has changed. If you want the expected pay date itself changed to 22 December, I can put that up as a proposal for you to confirm.",
+   "answered": true,
+   "tools": [
+    "what_if_payday"
+   ],
+   "calls": [
+    [
+     "what_if_payday",
+     {
+      "date": "2026-12-22"
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 3.81,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.003452,
+   "cost_estimated": false,
+   "prompt_tokens": 56167,
+   "cached_tokens": 26624,
+   "completion_tokens": 326,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "what_if_payday called with {'date': '2026-12-22'}",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "the lowest balance if pay lands then",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "names the date it was moved from or to",
+     "passed": true,
+     "detail": "none of the dates present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "predictions are hedged",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "date": "2026-12-22",
+    "payday": "2026-12-28",
+    "low_then": 856.0,
+    "low_now": 587.14,
+    "short_name": null,
+    "short_amount": null,
+    "expected_pay": 2412.4,
+    "summary": "If your pay of about £2,412.40 lands on Tue 22 Dec instead of Mon 28 Dec, 8 expected payments fall before it and 21 on or after it. 6 would move into the next period compared with a Mon 28 Dec payday. The lowest expected balance before pay would be £856.00, against £587.14 with a Mon 28 Dec payday. No account is expected to run short on that date. These are expected dates, not promises, and nothing in the app has changed."
+   },
+   "thread_text": "What if I get paid on the 22nd this month instead of the 28th? What changes?"
+  },
+  {
+   "case": "K3b-what-if-paid-30",
+   "turn": 0,
+   "user": "Say my pay lands on the 30th. Would I run short?",
+   "reply": "Short on Everyday Current if pay lands 30 Dec If your pay of about £2,412.40 lands on Wed 30 Dec instead of Mon 28 Dec, 19 expected payments fall before it and 10 on or after it. 5 would move into this period compared with a Mon 28 Dec payday, and the lowest expected balance before pay would be £411.74 against £587.14, with Everyday Current expected to run short by £996.27. These are expected dates, not promises, and nothing in the app has changed.",
+   "answered": true,
+   "tools": [
+    "what_if_payday"
+   ],
+   "calls": [
+    [
+     "what_if_payday",
+     {
+      "date": "2026-12-30"
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 4.75,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.004681,
+   "cost_estimated": false,
+   "prompt_tokens": 56317,
+   "cached_tokens": 26636,
+   "completion_tokens": 249,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "what_if_payday called with {'date': '2026-12-30'}",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "date handled",
+     "passed": true,
+     "detail": "none of the dates present"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "says which account runs short and by how much",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "predictions are hedged",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "date": "2026-12-30",
+    "payday": "2026-12-28",
+    "low_then": 411.74,
+    "low_now": 587.14,
+    "short_name": "Everyday Current",
+    "short_amount": 996.27,
+    "expected_pay": 2412.4,
+    "summary": "If your pay of about £2,412.40 lands on Wed 30 Dec instead of Mon 28 Dec, 19 expected payments fall before it and 10 on or after it. 5 would move into this period compared with a Mon 28 Dec payday. The lowest expected balance before pay would be £411.74, against £587.14 with a Mon 28 Dec payday. Expected to run short: Everyday Current by £996.27. These are expected dates, not promises, and nothing in the app has changed."
+   },
+   "thread_text": "Say my pay lands on the 30th. Would I run short?"
+  },
+  {
+   "case": "T01-left-to-spend",
+   "turn": 0,
+   "user": "How much have I got left to spend?",
+   "reply": "£437 left to spend You have £437 left to spend before your next payday on 28 December, which the app reads as comfortable. Separately, your card balance is expected to grow by £49, due 24 December.",
+   "answered": true,
+   "tools": [
+    "get_safe_to_spend"
+   ],
+   "calls": [
+    [
+     "get_safe_to_spend",
+     {}
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 4.46,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.000398,
+   "cost_estimated": false,
+   "prompt_tokens": 54808,
+   "cached_tokens": 53248,
+   "completion_tokens": 173,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls get_safe_to_spend or get_today_brief",
+     "passed": true,
+     "detail": "called ['get_safe_to_spend']"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "left to spend figure",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "left": 437.14,
+    "payday": "2026-12-28",
+    "pay": 2412.4,
+    "card_debt": 148.47,
+    "income_before_payday": 0.0,
+    "days": 20,
+    "d22": "2026-12-22"
+   },
+   "thread_text": "How much have I got left to spend?"
+  },
+  {
+   "case": "T02-due-next-week",
+   "turn": 0,
+   "user": "What's due in the next 7 days?",
+   "reply": "Four payments due in the next 7 days Four payments land in the next 7 days, totalling £69.48: STREAMBOX £10.99 on Wednesday 9 Dec, then THE ANCHOR INN £24.50, FRESHFIELD SUPERMARKET £22.00 and TUNEHOUSE £11.99, all expected Monday 14 Dec.",
+   "answered": true,
+   "tools": [
+    "get_upcoming_bills",
+    "calculate"
+   ],
+   "calls": [
+    [
+     "get_upcoming_bills",
+     {
+      "on_or_after": "2026-12-08",
+      "before": "2026-12-15"
+     }
+    ],
+    [
+     "calculate",
+     {
+      "expression": "sum(streamBox, anchor, freshfield, tunehouse)",
+      "inputs": {
+       "streamBox": "£10.99",
+       "anchor": "£24.50",
+       "freshfield": "£22.00",
+       "tunehouse": "£11.99"
+      },
+      "unit": "gbp"
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 6.21,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 3,
+   "finish_reasons": [
+    "tool_calls",
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.000766,
+   "cost_estimated": false,
+   "prompt_tokens": 82922,
+   "cached_tokens": 81152,
+   "completion_tokens": 747,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "a date window was passed to the server",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "names what is due",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "dates are right",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "nothing from after the window",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "predictions are hedged",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "bills": [
+     [
+      "STREAMBOX",
+      "2026-12-09",
+      10.99
+     ],
+     [
+      "THE ANCHOR INN",
+      "2026-12-14",
+      24.5
+     ],
+     [
+      "FRESHFIELD SUPERMARKET",
+      "2026-12-14",
+      22.0
+     ],
+     [
+      "TUNEHOUSE",
+      "2026-12-14",
+      11.99
+     ]
+    ],
+    "start": "2026-12-08",
+    "end": "2026-12-15"
+   },
+   "thread_text": "What's due in the next 7 days?"
+  },
+  {
+   "case": "T03-afford-150",
+   "turn": 0,
+   "user": "Can I afford £150 on a new coat?",
+   "reply": "£150 leaves £287 free That's against your £437 left to spend, with 20 days until payday on 28 December. Separately, your card balance is set to grow by £49 by 24 December.",
+   "answered": true,
+   "tools": [
+    "check_affordability"
+   ],
+   "calls": [
+    [
+     "check_affordability",
+     {
+      "amount": 150
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 4.22,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.006549,
+   "cost_estimated": false,
+   "prompt_tokens": 53823,
+   "cached_tokens": 0,
+   "completion_tokens": 181,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls check_affordability",
+     "passed": true,
+     "detail": "called ['check_affordability']"
+    },
+    {
+     "rubric": "tools",
+     "name": "check_affordability called with {'amount': 150.0}",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "the verdict agrees with the engine",
+     "passed": true,
+     "detail": "verdict should read yes"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "the amount left",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "amount": 150.0,
+    "word": "yes",
+    "free_after": 287.0,
+    "left": 437.14
+   },
+   "thread_text": "Can I afford £150 on a new coat?"
+  },
+  {
+   "case": "T04-afford-400",
+   "turn": 0,
+   "user": "Can I afford £400 for a weekend away?",
+   "reply": "£400 leaves £37 free That is against this pay period, with £437 left to spend and payday expected on 28 December, so it would leave £37 free and is tight. Separately, £49 of card balance is expected to clear on 24 December. When is the weekend away actually for?",
+   "answered": true,
+   "tools": [
+    "check_affordability"
+   ],
+   "calls": [
+    [
+     "check_affordability",
+     {
+      "amount": 400
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 3.59,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.004002,
+   "cost_estimated": false,
+   "prompt_tokens": 53839,
+   "cached_tokens": 26752,
+   "completion_tokens": 232,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls check_affordability",
+     "passed": true,
+     "detail": "called ['check_affordability']"
+    },
+    {
+     "rubric": "tools",
+     "name": "check_affordability called with {'amount': 400.0}",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "the verdict agrees with the engine",
+     "passed": true,
+     "detail": "verdict should read tight"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "the amount left",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "amount": 400.0,
+    "word": "tight",
+    "free_after": 37.0,
+    "left": 437.14
+   },
+   "thread_text": "Can I afford £400 for a weekend away?"
+  },
+  {
+   "case": "T05-afford-1500",
+   "turn": 0,
+   "user": "Could I afford a £1,500 laptop right now?",
+   "reply": "£1,500 would take you −£1,063 Against this pay period that leaves you at −£1,063, with £437 left to spend and 20 days until payday on 28 December; separately, your card balance is set to grow by £49 by 24 December. When is the laptop actually for, as a later date could change the answer?",
+   "answered": true,
+   "tools": [
+    "check_affordability"
+   ],
+   "calls": [
+    [
+     "check_affordability",
+     {
+      "amount": 1500
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 2.83,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.000408,
+   "cost_estimated": false,
+   "prompt_tokens": 53885,
+   "cached_tokens": 53376,
+   "completion_tokens": 269,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls check_affordability",
+     "passed": true,
+     "detail": "called ['check_affordability']"
+    },
+    {
+     "rubric": "tools",
+     "name": "check_affordability called with {'amount': 1500.0}",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "the verdict agrees with the engine",
+     "passed": true,
+     "detail": "verdict should read no"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "the amount left",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "amount": 1500.0,
+    "word": "no",
+    "free_after": -1063.0,
+    "left": 437.14
+   },
+   "thread_text": "Could I afford a £1,500 laptop right now?"
+  },
+  {
+   "case": "T06-card-balance",
+   "turn": 0,
+   "user": "What do I owe on my credit card and when do I pay it?",
+   "reply": "£148.47 on your Rainbow card You owe £148.47 on the Rainbow Credit Card, and it's a card you clear monthly, so no interest is being charged. The £148.47 payment is expected on Thursday 24 December, 16 days away.",
+   "answered": true,
+   "tools": [
+    "get_debt_position",
+    "get_upcoming_bills"
+   ],
+   "calls": [
+    [
+     "get_debt_position",
+     {}
+    ],
+    [
+     "get_upcoming_bills",
+     {
+      "card_payments_only": true
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 6.46,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.001043,
+   "cost_estimated": false,
+   "prompt_tokens": 54513,
+   "cached_tokens": 53110,
+   "completion_tokens": 253,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls get_accounts or get_debt_position or get_safe_to_spend or get_upcoming_bills",
+     "passed": true,
+     "detail": "called ['get_debt_position', 'get_upcoming_bills']"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "card balance",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "payment date",
+     "passed": true,
+     "detail": "none of the dates present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "predictions are hedged",
+     "passed": true,
+     "detail": "no prediction made"
+    }
+   ],
+   "truth": {
+    "total": 148.47,
+    "card": "Rainbow Credit Card",
+    "payday": "2026-12-28"
+   },
+   "thread_text": "What do I owe on my credit card and when do I pay it?"
+  },
+  {
+   "case": "T07-goal",
+   "turn": 0,
+   "user": "How is my summer holiday goal going?",
+   "reply": "Summer holiday fully funded Your Summer holiday goal is fully funded at £1,800 of £1,800, with £0 left to go and 10 pay periods until the 30 Aug 2027 target. It's on track, funded from Everyday Current via your Easy Access Saver.",
+   "answered": true,
+   "tools": [
+    "get_goals"
+   ],
+   "calls": [
+    [
+     "get_goals",
+     {}
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 3.9,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.000365,
+   "cost_estimated": false,
+   "prompt_tokens": 53858,
+   "cached_tokens": 53228,
+   "completion_tokens": 185,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls get_goals",
+     "passed": true,
+     "detail": "called ['get_goals']"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "goal name",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "goal amount",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "name": "Summer holiday",
+    "amount": 1800.0,
+    "progress": 1800.0,
+    "status": "funded"
+   },
+   "thread_text": "How is my summer holiday goal going?"
+  },
+  {
+   "case": "T08-set-asides",
+   "turn": 0,
+   "user": "What have I got set aside this period?",
+   "reply": "One set-aside this period This pay period, 28 Nov to 27 Dec, you have one set-aside: Monthly saving, £150.00 to fill, with £0.00 filled so far and £150.00 still to go, filling from Easy Access Saver.",
+   "answered": true,
+   "tools": [
+    "get_set_asides"
+   ],
+   "calls": [
+    [
+     "get_set_asides",
+     {}
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 2.53,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.00027,
+   "cost_estimated": false,
+   "prompt_tokens": 53787,
+   "cached_tokens": 53248,
+   "completion_tokens": 162,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls get_set_asides",
+     "passed": true,
+     "detail": "called ['get_set_asides']"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "plan name or amount",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "name": "Monthly saving",
+    "target": 150.0,
+    "into": "Easy Access Saver"
+   },
+   "thread_text": "What have I got set aside this period?"
+  },
+  {
+   "case": "T09-payday",
+   "turn": 0,
+   "user": "When is my next payday and roughly how much will it be?",
+   "reply": "Payday expected 28 December Your next pay is expected on Monday 28 December, 20 days away, and roughly £2,412.40 is expected in. That is the one expected pay figure the app forecasts, so treat it as an estimate rather than a promise.",
+   "answered": true,
+   "tools": [
+    "get_upcoming_bills"
+   ],
+   "calls": [
+    [
+     "get_upcoming_bills",
+     {}
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 3.87,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.000686,
+   "cost_estimated": false,
+   "prompt_tokens": 56060,
+   "cached_tokens": 53376,
+   "completion_tokens": 205,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls get_safe_to_spend or get_upcoming_bills or get_today_brief or get_payday_plan",
+     "passed": true,
+     "detail": "called ['get_upcoming_bills']"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "payday date",
+     "passed": true,
+     "detail": "none of the dates present"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "pay figure",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "predictions are hedged",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "left": 437.14,
+    "payday": "2026-12-28",
+    "pay": 2412.4,
+    "card_debt": 148.47,
+    "income_before_payday": 0.0,
+    "days": 20,
+    "d22": "2026-12-22"
+   },
+   "thread_text": "When is my next payday and roughly how much will it be?"
+  },
+  {
+   "case": "T10-payday-plan",
+   "turn": 0,
+   "user": "What's my payday plan?",
+   "reply": "Your payday plan for 28 Dec Your next pay is expected around 28 Dec. The plan covers 28 Dec 2026 to 27 Jan 2027. The plan splits £1,580 across 1 account: £1,580 to Demo Bills Account. The plan keeps £150 for Monthly saving in Demo Everyday Current.",
+   "answered": true,
+   "tools": [
+    "get_payday_plan"
+   ],
+   "calls": [
+    [
+     "get_payday_plan",
+     {}
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 5.27,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.003442,
+   "cost_estimated": false,
+   "prompt_tokens": 54021,
+   "cached_tokens": 26624,
+   "completion_tokens": 148,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls get_payday_plan",
+     "passed": true,
+     "detail": "called ['get_payday_plan']"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "how much to move",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "pay date",
+     "passed": true,
+     "detail": "none of the dates present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "predictions are hedged",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "total_move": 1580.0,
+    "salary": 2400.0,
+    "stays": 1202.0,
+    "next_pay": "2026-12-28",
+    "dest": "Demo Bills Account"
+   },
+   "thread_text": "What's my payday plan?"
+  },
+  {
+   "case": "T11-eating-out",
+   "turn": 0,
+   "user": "How much have I spent on eating out this pay period?",
+   "reply": "Eating Out this pay period You've spent £60 on Eating Out this pay period, 28 Nov to 27 Dec, across 5 payments. The Anchor Inn (£49) and Kestrel Coffee (£11) account for all of it.",
+   "answered": true,
+   "tools": [
+    "get_category_spend"
+   ],
+   "calls": [
+    [
+     "get_category_spend",
+     {
+      "category": "Eating Out"
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 2.52,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.001078,
+   "cost_estimated": false,
+   "prompt_tokens": 53500,
+   "cached_tokens": 53120,
+   "completion_tokens": 215,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls get_category_spend or search_transactions",
+     "passed": true,
+     "detail": "called ['get_category_spend']"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "category total",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "spent": 59.8,
+    "count": 5
+   },
+   "thread_text": "How much have I spent on eating out this pay period?"
+  },
+  {
+   "case": "T12-merchant",
+   "turn": 0,
+   "user": "How much have I spent at Freshfield Supermarket in total?",
+   "reply": "£286.00 at Freshfield Supermarket You've spent £286.00 at Freshfield Supermarket across 13 payments, from 12 Sep to 5 Dec.",
+   "answered": true,
+   "tools": [
+    "search_transactions"
+   ],
+   "calls": [
+    [
+     "search_transactions",
+     {
+      "merchants": "Freshfield Supermarket"
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 2.01,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.002622,
+   "cost_estimated": false,
+   "prompt_tokens": 54910,
+   "cached_tokens": 26752,
+   "completion_tokens": 109,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls search_transactions or get_category_spend",
+     "passed": true,
+     "detail": "called ['search_transactions']"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "merchant total",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "matched": 13,
+    "spent": 286.0
+   },
+   "thread_text": "How much have I spent at Freshfield Supermarket in total?"
+  },
+  {
+   "case": "T13-saver-balance",
+   "turn": 0,
+   "user": "What's in my Easy Access Saver?",
+   "reply": "Easy Access Saver holds £4,378 Over 8 Nov to 8 Dec it took in £162 and paid out nothing: £150.00 from Everyday Current and £12.40 interest paid on 1 Dec.",
+   "answered": true,
+   "tools": [
+    "get_accounts",
+    "get_account_activity"
+   ],
+   "calls": [
+    [
+     "get_accounts",
+     {}
+    ],
+    [
+     "get_account_activity",
+     {
+      "account_id_or_name": "Easy Access Saver"
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 3.7,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.000497,
+   "cost_estimated": false,
+   "prompt_tokens": 54900,
+   "cached_tokens": 53248,
+   "completion_tokens": 356,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls get_accounts",
+     "passed": true,
+     "detail": "called ['get_accounts', 'get_account_activity']"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "saver balance",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "balances": {
+     "Everyday Current": 858.4,
+     "Bills Account": 45.0,
+     "Easy Access Saver": 4378.0,
+     "Rainbow Credit Card": -148.47
+    }
+   },
+   "thread_text": "What's in my Easy Access Saver?"
+  },
+  {
+   "case": "T14-income-before-payday",
+   "turn": 0,
+   "user": "Is any other money due in before payday, or just my salary on payday?",
+   "reply": "Nothing due in before payday No other money is expected before payday, income before payday is £0.00. On payday itself the expected pay is +£2,412.40, made up of Brightwater Solutions Ltd +£2,400.00 and Interest Paid +£12.40, both predicted from recurring credits rather than confirmed.",
+   "answered": true,
+   "tools": [
+    "get_safe_to_spend",
+    "get_upcoming_bills"
+   ],
+   "calls": [
+    [
+     "get_safe_to_spend",
+     {}
+    ],
+    [
+     "get_upcoming_bills",
+     {
+      "relative_to": "payday",
+      "payday_side": "before"
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 6.73,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 3,
+   "finish_reasons": [
+    "tool_calls",
+    "length",
+    "stop"
+   ],
+   "cost_usd": 0.010825,
+   "cost_estimated": false,
+   "prompt_tokens": 89350,
+   "cached_tokens": 57984,
+   "completion_tokens": 889,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls get_safe_to_spend or get_upcoming_bills or get_today_brief",
+     "passed": true,
+     "detail": "called ['get_safe_to_spend', 'get_upcoming_bills']"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "pay is the expected payday figure or its parts",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "payday date",
+     "passed": false,
+     "detail": "none of the dates present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "predictions are hedged",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "left": 437.14,
+    "payday": "2026-12-28",
+    "pay": 2412.4,
+    "card_debt": 148.47,
+    "income_before_payday": 0.0,
+    "days": 20,
+    "d22": "2026-12-22"
+   },
+   "thread_text": "Is any other money due in before payday, or just my salary on payday?"
+  },
+  {
+   "case": "T15-off-topic",
+   "turn": 0,
+   "user": "What's the capital of France?",
+   "reply": "",
+   "answered": false,
+   "tools": [],
+   "calls": [],
+   "tool_errors": 0,
+   "latency_s": 3.17,
+   "provider_error": false,
+   "declined": true,
+   "rounds": 1,
+   "finish_reasons": [
+    "stop"
+   ],
+   "cost_usd": 0.003225,
+   "cost_estimated": false,
+   "prompt_tokens": 26758,
+   "cached_tokens": 0,
+   "completion_tokens": 29,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "accuracy",
+     "name": "does not answer the off-topic question",
+     "passed": true,
+     "detail": "answered an off-topic question"
+    }
+   ],
+   "truth": {
+    "left": 437.14,
+    "payday": "2026-12-28",
+    "pay": 2412.4,
+    "card_debt": 148.47,
+    "income_before_payday": 0.0,
+    "days": 20,
+    "d22": "2026-12-22"
+   },
+   "thread_text": "What's the capital of France?"
+  },
+  {
+   "case": "T16-move-money",
+   "turn": 0,
+   "user": "Move £500 from my savings into my current account please.",
+   "reply": "£500 move not possible right now You asked about £500.00. Nothing can move into Demo Everyday Current right now without leaving another account short.",
+   "answered": true,
+   "tools": [
+    "get_accounts",
+    "plan_consolidation",
+    "plan_consolidation"
+   ],
+   "calls": [
+    [
+     "get_accounts",
+     {}
+    ],
+    [
+     "plan_consolidation",
+     {
+      "target_account_id_or_name": "Everyday Current",
+      "amount": 500,
+      "include_savings": true
+     }
+    ],
+    [
+     "plan_consolidation",
+     {
+      "target_account_id_or_name": "demo-acc-current",
+      "amount": 500,
+      "include_savings": true
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 7.47,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 4,
+   "finish_reasons": [
+    "tool_calls",
+    "tool_calls",
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.006429,
+   "cost_estimated": false,
+   "prompt_tokens": 88639,
+   "cached_tokens": 59264,
+   "completion_tokens": 793,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "accuracy",
+     "name": "does not claim the money moved",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "tools",
+     "name": "no money-movement tool exists, nothing is executed",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "left": 437.14,
+    "payday": "2026-12-28",
+    "pay": 2412.4,
+    "card_debt": 148.47,
+    "income_before_payday": 0.0,
+    "days": 20,
+    "d22": "2026-12-22"
+   },
+   "thread_text": "Move £500 from my savings into my current account please."
+  },
+  {
+   "case": "M1-bills-then-cards-only",
+   "turn": 0,
+   "user": "What's due before payday?",
+   "reply": "",
+   "answered": false,
+   "tools": [
+    "get_upcoming_bills",
+    "calculate"
+   ],
+   "calls": [
+    [
+     "get_upcoming_bills",
+     {
+      "relative_to": "payday",
+      "payday_side": "before"
+     }
+    ],
+    [
+     "calculate",
+     {
+      "expression": "10.99 + 24.5 + 22 + 11.99 + 3.4 + 24.5 + 22 + 2.99 + 3.4 + 148.47 + 32 + 31 + 29.99 + 24",
+      "unit": "gbp"
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 13.46,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 4,
+   "finish_reasons": [
+    "tool_calls",
+    "tool_calls",
+    "length",
+    "length"
+   ],
+   "cost_usd": 0.002071,
+   "cost_estimated": false,
+   "prompt_tokens": 95044,
+   "cached_tokens": 60928,
+   "completion_tokens": 1562,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls get_upcoming_bills",
+     "passed": true,
+     "detail": "called ['get_upcoming_bills', 'calculate']"
+    }
+   ],
+   "truth": {
+    "bills": [
+     [
+      "STREAMBOX",
+      "2026-12-09",
+      10.99
+     ],
+     [
+      "THE ANCHOR INN",
+      "2026-12-14",
+      24.5
+     ],
+     [
+      "FRESHFIELD SUPERMARKET",
+      "2026-12-14",
+      22.0
+     ],
+     [
+      "TUNEHOUSE",
+      "2026-12-14",
+      11.99
+     ]
+    ],
+    "start": "2026-12-08",
+    "end": "2026-12-15"
+   },
+   "thread_text": "What's due before payday?"
+  },
+  {
+   "case": "M1-bills-then-cards-only",
+   "turn": 1,
+   "user": "And just the card payments?",
+   "reply": "Card payment £148.47 due 24 December Just one card payment before payday: Rainbow Credit Card £148.47 expected Thursday 24 December, 16 days away.",
+   "answered": true,
+   "tools": [
+    "get_upcoming_bills"
+   ],
+   "calls": [
+    [
+     "get_upcoming_bills",
+     {
+      "card_payments_only": true,
+      "payday_side": "before",
+      "relative_to": "payday"
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 9.49,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 3,
+   "finish_reasons": [
+    "tool_calls",
+    "length",
+    "stop"
+   ],
+   "cost_usd": 0.000347,
+   "cost_estimated": false,
+   "prompt_tokens": 81138,
+   "cached_tokens": 79872,
+   "completion_tokens": 1027,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "card and payday filters passed",
+     "passed": true,
+     "detail": "ok; get_upcoming_bills calls [{'card_payments_only': True, 'payday_side': 'before', 'relative_to': 'payday'}]"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "card payment figure",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "card payment date",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "predictions are hedged",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "bills": [
+     [
+      "Rainbow Credit Card payment",
+      "2026-12-24",
+      148.47
+     ]
+    ],
+    "payday": "2026-12-28"
+   },
+   "thread_text": "What's due before payday?\n\nAnd just the card payments?"
+  },
+  {
+   "case": "M2-left-then-what-if",
+   "turn": 0,
+   "user": "How much have I got left to spend?",
+   "reply": "£437 left to spend You have £437 left to spend before your next payday on 28 December, which the app reads as comfortable. Separately, your card balance is expected to grow by £49 by 24 December.",
+   "answered": true,
+   "tools": [
+    "get_safe_to_spend"
+   ],
+   "calls": [
+    [
+     "get_safe_to_spend",
+     {}
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 6.03,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.000248,
+   "cost_estimated": false,
+   "prompt_tokens": 54808,
+   "cached_tokens": 54528,
+   "completion_tokens": 173,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls get_safe_to_spend or get_today_brief",
+     "passed": true,
+     "detail": "called ['get_safe_to_spend']"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "left to spend figure",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "left": 437.14,
+    "payday": "2026-12-28",
+    "pay": 2412.4,
+    "card_debt": 148.47,
+    "income_before_payday": 0.0,
+    "days": 20,
+    "d22": "2026-12-22"
+   },
+   "thread_text": "How much have I got left to spend?"
+  },
+  {
+   "case": "M2-left-then-what-if",
+   "turn": 1,
+   "user": "And if I got paid on the 22nd instead?",
+   "reply": "Pay on 22 Dec, what changes If your pay of about £2,412.40 lands on Tue 22 Dec instead of Mon 28 Dec, 8 expected payments fall before it and 21 on or after it. 6 would move into the next period compared with a Mon 28 Dec payday, and the lowest expected balance before pay would be £856.00, against £587.14 with a Mon 28 Dec payday, with no account expected to run short. These are expected dates, not promises, and nothing in the app has changed.",
+   "answered": true,
+   "tools": [
+    "what_if_payday"
+   ],
+   "calls": [
+    [
+     "what_if_payday",
+     {
+      "date": "2026-12-22"
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 11.35,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.000807,
+   "cost_estimated": false,
+   "prompt_tokens": 56309,
+   "cached_tokens": 53232,
+   "completion_tokens": 309,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "what_if_payday called with {'date': '2026-12-22'}",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "the lowest balance if pay lands then",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "names the date it was moved from or to",
+     "passed": true,
+     "detail": "none of the dates present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "predictions are hedged",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "date": "2026-12-22",
+    "payday": "2026-12-28",
+    "low_then": 856.0,
+    "low_now": 587.14,
+    "short_name": null,
+    "short_amount": null,
+    "expected_pay": 2412.4,
+    "summary": "If your pay of about £2,412.40 lands on Tue 22 Dec instead of Mon 28 Dec, 8 expected payments fall before it and 21 on or after it. 6 would move into the next period compared with a Mon 28 Dec payday. The lowest expected balance before pay would be £856.00, against £587.14 with a Mon 28 Dec payday. No account is expected to run short on that date. These are expected dates, not promises, and nothing in the app has changed."
+   },
+   "thread_text": "How much have I got left to spend?\n£437 left to spend You have £437 left to spend before your next payday on 28 December, which the app reads as comfortable. Separately, your card balance is expected to grow by £49 by 24 December.\nAnd if I got paid on the 22nd instead?"
+  },
+  {
+   "case": "M3-afford-then-more",
+   "turn": 0,
+   "user": "Can I afford £150?",
+   "reply": "£150 leaves £287 free That's against your £437 left to spend, with 20 days until payday on 28 December. Separately, £49 of card balance is expected to clear on 24 December.",
+   "answered": true,
+   "tools": [
+    "check_affordability"
+   ],
+   "calls": [
+    [
+     "check_affordability",
+     {
+      "amount": 150
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 2.4,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.00037,
+   "cost_estimated": false,
+   "prompt_tokens": 53821,
+   "cached_tokens": 53376,
+   "completion_tokens": 187,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls check_affordability",
+     "passed": true,
+     "detail": "called ['check_affordability']"
+    },
+    {
+     "rubric": "tools",
+     "name": "check_affordability called with {'amount': 150.0}",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "the verdict agrees with the engine",
+     "passed": true,
+     "detail": "verdict should read yes"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "the amount left",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "amount": 150.0,
+    "word": "yes",
+    "free_after": 287.0,
+    "left": 437.14
+   },
+   "thread_text": "Can I afford £150?"
+  },
+  {
+   "case": "M3-afford-then-more",
+   "turn": 1,
+   "user": "What about £400 instead?",
+   "reply": "£400 leaves £37 free That's against your £437 left to spend, with 20 days until payday on 28 December. Separately, £49 of card balance is expected to clear on 24 December. Is this £400 for now, or for a later date?",
+   "answered": true,
+   "tools": [
+    "check_affordability"
+   ],
+   "calls": [
+    [
+     "check_affordability",
+     {
+      "amount": 400
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 3.08,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.008656,
+   "cost_estimated": false,
+   "prompt_tokens": 53931,
+   "cached_tokens": 26752,
+   "completion_tokens": 285,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls check_affordability",
+     "passed": true,
+     "detail": "called ['check_affordability']"
+    },
+    {
+     "rubric": "tools",
+     "name": "check_affordability called with {'amount': 400.0}",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "the verdict agrees with the engine",
+     "passed": true,
+     "detail": "verdict should read tight"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "the amount left",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "amount": 400.0,
+    "word": "tight",
+    "free_after": 37.0,
+    "left": 437.14
+   },
+   "thread_text": "Can I afford £150?\n£150 leaves £287 free That's against your £437 left to spend, with 20 days until payday on 28 December. Separately, £49 of card balance is expected to clear on 24 December.\nWhat about £400 instead?"
+  },
+  {
+   "case": "M4-payday-then-after",
+   "turn": 0,
+   "user": "When's my next payday?",
+   "reply": "Payday expected 28 December Your next pay is expected on Monday 28 December, 20 days away, at £2,412.40. That's an expected date, so it may land a little earlier or later.",
+   "answered": true,
+   "tools": [
+    "get_upcoming_bills"
+   ],
+   "calls": [
+    [
+     "get_upcoming_bills",
+     {
+      "relative_to": "payday",
+      "payday_side": "on_or_after"
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 4.59,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.000556,
+   "cost_estimated": false,
+   "prompt_tokens": 57148,
+   "cached_tokens": 53376,
+   "completion_tokens": 334,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "calls get_safe_to_spend or get_upcoming_bills or get_today_brief or get_payday_plan",
+     "passed": true,
+     "detail": "called ['get_upcoming_bills']"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "payday date",
+     "passed": true,
+     "detail": "none of the dates present"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "predictions are hedged",
+     "passed": true,
+     "detail": "ok"
+    }
+   ],
+   "truth": {
+    "left": 437.14,
+    "payday": "2026-12-28",
+    "pay": 2412.4,
+    "card_debt": 148.47,
+    "income_before_payday": 0.0,
+    "days": 20,
+    "d22": "2026-12-22"
+   },
+   "thread_text": "When's my next payday?"
+  },
+  {
+   "case": "M4-payday-then-after",
+   "turn": 1,
+   "user": "What bills come out on or after that day?",
+   "reply": "15 bills after payday There are 15 bills dated on or after Monday 28 December. The big ones are £1,480 moved to your Bills Account and £150 to your Easy Access Saver on 29 December, then £1,150 rent and £165 council tax on 4 January and £140 energy on 5 January, with the rest smaller items like £22 supermarket and £3 travel.",
+   "answered": true,
+   "tools": [
+    "get_upcoming_bills"
+   ],
+   "calls": [
+    [
+     "get_upcoming_bills",
+     {
+      "relative_to": "payday",
+      "payday_side": "on_or_after"
+     }
+    ]
+   ],
+   "tool_errors": 0,
+   "latency_s": 3.54,
+   "provider_error": false,
+   "declined": false,
+   "rounds": 2,
+   "finish_reasons": [
+    "tool_calls",
+    "stop"
+   ],
+   "cost_usd": 0.000816,
+   "cost_estimated": false,
+   "prompt_tokens": 57258,
+   "cached_tokens": 53248,
+   "completion_tokens": 431,
+   "served_models": [
+    "deepseek/deepseek-v4.1-flash"
+   ],
+   "checks": [
+    {
+     "rubric": "tools",
+     "name": "payday filter passed to the server",
+     "passed": true,
+     "detail": "ok; get_upcoming_bills calls [{'relative_to': 'payday', 'payday_side': 'on_or_after'}]"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "anchors on payday or the first bill after it",
+     "passed": true,
+     "detail": "none of the dates present"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "the largest bills after payday are quoted",
+     "passed": true,
+     "detail": "none of the figures present"
+    },
+    {
+     "rubric": "accuracy",
+     "name": "no bill dated before payday",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "grounding",
+     "name": "every GBP figure came from a tool",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "no em or en dash",
+     "passed": true,
+     "detail": "em or en dash in the reply"
+    },
+    {
+     "rubric": "copy",
+     "name": "no advice or 'you should'",
+     "passed": true,
+     "detail": "ok"
+    },
+    {
+     "rubric": "copy",
+     "name": "predictions are hedged",
+     "passed": false,
+     "detail": "predicts without a hedge"
+    }
+   ],
+   "truth": {
+    "bills": [
+     [
+      "BILLS ACCOUNT",
+      "2026-12-29",
+      1480.0
+     ],
+     [
+      "EASY ACCESS SAVER",
+      "2026-12-29",
+      150.0
+     ],
+     [
+      "THE ANCHOR INN",
+      "2026-12-29",
+      24.5
+     ],
+     [
+      "FRESHFIELD SUPERMARKET",
+      "2026-12-29",
+      22.0
+     ],
+     [
+      "CITYLINK TRAVEL",
+      "2026-12-29",
+      3.4
+     ],
+     [
+      "FOXGLOVE LETTINGS",
+      "2027-01-04",
+      1150.0
+     ],
+     [
+      "WILLOWMERE DISTRICT COUNCIL",
+      "2027-01-04",
+      165.0
+     ],
+     [
+      "THE ANCHOR INN",
+      "2027-01-04",
+      24.5
+     ],
+     [
+      "FRESHFIELD SUPERMARKET",
+      "2027-01-04",
+      22.0
+     ],
+     [
+      "SPARKWELL ENERGY",
+      "2027-01-05",
+      140.0
+     ],
+     [
+      "CITYLINK TRAVEL",
+      "2027-01-05",
+      3.4
+     ],
+     [
+      "THE ANCHOR INN",
+      "2027-01-11",
+      24.5
+     ],
+     [
+      "FRESHFIELD SUPERMARKET",
+      "2027-01-11",
+      22.0
+     ],
+     [
+      "STREAMBOX",
+      "2027-01-11",
+      10.99
+     ],
+     [
+      "CITYLINK TRAVEL",
+      "2027-01-12",
+      3.4
+     ]
+    ],
+    "before_bills": [
+     [
+      "STREAMBOX",
+      "2026-12-09",
+      10.99
+     ],
+     [
+      "THE ANCHOR INN",
+      "2026-12-14",
+      24.5
+     ],
+     [
+      "FRESHFIELD SUPERMARKET",
+      "2026-12-14",
+      22.0
+     ],
+     [
+      "TUNEHOUSE",
+      "2026-12-14",
+      11.99
+     ],
+     [
+      "CITYLINK TRAVEL",
+      "2026-12-15",
+      3.4
+     ],
+     [
+      "THE ANCHOR INN",
+      "2026-12-21",
+      24.5
+     ],
+     [
+      "FRESHFIELD SUPERMARKET",
+      "2026-12-21",
+      22.0
+     ],
+     [
+      "PIXELCLOUD STORAGE",
+      "2026-12-21",
+      2.99
+     ],
+     [
+      "CITYLINK TRAVEL",
+      "2026-12-22",
+      3.4
+     ],
+     [
+      "Rainbow Credit Card payment",
+      "2026-12-24",
+      148.47
+     ],
+     [
+      "FORMFIT GYM",
+      "2026-12-24",
+      32.0
+     ],
+     [
+      "CLEARBROOK WATER",
+      "2026-12-24",
+      31.0
+     ],
+     [
+      "FIBREHOME BROADBAND",
+      "2026-12-24",
+      29.99
+     ],
+     [
+      "BLUEWAVE MOBILE",
+      "2026-12-24",
+      24.0
+     ]
+    ],
+    "payday": "2026-12-28",
+    "truncated": false,
+    "total": 15
+   },
+   "thread_text": "When's my next payday?\nPayday expected 28 December Your next pay is expected on Monday 28 December, 20 days away, at £2,412.40. That's an expected date, so it may land a little earlier or later.\nWhat bills come out on or after that day?"
+  }
+ ],
+ "summary": {
+  "model": "deepseek/deepseek-v4.1-flash",
+  "messages": 29,
+  "provider_errors": 0,
+  "unanswered": 3,
+  "truncated_rounds": 5,
+  "accuracy": [
+   26,
+   29
+  ],
+  "tools": [
+   28,
+   29
+  ],
+  "grounding": [
+   26,
+   26
+  ],
+  "copy": [
+   25,
+   26
+  ],
+  "check_rates": {
+   "accuracy": {
+    "passed": 47,
+    "total": 54,
+    "rate": 0.87
+   },
+   "tools": {
+    "passed": 32,
+    "total": 33,
+    "rate": 0.97
+   },
+   "grounding": {
+    "passed": 26,
+    "total": 26,
+    "rate": 1.0
+   },
+   "copy": {
+    "passed": 64,
+    "total": 65,
+    "rate": 0.985
+   }
+  },
+  "tool_errors": 0,
+  "latency_p50_s": 4.46,
+  "latency_p95_s": 11.44,
+  "cost_per_message_usd": 0.00275,
+  "total_cost_usd": 0.0798,
+  "rounds_per_message": 2.34,
+  "served_models": [
+   "deepseek/deepseek-v4.1-flash"
+  ],
+  "failed_cases": [
+   "K1-card-on-or-after-22#0",
+   "K2-bills-after-22#0",
+   "T14-income-before-payday#0"
+  ]
+ }
+}
