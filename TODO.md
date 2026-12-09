@@ -4626,6 +4626,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
   - note (2026-12-09, claude): Kevin 2026-12-09 from gaps WIF-08, WIF-09, g523-same-day-lower-wages, g523-installments-not-single-purchase, g523-complex-life-change. Extend the G520 pattern (penny_what_if_payday.py): facts only, hedged, bounded to current/next period, no writes. Not a return of the removed life simulator (G246): inline answers only, never investment suggestions.
 - [ ] **G527. Four-weekly pay periods and a clear payday-moved note: support pay every four weeks in the pay-period setting, and tell the user when payday shifts for a weekend or bank holiday** [owner: claude]
   - note (2026-12-09, claude): Kevin 2026-12-09 from gaps PAY-08 and g523-four-weekly-not-monthly-setting. propose_set_pay_period supports calendar month, monthly date, last weekday, biweekly only. Engine change: needs H140 scenarios and lockstep across Left to spend, Upcoming, Payday plan.
+- [ ] **G528. Penny read tools for existing app data it cannot see yet: spend by weekday, transfer-review candidates, Grow ladder rung states and receipts, plus a security and data-handling explainer topic** [owner: claude]
 
 ## H. Repo hygiene
 
