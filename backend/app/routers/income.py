@@ -7,6 +7,7 @@ from app.db.collections import preferences_col, transactions_col, yapily_transac
 from app.routers.analytics import compute_and_cache_cashflow, _detect_recurring
 from app.services.income import derive_schedule, next_occurrence, schedule_label, get_confirmed_payday
 from app.services.categorisation import series_key
+from app.services.categories import NOT_INCOME_CREDIT_CATEGORIES
 from app.services.income_payer import payer_key, resolve_confirmed_alias
 
 router = APIRouter(tags=["income"])
@@ -37,7 +38,7 @@ async def _get_detected_income_streams(uid: str) -> list[dict]:
         {"user_id": uid, "date": {"$gte": cutoff}}, proj
     ).to_list(None)
     credits = [t for t in raw if t.get("transaction_type") == "credit"
-               and (t.get("custom_category") or t.get("category") or "Other") not in {"Transfer"}]
+               and (t.get("custom_category") or t.get("category") or "Other") not in NOT_INCOME_CREDIT_CATEGORIES]
     return _detect_recurring(credits, today=timeutil.user_today(), is_income=True)
 
 

@@ -67,7 +67,7 @@ from datetime import datetime, timedelta
 
 from app.db.collections import accounts_col, transactions_col, yapily_transactions_col
 from app.services.categories import (
-    DEBT_CATEGORY,
+    DEBT_CATEGORY, LOAN_PROCEEDS_CATEGORY,
     EXCLUDED,
     builtin_conflict,
     INCOME,
@@ -148,6 +148,10 @@ def classify_flow(
     if kind == INCOME:
         return Flow(INCOME_FLOW, "income")
     if kind == MOVEMENT:
+        # G532: borrowed cash received is financing, never income and never an
+        # own-account move; the reason lets readers tell the two apart.
+        if not is_debit and category and normalise_name(category) == normalise_name(LOAN_PROCEEDS_CATEGORY):
+            return Flow(MOVED, "loan_proceeds")
         if is_debit and category and normalise_name(category) == normalise_name(DEBT_CATEGORY):
             if card_repayment:
                 return Flow(MOVED, "card_repayment")

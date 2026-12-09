@@ -5,6 +5,7 @@ import logging
 from typing import Any
 from app.core import timeutil
 from app.services.categorisation import series_key
+from app.services.categories import NOT_INCOME_CREDIT_CATEGORIES
 
 logger = logging.getLogger(__name__)
 
@@ -371,7 +372,7 @@ async def get_payday_proposal(uid: str, today: date | None = None) -> dict | Non
             {"user_id": uid, "date": {"$gte": cutoff}}, proj
         ).to_list(None)
         credits = [t for t in raw if t.get("transaction_type") == "credit"
-                   and (t.get("custom_category") or t.get("category") or "Other") not in {"Transfer"}]
+                   and (t.get("custom_category") or t.get("category") or "Other") not in NOT_INCOME_CREDIT_CATEGORIES]
 
         # Detect recurring income to get the candidate key set
         detected = _detect_recurring(credits, today=today, is_income=True)
