@@ -12,7 +12,7 @@
  */
 import type { PayPeriodConfig } from "./payPeriod.js";
 
-export type PayMode = "monthly_pay_date" | "last_day" | "biweekly" | "last_weekday_of_month" | "calendar_month";
+export type PayMode = "monthly_pay_date" | "last_day" | "biweekly" | "four_weekly" | "last_weekday_of_month" | "calendar_month";
 
 export interface PayPeriodDraft {
   mode: PayMode;
@@ -20,7 +20,7 @@ export interface PayPeriodDraft {
   day: number;
   /** 0 (Sunday) to 6 (Saturday), used when mode is last_weekday_of_month. */
   weekday: number;
-  /** ISO date of a recent payday, used when mode is biweekly. Empty until chosen. */
+  /** ISO date of a recent payday, used when mode is biweekly or four_weekly. Empty until chosen. */
   referenceDate: string;
 }
 
@@ -37,21 +37,22 @@ export function weekdayOfIso(iso: string): number | null {
 
 /** A draft can be saved when every field its mode needs is filled. */
 export function isDraftComplete(d: PayPeriodDraft): boolean {
-  if (d.mode === "biweekly") return weekdayOfIso(d.referenceDate) !== null;
+  if (d.mode === "biweekly" || d.mode === "four_weekly") return weekdayOfIso(d.referenceDate) !== null;
   return true;
 }
 
-/** Null while incomplete (biweekly with no payday chosen yet). */
+/** Null while incomplete (biweekly or four-weekly with no payday chosen yet). */
 export function configFromDraft(d: PayPeriodDraft): PayPeriodConfig | null {
   switch (d.mode) {
     case "monthly_pay_date": return { type: "monthly_pay_date", day: d.day };
     case "last_day": return { type: "monthly_pay_date", day: LAST_DAY_OF_MONTH };
     case "last_weekday_of_month": return { type: "last_weekday_of_month", weekday: d.weekday };
     case "calendar_month": return { type: "calendar_month" };
-    case "biweekly": {
+    case "biweekly":
+    case "four_weekly": {
       const wd = weekdayOfIso(d.referenceDate);
       if (wd === null) return null;
-      return { type: "biweekly", weekday: wd, referenceDate: d.referenceDate };
+      return { type: d.mode, weekday: wd, referenceDate: d.referenceDate };
     }
   }
 }
@@ -67,6 +68,7 @@ export function draftFromConfig(c: PayPeriodConfig | null | undefined): PayPerio
     case "last_friday": return { ...DEFAULT_DRAFT, mode: "last_weekday_of_month", weekday: 5 };
     case "last_weekday_of_month": return { ...DEFAULT_DRAFT, mode: "last_weekday_of_month", weekday: c.weekday };
     case "biweekly": return { ...DEFAULT_DRAFT, mode: "biweekly", referenceDate: c.referenceDate };
+    case "four_weekly": return { ...DEFAULT_DRAFT, mode: "four_weekly", referenceDate: c.referenceDate };
     case "calendar_month": return { ...DEFAULT_DRAFT, mode: "calendar_month" };
     default: return { ...DEFAULT_DRAFT, mode: "calendar_month" };
   }

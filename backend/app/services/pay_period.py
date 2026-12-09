@@ -46,11 +46,24 @@ def _period_weekly(ref: _date, js_weekday: int) -> tuple[_date, _date]:
     return start, start + timedelta(days=6)
 
 
-def _period_biweekly(ref: _date, reference_date_str: str) -> tuple[_date, _date]:
+def _period_cycle(ref: _date, reference_date_str: str, cycle_days: int) -> tuple[_date, _date]:
+    """A strict `cycle_days` cycle counted from a known payday. Floor division
+    keeps dates before the reference on the same grid."""
     ref_start = _date.fromisoformat(reference_date_str)
-    n = (ref - ref_start).days // 14
-    start = ref_start + timedelta(days=n * 14)
-    return start, start + timedelta(days=13)
+    n = (ref - ref_start).days // cycle_days
+    start = ref_start + timedelta(days=n * cycle_days)
+    return start, start + timedelta(days=cycle_days - 1)
+
+
+def _period_biweekly(ref: _date, reference_date_str: str) -> tuple[_date, _date]:
+    return _period_cycle(ref, reference_date_str, 14)
+
+
+def _period_four_weekly(ref: _date, reference_date_str: str) -> tuple[_date, _date]:
+    """G527: every four weeks (28 days, 13 periods a year), anchored on a known
+    payday. Unlike a monthly rhythm it drifts against the calendar, so a period
+    can span a month end and the payday slides earlier in the month each year."""
+    return _period_cycle(ref, reference_date_str, 28)
 
 
 def get_pay_period_for_date(ref: _date, config: dict) -> tuple[_date, _date]:
@@ -61,6 +74,7 @@ def get_pay_period_for_date(ref: _date, config: dict) -> tuple[_date, _date]:
     if t == "monthly_pay_date":      return _period_monthly_pay_date(ref, config.get("day", 1))
     if t == "weekly":                return _period_weekly(ref, config.get("weekday", 1))
     if t == "biweekly":              return _period_biweekly(ref, config.get("referenceDate", "2024-01-01"))
+    if t == "four_weekly":           return _period_four_weekly(ref, config.get("referenceDate", "2024-01-01"))
     return _period_calendar_month(ref)
 
 
@@ -84,8 +98,9 @@ def period_rhythm_label(config: dict) -> str | None:
     types ("calendar_month", "monthly_pay_date", "last_friday",
     "last_weekday_of_month") are all a once-a-month rhythm; "weekly" is
     self-explanatory; "biweekly" is a strict 14-day cycle from a reference
-    date (labelled "Every two weeks" in PayPeriodSettingsSheet.tsx) — NOT
-    a 4-weekly or twice-a-month cadence, so it's labelled accordingly.
+    date (labelled "Every two weeks" in the pay-period picker) — NOT a
+    twice-a-month cadence, so it's labelled accordingly; "four_weekly" (G527)
+    is the same idea on a 28-day cycle (13 paydays a year), NOT monthly.
     """
     t = (config or {}).get("type", "calendar_month")
     if t in ("calendar_month", "monthly_pay_date", "last_friday", "last_weekday_of_month"):
@@ -94,7 +109,55 @@ def period_rhythm_label(config: dict) -> str | None:
         return "weekly"
     if t == "biweekly":
         return "every 2 weeks"
+    if t == "four_weekly":
+        return "every 4 weeks"
     return None  # "custom" — irregular, no clean rhythm to name
+
+
+# ── G527: a payday that falls on a weekend or UK bank holiday ───────────────
+#
+# The period engine's payday is a plain calendar date. Banks do not move money
+# on a weekend or an England and Wales bank holiday, so the date the pay
+# ACTUALLY lands can differ. The ONE roll rule already in the app is the
+# bill-date one (`analytics._next_working_day`: forward to the next working day,
+# the same holiday set), so the payday note uses it too rather than inventing a
+# second rule. Informational only: no figure, window or boundary moves, and the
+# wording is hedged ("is expected to"), because the employer may pay earlier.
+_WEEKDAY_NAMES = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
+
+
+def _ordinal_day(n: int) -> str:
+    if 11 <= n % 100 <= 13:
+        return f"{n}th"
+    return f"{n}{ {1: 'st', 2: 'nd', 3: 'rd'}.get(n % 10, 'th') }"
+
+
+def payday_roll(payday: _date | None) -> dict:
+    """Roll facts for a payday date: `payday_rolled` False (and the rest None)
+    when it is a working day; else the original date, the date it is expected
+    to land (next working day), the reason ("weekend" or "bank_holiday") and a
+    plain-English note."""
+    none = {"payday_rolled": False, "payday_original_date": None, "payday_rolled_date": None,
+            "payday_roll_reason": None, "payday_roll_note": None}
+    if payday is None:
+        return none
+    from app.routers.analytics import UK_BANK_HOLIDAYS_EW, _next_working_day
+    if payday.weekday() >= 5:
+        reason = "weekend"
+    elif payday.isoformat() in UK_BANK_HOLIDAYS_EW:
+        reason = "bank_holiday"
+    else:
+        return none
+    landed = _next_working_day(payday)
+    why = (f"the {_ordinal_day(payday.day)} is a {_WEEKDAY_NAMES[payday.weekday()]}"
+           if reason == "weekend" else f"{_WEEKDAY_NAMES[payday.weekday()]} {payday.day} {_MONTHS[payday.month - 1]} is a bank holiday")
+    return {
+        "payday_rolled": True,
+        "payday_original_date": payday.isoformat(),
+        "payday_rolled_date": landed.isoformat(),
+        "payday_roll_reason": reason,
+        "payday_roll_note": f"Payday is expected to move to {_WEEKDAY_NAMES[landed.weekday()]} {landed.day} {_MONTHS[landed.month - 1]} because {why}.",
+    }
 
 
 # ── Current-period window boundary (2026-08-28 decision) ────────────────────

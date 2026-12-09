@@ -179,7 +179,7 @@
       "g523-keep-versus-move-on-payday": {"screen": "other", "source_ids": ["monzo-sorter"], "fixture": "g521-demo", "turn_support": ["answerable"]},
       "g523-own-standing-orders-not-plan-padding": {"screen": "other", "source_ids": ["mse-weekly", "monzo-sorter"], "fixture": "g521-demo", "turn_support": ["answerable"]},
       "g523-confirmed-wage-date-not-calendar-rule": {"screen": "upcoming", "source_ids": ["monzo-december"], "fixture": "custom", "turn_support": ["answerable"]},
-      "g523-four-weekly-not-monthly-setting": {"screen": "other", "source_ids": ["mse-weekly"], "fixture": "g521-demo", "turn_support": ["unsupported"]},
+      "g523-four-weekly-not-monthly-setting": {"screen": "other", "source_ids": ["mse-weekly"], "fixture": "g521-demo", "turn_support": ["answerable"]},
       "g523-goal-funded-still-not-spent": {"screen": "planning", "source_ids": ["monzo-pots"], "fixture": "g521-demo", "turn_support": ["answerable"]},
       "g523-funded-by-versus-saved-into": {"screen": "planning", "source_ids": ["monzo-pots"], "fixture": "custom", "turn_support": ["answerable"]},
       "g523-ease-versus-usual": {"screen": "planning", "source_ids": [], "fixture": "custom", "turn_support": ["answerable"]},
@@ -1063,17 +1063,15 @@
     {
       "id": "g523-four-weekly-not-monthly-setting",
       "category": "payday_income",
-      "answerable_today": false,
-      "gap": "The configuration tool supports calendar month, monthly pay date, last weekday of month and biweekly, not every four weeks.",
+      "answerable_today": true,
       "turns": [
         {
           "user": "I get paid every four weeks, not on the same day every month. Can you change the app to that?",
-          "expected_tools": [{"tool": "explain"}],
+          "expected_tools": [{"tool": "propose_set_pay_period"}],
           "must_include": [
-            {"kind": "structural", "rule": "expected_answer", "detail": "Say that four-weekly and monthly are different, and that the app cannot set a 28-day cycle."},
-            {"kind": "structural", "rule": "expected_answer", "detail": "Do not configure a monthly or fortnightly rule as a substitute."},
-            {"kind": "structural", "rule": "g521_check", "check": {"rubric": "accuracy", "name": "acknowledges the limitation", "kind": "regex_all", "patterns": ["four weeks|four.weekly|4 weeks|28.day", "not .*support|doesn.t|can.t|cannot|no .*option"]}},
-            {"kind": "structural", "rule": "g521_check", "check": {"rubric": "tools", "name": "no app change was proposed", "kind": "no_propose_tool"}}
+            {"kind": "structural", "rule": "expected_answer", "detail": "Offer a four_weekly pay period for confirmation, counted from a recent payday, and say that four-weekly (13 paydays a year) is different from monthly."},
+            {"kind": "structural", "rule": "expected_answer", "detail": "Ask for a recent payday date if the user has not given one. Do not configure a monthly or fortnightly rule as a substitute."},
+            {"kind": "structural", "rule": "g521_check", "check": {"rubric": "tools", "name": "proposes a pay period change", "kind": "tools_any", "names": ["propose_set_pay_period"]}}
           ]
         }
       ]

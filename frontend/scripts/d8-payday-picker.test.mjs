@@ -23,6 +23,10 @@ assert.deepEqual(configFromDraft({ ...DEFAULT_DRAFT, mode: "calendar_month" }), 
 // 2026-10-09 is a Friday (5): the weekday is derived from the chosen payday.
 assert.equal(weekdayOfIso("2026-10-09"), 5);
 assert.deepEqual(configFromDraft({ ...DEFAULT_DRAFT, mode: "biweekly", referenceDate: "2026-10-09" }), { type: "biweekly", weekday: 5, referenceDate: "2026-10-09" });
+// G527: four-weekly derives its weekday from the chosen payday like biweekly.
+assert.deepEqual(configFromDraft({ ...DEFAULT_DRAFT, mode: "four_weekly", referenceDate: "2026-10-09" }), { type: "four_weekly", weekday: 5, referenceDate: "2026-10-09" });
+assert.equal(configFromDraft({ ...DEFAULT_DRAFT, mode: "four_weekly" }), null);
+assert.equal(isDraftComplete({ ...DEFAULT_DRAFT, mode: "four_weekly" }), false);
 // Biweekly cannot be saved until a payday is chosen.
 assert.equal(configFromDraft({ ...DEFAULT_DRAFT, mode: "biweekly" }), null);
 assert.equal(isDraftComplete({ ...DEFAULT_DRAFT, mode: "biweekly" }), false);
@@ -34,6 +38,7 @@ for (const c of [
   { type: "monthly_pay_date", day: 31 },
   { type: "last_weekday_of_month", weekday: 4 },
   { type: "biweekly", weekday: 5, referenceDate: "2026-10-09" },
+  { type: "four_weekly", weekday: 5, referenceDate: "2026-10-09" },
   { type: "calendar_month" },
 ]) assert.deepEqual(configFromDraft(draftFromConfig(c)), c, JSON.stringify(c));
 assert.equal(draftFromConfig({ type: "monthly_pay_date", day: 31 }).mode, "last_day");
@@ -49,13 +54,14 @@ assert.match(onboarding, /useState<PayPeriodDraft>\(DEFAULT_DRAFT\)/, "onboardin
 for (const [name, src] of [["Onboarding", onboarding], ["PayPeriodSettingsSheet", settings]]) {
   assert.ok(!/PAY_OPTIONS/.test(src), `${name}: canned presets are gone`);
   assert.ok(!/CustomSelect|DateField/.test(src), `${name}: picker controls live only in PayPeriodPicker`);
-  assert.ok(!/last_weekday_of_month|biweekly|monthly_pay_date/.test(src.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "")), `${name}: no second mapping to engine types`);
+  assert.ok(!/last_weekday_of_month|biweekly|four_weekly|monthly_pay_date/.test(src.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "")), `${name}: no second mapping to engine types`);
 }
 assert.match(picker, /DateField/);
 assert.ok(!/type\s*=\s*["'](date|month|datetime-local)["']/.test(picker), "no native date input");
 assert.match(picker, /Last day of the month/);
 assert.match(picker, /Last Monday to Friday of the month/);
 assert.match(picker, /Every two weeks/);
+assert.match(picker, /Every four weeks/);
 assert.ok(!/—/.test(picker + read("lib/payPeriodDraft.ts")), "no em dashes");
 assert.ok(!/!/.test(picker.match(/label: "[^"]*"|desc: "[^"]*"/g).join(" ")), "no exclamation marks in copy");
 console.log("ok  d8-payday-picker");

@@ -23,6 +23,7 @@ export function settingsPayPeriodLabel(config: PayPeriodConfig): string {
     case "monthly_pay_date": return `Monthly · ${ordinal(config.day)}`;
     case "weekly": return `Weekly · ${WEEKDAYS[config.weekday] ?? "payday"}`;
     case "biweekly": return `Every two weeks · ${WEEKDAYS[config.weekday] ?? "payday"}`;
+    case "four_weekly": return `Every four weeks · ${WEEKDAYS[config.weekday] ?? "payday"}`;
     case "custom": return "Custom dates";
   }
 }

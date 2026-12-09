@@ -65,9 +65,9 @@ backend/.venv/bin/python backend/scripts/penny_model_eval_g521.py \
   run was made; validation loads the data and verifies its structure, not
   a model's answers.
 - `meta.case_context` records each screen key, fixture and per-turn support:
-  **97 answerable**, **4 clarify**, **14 partial**, **17 unsupported**.
+  **98 answerable**, **4 clarify**, **14 partial**, **16 unsupported**.
   Clarification is a supported response when the user has not supplied a
-  required parameter. The **31 cases** with a limited or unsupported turn
+  required parameter. The **30 cases** with a limited or unsupported turn
   have explicit `gap` notes. These distinguish missing capabilities
   (for example, issuer statement data or an actual money transfer) from
   available but bounded answers (for example, `spend_from` headroom or a

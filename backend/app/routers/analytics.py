@@ -1960,6 +1960,7 @@ _STEADY_INTERVAL_DAYS = {
     "monthly": (25, 35),
     "weekly": (4, 10),
     "every 2 weeks": (11, 17),
+    "every 4 weeks": (25, 31),
 }
 _STEADY_AMOUNT_TOLERANCE = 0.10
 
@@ -1976,7 +1977,7 @@ def _steady_salary_candidate(
       - the series interval (`avg_interval`, which for a two-sighting series is
         exactly the gap between them) matches the user's pay rhythm within
         +/-3 days (`period_rhythm_label`: monthly 25-35, weekly 4-10,
-        fortnightly 11-17; no clean rhythm means never steady);
+        fortnightly 11-17, four-weekly 25-31; no clean rhythm means never steady);
       - it is the largest regular (2+ occurrences) credit on its account;
       - its next expected date is on or before the next payday (this window).
 
@@ -5839,6 +5840,8 @@ async def compute_safe_to_spend(uid: str) -> dict:
     _today_d = wi.today
     next_payday = wi.next_pay
     days_until_payday = wi.days_to_pay
+    from app.services.pay_period import payday_roll as _payday_roll
+    _payday_roll_facts = _payday_roll(next_payday)
     _confirmed = (next_payday,) if wi.payday_source == "confirmed" else None
 
     # Whole-list view of the bills (not only the window) for the card wording
@@ -6112,6 +6115,8 @@ async def compute_safe_to_spend(uid: str) -> dict:
         "safe_to_spend_cash":  safe_to_spend_cash,
         "next_payday":         next_payday.isoformat(),
         "days_until_payday":   days_until_payday,
+        # G527: only when the payday date is a weekend or bank holiday (informational, no figure moves).
+        **(_payday_roll_facts if _payday_roll_facts["payday_rolled"] else {}),
         # G329: the same one-period builder as cashflow.period and the Spend
         # verdict's period, so Home's pinned-chart window never derives its
         # own dates from the client config.

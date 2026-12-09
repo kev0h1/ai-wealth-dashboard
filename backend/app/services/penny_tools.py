@@ -1451,9 +1451,10 @@ PROPOSE_TOOL_SCHEMAS = [
                 "'monthly_pay_date' (needs `config.day`, 1-28), "
                 "'biweekly' (needs `config.weekday` 0-6, Sunday=0, and "
                 "`config.referenceDate`, an ISO date the user was "
-                "actually paid on), 'last_weekday_of_month' (needs "
-                "`config.weekday` 0-6). These are the only four options "
-                "the Settings sheet itself offers."
+                "actually paid on), 'four_weekly' (every four weeks, 13 "
+                "paydays a year, not monthly: same fields as 'biweekly'), "
+                "'last_weekday_of_month' (needs `config.weekday` 0-6). "
+                "These are the options the Settings pay period picker offers."
             ),
             "parameters": {
                 "type": "object",
@@ -1469,12 +1470,12 @@ PROPOSE_TOOL_SCHEMAS = [
                                 "type": "string",
                                 "enum": [
                                     "calendar_month", "monthly_pay_date",
-                                    "biweekly", "last_weekday_of_month",
+                                    "biweekly", "four_weekly", "last_weekday_of_month",
                                 ],
                             },
                             "day": {"type": "integer", "description": "1-28, only for 'monthly_pay_date'."},
                             "weekday": {"type": "integer", "description": "0 (Sunday) to 6 (Saturday)."},
-                            "referenceDate": {"type": "string", "description": "ISO date (YYYY-MM-DD), only for 'biweekly'."},
+                            "referenceDate": {"type": "string", "description": "ISO date (YYYY-MM-DD), only for 'biweekly' and 'four_weekly'."},
                         },
                         "required": ["type"],
                     },
@@ -2299,6 +2300,12 @@ async def _exec_get_safe_to_spend(uid: str) -> dict:
         "card_growth_due_date": sts.get("card_growth_due_date"),
         "estimated": sts.get("estimated"), **(await _per_account_extras(uid)),  # G336, same line keeps the leak allowlist stable
     }
+    # G527: when the expected payday is a weekend or bank holiday, say so (plain facts,
+    # only present when it applies so every other result keeps its shape).
+    if sts.get("payday_rolled"):
+        result.update({k: sts.get(k) for k in (
+            "payday_rolled", "payday_original_date", "payday_rolled_date",
+            "payday_roll_reason", "payday_roll_note")})
     # Totals are supplied verbatim when the current engine supplied them;
     # neither substitutes for the evidence above on older snapshots.
     if _pence(sts.get("income_before_payday")) is not None:
@@ -5108,8 +5115,8 @@ _TERMS_COPY: dict[str, str] = {
     "pay_period": (
         "A pay period is the window the app measures everything against. "
         "By default it's simply the calendar month, but you can set it "
-        "to your actual payday, a fortnightly cycle, or the last weekday "
-        "of the month instead. Whichever you choose drives Left to spend, "
+        "to your actual payday, a fortnightly or four-weekly cycle, or the last "
+        "weekday of the month instead. Whichever you choose drives Left to spend, "
         "the payday divider, and when your spending comparisons "
         "reset, it's a personal setting, not something the app infers "
         "from your bank feed."
@@ -6999,6 +7006,15 @@ def _describe_pay_period_config(cfg: dict) -> str:
         except (TypeError, ValueError):
             pass
         return f"every two weeks, paid on {wd}s{ref_label}"
+    if t == "four_weekly":
+        wd = _PAY_PERIOD_WEEKDAY_NAMES[cfg.get("weekday", 5) % 7]
+        ref = cfg.get("referenceDate", "")
+        ref_label = ""
+        try:
+            ref_label = f", from {date.fromisoformat(ref).strftime('%-d %b %Y')}"
+        except (TypeError, ValueError):
+            pass
+        return f"every four weeks, paid on {wd}s{ref_label}"
     if t == "last_weekday_of_month":
         wd = _PAY_PERIOD_WEEKDAY_NAMES[cfg.get("weekday", 4) % 7]
         return f"monthly, paid on the last {wd} of each month"
@@ -7018,10 +7034,10 @@ def _validate_pay_period_config(config) -> tuple[dict | None, str | None]:
     if not isinstance(config, dict):
         return None, "config must be an object"
     t = config.get("type")
-    if t not in ("calendar_month", "monthly_pay_date", "biweekly", "last_weekday_of_month"):
+    if t not in ("calendar_month", "monthly_pay_date", "biweekly", "four_weekly", "last_weekday_of_month"):
         return None, (
             "config.type must be one of 'calendar_month', 'monthly_pay_date', "
-            "'biweekly', 'last_weekday_of_month' (the options Settings' own "
+            "'biweekly', 'four_weekly', 'last_weekday_of_month' (the options Settings' own "
             "Pay Period sheet offers)"
         )
     if t == "calendar_month":
@@ -7042,19 +7058,19 @@ def _validate_pay_period_config(config) -> tuple[dict | None, str | None]:
         if not (0 <= weekday <= 6):
             return None, "config.weekday must be between 0 (Sunday) and 6 (Saturday)"
         return {"type": "last_weekday_of_month", "weekday": weekday}, None
-    # biweekly
+    # biweekly / four_weekly (same fields, different cycle length)
     try:
         weekday = int(config.get("weekday"))
     except (TypeError, ValueError):
-        return None, "config.weekday is required for 'biweekly' and must be 0-6"
+        return None, f"config.weekday is required for '{t}' and must be 0-6"
     if not (0 <= weekday <= 6):
         return None, "config.weekday must be between 0 (Sunday) and 6 (Saturday)"
     ref = config.get("referenceDate")
     try:
         date.fromisoformat(str(ref))
     except (TypeError, ValueError):
-        return None, "config.referenceDate is required for 'biweekly' and must be an ISO date (YYYY-MM-DD)"
-    return {"type": "biweekly", "weekday": weekday, "referenceDate": str(ref)}, None
+        return None, f"config.referenceDate is required for '{t}' and must be an ISO date (YYYY-MM-DD)"
+    return {"type": t, "weekday": weekday, "referenceDate": str(ref)}, None
 
 
 async def _exec_propose_set_pay_period(uid: str, config) -> dict:
