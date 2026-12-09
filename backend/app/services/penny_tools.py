@@ -8813,6 +8813,17 @@ async def execute_tool(uid: str, name: str, args: dict) -> dict:
         if name == "what_if_payday":  # G520
             from app.services.penny_what_if_payday import exec_what_if_payday
             return await exec_what_if_payday(uid, args.get("date"))
+        if name == "what_if_pay_amount":  # G526
+            from app.services.penny_what_if_scenarios import exec_what_if_pay_amount
+            return await exec_what_if_pay_amount(uid, args.get("amount"), args.get("change"))
+        if name == "what_if_bill_change":  # G526
+            from app.services.penny_what_if_scenarios import exec_what_if_bill_change
+            return await exec_what_if_bill_change(
+                uid, args.get("bill"), args.get("new_date"), args.get("new_amount"), args.get("occurrence_date"))
+        if name == "what_if_instalments":  # G526
+            from app.services.penny_what_if_scenarios import exec_what_if_instalments
+            return await exec_what_if_instalments(
+                uid, args.get("dates"), args.get("total"), args.get("amount_each"), args.get("label"), args.get("account"))
         if name == "get_pay_split":
             from app.services.penny_pay_split import exec_get_pay_split
             return await exec_get_pay_split(uid, args.get("reference"))
@@ -8925,6 +8936,11 @@ TOOL_SCHEMAS.append(PAY_SPLIT_SCHEMA)
 from app.services.penny_what_if_payday import WHAT_IF_PAYDAY_SCHEMA  # noqa: E402
 
 TOOL_SCHEMAS.append(WHAT_IF_PAYDAY_SCHEMA)
+
+# G526: the other three read-only what-ifs (pay amount, one bill, instalments), appended last.
+from app.services.penny_what_if_scenarios import SCENARIO_SCHEMAS as _G526_SCHEMAS  # noqa: E402
+
+TOOL_SCHEMAS.extend(_G526_SCHEMAS)
 
 
 # B60: the safety buffer view fields and propose tools, appended last so no line

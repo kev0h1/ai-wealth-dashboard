@@ -3300,7 +3300,10 @@
      "user": "What if I get a £200 a month pay rise?",
      "expected_tools": [
       {
-       "tool": "calculate"
+       "tool": "what_if_pay_amount",
+       "params": {
+        "change": 200
+       }
       }
      ],
      "must_include": [
@@ -3315,8 +3318,8 @@
      ]
     }
    ],
-   "answerable_today": false,
-   "gap": "No scenario tool reruns Left to spend with different income (the life simulator was removed in G246); only a date what-if exists."
+   "answerable_today": true,
+   "note": "G526: what_if_pay_amount; hedged facts only, no tax estimate invented."
   },
   {
    "id": "WIF-09",
@@ -3324,16 +3327,24 @@
    "turns": [
     {
      "user": "What if I move my rent to the 15th?",
-     "expected_tools": [],
+     "expected_tools": [
+      {
+       "tool": "what_if_bill_change",
+       "params": {
+        "bill": "Rent",
+        "new_date": "2026-12-15"
+       }
+      }
+     ],
      "must_include": [
       {
-       "kind": "states_limit"
+       "kind": "hedged"
       }
      ]
     }
    ],
-   "answerable_today": false,
-   "gap": "what_if_payday varies pay date only; there is no what-if for a bill date or amount."
+   "answerable_today": true,
+   "note": "G526: what_if_bill_change; one occurrence, read-only, nothing edited."
   },
   {
    "id": "WIF-10",
