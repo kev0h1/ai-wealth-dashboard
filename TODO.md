@@ -4623,6 +4623,7 @@ Board: the private page /ops/go-live on UAT reads and edits these files. Session
 - [ ] **G525. Penny can answer card statement questions: expose credit limit, statement balance, minimum payment and statement due date from stored card data in a read tool** [owner: claude] [priority: p2]
   - note (2026-12-09, claude): Kevin 2026-12-09 from question-bank gaps CRD-03, CRD-04, g523-balance-statement-minimum-split. Use only data already stored (Finexer credit_limit, card_statements, card_terms); where the issuer minimum is unknown say so, never estimate. Keep MCP masking rules (F40-F42).
 - [ ] **G526. Penny what-ifs beyond pay date: read-only scenarios for a different pay amount, a moved or changed bill, and a purchase split into instalments, using the same engine and writing nothing** [owner: claude] [priority: p2]
+  - note (2026-12-09, claude): Kevin 2026-12-09 from gaps WIF-08, WIF-09, g523-same-day-lower-wages, g523-installments-not-single-purchase, g523-complex-life-change. Extend the G520 pattern (penny_what_if_payday.py): facts only, hedged, bounded to current/next period, no writes. Not a return of the removed life simulator (G246): inline answers only, never investment suggestions.
 
 ## H. Repo hygiene
 
