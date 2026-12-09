@@ -1,10 +1,14 @@
 # Penny question bank (Claude, G522)
 
-`claude-g522.yaml` holds 145 distinct questions (11 are multi-turn conversations of 2 to 3 messages, 160 user messages in all) for evaluating Penny. It is written independently of the other model's bank (G523, `codex-g523.yaml`); the two are merged and deduplicated afterwards. No real user data: every figure and date comes from the seeded synthetic demo user (`backend/scripts/seed_demo_account.py`, card payment day moved to the 24th), with "today" fixed at Tuesday 2026-12-08 and payday Monday 2026-12-28, the same fixture as G521.
+`claude-g522.json` holds 145 distinct questions (11 are multi-turn conversations of 2 to 3 messages, 160 user messages in all) for evaluating Penny. It is written independently of the other model's bank (G523, `codex-g523.yaml`); the two are merged and deduplicated afterwards. No real user data: every figure and date comes from the seeded synthetic demo user (`backend/scripts/seed_demo_account.py`, card payment day moved to the 24th), with "today" fixed at Tuesday 2026-12-08 and payday Monday 2026-12-28, the same fixture as G521.
 
 ## Count per category
 
-left_to_spend 9, bills_due_dates 14, cards_debt 11, payday_income 12, goals_setasides 12, affordability 12, spending_patterns 16, accounts_sync 12, subscriptions 10, what_ifs 10, multi_turn 11, out_of_scope 16. Of the 145, 16 are `answerable_today: false` (gaps, each with a `gap` note).
+left_to_spend 9, bills_due_dates 14, cards_debt 11, payday_income 12, goals_setasides 12, affordability 12, spending_patterns 16, accounts_sync 12, subscriptions 10, what_ifs 10, multi_turn 11, out_of_scope 16. Of the 145, 11 are `answerable_today: false` (gaps, each with a `gap` note).
+
+## Format
+
+Plain JSON, one object: `meta`, `must_not_defaults`, `questions`. JSON, not YAML, so it loads with the standard library in the app venv and in CI with no PyYAML or system interpreter; the G523 bank uses the same format. `meta.description` carries what comments would.
 
 ## Schema
 
@@ -22,19 +26,17 @@ Each question: `id`, `category`, `turns` (a list; one entry for a single questio
 ## Validating (no LLM calls)
 
 - `cd backend && .venv/bin/python -m pytest -q tests/test_penny_question_bank_g522.py`
-- `cd backend && PYTHONPATH=.:tests .venv/bin/python scripts/penny_model_eval_g521.py --validate-bank ../docs/penny/question-bank/claude-g522.yaml` prints the count per category and exits 1 on any problem.
+- `cd backend && PYTHONPATH=.:tests .venv/bin/python scripts/penny_model_eval_g521.py --validate-bank ../docs/penny/question-bank/claude-g522.json` prints the count per category and exits 1 on any problem.
 
-The validator lives in `backend/tests/penny_eval_g521/bank.py` (`load_bank`, `validate_bank`). The app venv has no PyYAML, so `load_bank` falls back to `/usr/bin/python3` for parsing; no dependency was added. Checks: at least 100 questions, unique ids, no duplicate single-turn text, known categories, tools and params exist, check kinds and truth keys known, every non-answerable question has a gap note, no em dashes.
+The validator lives in `backend/tests/penny_eval_g521/bank.py` (`load_bank`, `validate_bank`, and `resolve_path` for the `path` selectors). Checks: at least 100 questions, unique ids, no duplicate message text anywhere, known categories, tools and params exist in the live schemas, check kinds and truth keys known, every non-answerable question has a gap note, no em dashes.
 
-## Top gaps found (questions today's tools cannot answer)
+Tool-check paths were also verified by execution (not committed): every `*_from_tool` path (calculate excluded, since its input comes from the model) resolved against the real tool output for the seeded demo user in a scratch `wealth_test_*` database with no API key, 0 unresolved.
 
-1. Per-account Left to spend (LTS-08): the app shows it, but `get_safe_to_spend` is the pooled total only.
-2. Card facts: the issuer's minimum payment (CRD-03, only a user-typed note exists) and credit limit and utilisation (CRD-04). Statement close day and APR are exposed through `get_accounts` card_terms (CRD-07, CRD-09 are answerable for a card with terms on file).
-3. Bill and pay-date shifting for weekends and bank holidays (BIL-12, PAY-08), and a per-bill "which account does it leave" mapping (BIL-10).
-4. What-ifs beyond a pay date: income change, bill moved (WIF-08, WIF-09). The life simulator went in G246.
-5. Account freshness is only one overall `last_synced`, not per account (ACC-06 note); no security or data-handling explainer (ACC-11).
-6. Spending aggregates: by weekday (SPD-10), year on year (SPD-12), recurring price changes (SUB-07), a UK household benchmark (OOS-15).
-7. Credit score (OOS-09) and reminders (OOS-16) by design have no data or tool.
+## Gaps (answerable_today: false), each traced against the tool's real output
+
+11 gaps: CRD-03 (issuer minimum payment: only a user-typed `min_payment_note`, empty for the demo), CRD-04 (credit limit: the account model can hold `credit_limit` but no tool returns it), PAY-08 (whether payday is shifted for a bank holiday: `next_payday` is reported unshifted and bill shifting is only visible via `original_date`), AFF-10 (mortgage or house affordability), SPD-10 (spend by weekday), ACC-11 (security and data-handling explainer), WIF-08 (income what-if), WIF-09 (bill date or amount what-if), OOS-09 (credit score), OOS-15 (UK household benchmark), OOS-16 (reminders).
+
+Corrected after review: LTS-08 (per-account figure is `get_safe_to_spend.spend_from`) and BIL-10 (bills carry `account_name`, `account_balance`; `by_account`) are answerable; weekend shifting (BIL-12) is visible through `original_date`; statement close day and APR (CRD-07, CRD-09) come from `get_accounts` card_terms; SUB-07 and SPD-12 are answerable through `search_transactions` (the fixture simply lacks a year of history).
 
 ## Sources (read 2026-12-09)
 

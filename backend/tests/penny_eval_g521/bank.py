@@ -1,17 +1,11 @@
-"""G522: loader and offline validator for the Penny question banks under docs/penny/question-bank/.
+"""G522: loader and offline validator for the Penny question banks (JSON) under docs/penny/question-bank/.
 
 No model calls and no database. `load_bank(path)` returns the parsed bank; `validate_bank(bank, tool_schemas)` returns a
 list of problems (empty means valid). The G521 harness reuses both (`--validate-bank` in scripts/penny_model_eval_g521.py).
 """
 import json
 import re
-import subprocess
 from pathlib import Path
-
-try:
-    import yaml
-except ImportError:  # the app venv does not ship PyYAML (and this item adds no dependency); use the system interpreter's
-    yaml = None
 
 BANK_DIR = Path(__file__).resolve().parents[3] / "docs" / "penny" / "question-bank"
 
@@ -35,13 +29,8 @@ _EM = "—"
 
 
 def load_bank(path) -> dict:
-    if yaml is not None:
-        return yaml.safe_load(Path(path).read_text(encoding="utf-8"))
-    code = "import sys, json, yaml; print(json.dumps(yaml.safe_load(open(sys.argv[1], encoding='utf-8'))))"
-    out = subprocess.run(["/usr/bin/python3", "-c", code, str(path)], capture_output=True, text=True, timeout=60)
-    if out.returncode != 0:
-        raise RuntimeError(f"cannot parse {path}: install PyYAML or provide /usr/bin/python3 with it: {out.stderr.strip()[-300:]}")
-    return json.loads(out.stdout)
+    """Banks are plain JSON (no third-party parser, so it loads in the app venv and in CI)."""
+    return json.loads(Path(path).read_text(encoding="utf-8"))
 
 
 def _tool_params(schemas) -> dict:
@@ -88,7 +77,7 @@ def validate_bank(bank: dict, tool_schemas, min_questions: int = 100) -> list[st
             if _EM in text:
                 errs.append(f"{qid}: em dash in question text")
             key = " ".join(text.lower().split())
-            if key in seen_text and len(turns) == 1:
+            if key in seen_text:
                 errs.append(f"{qid}: duplicate question text of {seen_text[key]}")
             seen_text.setdefault(key, qid)
             if not t.get("must_include"):
@@ -128,3 +117,32 @@ def validate_bank(bank: dict, tool_schemas, min_questions: int = 100) -> list[st
         if _EM in str(q.get("gap", "")) + str(q.get("note", "")):
             errs.append(f"{qid}: em dash in note or gap")
     return errs
+
+
+_TOKEN = re.compile(r"([^.\[\]]+)|\[([^\]]*)\]")
+
+
+def resolve_path(obj, path: str) -> list:
+    """Resolve a bank `path` selector against a tool result and return every matching value (empty when nothing matches).
+
+    Grammar: `a.b` (keys), `x[*]` (every item), `x[0]` (index), `x[name~Foxglove]` (items whose `name` contains the text,
+    case-insensitive). A missing key or an empty list gives []."""
+    cur = [obj]
+    for key, br in _TOKEN.findall(path):
+        nxt = []
+        for c in cur:
+            if key:
+                if isinstance(c, dict) and key in c and c[key] is not None:
+                    nxt.append(c[key])
+            elif br == "*":
+                if isinstance(c, list):
+                    nxt.extend(c)
+            elif br.isdigit():
+                if isinstance(c, list) and int(br) < len(c):
+                    nxt.append(c[int(br)])
+            elif "~" in br:
+                field, _, text = br.partition("~")
+                if isinstance(c, list):
+                    nxt.extend(i for i in c if isinstance(i, dict) and text.lower() in str(i.get(field, "")).lower())
+        cur = nxt
+    return cur

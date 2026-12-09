@@ -16,7 +16,7 @@ Usage (from backend/):
     PENNY_EVAL_LIVE=1 PYTHONPATH=.:tests .venv/bin/python scripts/penny_model_eval_g521.py --model anthropic/claude-haiku-4.5 \
         --confirm-live --ledger ../docs/penny/model-eval-2026-12-ledger.jsonl --out /tmp/g521/haiku45.json [--only K1-card-on-or-after-22]
     .venv/bin/python scripts/penny_model_eval_g521.py --aggregate /tmp/g521/a.json,/tmp/g521/b.json   (no model calls)
-    --validate-bank docs/penny/question-bank/claude-g522.yaml   (G522, no model calls)
+    --validate-bank docs/penny/question-bank/claude-g522.json   (G522, no model calls)
     --dump-truth   print the engine-computed expected answers, no model calls
 """
 import argparse
@@ -288,7 +288,7 @@ def main():
     ap.add_argument("--cache-share", type=float, default=0.0, help="assumed share of prompt tokens read from cache, for the estimate only")
     ap.add_argument("--allow-date-drift", action="store_true")
     ap.add_argument("--aggregate", default=None, help="comma-separated result files; prints the markdown table, no model calls")
-    ap.add_argument("--validate-bank", default=None, help="G522: validate a question bank YAML (no model calls, no DB), print the count per category")
+    ap.add_argument("--validate-bank", default=None, help="G522: validate a question bank JSON (no model calls, no DB), print the count per category")
     args = ap.parse_args()
     if args.validate_bank:
         return validate_bank_file(args.validate_bank)
