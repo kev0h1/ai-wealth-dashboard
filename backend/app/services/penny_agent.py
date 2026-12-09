@@ -95,7 +95,16 @@ logger = logging.getLogger(__name__)
 # G534 (2026-12-09): Sonnet 5.5, chosen after the G524 model eval. Verified on
 # openrouter.ai/api/v1/models with `tools` in supported_parameters.
 _MODEL = "anthropic/claude-sonnet-5.5"
-_MAX_TOKENS = 500
+# G535 (2026-12-09): 500 cut Sonnet 5.5 off (finish_reason=length) on 11 of 292
+# G524 eval messages, 8 of them with an empty reply. Observed completion tokens
+# for Sonnet in that data: median 312, p95 about 1100, max 1345 (a long
+# multi-part answer). 1500 covers the max with about 11% margin. It applies to
+# EVERY round: any round with tool_choice "auto" may turn out to be the final
+# answer, so a smaller tool-round cap would only re-create the cut-off; a cap is
+# a ceiling, not a charge, so short tool-call rounds cost the same as before.
+_MAX_TOKENS = 1500
+# Shown when the model ran out of room and nothing usable came back.
+_LENGTH_NOTE = "That answer ran long; ask me about one part at a time."
 _MAX_MODEL_CALLS = 4
 # Budget history, 2026-08-31 (owner-reported bug: "If we move 825£ from my
 # Monzo account, how much will be left" got the generic out-of-scope
@@ -1192,6 +1201,7 @@ async def run_penny_agent(
                 choice = (data.get("choices") or [{}])[0]
                 msg = choice.get("message") or {}
                 tool_calls = msg.get("tool_calls") or []
+                cut_off = choice.get("finish_reason") == "length"  # G535
 
                 if tool_calls and not force_final:
                     # Wire format: echo the assistant's own tool_calls turn
@@ -1380,6 +1390,22 @@ async def run_penny_agent(
                     )
                     # G254: ask ONCE more, restating the expected shape. Never
                     # a canned out-of-scope refusal for a loop failure.
+                    if cut_off:
+                        # G535: out of room, not malformed. A repair call would
+                        # run out of room again, so show what was produced, or
+                        # an honest note when nothing usable came back, never
+                        # the generic failure reply.
+                        prose = safe_prose(content)
+                        if prose:
+                            prose = _weekday_fixed(_move_guarded(_guarded(prose, periods, uid), plan_results, uid, all_results), today, uid)
+                            prose = _setup_fixed(prose, tools_used, all_results, uid)
+                        done = {"headline": "", "reply": prose or _LENGTH_NOTE, "tools_used": tools_used, "prose_fallback": True}
+                        if not prose:
+                            done["length_note"] = True
+                        logger.warning("penny_agent: finish_reason=length for %s, partial=%s", uid, bool(prose))
+                        if (carried := _focus_out(new_last_result or (None if focus_cleared else focus_in))):
+                            done["last_result"] = carried
+                        return done
                     if not repaired and rounds < _MAX_MODEL_CALLS:
                         repaired = True
                         if stripped:

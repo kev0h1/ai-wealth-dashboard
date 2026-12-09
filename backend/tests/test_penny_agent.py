@@ -565,6 +565,43 @@ def test_run_penny_agent_malformed_final_text_retries_once_then_shows_prose(monk
     assert result["reply"] == "Sure, you can spend £50." and result["headline"] == ""
 
 
+# ── G535: finish_reason=length ──────────────────────────────────────────────
+
+def _length_payload(text):
+    return _FakeResponse(payload={"choices": [{"message": {"content": text}, "finish_reason": "length"}]})
+
+
+def test_max_tokens_cap_is_pinned_and_sent():
+    # G524: Sonnet's observed maximum was 1345 completion tokens.
+    assert penny_agent_module._MAX_TOKENS == 1500
+    assert penny_agent_module._MAX_TOKENS > 1345
+
+
+def test_length_cutoff_sends_new_cap(monkeypatch):
+    client = _ScriptedAsyncClient([_final_payload("HEADLINE: Fine\nREPLY: All good here.")])
+    monkeypatch.setattr(penny_agent_module.httpx, "AsyncClient", client)
+    asyncio.run(run_penny_agent("kevin", "q", [], None, ""))
+    assert client.calls[0]["max_tokens"] == 1500
+
+
+def test_length_cutoff_with_partial_text_returns_the_text(monkeypatch):
+    client = _ScriptedAsyncClient([_length_payload("You have spent £120 on groceries this period and the biggest shop was")])
+    monkeypatch.setattr(penny_agent_module.httpx, "AsyncClient", client)
+    result = asyncio.run(run_penny_agent("kevin", "groceries", [], None, ""))
+    assert len(client.calls) == 1  # no repair call
+    assert not result.get("loop_failed")
+    assert "£120 on groceries" in result["reply"]
+
+
+def test_length_cutoff_with_empty_text_returns_the_note_not_the_refusal(monkeypatch):
+    client = _ScriptedAsyncClient([_length_payload("")])
+    monkeypatch.setattr(penny_agent_module.httpx, "AsyncClient", client)
+    result = asyncio.run(run_penny_agent("kevin", "groceries", [], None, ""))
+    assert not result.get("loop_failed")
+    assert result["reply"] == "That answer ran long; ask me about one part at a time."
+    assert "\u2014" not in result["reply"]
+
+
 # ── Off-topic sentinel: the model's OWN decline, not a phrased refusal ──────
 # Fix 2 of the independent audit, 2026-08-26: letting the model phrase its
 # own "that's outside what I can help with" would parse as a normal
