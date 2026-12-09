@@ -955,7 +955,7 @@ export type SafeToSpend =
       next_payday: string;
       days_until_payday: number;
       /** G527: present only when the expected payday is a weekend or UK bank holiday.
-       * `payday_roll_note` is plain copy ("Payday is expected to move to ..."). */
+       * `payday_roll_note` is plain copy ("Pay usually lands on ..."). */
       payday_rolled?: boolean;
       payday_original_date?: string;
       payday_rolled_date?: string;
