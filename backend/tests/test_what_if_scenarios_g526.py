@@ -194,7 +194,7 @@ def test_descriptions_decline_combined_life_scenarios_and_advice():
     for t in TOOL_SCHEMAS:
         if t["function"]["name"] in NAMES:
             d = t["function"]["description"]
-            assert "at most one" in d and "does not model life events" in d
+            assert "only one of these what-ifs at a time" in d and "does not model life events" in d
             assert "no advice" in d and "never suggest investing" in d
             assert "—" not in d
 
@@ -203,3 +203,10 @@ def test_horizon_bound_on_instalments(monkeypatch):
     res = run("what_if_instalments", {"dates": [iso(3), iso(34)], "total": 100}, monkeypatch)
     assert "error" not in res
     assert len(res["instalments"]) + len(res["instalments_not_covered"]) == 2
+
+
+def test_end_of_window_boundary_is_consistent(monkeypatch):
+    # next period ends 1 Nov (day 20): that day belongs to the following period, so it is refused / not covered
+    assert "error" in run("what_if_bill_change", {"bill": "Rent", "new_date": iso(20)}, monkeypatch)
+    res = run("what_if_instalments", {"dates": [iso(3), iso(20)], "total": 100}, monkeypatch)
+    assert len(res["instalments"]) == 1 and len(res["instalments_not_covered"]) == 1

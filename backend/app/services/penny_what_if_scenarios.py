@@ -41,7 +41,7 @@ _COMMON_RULES = (
     "It reruns the same calculation Left to spend uses, changes nothing and is for this conversation only, "
     "so do not say the app has been updated. Quote the summary and figures verbatim, keep the 'if' wording, "
     "and state facts only: no advice, no 'you should', and never suggest investing or a product. "
-    "Penny can combine at most one of these what-ifs at a time and does not model life events (a move, a "
+    "Penny runs only one of these what-ifs at a time (it cannot combine them) and does not model life events (a move, a "
     "partner's pay, childcare, a new job); for those, say plainly that a combined life scenario is not "
     "available and offer one narrower what-if on figures the user supplies. Only the current and next pay "
     "period are covered."
@@ -428,9 +428,9 @@ async def exec_what_if_bill_change(uid: str, bill=None, new_date=None, new_amoun
         if nd is not None:
             if nd < c.today:
                 raise ValueError(f"{_label(nd)} is before today ({_label(c.today)}); a what-if date has to be today or later")
-            if nd > c.end:
+            if nd >= c.end:
                 raise ValueError(
-                    f"{_label(nd)} is outside the current and next pay period; I can only look at a date up to {_label(c.end)}"
+                    f"{_label(nd)} is outside the current and next pay period; I can only look at a date up to {_label(c.end - timedelta(days=1))}"
                 )
         exact = [b for b in c.bills if _bill_name(b).lower() == query]
         matches = exact or [b for b in c.bills if query in _bill_name(b).lower()]
@@ -518,7 +518,7 @@ async def exec_what_if_instalments(uid: str, dates=None, total=None, amount_each
 
         synth, outside = [], []
         for k, (d, amt) in enumerate(zip(days, each), start=1):
-            if d > c.end:
+            if d >= c.end:
                 outside.append({"date": d.isoformat(), "weekday": d.strftime("%A"), "amount": _money_dict(amt)})
                 continue
             nm = f"{what} instalment {k} of {n}"
