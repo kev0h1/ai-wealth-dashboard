@@ -179,12 +179,12 @@ def _in_period(d: str) -> bool:
 
 
 def inv1_payment_linked_once(case, res) -> list[str]:
-    """No payment counted toward more than one obligation: what the statements say was paid, summed across
+    """No payment counted toward more than one obligation: what the statements say was paid (payment_amount less payment_remaining), summed across
     cards, cannot exceed the money actually paid to cards in the period, and a payment row is not
     consumed by both a statement and a still-due card bill."""
     out = []
     paid_total = sum(r["amount"] for r in case.truth["card_repayments"])
-    counted = sum(float(v.get("payment_amount") or 0) for v in res["statements"].values())
+    counted = sum(max(0.0, float(v.get("payment_amount") or 0) - float(v.get("payment_remaining") or 0)) for v in res["statements"].values())
     if counted > paid_total + 0.005:
         out.append(f"statements count {counted:.2f} paid against {paid_total:.2f} actually paid to cards")
     seen = {}
@@ -269,7 +269,10 @@ INVARIANTS = {
     "I6_card_reserved_once_per_period": inv6_card_reserved_once,
 }
 
-# Known failures on the CURRENT engine, filled from the first full run. {invariant: {"cases": {case_id,...}, "reason": str}}
+# Known failures on the CURRENT engine, found by the first full run and pinned exactly:
+# {invariant: {"cases": {case_id, ...}, "reason": str}}. The test asserts that the violating set, within the
+# cases currently generated, equals the pinned set (a fix empties it, a regression grows it; both fail the
+# test), then reports an xfail so the finding stays visible on every run. Production code is not changed here.
 KNOWN_FAILURES: dict[str, dict] = {}
 
 
@@ -282,15 +285,12 @@ def _violations(name: str, results) -> dict[str, list[str]]:
 def test_invariant(name, results):
     got = _violations(name, results)
     known = KNOWN_FAILURES.get(name)
-    if known is None:
-        assert not got, f"{name} violated in {len(got)} case(s): " + "; ".join(f"{k}: {v[:2]}" for k, v in list(got.items())[:3])
-        return
-    if SIZE == "fast":
-        assert set(got) == set(known["cases_fast"]), (
-            f"{name}: the pinned violating cases changed. now {sorted(got)}, pinned {sorted(known['cases_fast'])}. "
-            "A fix empties this; a regression adds to it. Re-derive and update KNOWN_FAILURES.")
-    assert got, f"{name} no longer fails: delete it from KNOWN_FAILURES"
-    pytest.xfail(known["reason"])
+    pinned = {cid for cid in (known["cases"] if known else ()) if cid in {c.case_id for c in CASES}}
+    assert set(got) == pinned, (
+        f"{name}: violating cases {sorted(set(got) - pinned)} are not pinned; pinned cases that now pass: {sorted(pinned - set(got))}. "
+        + "; ".join(f"{k}: {v[:2]}" for k, v in list(got.items())[:3]))
+    if pinned:
+        pytest.xfail(known["reason"])
 
 
 def test_grammar_is_deterministic_and_complete():
@@ -299,6 +299,21 @@ def test_grammar_is_deterministic_and_complete():
     assert {c.persona for c in CASES} == set(PERSONAS) and len(PERSONAS) == 9
     assert {c.descriptor for c in CASES} == set(DESCRIPTOR_FORMATS) and len(DESCRIPTOR_FORMATS) == 7
     assert {e for c in CASES for e in c.events} == set(EVENTS) and len(EVENTS) == 9
+
+
+def test_invariant_checks_can_fail():
+    """A guard on the guards: each check reports a doctored result, so a green run means something."""
+    case = next(c for c in cases("fast") if c.persona == "two_current_one_card")
+    bill = case.truth["bills"][0]
+    mv = case.truth["own_moves"][0]
+    base = {"planned": [], "looks_paid": [], "statements": {}, "visible_ids": list(case.truth["genuine_ids"]), "flows": {}}
+    assert inv2_bill_paid_or_due(case, {**base, "planned": [{"name": bill["name"], "account_id": bill["account_id"],
+                                                            "expected_date": "2026-11-20", "card_dest_account_id": None}]}) or not bill["paid_this_period"]
+    assert inv3_own_moves_net_zero(case, {**base, "flows": {mv["debit"]: "spend:spend", mv["credit"]: "income:income"}})
+    assert inv4_no_genuine_row_merged(case, {**base, "visible_ids": base["visible_ids"][1:]})
+    assert inv5_income_excludes_moves_and_loans(case, {**base, "flows": {mv["credit"]: "income:income"}})
+    dup = {"planned": [{"name": "X", "account_id": "a", "expected_date": "2026-11-20", "card_dest_account_id": "c"}] * 2}
+    assert inv1_payment_linked_once(case, {**base, **dup}) and inv6_card_reserved_once(case, {**base, **dup})
 
 
 def test_twin_eleven_pound_rows_stay_two_in_the_cadence_detector():

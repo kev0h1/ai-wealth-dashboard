@@ -395,7 +395,10 @@ def _apply_event(b: _Builder, event: str) -> None:
         b.txns.append(pend)
         b.truth["duplicates"].append(pend["_id"])
     elif event in ("bounced_direct_debit", "direct_debit_retry"):
-        bill = rng.choice([x for x in b.truth["bills"] if not x.get("looks_paid") and x["paid_ids"]] or b.truth["bills"][:1])
+        eligible = [x for x in b.truth["bills"] if not x.get("looks_paid") and x["paid_ids"]]
+        if not eligible:
+            return  # nothing paid this period to bounce
+        bill = rng.choice(eligible)
         acc, amt = bill["account_id"], bill["amount"]
         d = date(2026, 11, bill["day"]) if date(2026, 11, bill["day"]) <= TODAY else date(2026, 11, 12)
         if event == "bounced_direct_debit":
