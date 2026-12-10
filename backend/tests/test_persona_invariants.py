@@ -269,7 +269,8 @@ INVARIANTS = {
     "I6_card_reserved_once_per_period": inv6_card_reserved_once,
 }
 
-# Known failures on the CURRENT engine, found by the first full run and pinned exactly:
+# Known failures on the CURRENT engine, pinned exactly. The 189-case sweep (PERSONA_SIZE=full, 2026-12-10) found
+# no violation of I1 to I6, so this is empty; the one finding so far is the pure twin test below (an xfail):
 # {invariant: {"cases": {case_id, ...}, "reason": str}}. The test asserts that the violating set, within the
 # cases currently generated, equals the pinned set (a fix empties it, a regression grows it; both fail the
 # test), then reports an xfail so the finding stays visible on every run. Production code is not changed here.
@@ -304,11 +305,11 @@ def test_grammar_is_deterministic_and_complete():
 def test_invariant_checks_can_fail():
     """A guard on the guards: each check reports a doctored result, so a green run means something."""
     case = next(c for c in cases("fast") if c.persona == "two_current_one_card")
-    bill = case.truth["bills"][0]
+    bill = next(b for b in case.truth["bills"] if b["paid_this_period"])
     mv = case.truth["own_moves"][0]
     base = {"planned": [], "looks_paid": [], "statements": {}, "visible_ids": list(case.truth["genuine_ids"]), "flows": {}}
     assert inv2_bill_paid_or_due(case, {**base, "planned": [{"name": bill["name"], "account_id": bill["account_id"],
-                                                            "expected_date": "2026-11-20", "card_dest_account_id": None}]}) or not bill["paid_this_period"]
+                                                            "expected_date": "2026-11-20", "card_dest_account_id": None}]})
     assert inv3_own_moves_net_zero(case, {**base, "flows": {mv["debit"]: "spend:spend", mv["credit"]: "income:income"}})
     assert inv4_no_genuine_row_merged(case, {**base, "visible_ids": base["visible_ids"][1:]})
     assert inv5_income_excludes_moves_and_loans(case, {**base, "flows": {mv["credit"]: "income:income"}})
