@@ -191,10 +191,11 @@ def test_no_write_methods_even_for_owner(env, method, path):
 def test_index_lists_fixed_allowlist(env):
     r = env.client.get("/ops/inspect", headers=env.owner)
     assert r.status_code == 200
-    assert r.json()["collections"] == sorted(api_docs.COLLECTIONS)
+    # G540: the shadow payment_links collection and its owner report join the list.
+    assert r.json()["collections"] == sorted([*api_docs.COLLECTIONS, api_docs.PAYMENT_LINK_REPORT])
     assert set(api_docs.COLLECTIONS) == {
         "upcoming_overrides", "recurring_series", "recurring_judge_verdicts",
-        "pay_period_preferences", "card_statements", "recent_transactions"}
+        "pay_period_preferences", "card_statements", "recent_transactions", "payment_links"}
 
 
 @pytest.mark.parametrize("name", ["users", "preferences", "oauth_tokens", "..%2Fx", "upcoming_overrides%24ne"])
