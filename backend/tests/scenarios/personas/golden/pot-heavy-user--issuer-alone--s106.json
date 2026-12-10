@@ -1,0 +1,115 @@
+{
+ "left_to_spend": {
+  "lines": {
+   "accounts_total": 700.0,
+   "buffer": 0.0,
+   "plans_total": 0
+  },
+  "safe_to_spend": 700.0,
+  "status": "complete"
+ },
+ "looks_paid": [],
+ "planned": [
+  {
+   "account_id": "acc-cur",
+   "amount": 11.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-12-09",
+   "is_card_repayment": false,
+   "kind": "discretionary",
+   "name": "STREAMING SERVICE"
+  }
+ ],
+ "predictions": [
+  {
+   "avg_amount": 100.0,
+   "key": "POT 1",
+   "next_date": "2026-11-27",
+   "occurrences": 3
+  },
+  {
+   "avg_amount": 80.0,
+   "key": "POT 2",
+   "next_date": "2026-11-26",
+   "occurrences": 3
+  },
+  {
+   "avg_amount": 60.0,
+   "key": "POT 3",
+   "next_date": "2026-11-25",
+   "occurrences": 3
+  },
+  {
+   "avg_amount": 40.0,
+   "key": "POT 4",
+   "next_date": "2026-11-24",
+   "occurrences": 3
+  },
+  {
+   "avg_amount": 11.0,
+   "key": "STREAMING SERVICE",
+   "next_date": "2026-12-09",
+   "occurrences": 4
+  }
+ ],
+ "spend": {
+  "flows": {
+   "t0001": "income:income",
+   "t0002": "income:income",
+   "t0003": "income:income",
+   "t0004": "income:income",
+   "t0005": "movement:movement",
+   "t0006": "movement:movement",
+   "t0007": "movement:movement",
+   "t0008": "movement:movement",
+   "t0009": "movement:movement",
+   "t0010": "movement:movement",
+   "t0011": "movement:movement",
+   "t0012": "movement:movement",
+   "t0013": "movement:movement",
+   "t0014": "movement:movement",
+   "t0015": "movement:movement",
+   "t0016": "movement:movement",
+   "t0017": "movement:movement",
+   "t0018": "movement:movement",
+   "t0019": "movement:movement",
+   "t0020": "movement:movement",
+   "t0021": "movement:movement",
+   "t0022": "movement:movement",
+   "t0023": "movement:movement",
+   "t0024": "movement:movement",
+   "t0025": "movement:movement",
+   "t0026": "movement:movement",
+   "t0027": "movement:movement",
+   "t0028": "movement:movement",
+   "t0029": "spend:spend",
+   "t0030": "spend:spend",
+   "t0031": "spend:spend",
+   "t0032": "spend:spend",
+   "t0033": "spend:spend",
+   "t0034": "spend:spend",
+   "t0035": "spend:spend",
+   "t0036": "spend:spend",
+   "t0037": "spend:spend",
+   "t0038": "spend:spend",
+   "t0039": "spend:spend",
+   "t0040": "spend:spend",
+   "t0041": "spend:spend",
+   "t0042": "spend:spend",
+   "t0043": "spend:spend",
+   "t0044": "spend:spend",
+   "t0046": "spend:spend",
+   "t0047": "refund:refund"
+  },
+  "income": 2200.0,
+  "moved": 0.0,
+  "period": [
+   "2026-10-30",
+   "2026-11-26"
+  ],
+  "refunds": 11.0,
+  "spend_out": 204.81
+ },
+ "statements": {}
+}

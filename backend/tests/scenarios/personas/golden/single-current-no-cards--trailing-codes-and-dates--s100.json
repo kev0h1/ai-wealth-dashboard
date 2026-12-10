@@ -1,0 +1,115 @@
+{
+ "left_to_spend": {
+  "lines": {
+   "accounts_total": 1300.0,
+   "buffer": 0.0,
+   "plans_total": 0
+  },
+  "safe_to_spend": 1300.0,
+  "status": "complete"
+ },
+ "looks_paid": [
+  {
+   "account_id": "acc-main",
+   "amount": 50.0,
+   "expected_date": "2026-11-18",
+   "name": "GYM CLUB"
+  }
+ ],
+ "planned": [
+  {
+   "account_id": "acc-main",
+   "amount": 150.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-11-20",
+   "is_card_repayment": false,
+   "kind": "commitment",
+   "name": "COUNCIL TAX"
+  },
+  {
+   "account_id": "acc-main",
+   "amount": 800.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-12-01",
+   "is_card_repayment": false,
+   "kind": "commitment",
+   "name": "RENT LANDLORD"
+  },
+  {
+   "account_id": "acc-main",
+   "amount": 32.5,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-12-08",
+   "is_card_repayment": false,
+   "kind": "commitment",
+   "name": "BROADBAND CO"
+  },
+  {
+   "account_id": "acc-main",
+   "amount": 50.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-12-17",
+   "is_card_repayment": false,
+   "kind": "discretionary",
+   "name": "GYM CLUB"
+  },
+  {
+   "account_id": "acc-main",
+   "amount": 150.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-12-21",
+   "is_card_repayment": false,
+   "kind": "commitment",
+   "name": "COUNCIL TAX"
+  }
+ ],
+ "predictions": [],
+ "spend": {
+  "flows": {
+   "t0001": "income:income",
+   "t0002": "income:income",
+   "t0003": "income:income",
+   "t0004": "income:income",
+   "t0005": "spend:spend",
+   "t0006": "spend:spend",
+   "t0007": "spend:spend",
+   "t0008": "spend:spend",
+   "t0009": "spend:spend",
+   "t0010": "spend:spend",
+   "t0011": "spend:spend",
+   "t0012": "spend:spend",
+   "t0013": "spend:spend",
+   "t0014": "spend:spend",
+   "t0015": "spend:spend",
+   "t0016": "spend:spend",
+   "t0017": "spend:spend",
+   "t0018": "spend:spend",
+   "t0019": "spend:spend",
+   "t0020": "spend:spend",
+   "t0021": "spend:spend",
+   "t0022": "spend:spend",
+   "t0023": "spend:spend",
+   "t0024": "spend:spend",
+   "t0025": "spend:spend",
+   "t0026": "spend:spend",
+   "t0027": "spend:spend",
+   "t0028": "spend:spend",
+   "t0030": "spend:spend",
+   "t0031": "refund:refund"
+  },
+  "income": 2400.0,
+  "moved": 0.0,
+  "period": [
+   "2026-10-30",
+   "2026-11-26"
+  ],
+  "refunds": 800.0,
+  "spend_out": 1681.92
+ },
+ "statements": {}
+}

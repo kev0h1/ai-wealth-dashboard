@@ -1,0 +1,173 @@
+{
+ "left_to_spend": {
+  "lines": {
+   "accounts_total": 1675.39,
+   "buffer": 0.0,
+   "plans_total": 0
+  },
+  "safe_to_spend": 1675.39,
+  "status": "complete"
+ },
+ "looks_paid": [],
+ "planned": [
+  {
+   "account_id": "acc-joint",
+   "amount": 247.05,
+   "amount_basis": "statement_estimate",
+   "card_dest_account_id": "acc-cardx",
+   "expected_date": "2026-11-24",
+   "is_card_repayment": true,
+   "kind": "movement",
+   "name": "card-statement:acc-cardx:2026-11-03"
+  },
+  {
+   "account_id": "acc-joint",
+   "amount": 177.56,
+   "amount_basis": "statement_estimate",
+   "card_dest_account_id": "acc-cardy",
+   "expected_date": "2026-11-24",
+   "is_card_repayment": true,
+   "kind": "movement",
+   "name": "card-statement:acc-cardy:2026-11-03"
+  },
+  {
+   "account_id": "acc-joint",
+   "amount": 950.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-12-03",
+   "is_card_repayment": false,
+   "kind": "commitment",
+   "name": "MORTGAGE LENDER"
+  },
+  {
+   "account_id": "acc-joint",
+   "amount": 120.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-12-15",
+   "is_card_repayment": false,
+   "kind": "commitment",
+   "name": "ENERGY CO"
+  }
+ ],
+ "predictions": [
+  {
+   "avg_amount": 120.0,
+   "key": "ENERGY CO POT",
+   "next_date": "2026-12-15",
+   "occurrences": 4
+  },
+  {
+   "avg_amount": 64.91,
+   "key": "FURNITURE SHOP POT",
+   "next_date": "2026-12-17",
+   "occurrences": 3
+  },
+  {
+   "avg_amount": 180.0,
+   "key": "MBNA 10010 POT",
+   "next_date": "2026-11-24",
+   "occurrences": 3
+  },
+  {
+   "avg_amount": 120.0,
+   "key": "MBNA 10020 POT",
+   "next_date": "2026-11-24",
+   "occurrences": 3
+  },
+  {
+   "avg_amount": 950.0,
+   "key": "MORTGAGE LENDER POT",
+   "next_date": "2026-12-03",
+   "occurrences": 4
+  },
+  {
+   "avg_amount": 11.0,
+   "key": "PERSON A",
+   "next_date": "2026-12-12",
+   "occurrences": 3
+  }
+ ],
+ "spend": {
+  "flows": {
+   "t0001": "income:income",
+   "t0002": "income:income",
+   "t0003": "income:income",
+   "t0004": "income:income",
+   "t0005": "spend:spend",
+   "t0006": "spend:spend",
+   "t0007": "spend:spend",
+   "t0008": "spend:spend",
+   "t0009": "spend:spend",
+   "t0010": "spend:spend",
+   "t0011": "spend:spend",
+   "t0012": "spend:spend",
+   "t0013": "spend:spend",
+   "t0014": "spend:spend",
+   "t0015": "spend:spend",
+   "t0016": "spend:spend",
+   "t0017": "spend:spend",
+   "t0018": "spend:spend",
+   "t0019": "spend:spend",
+   "t0020": "spend:spend",
+   "t0021": "movement:card_repayment",
+   "t0022": "movement:movement",
+   "t0023": "movement:card_repayment",
+   "t0024": "movement:movement",
+   "t0025": "movement:card_repayment",
+   "t0026": "movement:movement",
+   "t0027": "spend:spend",
+   "t0028": "spend:spend",
+   "t0029": "spend:spend",
+   "t0030": "spend:spend",
+   "t0031": "spend:spend",
+   "t0032": "spend:spend",
+   "t0033": "spend:spend",
+   "t0034": "spend:spend",
+   "t0035": "movement:card_repayment",
+   "t0036": "movement:movement",
+   "t0037": "movement:card_repayment",
+   "t0038": "movement:movement",
+   "t0039": "movement:card_repayment",
+   "t0040": "movement:movement",
+   "t0041": "spend:spend",
+   "t0042": "spend:spend",
+   "t0043": "spend:spend",
+   "t0044": "spend:spend",
+   "t0045": "spend:spend",
+   "t0046": "spend:spend",
+   "t0047": "spend:spend",
+   "t0048": "spend:spend",
+   "t0049": "spend:spend",
+   "t0050": "spend:spend",
+   "t0051": "spend:spend",
+   "t0053": "movement:card_repayment",
+   "t0054": "movement:movement",
+   "t0055": "spend:spend",
+   "t0056": "spend:spend",
+   "t0057": "spend:spend",
+   "t0058": "spend:spend"
+  },
+  "income": 3100.0,
+  "moved": 96.0,
+  "period": [
+   "2026-10-30",
+   "2026-11-26"
+  ],
+  "refunds": 0.0,
+  "spend_out": 1519.41
+ },
+ "statements": {
+  "acc-cardx": {
+   "payment_amount": 247.05,
+   "payment_remaining": 247.05,
+   "status": "estimated"
+  },
+  "acc-cardy": {
+   "payment_amount": 177.56,
+   "payment_remaining": 177.56,
+   "status": "estimated"
+  }
+ }
+}
