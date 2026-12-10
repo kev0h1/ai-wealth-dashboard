@@ -3675,6 +3675,24 @@ async def payment_check_not_this_one(body: dict, user: dict = Depends(current_us
     return {"ok": True}
 
 
+@router.post("/cashflow/payment-check/answer")
+async def payment_check_answer(body: dict, user: dict = Depends(current_user)):
+    """G538 "Check this": the one-tap yes or no. Scoped to the caller's own open
+    check, bill and transaction (the key and the payment are looked up under
+    their user id, never trusted from the request)."""
+    uid = user["email"]
+    key = str(body.get("bill_key") or "").strip()
+    answer = body.get("answer")
+    if not key or len(key) > 300:
+        raise HTTPException(400, "bill_key required")
+    if answer not in ("yes", "no"):
+        raise HTTPException(400, "answer must be yes or no")
+    from app.services import payment_check as _payment_check
+    if not await _payment_check.answer_check(uid, key, answer == "yes"):
+        raise HTTPException(404, "No open check for this bill")
+    return {"ok": True}
+
+
 @router.post("/cashflow/restore-recurring")
 async def restore_recurring(body: dict, user: dict = Depends(current_user)):
     """Undo a dismiss: allow the merchant back into predictions and rebuild.
