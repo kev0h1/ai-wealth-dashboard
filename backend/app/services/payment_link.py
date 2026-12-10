@@ -218,7 +218,7 @@ async def refresh(uid: str) -> dict:
         kinds = await get_category_kinds(uid)
         decided = await _decided_bills(uid)
         existing = {d["txn_id"]: d async for d in payment_links_col.find({"user_id": uid})}
-        now = datetime.now(timezone.utc)
+        now = datetime.now(timezone.utc)  # naive-ok: persisted UTC instant, not a calendar day
         ops: list = []
         seen: set[str] = set()
         written = 0
