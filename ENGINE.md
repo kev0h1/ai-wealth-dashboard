@@ -34,6 +34,8 @@ This is only honest if the engine is right, learns when it is wrong, and can pro
 
 **The Two Inputs Rule.** The user only ever (1) NAMES things they care about — "this is Padel", "this is my House Fund" — and (2) CORRECTS the engine when its story is wrong — "that's not spending, that's my house fund". They never maintain a ledger, never configure a heuristic, never curate a trust list. Naming and correcting are the only inputs the product accepts, because in an engine-owned model intervention *is* the user's contribution — and an engine that cannot learn from it is not calm, it is gaslighting.
 
+Design in progress (G539): the one payment link per transaction, which would make category a label only, is set out with Kevin's decisions and the open ones in [docs/engine/payment-link-design-2026-12.md](docs/engine/payment-link-design-2026-12.md).
+
 ---
 
 ## The Input Contract
