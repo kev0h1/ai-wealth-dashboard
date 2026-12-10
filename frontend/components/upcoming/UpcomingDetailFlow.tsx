@@ -78,6 +78,19 @@ export function PaymentActions({ payment, navigation, onRefresh }: { payment: Pa
     </div>;
   }
   if (payment.model.isLooksPaid) return <button type="button" className={flowPrimary} onClick={navigation.close}>Done</button>;
+  const askKey = payment.model.checkThisKey;
+  if (askKey) {
+    // G538: a one-tap yes or no. Nothing about the bill changes until one is tapped.
+    async function answer(yes: boolean) {
+      await request.run(async () => { await api.paymentCheckAnswer(askKey!, yes ? "yes" : "no"); await onRefresh?.(); }, navigation.close, "We could not save your answer. Please try again.");
+    }
+    return <div>
+      {error && <p role="alert" className="mb-3 text-sm">{error}</p>}
+      <p className="mb-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{payment.model.checkThisCopy}</p>
+      <div className="grid grid-cols-2 gap-3"><button type="button" disabled={busy} className={flowSecondary} onClick={() => void answer(false)}>No</button><button type="button" disabled={busy} className={flowPrimary} onClick={() => void answer(true)}>{busy ? "Saving…" : "Yes"}</button></div>
+      <button type="button" disabled={busy} onClick={navigation.close} className={`mt-2 min-h-11 w-full rounded-lg text-sm text-slate-600 dark:text-slate-300 ${detailFocus}`}>Not now</button>
+    </div>;
+  }
   async function skip() {
     if (payment.skip) await request.run(payment.skip, leavePayment(navigation, navigation.close), "We could not dismiss this occurrence. Please try again.");
   }

@@ -272,6 +272,8 @@ export type UpcomingBill = {
   looks_paid?: boolean;
   /** G537: set when a stored payment with different wording already settled this bill. */
   payment_check?: { bill_key: string; tier?: number | null; amount?: number | null; date?: string | null; account_name?: string | null; reason?: string | null };
+  /** G538: a plausible payment the user is asked about. The bill stays due and no figure changes until they answer. */
+  payment_suggestion?: { bill_key: string; amount?: number | null; date?: string | null; account_name?: string | null; reason?: string | null };
 };
 
 export type PlannedExpense = { id: string; name: string; amount: number; date: string; account_id?: string | null; created_at?: string };
@@ -3966,6 +3968,7 @@ export const api = {
   allTransactions: (days = 365) => get<Transaction[]>(`/transactions?days=${days}`),
   dismissRecurring: (key: string) => post<{ ok: boolean } & ForecastMutationReceipt>("/cashflow/dismiss-recurring", { key }),
   paymentCheckNotThisOne: (billKey: string) => post<{ ok: boolean }>("/cashflow/payment-check/not-this-one", { bill_key: billKey }),
+  paymentCheckAnswer: (billKey: string, answer: "yes" | "no") => post<{ ok: boolean }>("/cashflow/payment-check/answer", { bill_key: billKey, answer }),
   skipUpcomingOccurrence: (key: string, date: string) => post<{ ok: boolean } & ForecastMutationReceipt>("/cashflow/skip-occurrence", { key, date }),
   restoreRecurring: (key: string) => post<{ ok: boolean } & ForecastMutationReceipt>("/cashflow/restore-recurring", { key }),
   // "Set aside" (/planning/dismissed): the two provenances behind a
