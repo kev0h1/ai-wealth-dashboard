@@ -50,7 +50,6 @@ def _mask(i) -> str:
 async def run(apply: bool, user_id: str | None, report: str | None, listings_provider=None) -> dict:
     """`listings_provider(user_id, account_doc)` returns Finexer's per-consent count
     (see txn_dedupe.analyse_account); None skips rule 2."""
-    from datetime import datetime
 
     from app.db.collections import accounts_col, transactions_col
     from app.db.scoped import include_duplicates
