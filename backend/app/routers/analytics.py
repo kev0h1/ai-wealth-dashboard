@@ -3688,8 +3688,12 @@ async def payment_check_answer(body: dict, user: dict = Depends(current_user)):
     if answer not in ("yes", "no"):
         raise HTTPException(400, "answer must be yes or no")
     from app.services import payment_check as _payment_check
-    if not await _payment_check.answer_check(uid, key, answer == "yes"):
+    result = await _payment_check.answer_check(uid, key, answer == "yes")
+    if result == "missing":
         raise HTTPException(404, "No open check for this bill")
+    if result == "stale":
+        # Closed, nothing changed: the payment or the bill is no longer what was asked about.
+        return {"ok": False, "stale": True, "message": "This payment has already been matched."}
     return {"ok": True}
 
 

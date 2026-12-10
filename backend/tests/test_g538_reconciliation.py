@@ -37,12 +37,12 @@ def test_a_plausible_pair_is_only_a_check_then_yes_means_paid_and_no_means_exclu
     assert {k: v for k, v in kept[0].items() if k != "payment_suggestion"} == bill
     assert kept[0]["payment_suggestion"]["amount"] == 33.0 and kept[0]["payment_suggestion"]["date"] == "2026-12-09"
     # yes: counts as paid and teaches an alias
-    assert asyncio.run(pc.answer_check(UID, pc.bill_key(bill), True, TODAY)) is True
+    assert asyncio.run(pc.answer_check(UID, pc.bill_key(bill), True, TODAY)) == "ok"
     assert w.decision(bill)["verdict"] == "paid" and any(d.get("kind") == "alias" for d in w.checks.docs)
     kept, paid = asyncio.run(pc.apply_payment_check(UID, [bill], []))
     assert kept == [] and paid[0]["looks_paid"] is True
     # an answered check cannot be answered twice
-    assert asyncio.run(pc.answer_check(UID, pc.bill_key(bill), True, TODAY)) is False
+    assert asyncio.run(pc.answer_check(UID, pc.bill_key(bill), True, TODAY)) == "missing"
 
 
 def test_check_answered_no_records_an_exclusion_and_is_not_reoffered(monkeypatch):
@@ -50,7 +50,7 @@ def test_check_answered_no_records_an_exclusion_and_is_not_reoffered(monkeypatch
     bill = _bill("SEVERN TRENT", 30.0)
     w.queue = [PAIR("b1", "p1", 0.6)]
     w.run([bill])
-    assert asyncio.run(pc.answer_check(UID, pc.bill_key(bill), False, TODAY)) is True
+    assert asyncio.run(pc.answer_check(UID, pc.bill_key(bill), False, TODAY)) == "ok"
     d = w.decision(bill)
     assert d["verdict"] == "rejected" and d["excluded_txn_ids"] == ["t-1"]
     calls = len(w.calls)
@@ -65,8 +65,8 @@ def test_the_answer_is_scoped_to_the_callers_own_open_check(monkeypatch):
     bill = _bill("SEVERN TRENT", 30.0)
     w.queue = [PAIR("b1", "p1", 0.6)]
     w.run([bill])
-    assert asyncio.run(pc.answer_check("someone-else@example.test", pc.bill_key(bill), True, TODAY)) is False
-    assert asyncio.run(pc.answer_check(UID, "no-such-bill", True, TODAY)) is False
+    assert asyncio.run(pc.answer_check("someone-else@example.test", pc.bill_key(bill), True, TODAY)) == "missing"
+    assert asyncio.run(pc.answer_check(UID, "no-such-bill", True, TODAY)) == "missing"
     assert w.decision(bill)["verdict"] == "check"
 
 
@@ -144,3 +144,98 @@ def test_nothing_is_asked_when_no_payment_could_pass_the_hard_checks(monkeypatch
     w = World(monkeypatch, [_row("t-1", 9, 900.0, "BIG PURCHASE", "Shop")])
     out = w.run([_bill("A BILL", 30.0)])
     assert out["model_calls"] == 0 and w.calls == []
+
+
+def _check_world(monkeypatch, rows=None, bills=None):
+    w = World(monkeypatch, rows if rows is not None else [_row("t-1", 9, 33.0, "ACME UTILITIES REF 77", "Acme Utilities", category="Bills")])
+    bill = _bill("SEVERN TRENT", 30.0)
+    w.queue = [PAIR("b1", "p1", 0.6, "33.00 left on 9 Dec; the bill was 30.00")]
+    w.run(bills or [bill])
+    assert w.decision(bill)["verdict"] == "check"
+    return w, bill
+
+
+def _second_check(w, bill):
+    """A stale second open check on the same payment (e.g. raised before the first was answered)."""
+    second = _bill("SECOND SUPPLIER", 31.0, due="2026-12-09")
+    first = w.decision(bill)
+    w.checks.docs.append({**first, "_id": pc._decision_id(UID, pc.bill_key(second)), "bill_key": pc.bill_key(second),
+                          "bill_name": second["name"], "bill_amount": 31.0})
+    w.live = [dict(bill), dict(second)]
+    return second
+
+
+def _yes(bill):
+    return asyncio.run(pc.answer_check(UID, pc.bill_key(bill), True, TODAY))
+
+
+def test_yes_is_refused_when_tier_1_or_2_took_the_payment_after_the_check(monkeypatch):
+    w, bill = _check_world(monkeypatch)
+    other = _bill("ACME UTILITIES", 33.0, due="2026-12-09")        # an exact-amount bill: tier 1 takes the payment
+    w.queue = []
+    w.run([bill, other])
+    assert w.decision(other)["verdict"] == "paid" and w.decision(other)["txn_id"] == "t-1"
+    assert _yes(bill) == "stale"
+    assert w.decision(bill)["verdict"] == "stale"
+    kept, paid = asyncio.run(pc.apply_payment_check(UID, [bill], []))
+    assert paid == [] and kept == [bill]                            # still due, nothing changed
+
+
+def test_yes_is_refused_when_another_bills_yes_took_the_payment(monkeypatch):
+    w, bill = _check_world(monkeypatch)
+    second = _second_check(w, bill)
+    assert _yes(bill) == "ok"
+    assert _yes(second) == "stale"
+    assert len([d for d in w.checks.docs if d.get("verdict") == "paid"]) == 1
+
+
+def test_yes_is_refused_when_the_live_bill_was_edited_out_of_tolerance(monkeypatch):
+    w, bill = _check_world(monkeypatch)
+    w.live = [{**bill, "amount": 400.0}]
+    assert _yes(bill) == "stale"
+    assert w.decision(bill)["verdict"] == "stale"
+    w2, bill2 = _check_world(monkeypatch)
+    w2.live = [{**bill2, "expected_date": "2026-12-31"}]            # the due date moved far from the payment
+    assert _yes(bill2) == "stale"
+
+
+def test_yes_is_refused_when_the_bill_is_gone_or_the_payment_is_claimed_by_a_rule(monkeypatch):
+    w, bill = _check_world(monkeypatch)
+    w.live = []
+    assert _yes(bill) == "stale"
+    w2, bill2 = _check_world(monkeypatch)
+    w2.terms.docs[1]["payment_match"] = {"kind": "contains", "text": "ACME UTILITIES"}   # another card's rule now names it
+    assert _yes(bill2) == "stale"
+
+
+def test_concurrent_yeses_for_two_bills_exactly_one_succeeds(monkeypatch):
+    w, bill = _check_world(monkeypatch)
+    second = _second_check(w, bill)
+
+    async def both():
+        return await asyncio.gather(pc.answer_check(UID, pc.bill_key(bill), True, TODAY),
+                                    pc.answer_check(UID, pc.bill_key(second), True, TODAY))
+    results = asyncio.run(both())
+    assert sorted(results) == ["ok", "stale"]
+    claims = [d for d in w.checks.docs if d.get("kind") == "claim"]
+    assert len(claims) == 1
+
+
+def test_not_this_one_releases_the_claim(monkeypatch):
+    w, bill = _check_world(monkeypatch)
+    assert _yes(bill) == "ok"
+    assert asyncio.run(pc.not_this_one(UID, pc.bill_key(bill))) is True
+    assert not [d for d in w.checks.docs if d.get("kind") == "claim"]
+
+
+def test_an_unanswered_check_changes_no_walk_input(monkeypatch):
+    # The read path hands back every bill unchanged apart from the extra suggestion key,
+    # and nothing joins the occurrence dates or the paid list, so every walk, shortfall,
+    # move and the payday plan (all built from kept bills) read the same list as before.
+    w, bill = _check_world(monkeypatch)
+    other = _bill("OTHER", 12.0)
+    occ: list = []
+    before = [dict(bill), dict(other)]
+    kept, paid = asyncio.run(pc.apply_payment_check(UID, [dict(b) for b in before], occ))
+    assert paid == [] and occ == []
+    assert [{k: v for k, v in b.items() if k != "payment_suggestion"} for b in kept] == before

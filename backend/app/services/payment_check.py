@@ -52,6 +52,7 @@ import re
 from datetime import date, datetime, timedelta, timezone
 
 import httpx
+from pymongo.errors import DuplicateKeyError
 
 from app.core import timeutil
 from app.core.config import OPENROUTER_API_KEY, mask_email
@@ -630,10 +631,39 @@ async def _unlearn(uid: str, learned: dict | None) -> None:
             {"_id": f"{uid}::alias::{learned['bill_name']}"}, {"$pull": {"texts": learned["text"]}})
 
 
+def _claim_id(uid: str, txn_id: str) -> str:
+    return f"{uid}::claim::{txn_id}"
+
+
+async def _claim_payment(uid: str, txn_id: str, key: str) -> bool:
+    """Compare-and-set at the filter level: the claim's _id is unique, so the
+    insert succeeds for exactly one bill. The same bill claiming again is fine."""
+    try:
+        await payment_checks_col.insert_one({"_id": _claim_id(uid, txn_id), "user_id": uid, "kind": "claim", "txn_id": txn_id, "claimed_by": key})
+        return True
+    except DuplicateKeyError:
+        doc = await payment_checks_col.find_one({"_id": _claim_id(uid, txn_id)})
+        return bool(doc and doc.get("claimed_by") == key)
+
+
+async def _release_claim(uid: str, txn_id: str, key: str) -> None:
+    await payment_checks_col.delete_one({"_id": _claim_id(uid, txn_id), "user_id": uid, "claimed_by": key})
+
+
 async def _store_decision(uid: str, bill: dict, *, verdict: str, tier: int | None, row: dict | None, reason: str,
                           cand_hash: str, prior: dict | None, ctx: Context, learned: dict | None = None,
-                          cand_ids: list[str] | None = None, confidence: float | None = None) -> None:
+                          cand_ids: list[str] | None = None, confidence: float | None = None) -> bool:
+    """Store one decision. A paid decision first CLAIMS its payment (a unique
+    document per payment, so two bills can never both take it, even concurrently);
+    False when another bill already holds the claim and nothing is stored."""
     key = bill_key(bill)
+    if verdict == "paid" and row is not None:
+        if not await _claim_payment(uid, str(row.get("_id")), key):
+            logger.info("payment_check uid=%s bill=%s payment already claimed by another bill", mask_email(uid), key)
+            return False
+        old = (prior or {}).get("txn_id")
+        if old and str(old) != str(row.get("_id")):
+            await _release_claim(uid, str(old), key)
     account = ctx.accounts.get(str(bill.get("account_id"))) or {}
     from app.services.account_names import display_account_name
     doc = {
@@ -654,6 +684,7 @@ async def _store_decision(uid: str, bill: dict, *, verdict: str, tier: int | Non
     await payment_checks_col.update_one({"_id": _decision_id(uid, key)}, {"$set": doc}, upsert=True)
     ctx.decisions[key] = {**(prior or {}), **doc}
     logger.info("payment_check uid=%s bill=%s tier=%s verdict=%s reason=%s", mask_email(uid), key, tier, verdict, reason[:120])
+    return True
 
 
 # ── the sync-time run ─────────────────────────────────────────────────────
@@ -751,11 +782,13 @@ async def _reconcile_account(uid: str, account_id: str, group: list[dict], ctx: 
         prior_decision = ctx.decisions.get(key)
         digest_row = candidate_hash([row])
         if conf >= MIN_CONFIDENCE and pair_is_strong(bill, row, ctx):
-            learned = await learn(uid, bill, row, ctx)
-            await _store_decision(uid, bill, verdict="paid", tier=3, row=row, reason=reason or "model match", cand_hash=digest_row,
-                                  prior=prior_decision, ctx=ctx, learned=learned, cand_ids=[str(row.get("_id"))], confidence=conf)
-            taken_rows.add(str(row.get("_id")))
-            summary["paid"] += 1
+            if await _store_decision(uid, bill, verdict="paid", tier=3, row=row, reason=reason or "model match", cand_hash=digest_row,
+                                     prior=prior_decision, ctx=ctx, cand_ids=[str(row.get("_id"))], confidence=conf):
+                learned = await learn(uid, bill, row, ctx)
+                await payment_checks_col.update_one({"_id": _decision_id(uid, key)}, {"$set": {"learned": learned}})
+                ctx.decisions[key]["learned"] = learned
+                taken_rows.add(str(row.get("_id")))
+                summary["paid"] += 1
         else:
             # Plausible, or a payment we cannot tell from a sibling card's: ask, change nothing.
             await _store_decision(uid, bill, verdict="check", tier=3, row=row, reason=reason or "possible match", cand_hash=digest_row,
@@ -777,10 +810,13 @@ async def check_bills(uid: str, bills: list[dict], today: date | None = None, *,
     by_key = {bill_key(b): b for b in due_bills}
     for key, (tier, row) in resolved.items():
         bill = by_key[key]
+        if not await _store_decision(uid, bill, verdict="paid", tier=tier, row=row, cand_hash=candidate_hash([row]),
+                                     reason=("exact amount" if tier == 1 else "one payment within 1%"), prior=ctx.decisions.get(key),
+                                     ctx=ctx, cand_ids=[str(row.get("_id"))]):
+            continue
         learned = await learn(uid, bill, row, ctx)
-        await _store_decision(uid, bill, verdict="paid", tier=tier, row=row, cand_hash=candidate_hash([row]),
-                              reason=("exact amount" if tier == 1 else "one payment within 1%"), prior=ctx.decisions.get(key),
-                              ctx=ctx, learned=learned, cand_ids=[str(row.get("_id"))])
+        await payment_checks_col.update_one({"_id": _decision_id(uid, key)}, {"$set": {"learned": learned}})
+        ctx.decisions[key]["learned"] = learned
         summary["paid"] += 1
     # Tier 3: ONE model call per account that still has an unmatched bill.
     taken_rows = {str(v[1].get("_id")) for v in resolved.values()} | contested
@@ -847,15 +883,36 @@ async def apply_payment_check(uid: str, bills: list[dict], bill_occ_dates: list,
     return kept, paid
 
 
-async def answer_check(uid: str, key: str, yes: bool, today: date | None = None) -> bool:
+async def _live_bills(uid: str) -> list[dict]:
+    """The upcoming bills as the forecast builds them right now (tests replace this)."""
+    try:
+        from app.routers.analytics import _build_cashflow_response
+        cached = await cashflow_cache_col.find_one({"_id": uid})
+        if cached:
+            return list((await _build_cashflow_response(cached, uid=uid)).get("upcoming_bills") or [])
+    except Exception:
+        logger.exception("payment_check could not load the live bills for %s", mask_email(uid))
+    return []
+
+
+async def _close_check(uid: str, doc: dict) -> None:
+    """The check no longer holds (the payment or the bill changed): close it. No figure changes."""
+    await payment_checks_col.update_one(
+        {"_id": doc["_id"], "verdict": "check"},
+        {"$set": {"verdict": "stale", "txn_id": None, "reason": "no longer applies", "decided_at": datetime.now(timezone.utc)}})  # naive-ok: persisted UTC instant
+    await response_cache.ainvalidate(uid)
+
+
+async def answer_check(uid: str, key: str, yes: bool, today: date | None = None) -> str:
     """The user's one-tap answer to "Check this". Yes: the payment counts as this
     bill's (it leaves every walk, like any Looks paid) and the rule or alias learns
     its wording. No: the payment is excluded for this bill for good. Only the
     caller's own open check, and only a payment of theirs on the bill's own account,
-    ever counts. False when there is no such open check."""
+    ever counts. Returns "ok", "stale" (a yes that fails any hard check against the LIVE bill
+    and payment, or loses the claim race: the check is closed and nothing changes) or "missing"."""
     doc = await payment_checks_col.find_one({"_id": _decision_id(uid, key), "user_id": uid})
     if not doc or doc.get("verdict") != "check" or not doc.get("txn_id"):
-        return False
+        return "missing"
     excluded = list(doc.get("excluded_txn_ids") or [])
     if not yes:
         if doc["txn_id"] not in excluded:
@@ -866,21 +923,29 @@ async def answer_check(uid: str, key: str, yes: bool, today: date | None = None)
                       "decided_at": datetime.now(timezone.utc)}})  # naive-ok: persisted UTC instant
         logger.info("payment_check uid=%s bill=%s check answered no", mask_email(uid), key)
         await response_cache.ainvalidate(uid)
-        return True
+        return "ok"
     today = today or timeutil.user_today()
-    bill = {**(doc.get("bill_ref") or {}), "name": doc.get("bill_name"), "account_id": doc.get("account_id")}
-    ctx = await _load_context(uid, [bill], today)
-    ctx.decisions = await load_decisions(uid)
-    row = next((r for r in ctx.rows if str(r.get("_id")) == str(doc["txn_id"])), None)
-    # The row must still be a settled debit of the caller's on the bill's own account, and nobody else's.
-    if row is None or str(row.get("account_id")) != str(bill.get("account_id")) or str(doc["txn_id"]) in ctx.used_by_other(key):
-        return False
+    # The LIVE bill, as the forecast builds it now (it may have been edited since the check was raised).
+    bill = next((b for b in await _live_bills(uid) if bill_key(b) == key), None)
+    row = None
+    if bill is not None:
+        ctx = await _load_context(uid, [bill], today)
+        ctx.decisions = await load_decisions(uid)
+        row = next((r for r in ctx.rows if str(r.get("_id")) == str(doc["txn_id"])), None)
+    # Every hard check again, on the live bill and the live row: same account, amount, date window,
+    # another card's number, claimed elsewhere, and used once (tier 1/2 and other yeses are paid decisions).
+    if bill is None or row is None or not verify_pair(bill, row, ctx, today):
+        await _close_check(uid, doc)
+        return "stale"
     learned = await learn(uid, bill, row, ctx)
-    await _store_decision(uid, bill, verdict="paid", tier=3, row=row, reason="You confirmed this payment", cand_hash=doc.get("cand_hash") or "",
-                          prior=ctx.decisions.get(key), ctx=ctx, learned=learned, cand_ids=doc.get("cand_ids"), confidence=1.0)
+    if not await _store_decision(uid, bill, verdict="paid", tier=3, row=row, reason="You confirmed this payment", cand_hash=doc.get("cand_hash") or "",
+                                 prior=ctx.decisions.get(key), ctx=ctx, learned=learned, cand_ids=doc.get("cand_ids"), confidence=1.0):
+        await _unlearn(uid, learned)
+        await _close_check(uid, doc)
+        return "stale"
     logger.info("payment_check uid=%s bill=%s check answered yes", mask_email(uid), key)
     await response_cache.ainvalidate(uid)
-    return True
+    return "ok"
 
 
 async def not_this_one(uid: str, key: str) -> bool:
@@ -894,6 +959,8 @@ async def not_this_one(uid: str, key: str) -> bool:
     if doc.get("txn_id") and doc["txn_id"] not in excluded:
         excluded.append(doc["txn_id"])
     await _unlearn(uid, doc.get("learned"))
+    if doc.get("txn_id"):
+        await _release_claim(uid, str(doc["txn_id"]), key)
     await payment_checks_col.update_one(
         {"_id": doc["_id"]},
         {"$set": {"verdict": "rejected", "excluded_txn_ids": excluded, "learned": None, "txn_id": None,

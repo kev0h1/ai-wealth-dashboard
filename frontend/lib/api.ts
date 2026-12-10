@@ -3968,7 +3968,7 @@ export const api = {
   allTransactions: (days = 365) => get<Transaction[]>(`/transactions?days=${days}`),
   dismissRecurring: (key: string) => post<{ ok: boolean } & ForecastMutationReceipt>("/cashflow/dismiss-recurring", { key }),
   paymentCheckNotThisOne: (billKey: string) => post<{ ok: boolean }>("/cashflow/payment-check/not-this-one", { bill_key: billKey }),
-  paymentCheckAnswer: (billKey: string, answer: "yes" | "no") => post<{ ok: boolean }>("/cashflow/payment-check/answer", { bill_key: billKey, answer }),
+  paymentCheckAnswer: (billKey: string, answer: "yes" | "no") => post<{ ok: boolean; stale?: boolean; message?: string }>("/cashflow/payment-check/answer", { bill_key: billKey, answer }),
   skipUpcomingOccurrence: (key: string, date: string) => post<{ ok: boolean } & ForecastMutationReceipt>("/cashflow/skip-occurrence", { key, date }),
   restoreRecurring: (key: string) => post<{ ok: boolean } & ForecastMutationReceipt>("/cashflow/restore-recurring", { key }),
   // "Set aside" (/planning/dismissed): the two provenances behind a

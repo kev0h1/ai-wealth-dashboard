@@ -26,6 +26,18 @@ class Col:
                 return d
         return None
 
+    async def insert_one(self, doc):
+        from pymongo.errors import DuplicateKeyError
+        if any(d.get("_id") == doc["_id"] for d in self.docs):
+            raise DuplicateKeyError("dup")
+        self.docs.append(dict(doc))
+
+    async def delete_one(self, filt):
+        for d in self.docs:
+            if _match(d, filt):
+                self.docs.remove(d)
+                return
+
     async def update_one(self, filt, update, upsert=False):
         target = next((d for d in self.docs if _match(d, filt)), None)
         if target is None:
@@ -107,11 +119,18 @@ class World:
         monkeypatch.setattr(pc, "OPENROUTER_API_KEY", "test-key")
         monkeypatch.setattr(recurring_judge, "_model_calls_allowed", True)
 
+        self.live: list[dict] = []
+
+        async def live_bills(uid):
+            return [dict(b) for b in self.live]
+        monkeypatch.setattr(pc, "_live_bills", live_bills)
+
         async def noop(uid):
             return None
         monkeypatch.setattr(pc.response_cache, "ainvalidate", noop)
 
     def run(self, bills, **kw):
+        self.live = [dict(b) for b in bills]
         return asyncio.run(pc.check_bills(UID, bills, TODAY, **kw))
 
     def decision(self, bill):
