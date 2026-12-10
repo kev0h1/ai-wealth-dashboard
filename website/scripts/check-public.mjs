@@ -22,6 +22,8 @@ for (const [path, markup] of html) {
   assert.doesNotMatch(markup, /(?:noindex|review-strip|wealth\.auriqltd\.co\.uk\/(?:signin|sign-in|login))/i, path + ' public-only page');
   assert.doesNotMatch(markup, /<form\b|<script\b|<iframe\b|\son\w+\s*=/i, path + ' static page');
   assert.doesNotMatch(markup, /[—–]/, path + ' copy punctuation');
+  assert.doesNotMatch(markup, /company-information\.service\.gov\.uk|Companies House record/i, path + ' no director lookup link (C54)');
+  assert(/16813875/.test(markup) && /124-128 City Road/.test(markup) || !markup.includes('legal-disclosure'), path + ' company number and registered office stay as text');
 
   for (const [, attribute, target] of markup.matchAll(/\b(href|src|srcset)="([^"]+)"/g)) {
     const link = new URL(target, url);
