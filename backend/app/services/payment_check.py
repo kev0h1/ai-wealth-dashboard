@@ -18,9 +18,13 @@ TIERS, for a bill still due or overdue and not matched by its own rule:
      window: paid, no AI.
   2. exactly one debit within 1% (right account, window), with a card-like or
      merchant-like payee: paid, no AI.
-  3. otherwise ONE Haiku 4.5 call with the bill and up to MAX_CANDIDATES
-     deterministic candidates. It may pick one candidate or none, returns
-     strict JSON that is validated, and anything not confident means no change.
+  3. G538: otherwise ONE Haiku 4.5 call per ACCOUNT with that account's
+     unmatched bills and recent unmatched debits. It proposes pairs with a
+     confidence and a reason; strict JSON, validated. The engine's hard checks run
+     on every pair before anything is applied. Confident (0.8+) and verified
+     pairs are "Looks paid"; plausible ones (0.5+), and any pair for a payment
+     that cannot be told from a sibling same-issuer card's, become a "Check this"
+     flag that changes no figure until the user answers yes or no.
 
 SAFETY: a candidate carrying ANOTHER card's PAN tail, one already claimed as
 another card's or another bill's payment, one an earlier decision used, or one
@@ -60,7 +64,6 @@ logger = logging.getLogger(__name__)
 
 MODEL = "anthropic/claude-haiku-4-5"
 TIMEOUT_S = 15
-MAX_CANDIDATES = 5
 DAILY_CAP = 6                  # model calls per user per day
 MIN_CONFIDENCE = 0.8           # confident: Looks paid
 CHECK_MIN_CONFIDENCE = 0.5     # plausible: a "Check this" flag, no figure changes
@@ -491,7 +494,7 @@ async def _call_model(uid: str, prompt: str) -> str | None:
     """The one model call. Tests replace this."""
     async with httpx.AsyncClient(timeout=TIMEOUT_S) as client:
         r = await openrouter_chat(
-            {"model": MODEL, "max_tokens": 200, "messages": [{"role": "user", "content": prompt}]},
+            {"model": MODEL, "max_tokens": 900, "messages": [{"role": "user", "content": prompt}]},
             user_id=uid, pipeline="payment_check", client=client,
         )
     if r.status_code != 200:
