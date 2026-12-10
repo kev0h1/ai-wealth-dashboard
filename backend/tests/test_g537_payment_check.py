@@ -291,3 +291,23 @@ def test_a_planned_payment_and_a_predicted_bill_are_checked_the_same_way(monkeyp
     planned = {**_bill("Deposit", 120.0), "planned": True, "planned_id": "plan-1", "occurrence_id": None, "kind": "movement"}
     out = w.run([planned])
     assert out["paid"] == 1 and w.decision(planned)["tier"] == 1
+
+
+def test_one_payment_never_settles_two_bills_at_tier_3(monkeypatch):
+    # Both bills see the same near-amount payment; the model picks it for the first,
+    # so it is gone from the second bill's pool and the model is not asked about it again.
+    w = World(monkeypatch, [_row("t-1", 9, 52.0, "SOME PAYMENT REF 77", "Acme")])
+    a, b = _bill("FIRST BILL", 50.0), _bill("SECOND BILL", 51.0, due="2026-12-10")
+    out = w.run([a, b])
+    paid = [d for d in w.checks.docs if d.get("verdict") == "paid"]
+    assert out["paid"] == 1 and len(paid) == 1 and len(w.calls) == 1
+
+
+def test_a_shrunk_candidate_set_is_not_a_new_candidate(monkeypatch):
+    w = World(monkeypatch, [_row("t-1", 9, 33.0, "SOME PAYMENT REF 77", "Acme"), _row("t-2", 9, 34.0, "OTHER PAYMENT 5", "Other")])
+    bill = _bill("SEVERN TRENT", 30.0)
+    w.queue = ['{"match": null, "confidence": 0, "reason": "no"}']
+    w.run([bill])
+    w.txns.docs.pop()                    # one candidate falls away: nothing new to ask about
+    w.run([bill])
+    assert len(w.calls) == 1

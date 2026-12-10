@@ -554,7 +554,8 @@ async def _unlearn(uid: str, learned: dict | None) -> None:
 
 
 async def _store_decision(uid: str, bill: dict, *, verdict: str, tier: int | None, row: dict | None, reason: str,
-                          cand_hash: str, prior: dict | None, ctx: Context, learned: dict | None = None) -> None:
+                          cand_hash: str, prior: dict | None, ctx: Context, learned: dict | None = None,
+                          cand_ids: list[str] | None = None) -> None:
     key = bill_key(bill)
     account = ctx.accounts.get(str(bill.get("account_id"))) or {}
     from app.services.account_names import display_account_name
@@ -562,7 +563,7 @@ async def _store_decision(uid: str, bill: dict, *, verdict: str, tier: int | Non
         "user_id": uid, "kind": "decision", "bill_key": key, "bill_name": bill.get("name"),
         "bill_amount": _money(bill["amount"]), "due": (bill_due(bill) or date.min).isoformat(),
         "account_id": str(bill.get("account_id")), "verdict": verdict, "tier": tier, "reason": reason[:200],
-        "cand_hash": cand_hash, "excluded_txn_ids": list((prior or {}).get("excluded_txn_ids") or []),
+        "cand_hash": cand_hash, "cand_ids": cand_ids, "excluded_txn_ids": list((prior or {}).get("excluded_txn_ids") or []),
         "decided_at": datetime.now(timezone.utc),  # naive-ok: persisted UTC instant, not a calendar day
         "txn_id": str(row.get("_id")) if row is not None else None,
         "paid_amount": _money(_row_amount(row)) if row is not None else None,
@@ -609,18 +610,23 @@ async def check_bills(uid: str, bills: list[dict], today: date | None = None, *,
         learned = await learn(uid, bill, row, ctx)
         await _store_decision(uid, bill, verdict="paid", tier=tier, row=row, cand_hash=candidate_hash([row]),
                               reason=("exact amount" if tier == 1 else "one payment within 1%"), prior=ctx.decisions.get(key),
-                              ctx=ctx, learned=learned)
+                              ctx=ctx, learned=learned, cand_ids=[str(row.get("_id"))])
         summary["paid"] += 1
     for key, bill in by_key.items():
         if key in resolved:
             continue
-        pool = cands.get(key, [])[:MAX_CANDIDATES]
+        # A payment an earlier bill in this run (or an earlier decision) took is gone
+        # from every other bill's pool, so one payment never settles two bills.
+        taken = ctx.used_by_other(key)
+        pool = [r for r in cands.get(key, []) if str(r.get("_id")) not in taken][:MAX_CANDIDATES]
         if not pool:
             continue
         digest = candidate_hash(pool)
         prior = ctx.decisions.get(key)
-        if prior and prior.get("cand_hash") == digest and prior.get("verdict") in ("none", "paid"):
-            continue  # cached: nothing new to ask about
+        ids = sorted(str(r.get("_id")) for r in pool)
+        if prior and prior.get("verdict") in ("none", "paid", "rejected") and (
+                prior.get("cand_hash") == digest or (prior.get("cand_ids") is not None and set(ids) <= set(prior["cand_ids"]))):
+            continue  # cached: no new candidate to ask about
         if not recurring_judge.model_calls_allowed():
             # E18: the API process never calls the model; the worker's recompute does.
             recurring_judge.note_model_work_pending(uid)
@@ -643,12 +649,12 @@ async def check_bills(uid: str, bills: list[dict], today: date | None = None, *,
             continue
         if verdict["index"] is None:
             await _store_decision(uid, bill, verdict="none", tier=3, row=None, reason=verdict["reason"] or "no confident match",
-                                  cand_hash=digest, prior=prior, ctx=ctx)
+                                  cand_hash=digest, prior=prior, ctx=ctx, cand_ids=ids)
             continue
         row = pool[verdict["index"]]
         learned = await learn(uid, bill, row, ctx)
         await _store_decision(uid, bill, verdict="paid", tier=3, row=row, reason=verdict["reason"] or "model match",
-                              cand_hash=digest, prior=prior, ctx=ctx, learned=learned)
+                              cand_hash=digest, prior=prior, ctx=ctx, learned=learned, cand_ids=ids)
         summary["paid"] += 1
     return summary
 
