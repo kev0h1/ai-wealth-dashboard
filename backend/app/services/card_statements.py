@@ -241,6 +241,19 @@ def _connected(by_series: dict[str, set[str]]) -> bool:
     return not rest
 
 
+def _other_issuer_cards(card: dict, accounts: dict[str, dict]) -> bool:
+    """True when the user has another credit card that could share this card's
+    issuer (unknown issuer counts every other credit card, the safe way)."""
+    from app.services.card_repayment import card_issuer_key
+    mine = card_issuer_key(card)
+    for aid, acc in accounts.items():
+        if str(aid) == str(card.get("_id")) or not is_credit_card_account(acc):
+            continue
+        if mine is None or card_issuer_key(acc) in (None, mine):
+            return True
+    return False
+
+
 def estimate_statement(
     card: dict, terms: dict, rows: list[dict], accounts: dict[str, dict],
     today: date, *, next_payday: date | None = None, pairs: list[tuple] | None = None,
@@ -302,7 +315,7 @@ def estimate_statement(
                         and (_day(r.get("date")) or date.max) <= today]
         matching = [r for r in payer_debits if row_matches_rule(r, rule)]
         keys = {rule["series_key"]} if rule["kind"] == "payment" else set()
-        from app.services.own_account_transfers import series_key_forms, series_key as _series_key
+        from app.services.own_account_transfers import series_key_forms, series_key as _series_key, pan_repayment_series_key
         ambiguous = False
         if rule["kind"] in ("contains", "exact"):
             # Distinct series the text names. More than one is ambiguous: claim
@@ -321,14 +334,29 @@ def estimate_statement(
                     narrowed = {k: f for k, f in by_series.items() if k not in foreign}
                     by_series = narrowed if len(narrowed) == 1 else {}
                 # G536: with no other card in play, the linked G403 form and the
-                # unlinked form of one payment are one claim, so a payment that
-                # landed counts whichever form the row carries. Evidence they
-                # are one card's: this card owns one of them, or they share a
-                # key form (the stamped row also carries the PAN-tail key).
-                # Distinct unowned series with neither stay ambiguous.
+                # unlinked form of one payment are one claim. A series nobody
+                # owns joins this card's claim only if (a) it shares a key form
+                # (the same PAN tail) with a series this card owns, or (b) no
+                # row of it carries a PAN fragment of its own AND it cannot be
+                # another card's: this issuer has no other card among the
+                # user's accounts, or the rule names a full 5-digit tail (such
+                # as "32000") that another card's rows would not contain. If
+                # any series is left out, claim nothing: over-reserving is safe.
                 if len(by_series) > 1 and not foreign:
-                    if not (_connected(by_series) or any(owned.get(k) == aid for k in by_series)):
-                        by_series = {}
+                    mine = {k for k in by_series if owned.get(k) == aid}
+                    anchor = set().union(*(by_series[k] | {k} for k in mine)) if mine else set()
+                    pan_bearing = {_series_key(r) for r in matching if pan_repayment_series_key(r)}
+                    specific = rule["kind"] in ("contains", "exact") and bool(re.search(r"\d{5}", str(rule.get("text") or "")))
+                    sole_card = not _other_issuer_cards(card, accounts)
+                    def _joins(k: str) -> bool:
+                        if k in mine or (by_series[k] | {k}) & anchor:
+                            return True
+                        return k not in pan_bearing and (specific or sole_card)
+                    if not mine:
+                        kept = by_series if _connected(by_series) else {k: f for k, f in by_series.items() if _joins(k)}
+                    else:
+                        kept = {k: f for k, f in by_series.items() if _joins(k)}
+                    by_series = kept if len(kept) == len(by_series) else {}
                 ambiguous = not by_series
                 matching = [r for r in matching if _series_key(r) in by_series]
             for forms in by_series.values():

@@ -375,3 +375,46 @@ def test_an_unrelated_payee_is_not_counted_as_the_statement_payment():
     rows = _rows(_row("cash", date(2026, 3, 18), 301.0, "debit", description="COUNCIL TAX DDR"))
     bill = _estimate_with(rows, _terms())
     assert bill["status"] != "paid" and bill["paid_since_close"] == 0.0
+
+
+# ── G536 review fix: an unowned series joins only with evidence it is this card's ──
+def _two_amex(card_rows, terms, series_cards=None):
+    other = {"_id": "corp", "name": "Corporate", "provider": "amex", "type": "credit_card",
+             "subtype": "CREDIT_CARD", "balance": -50.0}
+    accounts = {"card": _card(), "cash": _payer(), "corp": other}
+    return estimate_statement(_card(), terms, card_rows, accounts, TODAY, pairs=[], series_cards=series_cards)
+
+
+def _stamped_ba():
+    return _row("cash", date(2026, 2, 9), 120.0, "debit", description=REF_A, merchant_name="American Express",
+                own_transfer_match=STAMP)
+
+
+def test_another_cards_pan_row_is_never_counted_as_this_cards_payment():
+    corp = _row("cash", date(2026, 3, 18), 3260.59, "debit",
+                description="AMERICAN EXPRESS 3799-222222-90009 DDR", merchant_name="American Express")
+    terms = _terms(payment_match={"kind": "contains", "text": "AMERICAN EXPRESS"})
+    owned = {f"American Express {STAMP_ID}": "card"}
+    for accounts_fn in (_two_amex, lambda r, t, series_cards=None: _estimate_with(r, t, series_cards)):
+        bill = accounts_fn(_rows(_stamped_ba(), corp), terms, series_cards=owned)
+        assert bill["rule_status"] == "unmatched" and bill["status"] != "paid" and bill["paid_since_close"] == 0.0
+
+
+def test_kevins_shape_a_rule_naming_the_tail_counts_a_bare_row_with_two_amex_cards():
+    bare = _row("cash", date(2026, 3, 18), 301.0, "debit", description="AMERICAN EXPRESS ...32000 DDR",
+                merchant_name="American Express")
+    terms = _terms(payment_match={"kind": "contains", "text": "32000"})
+    owned = {f"American Express {STAMP_ID}": "card"}
+    stamped = _row("cash", date(2026, 2, 9), 120.0, "debit", description="AMERICAN EXPRESS ...32000 DDR",
+                   merchant_name="American Express", own_transfer_match=STAMP)
+    bill = _two_amex(_rows(stamped, bare), terms, series_cards=owned)
+    assert bill["status"] == "paid" and bill["payment_remaining"] == 0.0
+
+
+def test_two_amex_cards_with_panless_rows_and_a_broad_rule_stay_ambiguous():
+    terms = _terms(payment_match={"kind": "contains", "text": "AMERICAN EXPRESS"})
+    owned = {f"American Express {STAMP_ID}": "card"}
+    bare = _row("cash", date(2026, 3, 18), 301.0, "debit", description="AMERICAN EXPRESS DDR",
+                merchant_name="American Express")
+    bill = _two_amex(_rows(_stamped_ba(), bare), terms, series_cards=owned)
+    assert bill["rule_status"] == "unmatched" and bill["status"] != "paid"
