@@ -74,8 +74,7 @@ function footer(home, legal) {
       </div>
       <div class="legal-disclosure">
         <p>${facts.tradingNameDisclosure} ${facts.agentDisclosure}</p>
-        <p>${facts.company.name}, company number ${facts.company.number}. Registered office at ${facts.company.registeredOffice}.
-          <a href="${facts.company.source}">Companies House record</a>.</p>
+        <p>${facts.company.name}, company number ${facts.company.number}. Registered office at ${facts.company.registeredOffice}.</p>
       </div>
     </div>
   </footer>`;

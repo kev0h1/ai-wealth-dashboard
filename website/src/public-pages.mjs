@@ -46,7 +46,6 @@ export function additionalPublicPages({ paths, facts }) {
           <section>
             <h2>Who makes Sorted</h2>
             <p>Sorted is a trading name of ${facts.company.name}, a company registered in England and Wales under company number ${facts.company.number}.</p>
-            <p><a class="text-link" href="${facts.company.source}">View the Companies House record</a></p>
           </section>
           <section>
             <h2>Get in touch</h2>
