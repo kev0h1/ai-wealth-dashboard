@@ -198,20 +198,36 @@ def test_one_marking_write_and_one_pure_ingest_decision_exist():
     assert "duplicate_of" not in inspect.getsource(__import__("sys").modules["app.services.finexer_sync"]._upsert_finexer_walk)
 
 
-def test_detect_recurring_signature_dedupe_is_not_redundant():
-    """What it catches: same (date, amount, account) rows in one merchant
-    bucket, including GENUINE ones the shared rules must leave alone (differing
-    running balances) and undecided ones (rule 4). duplicate_of filtering only
-    hides proven duplicates, so these still reach _detect_recurring and would
-    give zero-day intervals; the signature dedupe stays."""
-    genuine = [mk("g1", 1, bal=100.0), mk("g2", 2, bal=90.0)]
-    undecided = [mk("u1", 1), mk("u2", 2)]
-    for rows in (genuine, undecided):
-        assert td.analyse_account(rows)["plan"] == []  # consolidated rules mark neither
+def _gym(months, **extra):
+    return [{"date": datetime(2026, m, 5), "amount": -12.0, "account_id": "a", "description": "GYM", "merchant_name": "GYM",
+             "transaction_type": "debit", "category": "Subscriptions", **extra} for m in months]
+
+
+def test_genuine_same_day_repeat_is_no_longer_merged_by_detect_recurring():
+    """The retired signature dedupe merged two GENUINE same-day same-amount
+    rows (G541: two real GBP 11 payments became one). Now a genuine repeat is
+    counted as the two payments it is."""
     from app.routers.analytics import _detect_recurring
-    base = [{"date": datetime(2026, m, 5), "amount": -12.0, "account_id": "a", "description": "GYM", "merchant_name": "GYM",
-             "transaction_type": "debit", "category": "Subscriptions"} for m in (7, 8, 9, 10)]
-    twin = [dict(t) for t in base]  # same-day same-amount rows no rule above merges
-    out = _detect_recurring(base + twin, today=date(2026, 11, 20))
-    solo = _detect_recurring(base, today=date(2026, 11, 20))
-    assert solo and out == solo  # the twins are collapsed, so cadence is unchanged
+    base = _gym((7, 8, 9, 10))
+    solo = _detect_recurring(base, today=date(2026, 11, 20))[0]
+    twin = _detect_recurring(base + [dict(base[3])], today=date(2026, 11, 20))[0]
+    assert solo["occurrences"] == 4 and twin["occurrences"] == 5
+
+
+def test_proven_duplicates_are_still_excluded_from_recurring_detection():
+    """True duplicates never reach _detect_recurring: the shared rules mark them
+    duplicate_of and every transactions_col read hides marked rows."""
+    from app.db.scoped import DedupedTransactionsCollection
+    from app.routers.analytics import _detect_recurring
+    assert DedupedTransactionsCollection._live(None) == {"duplicate_of": {"$exists": False}}
+    stored = [dict(mk(f"s{m}", 1, bal=float(100 + m)), date=datetime(2026, m, 5), amount=12.0, transaction_type="debit")
+              for m in (7, 8, 9, 10)]
+    stored.append(dict(stored[3], _id="s10-copy", first_seen=datetime(2026, 11, 2)))  # re-pulled copy, equal balance
+    plan = td.analyse_account(stored)["plan"]
+    assert plan == [("s10", "s10-copy", "running_balance")]
+    hidden = {d for _, d, _ in plan}
+    visible = [r for r in stored if r["_id"] not in hidden]
+    as_txn = lambda rows: [{"date": r["date"], "amount": -12.0, "account_id": "a", "description": "GYM", "merchant_name": "GYM",  # noqa: E731
+                            "transaction_type": "debit", "category": "Subscriptions"} for r in rows]
+    assert _detect_recurring(as_txn(visible), today=date(2026, 11, 20)) == _detect_recurring(as_txn(stored[:4]), today=date(2026, 11, 20))
+    assert _detect_recurring(as_txn(visible), today=date(2026, 11, 20))[0]["occurrences"] == 4

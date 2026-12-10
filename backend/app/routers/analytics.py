@@ -947,21 +947,13 @@ def _detect_recurring(txns: list, min_occurrences: int = 2, trusted_categories: 
     # text; split those buckets by amount before cadence detection.
     series: list[tuple[str, list]] = []
     for key, bucket in buckets.items():
-        # A209: KEPT (not redundant): the shared txn_dedupe rules only mark PROVEN duplicates, so genuine
-        # (differing running_balance) or undecided same-day same-amount rows still reach here.
-        # Identical (date, amount, account) rows are provider duplicates, not
-        # cadence evidence — their zero-day intervals would halve the detected
-        # interval and misread a monthly bill as biweekly.
-        seen_sigs: set = set()
-        deduped: list = []
-        for t in bucket:
-            _d = t["date"]
-            _d = _d.date() if hasattr(_d, "date") else _d
-            sig = (_d, round(abs(float(t.get("amount", 0))), 2), str(t.get("account_id", "") or ""))
-            if sig in seen_sigs:
-                continue
-            seen_sigs.add(sig)
-            deduped.append(t)
+        # A209: no signature dedupe here any more. It merged two GENUINE same-day
+        # same-amount rows (G541 found two real GBP 11 payments collapsed into one).
+        # Proven provider duplicates are already hidden by `duplicate_of` on every
+        # read of transactions_col (app/services/txn_dedupe.py rules), so they never
+        # reach this function; genuine repeats now count as the separate payments
+        # they are.
+        deduped = list(bucket)
         # A bounced direct debit + its reversal credit + a successful retry
         # otherwise looks like two clean debit occurrences ~7 days apart
         # (real case: AMEX "...DDR" £1,138.99 bounced 2026-07-10, reversed
