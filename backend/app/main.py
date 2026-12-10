@@ -444,9 +444,12 @@ async def _create_indexes():
     # field.
     await _ensure_index(transactions_col, [("user_id", 1), ("merchant_key", 1), ("transaction_type", 1)])
     # G442: the own-transfer judge reads every verdict for one user at once.
-    from app.db.collections import own_transfer_judgements_col
+    from app.db.collections import own_transfer_judgements_col, payment_links_col
     await _ensure_index(own_transfer_judgements_col, [("user_id", 1), ("kind", 1), ("verdict", 1)],
                         name="own_transfer_judgements_user_kind_verdict")
+    # G540: shadow payment_link records, one per transaction, per user.
+    await _ensure_index(payment_links_col, [("user_id", 1), ("txn_id", 1)], unique=True, name="payment_links_user_txn")
+    await _ensure_index(payment_links_col, [("user_id", 1), ("kind", 1)], name="payment_links_user_kind")
     await _ensure_index(yapily_transactions_col, [("account_id", 1), ("user_id", 1), ("date", -1)])
     await _ensure_index(yapily_transactions_col, [("user_id", 1), ("date", -1)])
     await _ensure_index(statement_transactions_col, [("account_id", 1), ("user_id", 1), ("date", -1)])

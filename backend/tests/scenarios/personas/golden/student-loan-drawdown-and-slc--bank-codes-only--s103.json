@@ -1,0 +1,81 @@
+{
+ "left_to_spend": {
+  "lines": {
+   "accounts_total": 3400.0,
+   "buffer": 0.0,
+   "plans_total": 0
+  },
+  "safe_to_spend": 3400.0,
+  "status": "complete"
+ },
+ "looks_paid": [],
+ "planned": [
+  {
+   "account_id": "acc-stu",
+   "amount": 520.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-12-01",
+   "is_card_repayment": false,
+   "kind": "commitment",
+   "name": "HALLS RENT"
+  }
+ ],
+ "predictions": [
+  {
+   "avg_amount": 520.0,
+   "key": "HALLS RENT",
+   "next_date": "2026-12-01",
+   "occurrences": 4
+  },
+  {
+   "avg_amount": 38.0,
+   "key": "SLC REPAYMENT",
+   "next_date": "2026-12-17",
+   "occurrences": 4
+  }
+ ],
+ "spend": {
+  "flows": {
+   "t0001": "income:income",
+   "t0002": "income:income",
+   "t0003": "income:income",
+   "t0004": "income:income",
+   "t0005": "movement:loan_proceeds",
+   "t0006": "spend:loan_repayment",
+   "t0007": "spend:loan_repayment",
+   "t0008": "spend:loan_repayment",
+   "t0009": "spend:loan_repayment",
+   "t0010": "spend:spend",
+   "t0011": "spend:spend",
+   "t0012": "spend:spend",
+   "t0013": "spend:spend",
+   "t0014": "spend:spend",
+   "t0015": "spend:spend",
+   "t0016": "spend:spend",
+   "t0017": "spend:spend",
+   "t0018": "spend:spend",
+   "t0019": "spend:spend",
+   "t0020": "spend:spend",
+   "t0021": "spend:spend",
+   "t0022": "spend:spend",
+   "t0023": "spend:spend",
+   "t0024": "spend:spend",
+   "t0025": "spend:spend",
+   "t0026": "spend:spend",
+   "t0027": "spend:spend",
+   "t0028": "spend:spend",
+   "t0029": "spend:spend",
+   "t0030": "refund:refund"
+  },
+  "income": 900.0,
+  "moved": 2200.0,
+  "period": [
+   "2026-10-30",
+   "2026-11-26"
+  ],
+  "refunds": 520.0,
+  "spend_out": 1224.28
+ },
+ "statements": {}
+}

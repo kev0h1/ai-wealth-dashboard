@@ -338,8 +338,16 @@ def _run_scenario(spec: dict, slug: str, monkeypatch, fixed_hour: int = 9) -> di
             if spec.get("sync_payment_check"):
                 # G537: the sync-time payment check (tiers 1 and 2, no model) runs
                 # before anything reads the forecast, exactly as the worker does.
-                from app.services import payment_check
-                await payment_check.run_for_user(uid, allow_model=False)
+                from app.services import payment_check, recurring_judge
+                reply = spec.get("payment_check_model_reply")
+                if reply is not None:
+                    # G538: the reconciliation pass with the model mocked (no paid call).
+                    async def _fake_model(_uid, _prompt):
+                        return reply
+                    monkeypatch.setattr(payment_check, "_call_model", _fake_model)
+                    monkeypatch.setattr(payment_check, "OPENROUTER_API_KEY", "test-key")
+                    monkeypatch.setattr(recurring_judge, "_model_calls_allowed", True)
+                await payment_check.run_for_user(uid, allow_model=reply is not None)
             return await _compute(spec, uid)
         finally:
             unfreeze()

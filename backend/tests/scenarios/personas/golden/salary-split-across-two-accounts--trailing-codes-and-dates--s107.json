@@ -1,0 +1,95 @@
+{
+ "left_to_spend": {
+  "lines": {
+   "accounts_total": 2360.0,
+   "buffer": 0.0,
+   "plans_total": 0
+  },
+  "safe_to_spend": 2360.0,
+  "status": "complete"
+ },
+ "looks_paid": [],
+ "planned": [
+  {
+   "account_id": "acc-s1",
+   "amount": 140.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-11-20",
+   "is_card_repayment": false,
+   "kind": "commitment",
+   "name": "COUNCIL TAX"
+  },
+  {
+   "account_id": "acc-s2",
+   "amount": 65.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-12-14",
+   "is_card_repayment": false,
+   "kind": "discretionary",
+   "name": "CAR INSURANCE"
+  },
+  {
+   "account_id": "acc-s1",
+   "amount": 140.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-12-21",
+   "is_card_repayment": false,
+   "kind": "commitment",
+   "name": "COUNCIL TAX"
+  }
+ ],
+ "predictions": [],
+ "spend": {
+  "flows": {
+   "t0001": "income:income",
+   "t0002": "income:income",
+   "t0003": "income:income",
+   "t0004": "income:income",
+   "t0005": "income:income",
+   "t0006": "income:income",
+   "t0007": "income:income",
+   "t0008": "income:income",
+   "t0009": "spend:spend",
+   "t0010": "spend:spend",
+   "t0011": "spend:spend",
+   "t0012": "spend:spend",
+   "t0013": "spend:spend",
+   "t0014": "spend:spend",
+   "t0016": "spend:spend",
+   "t0017": "spend:spend",
+   "t0018": "spend:spend",
+   "t0019": "spend:spend",
+   "t0020": "spend:spend",
+   "t0021": "spend:spend",
+   "t0022": "spend:spend",
+   "t0023": "spend:spend",
+   "t0024": "spend:spend",
+   "t0025": "spend:spend",
+   "t0026": "spend:spend",
+   "t0027": "spend:spend",
+   "t0028": "spend:spend",
+   "t0029": "spend:spend",
+   "t0030": "spend:spend",
+   "t0031": "spend:spend",
+   "t0032": "spend:spend",
+   "t0033": "spend:spend",
+   "t0034": "spend:spend",
+   "t0035": "refund:refund",
+   "t0036": "spend:spend",
+   "t0037": "refund:refund",
+   "t0038": "spend:spend"
+  },
+  "income": 2600.0,
+  "moved": 0.0,
+  "period": [
+   "2026-10-30",
+   "2026-11-26"
+  ],
+  "refunds": 97.5,
+  "spend_out": 302.99
+ },
+ "statements": {}
+}

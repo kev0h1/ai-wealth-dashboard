@@ -304,6 +304,12 @@ recurring_judge_col     = db["recurring_judge_verdicts"]
 # counters and learned aliases), all keyed under the user id.
 payment_checks_col      = db["payment_checks"]
 
+# G540: one shadow `payment_link` record per transaction (see
+# app/services/payment_link.py), written at sync from the stamps and categories
+# that already exist. Nothing reads it yet. `_id` is "{user_id}::{txn_id}", every
+# document carries `user_id`.
+payment_links_col       = db["payment_links"]
+
 # G157: auditable record of a credit deterministically or judge-confirmed
 # as belonging to a confirmed income stream's payer, after a payroll
 # reference change (or similar) meant it did not group into the stream's
@@ -636,7 +642,7 @@ ERASURE_MANIFEST = frozenset({
     "needle_history_col", "cycle_story_col", "companion_items_col",
     "planned_expenses_col", "checkpoints_col", "category_intent_col",
     "commitments_col", "allocations_col", "teaching_events_col",
-    "recurring_judge_col", "payment_checks_col", "penny_proposals_col", "penny_conversations_col", "user_data_version_col",
+    "recurring_judge_col", "payment_checks_col", "payment_links_col", "penny_proposals_col", "penny_conversations_col", "user_data_version_col",
     "linked_identities_col", "allowed_signups_col", "bot_credentials_col",
     "bot_credential_uses_col", "bot_credential_unknown_col", "response_cache_col",
     "llm_usage_col", "llm_global_usage_col", "mcp_calls_col",

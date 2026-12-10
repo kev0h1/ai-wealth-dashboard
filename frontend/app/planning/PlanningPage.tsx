@@ -38,7 +38,7 @@ import { useUpcomingUpdates } from "@/lib/useUpcomingUpdates";
 import { upcomingUpdates, upcomingFiguresPending, upcomingPendingAccountIds, hasUpcomingWrites, projectUpcomingRows, upcomingToday } from "@/lib/upcomingUpdates";
 import { EditorError, editorQuiet } from "@/components/upcoming/editorSupport";
 import type { TodayResponse } from "@/lib/api";
-import { paymentCheckCopy, upcomingPaymentLists } from "@/lib/looksPaid";
+import { paymentCheckCopy, paymentSuggestionCopy, upcomingPaymentLists } from "@/lib/looksPaid";
 
 // Editing flows are not needed to understand the initial page. Keeping them
 // out of the first Planning bundle makes the forecast usable sooner while the
@@ -842,6 +842,7 @@ export default function PlanningPage() {
             pending: item.pending,
             daysPastDue: item.days_past_due,
             amountBasis: item.type === "bill" ? item.amount_basis : null,
+            ...(!isLooksPaid && item.type === "bill" && item.payment_suggestion && paymentSuggestionCopy(item.payment_suggestion) ? { checkThisCopy: paymentSuggestionCopy(item.payment_suggestion), checkThisKey: item.payment_suggestion.bill_key } : {}),
             ...(isLooksPaid && item.type === "bill" && item.payment_check ? { looksPaidCopy: paymentCheckCopy(item.payment_check), paymentCheckKey: item.payment_check.bill_key } : {}),
             ...upcomingAccountAssessment(item.source, accountWalk!),
             ...((item.account_id ? updatingAccounts.has(item.account_id) : figuresPending) ? { assessment: "unverified" as const, coverage: undefined, flagged: false, timingRisk: false, accountShort: false, accountTiming: false, atRisk: false } : {}),

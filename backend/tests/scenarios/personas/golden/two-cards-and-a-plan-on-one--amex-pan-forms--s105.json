@@ -1,0 +1,142 @@
+{
+ "left_to_spend": {
+  "lines": {
+   "accounts_total": 1394.0,
+   "buffer": 0.0,
+   "plans_total": 150.0
+  },
+  "safe_to_spend": 1244.0,
+  "status": "complete"
+ },
+ "looks_paid": [],
+ "planned": [
+  {
+   "account_id": "acc-bc",
+   "amount": 150.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-11-20",
+   "is_card_repayment": false,
+   "kind": "commitment",
+   "name": "COUNCIL TAX"
+  },
+  {
+   "account_id": "acc-bc",
+   "amount": 556.0,
+   "amount_basis": "statement_estimate",
+   "card_dest_account_id": "acc-cb",
+   "expected_date": "2026-11-26",
+   "is_card_repayment": true,
+   "kind": "movement",
+   "name": "card-statement:acc-cb:2026-11-03"
+  },
+  {
+   "account_id": "acc-bc",
+   "amount": 150.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-12-21",
+   "is_card_repayment": false,
+   "kind": "commitment",
+   "name": "COUNCIL TAX"
+  }
+ ],
+ "predictions": [
+  {
+   "avg_amount": 400.0,
+   "key": "American Express 10030",
+   "next_date": "2026-11-24",
+   "occurrences": 3
+  },
+  {
+   "avg_amount": 140.0,
+   "key": "American Express 10040",
+   "next_date": "2026-11-26",
+   "occurrences": 3
+  },
+  {
+   "avg_amount": 150.0,
+   "key": "COUNCIL TAX",
+   "next_date": "2026-11-20",
+   "occurrences": 3
+  },
+  {
+   "avg_amount": 11.0,
+   "key": "PERSON A",
+   "next_date": "2026-12-12",
+   "occurrences": 3
+  }
+ ],
+ "spend": {
+  "flows": {
+   "t0001": "income:income",
+   "t0002": "income:income",
+   "t0003": "income:income",
+   "t0004": "income:income",
+   "t0005": "spend:spend",
+   "t0006": "spend:spend",
+   "t0007": "spend:spend",
+   "t0008": "spend:spend",
+   "t0009": "spend:spend",
+   "t0010": "spend:spend",
+   "t0011": "spend:spend",
+   "t0012": "spend:spend",
+   "t0013": "spend:spend",
+   "t0014": "spend:spend",
+   "t0015": "movement:card_repayment",
+   "t0016": "movement:movement",
+   "t0017": "movement:card_repayment",
+   "t0018": "movement:movement",
+   "t0019": "movement:card_repayment",
+   "t0020": "movement:movement",
+   "t0021": "spend:spend",
+   "t0022": "spend:spend",
+   "t0023": "spend:spend",
+   "t0024": "spend:spend",
+   "t0025": "spend:spend",
+   "t0026": "spend:spend",
+   "t0027": "movement:card_repayment",
+   "t0028": "movement:movement",
+   "t0029": "movement:card_repayment",
+   "t0030": "movement:movement",
+   "t0031": "movement:card_repayment",
+   "t0032": "movement:movement",
+   "t0033": "spend:spend",
+   "t0034": "spend:spend",
+   "t0035": "spend:spend",
+   "t0036": "spend:spend",
+   "t0037": "spend:spend",
+   "t0038": "spend:spend",
+   "t0039": "spend:spend",
+   "t0040": "spend:spend",
+   "t0041": "spend:spend",
+   "t0042": "spend:spend",
+   "t0043": "movement:card_repayment",
+   "t0044": "movement:movement",
+   "t0045": "spend:spend",
+   "t0046": "spend:spend",
+   "t0047": "spend:spend",
+   "t0048": "spend:spend"
+  },
+  "income": 2900.0,
+  "moved": 112.0,
+  "period": [
+   "2026-10-30",
+   "2026-11-26"
+  ],
+  "refunds": 0.0,
+  "spend_out": 325.65
+ },
+ "statements": {
+  "acc-ca": {
+   "payment_amount": 973.59,
+   "payment_remaining": 973.59,
+   "status": "estimated"
+  },
+  "acc-cb": {
+   "payment_amount": 556.0,
+   "payment_remaining": 556.0,
+   "status": "estimated"
+  }
+ }
+}

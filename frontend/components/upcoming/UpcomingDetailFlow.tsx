@@ -65,6 +65,7 @@ const actionsInFooter = (actions: ReactNode) => <UpcomingFlowFooter>{actions}</U
 export function PaymentActions({ payment, navigation, onRefresh }: { payment: PaymentDetail; navigation: UpcomingFlowNavigation<UpcomingDetailView>; onRefresh?: () => Promise<void> }) {
   const request = useEditorRequest();
   const { busy, error } = request;
+  const [stale, setStale] = useState(false);
   const checkKey = payment.model.paymentCheckKey;
   if (payment.model.isLooksPaid && checkKey) {
     // G537: the matched payment is not this bill's; it counts as due again.
@@ -78,6 +79,20 @@ export function PaymentActions({ payment, navigation, onRefresh }: { payment: Pa
     </div>;
   }
   if (payment.model.isLooksPaid) return <button type="button" className={flowPrimary} onClick={navigation.close}>Done</button>;
+  const askKey = payment.model.checkThisKey;
+  if (askKey) {
+    // G538: a one-tap yes or no. Nothing about the bill changes until one is tapped.
+    async function answer(yes: boolean) {
+      let closed = false;
+      await request.run(async () => { const r = await api.paymentCheckAnswer(askKey!, yes ? "yes" : "no"); closed = r.stale === true; if (closed) setStale(true); await onRefresh?.(); }, () => { if (!closed) navigation.close(); }, "We could not save your answer. Please try again.");
+    }
+    return <div>
+      {error && <p role="alert" className="mb-3 text-sm">{error}</p>}
+      <p className="mb-3 text-sm leading-6 text-slate-600 dark:text-slate-300">{stale ? "This payment has already been matched, so nothing has changed." : payment.model.checkThisCopy}</p>
+      <div className="grid grid-cols-2 gap-3"><button type="button" disabled={busy} className={flowSecondary} onClick={() => void answer(false)}>No</button><button type="button" disabled={busy} className={flowPrimary} onClick={() => void answer(true)}>{busy ? "Saving…" : "Yes"}</button></div>
+      <button type="button" disabled={busy} onClick={navigation.close} className={`mt-2 min-h-11 w-full rounded-lg text-sm text-slate-600 dark:text-slate-300 ${detailFocus}`}>Not now</button>
+    </div>;
+  }
   async function skip() {
     if (payment.skip) await request.run(payment.skip, leavePayment(navigation, navigation.close), "We could not dismiss this occurrence. Please try again.");
   }

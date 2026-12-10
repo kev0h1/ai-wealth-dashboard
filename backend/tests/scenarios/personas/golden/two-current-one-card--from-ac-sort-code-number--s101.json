@@ -1,0 +1,145 @@
+{
+ "left_to_spend": {
+  "lines": {
+   "accounts_total": 2140.0,
+   "buffer": 0.0,
+   "plans_total": 0
+  },
+  "safe_to_spend": 2140.0,
+  "status": "complete"
+ },
+ "looks_paid": [],
+ "planned": [
+  {
+   "account_id": "acc-b",
+   "amount": 160.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-11-20",
+   "is_card_repayment": false,
+   "kind": "commitment",
+   "name": "COUNCIL TAX"
+  },
+  {
+   "account_id": "acc-a",
+   "amount": 304.54,
+   "amount_basis": "statement_estimate",
+   "card_dest_account_id": "acc-card",
+   "expected_date": "2026-11-28",
+   "is_card_repayment": true,
+   "kind": "movement",
+   "name": "card-statement:acc-card:2026-11-03"
+  },
+  {
+   "account_id": "acc-b",
+   "amount": 45.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-12-14",
+   "is_card_repayment": false,
+   "kind": "discretionary",
+   "name": "GYM CLUB"
+  },
+  {
+   "account_id": "acc-b",
+   "amount": 160.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-12-21",
+   "is_card_repayment": false,
+   "kind": "commitment",
+   "name": "COUNCIL TAX"
+  }
+ ],
+ "predictions": [
+  {
+   "avg_amount": 320.0,
+   "key": "AMERICAN EXPRESS 10020",
+   "next_date": "2026-11-24",
+   "occurrences": 3
+  },
+  {
+   "avg_amount": 160.0,
+   "key": "COUNCIL TAX",
+   "next_date": "2026-11-20",
+   "occurrences": 3
+  },
+  {
+   "avg_amount": 600.0,
+   "key": "FROM A/C 22-00-02 10000002",
+   "next_date": "2026-11-26",
+   "occurrences": 3
+  },
+  {
+   "avg_amount": 45.0,
+   "key": "GYM CLUB",
+   "next_date": "2026-12-06",
+   "occurrences": 4
+  }
+ ],
+ "spend": {
+  "flows": {
+   "t0001": "income:income",
+   "t0002": "income:income",
+   "t0003": "income:income",
+   "t0004": "income:income",
+   "t0005": "movement:movement",
+   "t0006": "movement:movement",
+   "t0007": "movement:movement",
+   "t0008": "movement:movement",
+   "t0009": "movement:movement",
+   "t0010": "movement:movement",
+   "t0011": "spend:spend",
+   "t0012": "spend:spend",
+   "t0013": "spend:spend",
+   "t0014": "spend:spend",
+   "t0015": "spend:spend",
+   "t0016": "spend:spend",
+   "t0018": "spend:spend",
+   "t0019": "spend:spend",
+   "t0020": "spend:spend",
+   "t0021": "spend:spend",
+   "t0022": "spend:spend",
+   "t0023": "spend:spend",
+   "t0024": "spend:spend",
+   "t0025": "spend:spend",
+   "t0026": "movement:card_repayment",
+   "t0027": "movement:movement",
+   "t0028": "movement:card_repayment",
+   "t0029": "movement:movement",
+   "t0030": "movement:card_repayment",
+   "t0031": "movement:movement",
+   "t0032": "spend:spend",
+   "t0033": "spend:spend",
+   "t0034": "spend:spend",
+   "t0035": "spend:spend",
+   "t0036": "spend:spend",
+   "t0037": "spend:spend",
+   "t0038": "spend:spend",
+   "t0039": "spend:spend",
+   "t0040": "spend:spend",
+   "t0041": "spend:spend",
+   "t0042": "spend:spend",
+   "t0043": "spend:spend",
+   "t0044": "spend:spend",
+   "t0045": "refund:refund",
+   "t0046": "spend:spend",
+   "t0047": "refund:refund"
+  },
+  "income": 2800.0,
+  "moved": 0.0,
+  "period": [
+   "2026-10-30",
+   "2026-11-26"
+  ],
+  "refunds": 71.27,
+  "spend_out": 583.73
+ },
+ "statements": {
+  "acc-card": {
+   "payment_amount": 304.54,
+   "payment_remaining": 304.54,
+   "status": "estimated"
+  }
+ }
+}

@@ -2796,6 +2796,10 @@ async def finexer_sync_pipeline(
         # G390: decide at sync, serve from storage.
         from app.services import transfer_review_store
         await transfer_review_store.refresh(user_id)
+        # G540: shadow payment_link records from the stamps just written. Nothing
+        # reads them; payment_link.refresh never raises into the sync.
+        from app.services import payment_link
+        await payment_link.refresh(user_id)
 
         if recompute:
             from app.services.derived_caches import recompute_derived_caches

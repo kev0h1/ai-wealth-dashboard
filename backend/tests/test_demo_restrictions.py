@@ -223,6 +223,7 @@ DEMO_ALLOWED = {
     ("POST", "/cashflow/dismiss-recurring"): _R9,
     ("POST", "/cashflow/edit-upcoming"): _R9,
     ("POST", "/cashflow/payment-check/not-this-one"): _R9,  # G537: undoes the demo user's own matched payment
+    ("POST", "/cashflow/payment-check/answer"): _R9,  # G538: yes or no on the demo user's own "Check this"
     ("POST", "/cashflow/preview-rule"): _R9,
     ("POST", "/cashflow/restore-recurring"): _R9,
     ("POST", "/cashflow/skip-occurrence"): _R9,

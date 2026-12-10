@@ -39,7 +39,7 @@ from app.core.auth import DOCS_SESSION_PATH, user_from_session_token
 from app.core.session_revocation import is_revoked
 from app.core.config import SESSION_SECRET, mask_email, resolve_owner_email, serializer
 from app.db.collections import (
-    accounts_col, card_terms_col, preferences_col, recurring_judge_col, transactions_col,
+    accounts_col, card_terms_col, payment_links_col, preferences_col, recurring_judge_col, transactions_col,
     upcoming_overrides_col, upcoming_rules_col,
 )
 
@@ -229,6 +229,11 @@ COLLECTIONS: dict[str, dict] = {
         "col": upcoming_rules_col, "uid_field": "uid", "fields": None,
         "filters": {"key": "key"}, "sort": [("created_at", -1)],
     },
+    # G540: the shadow payment_link records (nothing reads them). Ids are masked by scrub().
+    "payment_links": {
+        "col": payment_links_col, "uid_field": "user_id", "fields": None,
+        "filters": {"account_id": "account_id"}, "sort": [("decided_at", -1)],
+    },
     "recurring_judge_verdicts": {
         "col": recurring_judge_col, "uid_field": "user_id", "fields": None,
         "filters": {"key": "key"}, "sort": [("judged_at", -1)],
@@ -252,6 +257,7 @@ COLLECTIONS: dict[str, dict] = {
     },
 }
 
+PAYMENT_LINK_REPORT = "payment_link_report"
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -265,7 +271,7 @@ async def _rate_limit(owner: str) -> None:
 async def inspect_index(request: Request):
     owner = await _require_owner_email(request, allow_cookie=False)
     await _rate_limit(owner)
-    return {"collections": sorted(COLLECTIONS), "max_limit": MAX_LIMIT}
+    return {"collections": sorted([*COLLECTIONS, PAYMENT_LINK_REPORT]), "max_limit": MAX_LIMIT}
 
 
 @router.get("/ops/inspect/{collection}")
@@ -284,6 +290,12 @@ async def inspect_collection(
     # check: framework-level validation would answer a non-owner with a 422
     # and so tell them the route exists.
     owner = await _require_owner_email(request, allow_cookie=False)
+    if collection == PAYMENT_LINK_REPORT:
+        # G540: counts per kind, unresolved rows and stamp disagreements for the
+        # owner's OWN user only (the uid is the session's, never a parameter).
+        await _rate_limit(owner)
+        from app.services import payment_link
+        return scrub(await payment_link.report(owner))
     spec = COLLECTIONS.get(collection)
     if spec is None:
         raise _not_found()
