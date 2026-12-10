@@ -219,6 +219,7 @@ def test_proven_duplicates_are_still_excluded_from_recurring_detection():
     duplicate_of and every transactions_col read hides marked rows."""
     from app.db.scoped import DedupedTransactionsCollection
     from app.routers.analytics import _detect_recurring
+    assert isinstance(dbc.transactions_col, DedupedTransactionsCollection)  # the real read path hides marked rows
     assert DedupedTransactionsCollection._live(None) == {"duplicate_of": {"$exists": False}}
     stored = [dict(mk(f"s{m}", 1, bal=float(100 + m)), date=datetime(2026, m, 5), amount=12.0, transaction_type="debit")
               for m in (7, 8, 9, 10)]
