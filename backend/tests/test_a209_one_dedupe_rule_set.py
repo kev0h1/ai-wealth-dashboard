@@ -2,8 +2,8 @@
 
 The same synthetic rows go through (1) ingest (find_existing_match, then the
 A207 count rule), (2) the A208 post-sync recheck and (3) the clean-up script,
-and each path must reach the identical decision. Also proves the signature
-dedupe inside analytics._detect_recurring is NOT redundant (it is kept).
+and each path must reach the identical decision. Also covers the narrow signature
+fallback and distinct-day cadence in analytics._detect_recurring.
 """
 import asyncio
 import copy
@@ -203,15 +203,53 @@ def _gym(months, **extra):
              "transaction_type": "debit", "category": "Subscriptions", **extra} for m in months]
 
 
-def test_genuine_same_day_repeat_is_no_longer_merged_by_detect_recurring():
-    """The retired signature dedupe merged two GENUINE same-day same-amount
-    rows (G541: two real GBP 11 payments became one). Now a genuine repeat is
-    counted as the two payments it is."""
+def _series(rows):
     from app.routers.analytics import _detect_recurring
+    return _detect_recurring(rows, today=date(2026, 11, 20))
+
+
+def test_monthly_plus_genuine_twin_keeps_the_series_and_next_date():
+    """Distinct bank ids / balances prove a twin genuine: it is its own occurrence
+    with its own amount, but cadence uses distinct days so the series and its
+    next date are unchanged. The predicted per-occurrence amount is a mean of
+    payments, never a sum, so it does not double."""
+    base = _gym((7, 8, 9, 10), running_balance=500.0)
+    solo = _series(base)
+    assert len(solo) == 1
+    twin = dict(base[3], running_balance=488.0, bank_txn_id="b2")
+    out = _series(base + [twin])
+    assert len(out) == 1
+    assert out[0]["next_date"] == solo[0]["next_date"] and out[0]["avg_interval"] == solo[0]["avg_interval"]
+    assert out[0]["occurrences"] == 5 and out[0]["avg_amount"] == solo[0]["avg_amount"] == 12.0
+    # a twin with a slightly different amount keeps its own amount: the recent mean moves by a third of the gap
+    odd = _series(base + [dict(twin, amount=-12.5)])
+    assert len(odd) == 1 and odd[0]["avg_amount"] == pytest.approx((12 + 12 + 12.5) / 3, abs=0.01)
+
+
+def test_monthly_plus_undecided_copy_is_collapsed_not_double_counted():
     base = _gym((7, 8, 9, 10))
-    solo = _detect_recurring(base, today=date(2026, 11, 20))[0]
-    twin = _detect_recurring(base + [dict(base[3])], today=date(2026, 11, 20))[0]
-    assert solo["occurrences"] == 4 and twin["occurrences"] == 5
+    solo = _series(base)
+    out = _series(base + [dict(base[3])])  # same everything, no ids or balances: rule 4, undecided
+    assert len(out) == 1 and out[0]["occurrences"] == 4 and out[0]["next_date"] == solo[0]["next_date"]
+    same_balance = _series(_gym((7, 8, 9, 10), running_balance=500.0) + [dict(base[3], running_balance=500.0)])
+    assert same_balance[0]["occurrences"] == 4
+
+
+def test_yapily_copies_are_collapsed():
+    """Yapily rows live in a collection with no duplicate_of and no ids/balances."""
+    base = _gym((7, 8, 9, 10), source="yapily")
+    out = _series(base + [dict(base[2], description="gym  ")])  # normalised description matches
+    assert len(out) == 1 and out[0]["occurrences"] == 4
+
+
+def test_narrow_copy_signature_never_merges_provably_genuine_rows():
+    from app.routers.analytics import _same_payment_copy as same
+    a = _gym((10,))[0]
+    assert same(a, dict(a))
+    assert not same(dict(a, bank_txn_id="x"), dict(a, bank_txn_id="y"))
+    assert not same(dict(a, running_balance=1.0), dict(a, running_balance=2.0))
+    assert not same(a, dict(a, amount=-13.0)) and not same(a, dict(a, account_id="b"))
+    assert not same(a, dict(a, date=datetime(2026, 10, 6))) and not same(a, dict(a, description="OTHER"))
 
 
 def test_proven_duplicates_are_still_excluded_from_recurring_detection():

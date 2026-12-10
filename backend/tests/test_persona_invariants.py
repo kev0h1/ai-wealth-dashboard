@@ -319,7 +319,7 @@ def test_invariant_checks_can_fail():
 
 def test_twin_eleven_pound_rows_stay_two_in_the_cadence_detector():
     """I4, pure: two genuine same-day, same-amount, same-account rows (differing running balances) are
-    two rows of evidence, never one. The recurring detector's signature dedupe drops one."""
+    two rows of evidence, never one. The recurring detector keeps both (A209: only a narrow same-copy fallback remains)."""
     from app.routers import analytics
 
     def row(i, d, who):
@@ -329,9 +329,6 @@ def test_twin_eleven_pound_rows_stay_two_in_the_cadence_detector():
     series = analytics._detect_recurring(rows, trusted_categories=set(analytics.DEFAULT_RECURRING_CATEGORIES), today=TODAY,
                                          pay_period_config=PAY_CONFIG)
     seen = sum(s.get("occurrences", 0) for s in series)
-    if seen < 4:
-        pytest.xfail(f"recurring detector merged two genuine same-day GBP 11 rows into one occurrence (saw {seen} of 4): "
-                     "_detect_recurring's (date, amount, account) signature dedupe, analytics.py ~954, is step 3's target")
     assert seen == 4
 
 
