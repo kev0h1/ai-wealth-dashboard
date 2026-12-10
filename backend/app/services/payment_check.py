@@ -703,8 +703,11 @@ async def _reconcile_account(uid: str, account_id: str, group: list[dict], ctx: 
     digest = reconcile_hash(group, debits)
     recon_id = f"{uid}::recon::{account_id}"
     prior = await payment_checks_col.find_one({"_id": recon_id})
-    if prior and prior.get("cand_hash") == digest:
-        return  # cached: neither the bills nor the payments changed since the last ask
+    bills_sig = sorted(f"{bill_key(b)}|{_money(b['amount'])}" for b in group)
+    debit_ids = sorted(str(r.get("_id")) for r in debits)
+    if prior and (prior.get("cand_hash") == digest or (
+            prior.get("bills_sig") == bills_sig and set(debit_ids) <= set(prior.get("debit_ids") or []))):
+        return  # cached: no new bill or payment since the last ask (a payment falling away is not new)
     if not recurring_judge.model_calls_allowed():
         # E18: the API process never calls the model; the worker's recompute does.
         recurring_judge.note_model_work_pending(uid)
@@ -724,7 +727,7 @@ async def _reconcile_account(uid: str, account_id: str, group: list[dict], ctx: 
     pairs = parse_pairs(content, len(group), len(debits)) if content else None
     # A reply the model gave but we cannot use is cached too: the same set would only get the same answer.
     await payment_checks_col.update_one(
-        {"_id": recon_id}, {"$set": {"user_id": uid, "kind": "recon", "account_id": account_id, "cand_hash": digest,
+        {"_id": recon_id}, {"$set": {"user_id": uid, "kind": "recon", "account_id": account_id, "cand_hash": digest, "bills_sig": bills_sig, "debit_ids": debit_ids,
                                      "day": today.isoformat(), "usable": pairs is not None}}, upsert=True)
     if not pairs:
         logger.info("payment_check uid=%s account=%s no usable pair from the model", mask_email(uid), account_id)

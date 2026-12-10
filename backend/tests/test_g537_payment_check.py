@@ -69,6 +69,13 @@ def _bill(name, amount, due="2026-12-09", category="Bills"):
             "pending": True, "occurrence_id": due, "original_date": None}
 
 
+def PAIR(b, p, conf, reason="A fair match."):
+    return json.dumps({"pairs": [{"bill": b, "payment": p, "confidence": conf, "reason": reason}]})
+
+
+NONE = '{"pairs": []}'
+
+
 class World:
     """Two Amex cards (the BA card and a Corporate card) paid from one Barclays account."""
 
@@ -90,7 +97,7 @@ class World:
                                (pc, "cashflow_cache_col", self.cache)):
             monkeypatch.setattr(mod, name, col)
         self.calls: list[str] = []
-        self.reply = '{"match": "c1", "confidence": 0.95, "reason": "Same issuer and card number, the amount is close."}'
+        self.reply = PAIR("b1", "p1", 0.95, "Same issuer and card number, the amount is close.")
         self.queue: list[str] = []
 
         async def fake_model(uid, prompt):
@@ -136,7 +143,7 @@ def test_corporate_708_93_on_9_dec_is_tier_1_with_no_model_call(monkeypatch):
     w = World(monkeypatch, [_row(*CORP_PAYMENT[:4], merchant=CORP_PAYMENT[4])])
     bill = _statement_bill("corp", 708.93, due="2026-12-09", close="2026-11-25")
     out = w.run([bill])
-    assert out == {"paid": 1, "model_calls": 0, "checked": 1, "owed": False}
+    assert out == {"paid": 1, "check": 0, "model_calls": 0, "checked": 1, "owed": False}
     d = w.decision(bill)
     assert d["tier"] == 1 and d["txn_id"] == "t-corp"
     assert w.terms.docs[1]["payment_match"] == {"kind": "contains", "text": "90009"}   # a card with no rule gets one
@@ -153,18 +160,18 @@ def test_tier_2_one_debit_within_one_percent_needs_no_model(monkeypatch):
 def test_tier_2_is_refused_for_an_unrelated_payee(monkeypatch):
     w = World(monkeypatch, [_row("t-x", 9, 30.15, "CORNER SHOP LONDON", "Corner Shop", category="Shopping")])
     bill = _bill("SEVERN TRENT", 30.0)
-    w.queue = ['{"match": null, "confidence": 0.9, "reason": "A shop, not a water bill."}']
+    w.queue = [NONE]
     w.run([bill])
-    assert w.decision(bill)["verdict"] == "none"   # not tier 2: it reaches tier 3, where the model said none
+    assert w.decision(bill) is None   # not tier 2: it reaches the model, which proposed nothing
     assert len(w.calls) == 1
 
 
 def test_tier_3_none_confident_changes_nothing_and_is_cached(monkeypatch):
     w = World(monkeypatch, [_row("t-1", 9, 33.0, "SOME PAYMENT REF 77", "Acme")])
     bill = _bill("SEVERN TRENT", 30.0)
-    w.queue = ['{"match": "c1", "confidence": 0.5, "reason": "Could be, could not."}']
+    w.queue = [PAIR("b1", "p1", 0.3, "Could be, could not.")]
     out = w.run([bill])
-    assert out["paid"] == 0 and w.decision(bill)["verdict"] == "none"
+    assert out["paid"] == 0 and out["check"] == 0 and w.decision(bill) is None
     kept, paid = asyncio.run(pc.apply_payment_check(UID, [bill], []))
     assert paid == [] and kept == [bill]
     w.run([bill])                       # same candidates: no second call
@@ -176,9 +183,10 @@ def test_tier_3_none_confident_changes_nothing_and_is_cached(monkeypatch):
 
 @pytest.mark.parametrize("reply", [
     "not json at all",
-    '{"match": "c9", "confidence": 0.99, "reason": "x"}',          # an id that was not offered
-    '{"match": "c1", "confidence": 1.7, "reason": "x"}',           # out-of-range confidence
-    '{"match": "c1", "confidence": 0.99, "reason": "x", "extra": 1}',
+    PAIR("b1", "p9", 0.99, "x"),                                   # a payment id that was not offered
+    PAIR("b7", "p1", 0.99, "x"),                                   # a bill id that was not offered
+    PAIR("b1", "p1", 1.7, "x"),                                    # out-of-range confidence
+    '{"pairs": [{"bill": "b1", "payment": "p1", "confidence": 0.99, "reason": "x", "extra": 1}]}',
     '{"confidence": 0.99}',
 ])
 def test_invalid_model_replies_change_nothing(monkeypatch, reply):
@@ -193,7 +201,7 @@ def test_daily_cap_limits_calls_per_user(monkeypatch):
     monkeypatch.setattr(pc, "DAILY_CAP", 1)
     w = World(monkeypatch, [_row("t-1", 9, 33.0, "SOME PAYMENT REF 77", "Acme"), _row("t-2", 9, 12.5, "OTHER THING 5", "Other")])
     a, b = _bill("A BILL", 30.0), _bill("B BILL", 12.0)
-    w.queue = ['{"match": null, "confidence": 0, "reason": "no"}'] * 2
+    w.queue = [NONE] * 2
     out = w.run([a, b])
     assert out["model_calls"] == 1 and len(w.calls) == 1
 
@@ -281,7 +289,7 @@ def test_nothing_runs_on_load_the_build_only_reads_stored_decisions(monkeypatch)
 def test_the_prompt_asks_for_strict_json_and_masks_long_numbers(monkeypatch):
     w = World(monkeypatch, [_row(*BA_PAYMENT[:4], merchant=BA_PAYMENT[4])])
     bill = _statement_bill("ba", 3756.0)
-    prompt = pc.build_prompt(bill, [w.txns.docs[0]])
+    prompt = pc.build_prompt([bill], [w.txns.docs[0]])
     assert "STRICT JSON" in prompt and "…" in prompt and "379911111141007" not in prompt
     assert json.loads(json.dumps({"ok": True}))
 
@@ -298,15 +306,18 @@ def test_one_payment_never_settles_two_bills_at_tier_3(monkeypatch):
     # so it is gone from the second bill's pool and the model is not asked about it again.
     w = World(monkeypatch, [_row("t-1", 9, 52.0, "SOME PAYMENT REF 77", "Acme")])
     a, b = _bill("FIRST BILL", 50.0), _bill("SECOND BILL", 51.0, due="2026-12-10")
+    w.queue = [json.dumps({"pairs": [
+        {"bill": "b1", "payment": "p1", "confidence": 0.9, "reason": "Close to the first bill."},
+        {"bill": "b2", "payment": "p1", "confidence": 0.85, "reason": "Close to the second bill."}]})]
     out = w.run([a, b])
     paid = [d for d in w.checks.docs if d.get("verdict") == "paid"]
-    assert out["paid"] == 1 and len(paid) == 1 and len(w.calls) == 1
+    assert out["paid"] == 1 and len(paid) == 1 and len(w.calls) == 1 and paid[0]["bill_name"] == "FIRST BILL"
 
 
 def test_a_shrunk_candidate_set_is_not_a_new_candidate(monkeypatch):
     w = World(monkeypatch, [_row("t-1", 9, 33.0, "SOME PAYMENT REF 77", "Acme"), _row("t-2", 9, 34.0, "OTHER PAYMENT 5", "Other")])
     bill = _bill("SEVERN TRENT", 30.0)
-    w.queue = ['{"match": null, "confidence": 0, "reason": "no"}']
+    w.queue = [NONE]
     w.run([bill])
     w.txns.docs.pop()                    # one candidate falls away: nothing new to ask about
     w.run([bill])
