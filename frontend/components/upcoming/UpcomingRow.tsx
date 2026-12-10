@@ -45,6 +45,9 @@ export type UpcomingRowModel = {
   isCreditCard?: boolean;
   isSettling?: boolean;
   isLooksPaid?: boolean;
+  /** G537: the "Looks paid: £X left <account> on <date>" line, and the key "Not this one" undoes. */
+  looksPaidCopy?: string;
+  paymentCheckKey?: string;
   pending?: boolean;
   daysPastDue?: number;
   amountBasis?: "balance_estimate" | "statement_estimate" | "statement_unknown" | "user_entered" | "fixed_payment" | null;
@@ -151,7 +154,7 @@ function CurrentSupportingCopy({
   const culprit = model.why?.culprit;
   const bankBalance = typeof model.accountBalance === "number" && Number.isFinite(model.accountBalance) ? Math.round(model.accountBalance * 100) : null;
 
-  if (model.isLooksPaid) return <p className="text-xs leading-5 text-slate-600 dark:text-slate-400">{LOOKS_PAID_COPY}</p>;
+  if (model.isLooksPaid) return <p className="text-xs leading-5 text-slate-600 dark:text-slate-400">{model.looksPaidCopy ?? LOOKS_PAID_COPY}</p>;
 
   return (
     <>
@@ -390,7 +393,7 @@ export default function UpcomingRow({
                   )}
                 </div>
               )}
-              {model.isLooksPaid && <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-400">{LOOKS_PAID_COPY}</p>}
+              {model.isLooksPaid && <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-400">{model.looksPaidCopy ?? LOOKS_PAID_COPY}</p>}
             </>
           )}
 

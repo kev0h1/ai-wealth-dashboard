@@ -86,6 +86,30 @@ def normalise_match_rule(rule) -> dict | None:
     payment the user picked from that account. Never raises."""
     if not isinstance(rule, dict):
         return None
+    out = _normalise_base_rule(rule)
+    if out is None:
+        return None
+    also = _clean_also(rule.get("also"))
+    if also:
+        out["also"] = also
+    return out
+
+
+# G537: further description forms a confirmed payment taught this rule (the
+# payment check). Each is a "contains" text; any one matching the row counts.
+ALSO_MAX = 5
+
+
+def _clean_also(raw) -> list[str]:
+    out: list[str] = []
+    for item in raw if isinstance(raw, list) else []:
+        text = " ".join(str(item or "").split())
+        if len(_squash(text)) >= 3 and len(text) <= 240 and text not in out:
+            out.append(text)
+    return out[:ALSO_MAX]
+
+
+def _normalise_base_rule(rule: dict) -> dict | None:
     kind = rule.get("kind")
     if kind == "contains":
         text = " ".join(str(rule.get("text") or "").split())
@@ -130,8 +154,11 @@ def row_matches_rule(row: dict, rule: dict | None) -> bool:
     rule = normalise_match_rule(rule)
     if rule is None:
         return False
+    squashed = _squash(_narrative(row))
+    if any(_squash(t) in squashed for t in rule.get("also") or ()):
+        return True
     if rule["kind"] == "contains":
-        return _squash(rule["text"]) in _squash(_narrative(row))
+        return _squash(rule["text"]) in squashed
     if rule["kind"] == "exact":
         description = row.get("description") or row.get("merchant_name") or ""
         return hmac.compare_digest(rule["fingerprint"], _exact_fingerprint(description, rule["salt"]))

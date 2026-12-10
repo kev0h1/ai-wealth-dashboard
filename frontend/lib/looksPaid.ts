@@ -3,6 +3,14 @@ import type { CashflowData, UpcomingBill } from "./api";
 export const LOOKS_PAID_LABEL = "Looks paid";
 export const LOOKS_PAID_COPY = "Looks paid, the bank hasn't listed it yet";
 
+/** G537: "Looks paid: £X left <account> on <date>" for a bill a stored payment settled. */
+export function paymentCheckCopy(check: { amount?: number | null; date?: string | null; account_name?: string | null } | undefined): string | undefined {
+  if (!check || typeof check.amount !== "number" || !check.date) return undefined;
+  const money = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(check.amount);
+  const day = new Date(`${check.date}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return `${LOOKS_PAID_LABEL}: ${money} left ${check.account_name || "the account"} on ${day}`;
+}
+
 function occurrenceKey(bill: UpcomingBill) {
   return JSON.stringify([bill.account_id ?? null, bill.name, bill.occurrence_id ?? bill.original_date ?? bill.expected_date]);
 }

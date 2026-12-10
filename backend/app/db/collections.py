@@ -300,6 +300,10 @@ teaching_events_col     = db["teaching_events"]
 # tracked separately from the user's own `dismissed_recurring` preference.
 recurring_judge_col     = db["recurring_judge_verdicts"]
 
+# G537: payment check decisions (one doc per bill occurrence, plus per-day call
+# counters and learned aliases), all keyed under the user id.
+payment_checks_col      = db["payment_checks"]
+
 # G157: auditable record of a credit deterministically or judge-confirmed
 # as belonging to a confirmed income stream's payer, after a payroll
 # reference change (or similar) meant it did not group into the stream's
@@ -632,7 +636,7 @@ ERASURE_MANIFEST = frozenset({
     "needle_history_col", "cycle_story_col", "companion_items_col",
     "planned_expenses_col", "checkpoints_col", "category_intent_col",
     "commitments_col", "allocations_col", "teaching_events_col",
-    "recurring_judge_col", "penny_proposals_col", "penny_conversations_col", "user_data_version_col",
+    "recurring_judge_col", "payment_checks_col", "penny_proposals_col", "penny_conversations_col", "user_data_version_col",
     "linked_identities_col", "allowed_signups_col", "bot_credentials_col",
     "bot_credential_uses_col", "bot_credential_unknown_col", "response_cache_col",
     "llm_usage_col", "llm_global_usage_col", "mcp_calls_col",

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { Pencil } from "@/lib/phosphorIcons";
-import { type Account, type Allocation, type Commitment } from "@/lib/api";
+import { api, type Account, type Allocation, type Commitment } from "@/lib/api";
 import { displayAccountName } from "@/lib/accountName";
 import { tidyAccountText } from "@/lib/accountDisplay";
 import type { Plan } from "@/lib/upcomingPlans";
@@ -62,9 +62,21 @@ function ReturnToAccount({ navigation }: { navigation: UpcomingFlowNavigation<Up
 }
 const actionsInFooter = (actions: ReactNode) => <UpcomingFlowFooter>{actions}</UpcomingFlowFooter>;
 
-export function PaymentActions({ payment, navigation }: { payment: PaymentDetail; navigation: UpcomingFlowNavigation<UpcomingDetailView> }) {
+export function PaymentActions({ payment, navigation, onRefresh }: { payment: PaymentDetail; navigation: UpcomingFlowNavigation<UpcomingDetailView>; onRefresh?: () => Promise<void> }) {
   const request = useEditorRequest();
   const { busy, error } = request;
+  const checkKey = payment.model.paymentCheckKey;
+  if (payment.model.isLooksPaid && checkKey) {
+    // G537: the matched payment is not this bill's; it counts as due again.
+    async function notThisOne() {
+      await request.run(async () => { await api.paymentCheckNotThisOne(checkKey!); await onRefresh?.(); }, navigation.close, "We could not undo this. Please try again.");
+    }
+    return <div>
+      {error && <p role="alert" className="mb-3 text-sm">{error}</p>}
+      <button type="button" className={flowPrimary} onClick={navigation.close}>Done</button>
+      <button type="button" disabled={busy} onClick={notThisOne} className={`mt-2 min-h-11 w-full rounded-lg text-sm text-slate-600 dark:text-slate-300 ${detailFocus}`}>{busy ? "Updating…" : "Not this one"}</button>
+    </div>;
+  }
   if (payment.model.isLooksPaid) return <button type="button" className={flowPrimary} onClick={navigation.close}>Done</button>;
   async function skip() {
     if (payment.skip) await request.run(payment.skip, leavePayment(navigation, navigation.close), "We could not dismiss this occurrence. Please try again.");
@@ -115,7 +127,7 @@ export default function UpcomingDetailFlow(props: UpcomingDetailFlowProps) {
         title: payment.model.name, subtitle: `${payment.model.accountLabel ?? "Account not confirmed"} · ${payment.model.isCreditCard ? "Card charge" : payment.model.type === "income" ? "Income" : "Payment"}`,
         leading: <CategoryIcon Icon={payment.model.CategoryIcon} colour={payment.model.categoryColour} />,
         body: <UpcomingRowDetails model={payment.model} ruleLabel={payment.editor.rule_label} />,
-        footer: <PaymentActions payment={payment} navigation={navigation} />,
+        footer: <PaymentActions payment={payment} navigation={navigation} onRefresh={props.onRefresh} />,
       };
       if (payment.cardId && !payment.planned) return { title: "Edit card bill", subtitle: payment.model.name,
         body: <CardBillAmountEdit key={payment.id} cardId={payment.cardId} statementKey={payment.editor.name} statementOccurrenceDate={payment.editor.occurrence_id ?? (payment.editor.edited ? null : payment.editor.original_date ?? payment.editor.expected_date)} initialDueDate={payment.editor.original_date ?? payment.editor.expected_date} services={services?.cardBill} onCancel={navigation.back} onDone={leavePayment(navigation, navigation.back)} onSaved={saved} renderActions={actionsInFooter} />,
