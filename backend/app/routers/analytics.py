@@ -907,6 +907,33 @@ def _majority_landing_account(items: list) -> str | None:
     )
 
 
+def _same_payment_copy(a: dict, b: dict) -> bool:
+    """A209 narrow signature: same account, same calendar day, same amount and
+    same normalised description, and NOT provably genuine, i.e. the two do not
+    both carry distinct bank_txn_ids or distinct running balances."""
+    def day(t):
+        d = t.get("date")
+        return d.date() if hasattr(d, "date") else d
+
+    def amount(t):
+        return round(abs(float(t.get("amount", 0) or 0)), 2)
+
+    def desc(t):
+        return " ".join(str(t.get("description") or "").casefold().split())
+
+    if str(a.get("account_id") or "") != str(b.get("account_id") or "") or day(a) != day(b) or amount(a) != amount(b):
+        return False
+    if desc(a) != desc(b):
+        return False
+    ia, ib = a.get("bank_txn_id"), b.get("bank_txn_id")
+    if ia and ib and ia != ib:
+        return False
+    ra, rb = a.get("running_balance"), b.get("running_balance")
+    if ra is not None and rb is not None and round(float(ra), 2) != round(float(rb), 2):
+        return False
+    return True
+
+
 def _detect_recurring(txns: list, min_occurrences: int = 2, trusted_categories: set | None = None, today: _date | None = None, is_income: bool = False, pay_period_config: dict | None = None, confirmed_income: dict | None = None, reversal_credits: list | None = None) -> list[dict]:
     """Group transactions by merchant key and detect those with a regular interval (7–35 days)."""
     # BNPL guard (unconditional): a Klarna/Clearpay/PayPal-Pay-in-3/etc.
@@ -947,19 +974,17 @@ def _detect_recurring(txns: list, min_occurrences: int = 2, trusted_categories: 
     # text; split those buckets by amount before cadence detection.
     series: list[tuple[str, list]] = []
     for key, bucket in buckets.items():
-        # Identical (date, amount, account) rows are provider duplicates, not
-        # cadence evidence — their zero-day intervals would halve the detected
-        # interval and misread a monthly bill as biweekly.
-        seen_sigs: set = set()
+        # A209: only a NARROW signature fallback remains (see `_same_payment_copy`).
+        # Proven provider duplicates are hidden by `duplicate_of` on every read of
+        # transactions_col (txn_dedupe rules), so they never get here. What the
+        # fallback collapses is what those rules leave behind: undecided (rule 4)
+        # copies and dormant Yapily rows, so they never count twice. A genuine twin
+        # (distinct bank_txn_id or running_balance, or a different description) is
+        # kept as its own occurrence with its own amount.
         deduped: list = []
         for t in bucket:
-            _d = t["date"]
-            _d = _d.date() if hasattr(_d, "date") else _d
-            sig = (_d, round(abs(float(t.get("amount", 0))), 2), str(t.get("account_id", "") or ""))
-            if sig in seen_sigs:
-                continue
-            seen_sigs.add(sig)
-            deduped.append(t)
+            if not any(_same_payment_copy(t, kept) for kept in deduped):
+                deduped.append(t)
         # A bounced direct debit + its reversal credit + a successful retry
         # otherwise looks like two clean debit occurrences ~7 days apart
         # (real case: AMEX "...DDR" £1,138.99 bounced 2026-07-10, reversed
@@ -1003,7 +1028,16 @@ def _detect_recurring(txns: list, min_occurrences: int = 2, trusted_categories: 
         items = sorted(all_items, key=lambda t: t["date"])
         gate = None
         while len(items) >= min_occurrences:
-            dates = sorted(t["date"] for t in items)
+            # A209: cadence and interval are computed on DISTINCT days, so a same-day
+            # twin (its own occurrence, its own amount) never shortens the interval.
+            _by_day: dict = {}
+            for _it in items:
+                _by_day.setdefault(_it["date"].date() if hasattr(_it["date"], "date") else _it["date"], _it)
+            day_items = sorted(_by_day.values(), key=lambda t: t["date"])
+            if len(day_items) < min_occurrences:
+                items = items[1:]
+                continue
+            dates = [t["date"] for t in day_items]
             intervals = [(dates[i + 1] - dates[i]).days for i in range(len(dates) - 1)]
             avg_interval = sum(intervals) / len(intervals)
             if avg_interval < 6 or avg_interval > 35:
@@ -1017,7 +1051,7 @@ def _detect_recurring(txns: list, min_occurrences: int = 2, trusted_categories: 
             # Genuine weekly/biweekly cadences must prove themselves with >= 3
             # occurrences; a genuine monthly 2-occurrence trusted series (interval
             # >= 21) is unaffected.
-            if len(items) == 2 and avg_interval < 21:
+            if len(day_items) == 2 and avg_interval < 21:
                 items = items[1:]
                 continue
 
@@ -1035,7 +1069,7 @@ def _detect_recurring(txns: list, min_occurrences: int = 2, trusted_categories: 
             # can never drift into different bars (see that module's docstring).
             is_trusted_tier = trusted_categories is not None and bucket_cat in trusted_categories
             if trusted_categories is not None and not is_trusted_tier:
-                if gate_failure_reason(items, intervals, avg_interval):
+                if gate_failure_reason(day_items, intervals, avg_interval):
                     items = items[1:]
                     continue
                 trusted_bypass_reason = None
@@ -1045,7 +1079,7 @@ def _detect_recurring(txns: list, min_occurrences: int = 2, trusted_categories: 
                 # non-None reason here is exactly what makes a series SUSPECT
                 # (see recurring_judge.is_suspect): trusted enough to detect,
                 # not proven enough to skip a second, LLM opinion.
-                trusted_bypass_reason = gate_failure_reason(items, intervals, avg_interval)
+                trusted_bypass_reason = gate_failure_reason(day_items, intervals, avg_interval)
             else:
                 trusted_bypass_reason = None  # trusted_categories=None (income): tiers disabled
 

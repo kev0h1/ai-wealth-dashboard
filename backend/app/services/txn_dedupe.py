@@ -137,37 +137,69 @@ def keeper_order(doc: dict):
     return (doc.get("first_seen") or datetime.max, str(doc.get("_id")))
 
 
-async def find_existing_match(col, account_id: str, tdoc: dict, txn_id: str, payload_ids: Iterable[str]) -> Optional[dict]:
-    """The kept row `tdoc` (a booked row about to be inserted under the new id
-    `txn_id`) duplicates, or None. Reads only live rows (the collection hides
-    `duplicate_of` rows) and never matches a row in `payload_ids`. A candidate
-    whose running_balance differs from tdoc's is genuine and never matches."""
-    skip = set(payload_ids) | {txn_id}
-    bank_id = tdoc.get("bank_txn_id")
-    if bank_id:
-        rows = await col.find(
-            {"account_id": account_id, "bank_txn_id": bank_id, "_id": {"$nin": list(skip)}}
-        ).to_list(5)
-        rows = [r for r in rows if same_transaction(tdoc, r)]
-        if rows:
-            return min(rows, key=keeper_order)
-    start, end = _day_bounds(tdoc["date"])
-    rows = await col.find({
-        "account_id": account_id,
-        "date": {"$gte": start, "$lt": end},
-        "amount": tdoc["amount"],
-        "transaction_type": tdoc["transaction_type"],
-        "_id": {"$nin": list(skip)},
-    }).to_list(50)
-    balanced = [r for r in rows if same_transaction(tdoc, r) == "running_balance"]
+def decide_incoming(tdoc: dict, bank_rows: list, slot_rows: list) -> Optional[dict]:
+    """The pure ingest decision: the kept row the incoming booked row `tdoc`
+    duplicates, or None. `bank_rows` are live rows on the account sharing its
+    bank_txn_id; `slot_rows` are live rows on the same day, amount and
+    direction. Same rule order as the clean-up planner (running_balance, then
+    bank_txn_id, then reference), a differing running_balance is genuine."""
+    rows = [r for r in bank_rows if same_transaction(tdoc, r)]
+    if rows:
+        return min(rows, key=keeper_order)
+    balanced = [r for r in slot_rows if same_transaction(tdoc, r) == "running_balance"]
     if balanced:
         return min(balanced, key=keeper_order)
     if not reference_tokens(tdoc.get("description")) and not tdoc.get("payment_ref"):
         return None
     # Claim-once: a kept row that already has an alias is not claimed again by
     # the reference tier, so a second look-alike stays a row of its own.
-    hits = [r for r in rows if same_transaction(tdoc, r) == "reference" and not r.get("finexer_aliases")]
+    hits = [r for r in slot_rows if same_transaction(tdoc, r) == "reference" and not r.get("finexer_aliases")]
     return min(hits, key=keeper_order) if hits else None
+
+
+async def find_existing_match(col, account_id: str, tdoc: dict, txn_id: str, payload_ids: Iterable[str]) -> Optional[dict]:
+    """The kept row `tdoc` (a booked row about to be inserted under the new id
+    `txn_id`) duplicates, or None. Reads only live rows (the collection hides
+    `duplicate_of` rows) and never matches a row in `payload_ids`. A candidate
+    whose running_balance differs from tdoc's is genuine and never matches."""
+    skip = set(payload_ids) | {txn_id}
+    bank_rows: list = []
+    bank_id = tdoc.get("bank_txn_id")
+    if bank_id:
+        bank_rows = await col.find(
+            {"account_id": account_id, "bank_txn_id": bank_id, "_id": {"$nin": list(skip)}}
+        ).to_list(5)
+    start, end = _day_bounds(tdoc["date"])
+    slot_rows = await col.find({
+        "account_id": account_id,
+        "date": {"$gte": start, "$lt": end},
+        "amount": tdoc["amount"],
+        "transaction_type": tdoc["transaction_type"],
+        "_id": {"$nin": list(skip)},
+    }).to_list(50)
+    return decide_incoming(tdoc, bank_rows, slot_rows)
+
+
+async def mark_duplicates(col, plan: list, *, reasons: Optional[Iterable[str]] = None, guard=None) -> list:
+    """The ONE write that marks duplicates, used by the count rule at ingest,
+    the A208 recheck and the clean-up script. `plan` is analyse_account's
+    [(kept_id, dup_id, reason)]. Marks `duplicate_of` only on a row not already
+    marked (never deletes). `reasons` limits which plan entries are written;
+    `guard(dup_id)` adds extra filter keys. Returns the marked duplicate ids."""
+    marked: list = []
+    for kept_id, dup_id, reason in plan:
+        if reasons is not None and reason not in reasons:
+            continue
+        flt = {"_id": dup_id, "duplicate_of": {"$exists": False}}
+        if guard is not None:
+            flt.update(guard(dup_id))
+        res = await col.update_one(flt, {"$set": {
+            "duplicate_of": kept_id, "duplicate_reason": reason,
+            "duplicate_marked_at": datetime.utcnow(),  # naive-ok: persisted audit stamp
+        }})
+        if getattr(res, "modified_count", 0):
+            marked.append(dup_id)
+    return marked
 
 
 async def record_alias(col, kept: dict, txn_id: str, tdoc: dict) -> bool:
