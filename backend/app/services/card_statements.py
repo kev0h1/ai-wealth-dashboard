@@ -225,6 +225,22 @@ def usable_payer(account: dict | None) -> bool:
     )
 
 
+def _connected(by_series: dict[str, set[str]]) -> bool:
+    """True when the series are linked into one group by shared key forms."""
+    groups = [set(forms) | {k} for k, forms in by_series.items()]
+    merged = groups[0]
+    rest = groups[1:]
+    changed = True
+    while rest and changed:
+        changed = False
+        for g in list(rest):
+            if merged & g:
+                merged |= g
+                rest.remove(g)
+                changed = True
+    return not rest
+
+
 def estimate_statement(
     card: dict, terms: dict, rows: list[dict], accounts: dict[str, dict],
     today: date, *, next_payday: date | None = None, pairs: list[tuple] | None = None,
@@ -247,6 +263,8 @@ def estimate_statement(
     source_id = str(terms.get("payment_account_id") or "")
     source = accounts.get(source_id)
     method = terms.get("payment_method")
+    # G536: a row marked as a duplicate of another never counts (A204/A207/A208).
+    rows = [r for r in rows if not r.get("duplicate_of")]
     card_rows = [r for r in rows if str(r.get("account_id")) == aid and (_day(r.get("date")) or date.max) <= today]
     booked = [r for r in card_rows if is_settled_row(r) and r.get("transaction_type") in ("credit", "debit") and str(r.get("currency") or card.get("currency") or "GBP").upper() == str(card.get("currency") or "GBP").upper()]
     after = [r for r in booked if _day(r["date"]) > close]
@@ -295,8 +313,22 @@ def estimate_statement(
                 by_series.setdefault(_series_key(r), set()).update(series_key_forms(r))
             if len(by_series) > 1:
                 owned = series_cards or {}
-                narrowed = {k: f for k, f in by_series.items() if (owned.get(k) or "") in ("", aid)}
-                by_series = narrowed if len(narrowed) == 1 else {}
+                foreign = {k for k in by_series if (owned.get(k) or "") not in ("", aid)}
+                if foreign:
+                    # Another card owns a series the text names: a wrong claim
+                    # would hide that card's bill, so claim only the one series
+                    # nobody else owns, and nothing if that is not exactly one.
+                    narrowed = {k: f for k, f in by_series.items() if k not in foreign}
+                    by_series = narrowed if len(narrowed) == 1 else {}
+                # G536: with no other card in play, the linked G403 form and the
+                # unlinked form of one payment are one claim, so a payment that
+                # landed counts whichever form the row carries. Evidence they
+                # are one card's: this card owns one of them, or they share a
+                # key form (the stamped row also carries the PAN-tail key).
+                # Distinct unowned series with neither stay ambiguous.
+                if len(by_series) > 1 and not foreign:
+                    if not (_connected(by_series) or any(owned.get(k) == aid for k in by_series)):
+                        by_series = {}
                 ambiguous = not by_series
                 matching = [r for r in matching if _series_key(r) in by_series]
             for forms in by_series.values():
