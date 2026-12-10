@@ -1,0 +1,98 @@
+{
+ "left_to_spend": {
+  "lines": {
+   "accounts_total": 5100.0,
+   "buffer": 0.0,
+   "plans_total": 0
+  },
+  "safe_to_spend": 5100.0,
+  "status": "complete"
+ },
+ "looks_paid": [],
+ "planned": [
+  {
+   "account_id": "acc-pers",
+   "amount": 380.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-12-02",
+   "is_card_repayment": false,
+   "kind": "commitment",
+   "name": "STUDIO RENT"
+  },
+  {
+   "account_id": "acc-biz",
+   "amount": 28.0,
+   "amount_basis": null,
+   "card_dest_account_id": null,
+   "expected_date": "2026-12-07",
+   "is_card_repayment": false,
+   "kind": "commitment",
+   "name": "ACCOUNTING SOFTWARE"
+  }
+ ],
+ "predictions": [
+  {
+   "avg_amount": 28.0,
+   "key": "ACCOUNTING SOFTWARE",
+   "next_date": "2026-12-02",
+   "occurrences": 5
+  },
+  {
+   "avg_amount": 1200.0,
+   "key": "OWNER DRAWINGS",
+   "next_date": "2026-11-20",
+   "occurrences": 3
+  },
+  {
+   "avg_amount": 380.0,
+   "key": "STUDIO RENT",
+   "next_date": "2026-12-02",
+   "occurrences": 4
+  }
+ ],
+ "spend": {
+  "flows": {
+   "t0001": "income:income",
+   "t0002": "income:income",
+   "t0003": "income:income",
+   "t0004": "income:income",
+   "t0005": "movement:movement",
+   "t0006": "movement:movement",
+   "t0007": "movement:movement",
+   "t0008": "movement:movement",
+   "t0009": "movement:movement",
+   "t0010": "movement:movement",
+   "t0011": "spend:spend",
+   "t0012": "spend:spend",
+   "t0013": "spend:spend",
+   "t0015": "spend:spend",
+   "t0016": "spend:spend",
+   "t0017": "spend:spend",
+   "t0018": "spend:spend",
+   "t0019": "spend:spend",
+   "t0020": "spend:spend",
+   "t0021": "spend:spend",
+   "t0022": "spend:spend",
+   "t0023": "spend:spend",
+   "t0024": "spend:spend",
+   "t0025": "spend:spend",
+   "t0026": "spend:spend",
+   "t0027": "spend:spend",
+   "t0028": "spend:spend",
+   "t0029": "spend:spend",
+   "t0030": "refund:refund",
+   "t0031": "spend:spend",
+   "t0032": "refund:refund"
+  },
+  "income": 2300.0,
+  "moved": 0.0,
+  "period": [
+   "2026-10-30",
+   "2026-11-26"
+  ],
+  "refunds": 218.0,
+  "spend_out": 462.22
+ },
+ "statements": {}
+}
