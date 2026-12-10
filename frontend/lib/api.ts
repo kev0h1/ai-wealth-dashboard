@@ -270,6 +270,8 @@ export type UpcomingBill = {
    * This is a provisional, display-only state, never confirmation of payment.
    * Expiry and reversion are decided by the server, not by a client timer. */
   looks_paid?: boolean;
+  /** G537: set when a stored payment with different wording already settled this bill. */
+  payment_check?: { bill_key: string; tier?: number | null; amount?: number | null; date?: string | null; account_name?: string | null; reason?: string | null };
 };
 
 export type PlannedExpense = { id: string; name: string; amount: number; date: string; account_id?: string | null; created_at?: string };
@@ -3963,6 +3965,7 @@ export const api = {
   // history as it can get).
   allTransactions: (days = 365) => get<Transaction[]>(`/transactions?days=${days}`),
   dismissRecurring: (key: string) => post<{ ok: boolean } & ForecastMutationReceipt>("/cashflow/dismiss-recurring", { key }),
+  paymentCheckNotThisOne: (billKey: string) => post<{ ok: boolean }>("/cashflow/payment-check/not-this-one", { bill_key: billKey }),
   skipUpcomingOccurrence: (key: string, date: string) => post<{ ok: boolean } & ForecastMutationReceipt>("/cashflow/skip-occurrence", { key, date }),
   restoreRecurring: (key: string) => post<{ ok: boolean } & ForecastMutationReceipt>("/cashflow/restore-recurring", { key }),
   // "Set aside" (/planning/dismissed): the two provenances behind a

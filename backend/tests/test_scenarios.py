@@ -225,7 +225,7 @@ async def _seed(spec: dict, uid: str) -> None:
     # account ids are plain strings, so empty the seeded collections first.
     # `_rebind_collections` has already asserted this is a wealth_test_* database.
     for c in (col.preferences_col, col.accounts_col, col.manual_accounts_col, col.cashflow_cache_col,
-              col.transactions_col, col.commitments_col, col.allocations_col, col.card_terms_col, col.upcoming_overrides_col, col.finexer_consents_col):
+              col.transactions_col, col.commitments_col, col.allocations_col, col.card_terms_col, col.upcoming_overrides_col, col.finexer_consents_col, col.payment_checks_col):
         await c.delete_many({})
     await col.preferences_col.insert_one({
         "user_id": uid,
@@ -335,6 +335,11 @@ def _run_scenario(spec: dict, slug: str, monkeypatch, fixed_hour: int = 9) -> di
         unfreeze = _freeze_clock(fixed_now)
         try:
             await _seed(spec, uid)
+            if spec.get("sync_payment_check"):
+                # G537: the sync-time payment check (tiers 1 and 2, no model) runs
+                # before anything reads the forecast, exactly as the worker does.
+                from app.services import payment_check
+                await payment_check.run_for_user(uid, allow_model=False)
             return await _compute(spec, uid)
         finally:
             unfreeze()

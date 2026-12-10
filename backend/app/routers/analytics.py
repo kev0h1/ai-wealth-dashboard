@@ -3542,6 +3542,13 @@ async def compute_and_cache_cashflow(uid: str, clear_ai_cache: bool = True) -> b
         # H146: awaited, so the bump has landed before the caller's next
         # version-compare (the money shape CAS in recompute_derived_caches).
         await response_cache.ainvalidate(uid)
+        # G537: at sync, before any walk reads the forecast, settle due bills a
+        # stored payment already paid under different wording (tiers 1 and 2 always;
+        # tier 3 only where model calls are allowed, else the worker is owed it).
+        from app.services import payment_check as _payment_check
+        _pc = await _payment_check.run_for_user(uid)
+        if _pc.get("owed"):
+            _owed_model_work = True
         if _owed_model_work:
             # E18: this process may not call the model (the API), and the
             # compute skipped a judgement it owed; the worker finishes it.
@@ -3651,6 +3658,21 @@ async def dismiss_recurring(body: dict, user: dict = Depends(current_user)):
     # plus pattern pass, not a model call.
     await compute_and_cache_cashflow(uid, clear_ai_cache=False)
     return _ok_after_override(await _refresh_after_override(uid), _affected)
+
+
+@router.post("/cashflow/payment-check/not-this-one")
+async def payment_check_not_this_one(body: dict, user: dict = Depends(current_user)):
+    """G537 "Not this one": the payment the check matched to this bill is not its
+    payment. It is excluded for this bill for good, anything it taught the card's
+    rule or the bill's alias is undone, and the bill counts again."""
+    uid = user["email"]
+    key = str(body.get("bill_key") or "").strip()
+    if not key or len(key) > 300:
+        raise HTTPException(400, "bill_key required")
+    from app.services import payment_check as _payment_check
+    if not await _payment_check.not_this_one(uid, key):
+        raise HTTPException(404, "No matched payment for this bill")
+    return {"ok": True}
 
 
 @router.post("/cashflow/restore-recurring")
@@ -5311,12 +5333,23 @@ async def _build_cashflow_response_impl(cached: dict, uid: str | None = None, pr
     except Exception:
         logger.exception("one-off card repayment replacement failed")
 
-    # G504: bills the live balance already reflects although no transaction is stored.
+    # G537: bills a stored payment with different wording already settled. Reads
+    # the decisions the sync-time check stored; no model call, no transaction scan.
     raw_looks_paid_bills: list = []
     if uid:
         try:
+            from app.services import payment_check as _payment_check
+            raw_bills, _payment_checked = await _payment_check.apply_payment_check(uid, raw_bills, _bill_occ_dates)
+            raw_looks_paid_bills.extend(_payment_checked)
+        except Exception:
+            logger.exception("payment check could not be applied for %s", mask_email(uid))
+
+    # G504: bills the live balance already reflects although no transaction is stored.
+    if uid:
+        try:
             from app.services import looks_paid as _looks_paid
-            raw_bills, raw_looks_paid_bills = await _looks_paid.apply_looks_paid(uid, raw_bills, _bill_occ_dates)
+            raw_bills, _balance_looks_paid = await _looks_paid.apply_looks_paid(uid, raw_bills, _bill_occ_dates)
+            raw_looks_paid_bills.extend(_balance_looks_paid)
         except Exception:
             logger.exception("looks-paid check failed for %s", mask_email(uid))
     looks_paid_bills = sorted(raw_looks_paid_bills, key=lambda x: (x["days_away"], -x["amount"]))
