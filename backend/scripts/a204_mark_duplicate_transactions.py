@@ -92,17 +92,12 @@ async def run(apply: bool, user_id: str | None, report: str | None, listings_pro
             for kept_id, dup_id, reason in result["plan"]:
                 counts[f"to_mark_{reason}"] += 1
                 pairs.append({"kept": kept_id, "duplicate": dup_id, "reason": reason, "account_id": account_id})
-                if apply:
-                    res = await transactions_col.update_one(
-                        {"_id": dup_id, "duplicate_of": {"$exists": False}},
-                        {"$set": {"duplicate_of": kept_id, "duplicate_reason": reason,
-                                  "duplicate_marked_at": datetime.utcnow()}},  # naive-ok: persisted audit stamp
-                    )
-                    if res.modified_count:
-                        counts["marked"] += 1
-                        uid = next((r.get("user_id") for r in rows if r["_id"] == dup_id), None)
-                        if uid:
-                            users_touched.add(uid)
+            if apply:
+                for dup_id in await txn_dedupe.mark_duplicates(transactions_col, result["plan"]):
+                    counts["marked"] += 1
+                    uid = next((r.get("user_id") for r in rows if r["_id"] == dup_id), None)
+                    if uid:
+                        users_touched.add(uid)
         if apply:
             for uid in users_touched:
                 await mark_stale(uid, reason="duplicates_marked")

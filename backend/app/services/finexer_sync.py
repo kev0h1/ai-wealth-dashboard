@@ -1346,16 +1346,7 @@ async def _apply_count_rule(
         and (not rechecked_groups or _backfill_group(row) not in rechecked_groups)
     ]
     result = txn_dedupe.analyse_account(scoped, [{"consent_id": consent_id, "groups": groups, "ids": ids}])
-    marked = 0
-    for kept_id, dup_id, reason in result["plan"]:
-        if reason != "finexer_count":
-            continue
-        res = await transactions_col.update_one(
-            {"_id": dup_id, "duplicate_of": {"$exists": False}},
-            {"$set": {"duplicate_of": kept_id, "duplicate_reason": reason,
-                      "duplicate_marked_at": datetime.utcnow()}},  # naive-ok: persisted audit stamp
-        )
-        marked += getattr(res, "modified_count", 0) or 0
+    marked = len(await txn_dedupe.mark_duplicates(transactions_col, result["plan"], reasons={"finexer_count"}))
     if marked:
         logger.info("A207: marked %d copy(ies) beyond Finexer's own count for one account", marked)
     if result["undecided"]:
@@ -1405,16 +1396,13 @@ async def _recheck_backfilled_groups(
                     rows = [row for row in rows if _backfill_group(row) == group]
                     result = txn_dedupe.analyse_account(rows, listings.get(currency))
                     by_id = {row["_id"]: row for row in rows}
-                    for kept_id, dup_id, reason in result["plan"]:
-                        row = by_id[dup_id]
-                        evidence = {key: row.get(key) for key in ("bank_txn_id", "running_balance", "date", "amount", "currency")}
-                        changed = await transactions_col.update_one(
-                            {"_id": dup_id, "user_id": user_id, "account_id": account_id,
-                             "transaction_type": direction, "duplicate_of": {"$exists": False}, **evidence},
-                            {"$set": {"duplicate_of": kept_id, "duplicate_reason": reason,
-                                      "duplicate_marked_at": datetime.utcnow()}},  # naive-ok: persisted audit stamp
-                        )
-                        marked += changed.modified_count
+                    marked += len(await txn_dedupe.mark_duplicates(
+                        transactions_col, result["plan"],
+                        guard=lambda dup_id: {
+                            "user_id": user_id, "account_id": account_id, "transaction_type": direction,
+                            **{key: by_id[dup_id].get(key) for key in ("bank_txn_id", "running_balance", "date", "amount", "currency")},
+                        },
+                    ))
                     break
                 except Exception:
                     if attempt:

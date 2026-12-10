@@ -947,6 +947,8 @@ def _detect_recurring(txns: list, min_occurrences: int = 2, trusted_categories: 
     # text; split those buckets by amount before cadence detection.
     series: list[tuple[str, list]] = []
     for key, bucket in buckets.items():
+        # A209: KEPT (not redundant): the shared txn_dedupe rules only mark PROVEN duplicates, so genuine
+        # (differing running_balance) or undecided same-day same-amount rows still reach here.
         # Identical (date, amount, account) rows are provider duplicates, not
         # cadence evidence — their zero-day intervals would halve the detected
         # interval and misread a monthly bill as biweekly.
