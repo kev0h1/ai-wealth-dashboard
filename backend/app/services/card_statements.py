@@ -225,6 +225,35 @@ def usable_payer(account: dict | None) -> bool:
     )
 
 
+def _connected(by_series: dict[str, set[str]]) -> bool:
+    """True when the series are linked into one group by shared key forms."""
+    groups = [set(forms) | {k} for k, forms in by_series.items()]
+    merged = groups[0]
+    rest = groups[1:]
+    changed = True
+    while rest and changed:
+        changed = False
+        for g in list(rest):
+            if merged & g:
+                merged |= g
+                rest.remove(g)
+                changed = True
+    return not rest
+
+
+def _other_issuer_cards(card: dict, accounts: dict[str, dict]) -> bool:
+    """True when the user has another credit card that could share this card's
+    issuer (unknown issuer counts every other credit card, the safe way)."""
+    from app.services.card_repayment import card_issuer_key
+    mine = card_issuer_key(card)
+    for aid, acc in accounts.items():
+        if str(aid) == str(card.get("_id")) or not is_credit_card_account(acc):
+            continue
+        if mine is None or card_issuer_key(acc) in (None, mine):
+            return True
+    return False
+
+
 def estimate_statement(
     card: dict, terms: dict, rows: list[dict], accounts: dict[str, dict],
     today: date, *, next_payday: date | None = None, pairs: list[tuple] | None = None,
@@ -247,6 +276,8 @@ def estimate_statement(
     source_id = str(terms.get("payment_account_id") or "")
     source = accounts.get(source_id)
     method = terms.get("payment_method")
+    # G536: a row marked as a duplicate of another never counts (A204/A207/A208).
+    rows = [r for r in rows if not r.get("duplicate_of")]
     card_rows = [r for r in rows if str(r.get("account_id")) == aid and (_day(r.get("date")) or date.max) <= today]
     booked = [r for r in card_rows if is_settled_row(r) and r.get("transaction_type") in ("credit", "debit") and str(r.get("currency") or card.get("currency") or "GBP").upper() == str(card.get("currency") or "GBP").upper()]
     after = [r for r in booked if _day(r["date"]) > close]
@@ -284,7 +315,7 @@ def estimate_statement(
                         and (_day(r.get("date")) or date.max) <= today]
         matching = [r for r in payer_debits if row_matches_rule(r, rule)]
         keys = {rule["series_key"]} if rule["kind"] == "payment" else set()
-        from app.services.own_account_transfers import series_key_forms, series_key as _series_key
+        from app.services.own_account_transfers import series_key_forms, series_key as _series_key, pan_repayment_series_key
         ambiguous = False
         if rule["kind"] in ("contains", "exact"):
             # Distinct series the text names. More than one is ambiguous: claim
@@ -295,8 +326,37 @@ def estimate_statement(
                 by_series.setdefault(_series_key(r), set()).update(series_key_forms(r))
             if len(by_series) > 1:
                 owned = series_cards or {}
-                narrowed = {k: f for k, f in by_series.items() if (owned.get(k) or "") in ("", aid)}
-                by_series = narrowed if len(narrowed) == 1 else {}
+                foreign = {k for k in by_series if (owned.get(k) or "") not in ("", aid)}
+                if foreign:
+                    # Another card owns a series the text names: a wrong claim
+                    # would hide that card's bill, so claim only the one series
+                    # nobody else owns, and nothing if that is not exactly one.
+                    narrowed = {k: f for k, f in by_series.items() if k not in foreign}
+                    by_series = narrowed if len(narrowed) == 1 else {}
+                # G536: with no other card in play, the linked G403 form and the
+                # unlinked form of one payment are one claim. A series nobody
+                # owns joins this card's claim only if (a) it shares a key form
+                # (the same PAN tail) with a series this card owns, or (b) no
+                # row of it carries a PAN fragment of its own AND it cannot be
+                # another card's: this issuer has no other card among the
+                # user's accounts, or the rule names a full 5-digit tail (such
+                # as "32000") that another card's rows would not contain. If
+                # any series is left out, claim nothing: over-reserving is safe.
+                if len(by_series) > 1 and not foreign:
+                    mine = {k for k in by_series if owned.get(k) == aid}
+                    anchor = set().union(*(by_series[k] | {k} for k in mine)) if mine else set()
+                    pan_bearing = {_series_key(r) for r in matching if pan_repayment_series_key(r)}
+                    specific = rule["kind"] in ("contains", "exact") and bool(re.search(r"\d{5}", str(rule.get("text") or "")))
+                    sole_card = not _other_issuer_cards(card, accounts)
+                    def _joins(k: str) -> bool:
+                        if k in mine or (by_series[k] | {k}) & anchor:
+                            return True
+                        return k not in pan_bearing and (specific or sole_card)
+                    if not mine:
+                        kept = by_series if _connected(by_series) else {k: f for k, f in by_series.items() if _joins(k)}
+                    else:
+                        kept = {k: f for k, f in by_series.items() if _joins(k)}
+                    by_series = kept if len(kept) == len(by_series) else {}
                 ambiguous = not by_series
                 matching = [r for r in matching if _series_key(r) in by_series]
             for forms in by_series.values():
