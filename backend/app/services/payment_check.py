@@ -18,9 +18,13 @@ TIERS, for a bill still due or overdue and not matched by its own rule:
      window: paid, no AI.
   2. exactly one debit within 1% (right account, window), with a card-like or
      merchant-like payee: paid, no AI.
-  3. otherwise ONE Haiku 4.5 call with the bill and up to MAX_CANDIDATES
-     deterministic candidates. It may pick one candidate or none, returns
-     strict JSON that is validated, and anything not confident means no change.
+  3. G538: otherwise ONE Haiku 4.5 call per ACCOUNT with that account's
+     unmatched bills and recent unmatched debits. It proposes pairs with a
+     confidence and a reason; strict JSON, validated. The engine's hard checks run
+     on every pair before anything is applied. Confident (0.8+) and verified
+     pairs are "Looks paid"; plausible ones (0.5+), and any pair for a payment
+     that cannot be told from a sibling same-issuer card's, become a "Check this"
+     flag that changes no figure until the user answers yes or no.
 
 SAFETY: a candidate carrying ANOTHER card's PAN tail, one already claimed as
 another card's or another bill's payment, one an earlier decision used, or one
@@ -48,6 +52,7 @@ import re
 from datetime import date, datetime, timedelta, timezone
 
 import httpx
+from pymongo.errors import DuplicateKeyError
 
 from app.core import timeutil
 from app.core.config import OPENROUTER_API_KEY, mask_email
@@ -60,9 +65,11 @@ logger = logging.getLogger(__name__)
 
 MODEL = "anthropic/claude-haiku-4-5"
 TIMEOUT_S = 15
-MAX_CANDIDATES = 5
 DAILY_CAP = 6                  # model calls per user per day
-MIN_CONFIDENCE = 0.8
+MIN_CONFIDENCE = 0.8           # confident: Looks paid
+CHECK_MIN_CONFIDENCE = 0.5     # plausible: a "Check this" flag, no figure changes
+MAX_BILLS = 10                 # unmatched bills the model sees per account
+MAX_DEBITS = 20                # recent unmatched debits the model sees per account
 WINDOW_BEFORE_DAYS = 5         # a payment may leave a few days before the due date
 DUE_AHEAD_DAYS = 2             # bills due within this many days are already checkable
 GIVE_UP_DAYS = 10              # same grace as an unmatched bill stays visible past due
@@ -282,6 +289,28 @@ def _alias_hit(row: dict, bill: dict, ctx: Context) -> bool:
     return any(a and re.sub(r"[^a-z0-9]", "", a.lower()) in squashed for a in ctx.aliases.get(str(bill.get("name")), []))
 
 
+def _row_eligible(row: dict, bill: dict, ctx: Context, today: date, card: dict | None, taken: set[str]) -> bool:
+    """The engine's hard checks that do not involve the amount: same payment
+    account, a booked row inside the date window, nobody else's (another card's
+    PAN tail, another bill's or card's payment, an earlier decision's, the
+    user's own exclusion). Credits never reach here: only debits are loaded."""
+    due = bill_due(bill)
+    if due is None or str(row.get("account_id")) != str(bill.get("account_id")) or str(row.get("_id")) in taken:
+        return False
+    when = _day(row.get("date"))
+    if when is None or not due - timedelta(days=WINDOW_BEFORE_DAYS) <= when <= today:
+        return False
+    return not (foreign_card_evidence(row, card, ctx.cards, own_rule_hit=_own_rule_hit(row, bill, ctx)) or _claimed_elsewhere(row, bill, ctx))
+
+
+def _amount_ok(row: dict, bill: dict) -> bool:
+    return abs(_row_amount(row) - abs(float(bill["amount"]))) <= _tolerance(bill) + EXACT_EPS
+
+
+def _bill_card(bill: dict, ctx: Context) -> dict | None:
+    return ctx.accounts.get(str(bill.get("card_dest_account_id"))) if is_statement_bill(bill) else None
+
+
 def candidates_for(bill: dict, ctx: Context, today: date, *, excluded: set[str]) -> list[dict]:
     """The deterministic candidate rows for one bill: a booked GBP debit from
     its own account inside the window, within the amount tolerance, that is
@@ -289,30 +318,39 @@ def candidates_for(bill: dict, ctx: Context, today: date, *, excluded: set[str])
     due = bill_due(bill)
     if due is None:
         return []
-    card = ctx.accounts.get(str(bill.get("card_dest_account_id"))) if is_statement_bill(bill) else None
-    start = due - timedelta(days=WINDOW_BEFORE_DAYS)
+    card = _bill_card(bill, ctx)
     amount = abs(float(bill["amount"]))
-    tol = _tolerance(bill)
     taken = ctx.used_by_other(bill_key(bill)) | excluded
-    out = []
-    for r in ctx.rows:
-        if str(r.get("account_id")) != str(bill.get("account_id")) or str(r.get("_id")) in taken:
-            continue
-        when = _day(r.get("date"))
-        if when is None or not start <= when <= today:
-            continue
-        if abs(_row_amount(r) - amount) > tol + EXACT_EPS:
-            continue
-        if foreign_card_evidence(r, card, ctx.cards, own_rule_hit=_own_rule_hit(r, bill, ctx)) or _claimed_elsewhere(r, bill, ctx):
-            continue
-        out.append(r)
+    out = [r for r in ctx.rows if _row_eligible(r, bill, ctx, today, card, taken) and _amount_ok(r, bill)]
     out.sort(key=lambda r: (abs(_row_amount(r) - amount), abs(((_day(r.get("date")) or due) - due).days), str(r.get("_id"))))
     return out
 
 
+def verify_pair(bill: dict, row: dict, ctx: Context, today: date, extra_taken: set[str] = frozenset()) -> bool:
+    """Every hard check on one proposed pair. A pair that fails any of them is never applied."""
+    excluded = {str(x) for x in (ctx.decisions.get(bill_key(bill)) or {}).get("excluded_txn_ids") or []}
+    taken = ctx.used_by_other(bill_key(bill)) | excluded | set(extra_taken)
+    return _row_eligible(row, bill, ctx, today, _bill_card(bill, ctx), taken) and _amount_ok(row, bill)
+
+
+def pair_is_strong(bill: dict, row: dict, ctx: Context) -> bool:
+    """False when the payment cannot be told apart from a sibling card's: a card
+    bill whose issuer has another card on file and a payment carrying no number
+    this card owns and no rule of the user's naming it. Such a pair is never
+    applied on the model's word; the user is asked."""
+    card = _bill_card(bill, ctx)
+    if card is None:
+        return True
+    from app.services.card_repayment import _fragment_matches_card, _pan_fragments
+    from app.services.card_statements import _other_issuer_cards
+    if not _other_issuer_cards(card, ctx.accounts):
+        return True
+    return _own_rule_hit(row, bill, ctx) or any(_fragment_matches_card(f, card) for f in _pan_fragments(_row_text(row)))
+
+
 def _tier12(bill: dict, cands: list[dict], ctx: Context) -> tuple[int, dict] | None:
     amount = abs(float(bill["amount"]))
-    card = ctx.accounts.get(str(bill.get("card_dest_account_id"))) if is_statement_bill(bill) else None
+    card = _bill_card(bill, ctx)
     exact = [r for r in cands if abs(_row_amount(r) - amount) <= EXACT_EPS and _payee_like(r, bill, card, ctx)]
     if len(exact) == 1:
         return 1, exact[0]
@@ -325,12 +363,12 @@ def _tier12(bill: dict, cands: list[dict], ctx: Context) -> tuple[int, dict] | N
     return None
 
 
-def resolve_deterministic(bills: list[dict], ctx: Context, today: date) -> tuple[dict[str, tuple[int, dict]], dict[str, list[dict]]]:
+def resolve_deterministic(bills: list[dict], ctx: Context, today: date) -> tuple[dict[str, tuple[int, dict]], dict[str, list[dict]], set[str]]:
     """Tiers 1 and 2 for every bill at once, so one payment never settles two.
 
-    Returns ({bill_key: (tier, row)}, {bill_key: remaining candidates}). A row
-    two bills both want (at tier 1 or 2) is given to neither and removed from
-    every candidate list."""
+    Returns ({bill_key: (tier, row)}, {bill_key: remaining candidates}, contested
+    row ids). A row two bills both want (at tier 1 or 2) is given to neither and
+    removed from every candidate list, and the model never sees it."""
     cands: dict[str, list[dict]] = {}
     for b in bills:
         key = bill_key(b)
@@ -349,14 +387,21 @@ def resolve_deterministic(bills: list[dict], ctx: Context, today: date) -> tuple
     taken = {str(v[1].get("_id")) for v in resolved.values()} | contested
     for key in cands:
         cands[key] = [r for r in cands[key] if str(r.get("_id")) not in taken or (key in resolved and r is resolved[key][1])]
-    return resolved, cands
+    return resolved, cands, contested
 
 
-# ── tier 3: the model ─────────────────────────────────────────────────────
+# ── tier 3: the reconciliation pass (one model call per account) ──────────
 
 def candidate_hash(cands: list[dict]) -> str:
     ids = sorted((str(r.get("_id")), _money(_row_amount(r))) for r in cands)
     return hashlib.sha1(json.dumps(ids).encode()).hexdigest()[:16]
+
+
+def reconcile_hash(bills: list[dict], debits: list[dict]) -> str:
+    """The candidate set of one account: its unmatched bills and its unmatched debits."""
+    payload = {"bills": sorted((bill_key(b), _money(b["amount"]), (bill_due(b) or date.min).isoformat()) for b in bills),
+               "debits": sorted((str(r.get("_id")), _money(_row_amount(r))) for r in debits)}
+    return hashlib.sha1(json.dumps(payload).encode()).hexdigest()[:16]
 
 
 def _mask(text: str) -> str:
@@ -364,30 +409,34 @@ def _mask(text: str) -> str:
     return mask_long_digits(" ".join(str(text or "").split()))[:90]
 
 
-def build_prompt(bill: dict, cands: list[dict]) -> str:
-    items = [{"id": f"c{i + 1}", "date": (_day(r.get("date")) or date.min).isoformat(), "amount": _money(_row_amount(r)),
-              "description": _mask(_row_text(r))} for i, r in enumerate(cands)]
+def build_prompt(bills: list[dict], debits: list[dict]) -> str:
+    """One prompt per account. Bills are b1.., payments p1..; card numbers are masked."""
     payload = {
-        "bill": {"name": str(bill.get("display_name") or bill.get("name") or "")[:80], "amount": _money(bill["amount"]),
-                 "due": (bill_due(bill) or date.min).isoformat(), "estimated_amount": is_statement_bill(bill),
-                 "kind": "card statement payment" if is_statement_bill(bill) else "bill"},
-        "candidate_payments": items,
+        "unmatched_bills": [{"id": f"b{i + 1}", "name": str(b.get("display_name") or b.get("name") or "")[:80],
+                             "amount": _money(b["amount"]), "due": (bill_due(b) or date.min).isoformat(),
+                             "estimated_amount": is_statement_bill(b),
+                             "kind": "card statement payment" if is_statement_bill(b) else "bill"} for i, b in enumerate(bills)],
+        "recent_unmatched_payments": [{"id": f"p{i + 1}", "date": (_day(r.get("date")) or date.min).isoformat(),
+                                       "amount": _money(_row_amount(r)), "description": _mask(_row_text(r))} for i, r in enumerate(debits)],
     }
     return (
-        "You check whether a bill that is due has already been paid by one payment from the same bank account, "
-        "when the payment's wording differs from what was expected.\n\n"
-        "Choose at most ONE candidate that is clearly this bill's payment, or none. The amount may differ a little "
-        "from the bill (card statements are estimates). Pick none unless you are confident: a payment that is "
-        "probably another bill, another card or an unrelated purchase must not be chosen.\n\n"
+        "These bills are due or overdue and none has been matched to a payment yet. The payments are recent debits "
+        "from the SAME bank account that no bill has claimed. A payment's wording may differ from the bill's name, "
+        "and card statement amounts are estimates.\n\n"
+        "Propose pairs (one bill, one payment) where the payment is plausibly that bill's payment. Use each bill at "
+        "most once and each payment at most once. Say how sure you are and give a one-line reason a person would "
+        "accept, such as \"1,200.00 left on 10 Dec; the card bill was 1,200.00 due 9 Dec\". Do not pair a payment "
+        "that looks like another card, another bill or an unrelated purchase. Propose nothing if unsure.\n\n"
         f"{json.dumps(payload, indent=2, ensure_ascii=False)}\n\n"
-        'Reply with STRICT JSON only, no other text: {"match": "<candidate id>" or null, "confidence": 0 to 1, '
-        '"reason": "<one short plain sentence, no em dashes>"}'
+        'Reply with STRICT JSON only, no other text: {"pairs": [{"bill": "<bill id>", "payment": "<payment id>", '
+        '"confidence": 0 to 1, "reason": "<one short plain sentence, no em dashes>"}]}'
     )
 
 
-def parse_verdict(content: str, n_candidates: int) -> dict | None:
-    """The validated verdict, or None. Only a listed candidate id, a confidence
-    of MIN_CONFIDENCE or more and a string reason count; everything else is no match."""
+def parse_pairs(content: str, n_bills: int, n_payments: int) -> list[dict] | None:
+    """The validated pairs, or None when the reply is unusable. Strict: one
+    object with only a "pairs" list, every pair carrying exactly the four keys,
+    ids only from the sets that were offered, a confidence from 0 to 1."""
     m = re.search(r"\{.*\}", str(content or ""), re.DOTALL)
     if not m:
         return None
@@ -395,29 +444,58 @@ def parse_verdict(content: str, n_candidates: int) -> dict | None:
         raw = json.loads(m.group(0))
     except ValueError:
         return None
-    if not isinstance(raw, dict) or set(raw) - {"match", "confidence", "reason"} or "match" not in raw:
+    if not isinstance(raw, dict) or set(raw) != {"pairs"} or not isinstance(raw["pairs"], list) or len(raw["pairs"]) > MAX_BILLS:
         return None
-    reason = str(raw.get("reason") or "").replace("—", ",").replace("–", "-").strip()[:200]
-    match = raw.get("match")
-    if match is None:
-        return {"index": None, "confidence": 0.0, "reason": reason}
-    try:
-        confidence = float(raw.get("confidence"))
-    except (TypeError, ValueError):
-        return None
-    ids = {f"c{i + 1}": i for i in range(n_candidates)}
-    if not isinstance(match, str) or match not in ids or isinstance(raw.get("confidence"), bool) or not 0.0 <= confidence <= 1.0:
-        return None
-    if confidence < MIN_CONFIDENCE:
-        return {"index": None, "confidence": confidence, "reason": reason or "not confident"}
-    return {"index": ids[match], "confidence": confidence, "reason": reason}
+    bills = {f"b{i + 1}": i for i in range(n_bills)}
+    pays = {f"p{i + 1}": i for i in range(n_payments)}
+    out = []
+    for p in raw["pairs"]:
+        if not isinstance(p, dict) or set(p) != {"bill", "payment", "confidence", "reason"}:
+            return None
+        conf = p["confidence"]
+        if isinstance(conf, bool) or not isinstance(conf, (int, float)) or not 0.0 <= float(conf) <= 1.0:
+            return None
+        if not isinstance(p["bill"], str) or p["bill"] not in bills or not isinstance(p["payment"], str) or p["payment"] not in pays:
+            return None
+        reason = str(p["reason"] or "").replace("\u2014", ",").replace("\u2013", "-").strip()[:200]
+        out.append({"bill": bills[p["bill"]], "payment": pays[p["payment"]], "confidence": float(conf), "reason": reason})
+    return out
+
+
+def allocate_pairs(verified: list[tuple[float, float, str, dict, str]]) -> list[tuple[float, float, str, dict, str]]:
+    """One payment pays one bill and one bill takes one payment. Items are
+    (confidence, amount gap, bill key, row, reason). The most confident then
+    closest pair wins each payment or bill; a tie for the same payment or bill
+    applies neither, because the model cannot tell them apart."""
+    def rank(item):
+        return (-item[0], round(item[1], 2))
+    contested: set[int] = set()
+    for pick in (lambda it: str(it[3].get("_id")), lambda it: it[2]):
+        groups: dict[str, list[tuple[float, float, str, dict, str]]] = {}
+        for it in verified:
+            groups.setdefault(pick(it), []).append(it)
+        for items in groups.values():
+            items.sort(key=rank)
+            if len(items) > 1 and rank(items[0]) == rank(items[1]):
+                contested |= {id(it) for it in items if rank(it) == rank(items[0])}
+    used_rows: set[str] = set()
+    used_bills: set[str] = set()
+    out = []
+    for it in sorted((i for i in verified if id(i) not in contested), key=rank):
+        rid = str(it[3].get("_id"))
+        if rid in used_rows or it[2] in used_bills:
+            continue
+        used_rows.add(rid)
+        used_bills.add(it[2])
+        out.append(it)
+    return out
 
 
 async def _call_model(uid: str, prompt: str) -> str | None:
     """The one model call. Tests replace this."""
     async with httpx.AsyncClient(timeout=TIMEOUT_S) as client:
         r = await openrouter_chat(
-            {"model": MODEL, "max_tokens": 200, "messages": [{"role": "user", "content": prompt}]},
+            {"model": MODEL, "max_tokens": 900, "messages": [{"role": "user", "content": prompt}]},
             user_id=uid, pipeline="payment_check", client=client,
         )
     if r.status_code != 200:
@@ -553,10 +631,39 @@ async def _unlearn(uid: str, learned: dict | None) -> None:
             {"_id": f"{uid}::alias::{learned['bill_name']}"}, {"$pull": {"texts": learned["text"]}})
 
 
+def _claim_id(uid: str, txn_id: str) -> str:
+    return f"{uid}::claim::{txn_id}"
+
+
+async def _claim_payment(uid: str, txn_id: str, key: str) -> bool:
+    """Compare-and-set at the filter level: the claim's _id is unique, so the
+    insert succeeds for exactly one bill. The same bill claiming again is fine."""
+    try:
+        await payment_checks_col.insert_one({"_id": _claim_id(uid, txn_id), "user_id": uid, "kind": "claim", "txn_id": txn_id, "claimed_by": key})
+        return True
+    except DuplicateKeyError:
+        doc = await payment_checks_col.find_one({"_id": _claim_id(uid, txn_id)})
+        return bool(doc and doc.get("claimed_by") == key)
+
+
+async def _release_claim(uid: str, txn_id: str, key: str) -> None:
+    await payment_checks_col.delete_one({"_id": _claim_id(uid, txn_id), "user_id": uid, "claimed_by": key})
+
+
 async def _store_decision(uid: str, bill: dict, *, verdict: str, tier: int | None, row: dict | None, reason: str,
                           cand_hash: str, prior: dict | None, ctx: Context, learned: dict | None = None,
-                          cand_ids: list[str] | None = None) -> None:
+                          cand_ids: list[str] | None = None, confidence: float | None = None) -> bool:
+    """Store one decision. A paid decision first CLAIMS its payment (a unique
+    document per payment, so two bills can never both take it, even concurrently);
+    False when another bill already holds the claim and nothing is stored."""
     key = bill_key(bill)
+    if verdict == "paid" and row is not None:
+        if not await _claim_payment(uid, str(row.get("_id")), key):
+            logger.info("payment_check uid=%s bill=%s payment already claimed by another bill", mask_email(uid), key)
+            return False
+        old = (prior or {}).get("txn_id")
+        if old and str(old) != str(row.get("_id")):
+            await _release_claim(uid, str(old), key)
     account = ctx.accounts.get(str(bill.get("account_id"))) or {}
     from app.services.account_names import display_account_name
     doc = {
@@ -569,11 +676,15 @@ async def _store_decision(uid: str, bill: dict, *, verdict: str, tier: int | Non
         "paid_amount": _money(_row_amount(row)) if row is not None else None,
         "paid_date": (_day(row.get("date")) or date.min).isoformat() if row is not None else None,
         "paid_account_name": display_account_name(account.get("nickname") or account.get("name") or "Account") if row is not None else None,
-        "learned": learned,
+        "learned": learned, "confidence": confidence,
+        # What the user's yes needs to rebuild this bill: nothing else is trusted from the request.
+        "bill_ref": {k: bill.get(k) for k in ("name", "display_name", "account_id", "card_dest_account_id", "is_card_repayment",
+                                                "kind", "category", "amount", "expected_date", "original_date", "occurrence_id", "planned_id", "planned")},
     }
     await payment_checks_col.update_one({"_id": _decision_id(uid, key)}, {"$set": doc}, upsert=True)
     ctx.decisions[key] = {**(prior or {}), **doc}
     logger.info("payment_check uid=%s bill=%s tier=%s verdict=%s reason=%s", mask_email(uid), key, tier, verdict, reason[:120])
+    return True
 
 
 # ── the sync-time run ─────────────────────────────────────────────────────
@@ -593,69 +704,128 @@ async def _load_context(uid: str, bills: list[dict], today: date) -> Context:
                    await load_aliases(uid), {str(b.get("name")) for b in bills})
 
 
+def _excluded_for(ctx: Context, bill: dict) -> set[str]:
+    return {str(x) for x in (ctx.decisions.get(bill_key(bill)) or {}).get("excluded_txn_ids") or []}
+
+
+def _check_candidate_rows(ctx: Context, group: list[dict], today: date, taken: set[str]) -> list[dict]:
+    """The recent unmatched debits the model may see for one account: every booked
+    debit inside some bill's window that is nobody's by the engine's own tests,
+    closest to a bill's amount first, then most recent, capped."""
+    out = [r for r in ctx.rows if any(
+        _row_eligible(r, b, ctx, today, _bill_card(b, ctx), ctx.used_by_other(bill_key(b)) | _excluded_for(ctx, b) | taken) for b in group)]
+
+    def gap(r):
+        return min(abs(_row_amount(r) - abs(float(b["amount"]))) for b in group)
+    out.sort(key=lambda r: (round(gap(r), 2), -(_day(r.get("date")) or date.min).toordinal(), str(r.get("_id"))))
+    return out[:MAX_DEBITS]
+
+
+def _pending_check_rows(ctx: Context, key: str) -> set[str]:
+    """Payments another bill's open "Check this" is waiting on."""
+    return {str(d.get("txn_id")) for k, d in ctx.decisions.items() if k != key and d.get("verdict") == "check" and d.get("txn_id")}
+
+
+async def _reconcile_account(uid: str, account_id: str, group: list[dict], ctx: Context, today: date,
+                             taken_rows: set[str], summary: dict, allow_model: bool) -> None:
+    debits = _check_candidate_rows(ctx, group, today, taken_rows)
+    # Nothing to ask unless some bill has a payment that could pass every hard check.
+    if not any(str(r.get("_id")) not in taken_rows for b in group for r in candidates_for(b, ctx, today, excluded=_excluded_for(ctx, b))):
+        return
+    if not debits:
+        return
+    digest = reconcile_hash(group, debits)
+    recon_id = f"{uid}::recon::{account_id}"
+    prior = await payment_checks_col.find_one({"_id": recon_id})
+    bills_sig = sorted(f"{bill_key(b)}|{_money(b['amount'])}" for b in group)
+    debit_ids = sorted(str(r.get("_id")) for r in debits)
+    if prior and (prior.get("cand_hash") == digest or (
+            prior.get("bills_sig") == bills_sig and set(debit_ids) <= set(prior.get("debit_ids") or []))):
+        return  # cached: no new bill or payment since the last ask (a payment falling away is not new)
+    if not recurring_judge.model_calls_allowed():
+        # E18: the API process never calls the model; the worker's recompute does.
+        recurring_judge.note_model_work_pending(uid)
+        summary["owed"] = True
+        return
+    if not allow_model or not OPENROUTER_API_KEY:
+        return
+    if not await _reserve_call(uid, today):
+        logger.info("payment_check uid=%s account=%s skipped: daily cap of %d reached", mask_email(uid), account_id, DAILY_CAP)
+        return
+    summary["model_calls"] += 1
+    try:
+        content = await _call_model(uid, build_prompt(group, debits))
+    except Exception as e:  # a failed call is no change, and is asked again next time
+        logger.info("payment_check uid=%s account=%s model call failed: %s", mask_email(uid), account_id, e)
+        return
+    pairs = parse_pairs(content, len(group), len(debits)) if content else None
+    # A reply the model gave but we cannot use is cached too: the same set would only get the same answer.
+    await payment_checks_col.update_one(
+        {"_id": recon_id}, {"$set": {"user_id": uid, "kind": "recon", "account_id": account_id, "cand_hash": digest, "bills_sig": bills_sig, "debit_ids": debit_ids,
+                                     "day": today.isoformat(), "usable": pairs is not None}}, upsert=True)
+    if not pairs:
+        logger.info("payment_check uid=%s account=%s no usable pair from the model", mask_email(uid), account_id)
+        return
+    verified = []
+    for p in pairs:
+        bill, row = group[p["bill"]], debits[p["payment"]]
+        key = bill_key(bill)
+        if p["confidence"] < CHECK_MIN_CONFIDENCE:
+            continue
+        if not verify_pair(bill, row, ctx, today, taken_rows | _pending_check_rows(ctx, key)):
+            logger.info("payment_check uid=%s bill=%s pair refused by the hard checks", mask_email(uid), key)
+            continue
+        verified.append((p["confidence"], abs(_row_amount(row) - abs(float(bill["amount"]))), key, row, p["reason"]))
+    by_key = {bill_key(b): b for b in group}
+    for conf, _gap, key, row, reason in allocate_pairs(verified):
+        bill = by_key[key]
+        prior_decision = ctx.decisions.get(key)
+        digest_row = candidate_hash([row])
+        if conf >= MIN_CONFIDENCE and pair_is_strong(bill, row, ctx):
+            if await _store_decision(uid, bill, verdict="paid", tier=3, row=row, reason=reason or "model match", cand_hash=digest_row,
+                                     prior=prior_decision, ctx=ctx, cand_ids=[str(row.get("_id"))], confidence=conf):
+                learned = await learn(uid, bill, row, ctx)
+                await payment_checks_col.update_one({"_id": _decision_id(uid, key)}, {"$set": {"learned": learned}})
+                ctx.decisions[key]["learned"] = learned
+                taken_rows.add(str(row.get("_id")))
+                summary["paid"] += 1
+        else:
+            # Plausible, or a payment we cannot tell from a sibling card's: ask, change nothing.
+            await _store_decision(uid, bill, verdict="check", tier=3, row=row, reason=reason or "possible match", cand_hash=digest_row,
+                                  prior=prior_decision, ctx=ctx, cand_ids=[str(row.get("_id"))], confidence=conf)
+            summary["check"] += 1
+
+
 async def check_bills(uid: str, bills: list[dict], today: date | None = None, *, allow_model: bool = True) -> dict:
-    """Run the three tiers over the checkable bills and store each decision.
+    """Run the tiers over the checkable bills and store each decision.
     Returns counts. Never raises into the caller."""
     today = today or timeutil.user_today()
-    summary = {"paid": 0, "model_calls": 0, "checked": 0, "owed": False}
+    summary = {"paid": 0, "check": 0, "model_calls": 0, "checked": 0, "owed": False}
     due_bills = [b for b in bills if is_checkable(b, today)]
     if not due_bills:
         return summary
     ctx = await _load_context(uid, due_bills, today)
     summary["checked"] = len(due_bills)
-    resolved, cands = resolve_deterministic(due_bills, ctx, today)
+    resolved, _cands, contested = resolve_deterministic(due_bills, ctx, today)
     by_key = {bill_key(b): b for b in due_bills}
     for key, (tier, row) in resolved.items():
         bill = by_key[key]
+        if not await _store_decision(uid, bill, verdict="paid", tier=tier, row=row, cand_hash=candidate_hash([row]),
+                                     reason=("exact amount" if tier == 1 else "one payment within 1%"), prior=ctx.decisions.get(key),
+                                     ctx=ctx, cand_ids=[str(row.get("_id"))]):
+            continue
         learned = await learn(uid, bill, row, ctx)
-        await _store_decision(uid, bill, verdict="paid", tier=tier, row=row, cand_hash=candidate_hash([row]),
-                              reason=("exact amount" if tier == 1 else "one payment within 1%"), prior=ctx.decisions.get(key),
-                              ctx=ctx, learned=learned, cand_ids=[str(row.get("_id"))])
+        await payment_checks_col.update_one({"_id": _decision_id(uid, key)}, {"$set": {"learned": learned}})
+        ctx.decisions[key]["learned"] = learned
         summary["paid"] += 1
+    # Tier 3: ONE model call per account that still has an unmatched bill.
+    taken_rows = {str(v[1].get("_id")) for v in resolved.values()} | contested
+    by_account: dict[str, list[dict]] = {}
     for key, bill in by_key.items():
-        if key in resolved:
-            continue
-        # A payment an earlier bill in this run (or an earlier decision) took is gone
-        # from every other bill's pool, so one payment never settles two bills.
-        taken = ctx.used_by_other(key)
-        pool = [r for r in cands.get(key, []) if str(r.get("_id")) not in taken][:MAX_CANDIDATES]
-        if not pool:
-            continue
-        digest = candidate_hash(pool)
-        prior = ctx.decisions.get(key)
-        ids = sorted(str(r.get("_id")) for r in pool)
-        if prior and prior.get("verdict") in ("none", "paid", "rejected") and (
-                prior.get("cand_hash") == digest or (prior.get("cand_ids") is not None and set(ids) <= set(prior["cand_ids"]))):
-            continue  # cached: no new candidate to ask about
-        if not recurring_judge.model_calls_allowed():
-            # E18: the API process never calls the model; the worker's recompute does.
-            recurring_judge.note_model_work_pending(uid)
-            summary["owed"] = True
-            continue
-        if not allow_model or not OPENROUTER_API_KEY:
-            continue
-        if not await _reserve_call(uid, today):
-            logger.info("payment_check uid=%s bill=%s skipped: daily cap of %d reached", mask_email(uid), key, DAILY_CAP)
-            continue
-        summary["model_calls"] += 1
-        try:
-            content = await _call_model(uid, build_prompt(bill, pool))
-        except Exception as e:  # a failed call is no change, and is asked again next time
-            logger.info("payment_check uid=%s bill=%s model call failed: %s", mask_email(uid), key, e)
-            continue
-        verdict = parse_verdict(content, len(pool)) if content else None
-        if verdict is None:
-            logger.info("payment_check uid=%s bill=%s unusable model reply: no change", mask_email(uid), key)
-            continue
-        if verdict["index"] is None:
-            await _store_decision(uid, bill, verdict="none", tier=3, row=None, reason=verdict["reason"] or "no confident match",
-                                  cand_hash=digest, prior=prior, ctx=ctx, cand_ids=ids)
-            continue
-        row = pool[verdict["index"]]
-        learned = await learn(uid, bill, row, ctx)
-        await _store_decision(uid, bill, verdict="paid", tier=3, row=row, reason=verdict["reason"] or "model match",
-                              cand_hash=digest, prior=prior, ctx=ctx, learned=learned, cand_ids=ids)
-        summary["paid"] += 1
+        if key not in resolved:
+            by_account.setdefault(str(bill.get("account_id")), []).append(bill)
+    for account_id, group in by_account.items():
+        await _reconcile_account(uid, account_id, group[:MAX_BILLS], ctx, today, taken_rows, summary, allow_model)
     return summary
 
 
@@ -663,7 +833,7 @@ async def run_for_user(uid: str, *, today: date | None = None, allow_model: bool
     """The sync-time step: build the user's bills from the stored forecast, check
     the unmatched due ones, and refresh the response caches if anything was
     decided. Never raises."""
-    summary = {"paid": 0, "model_calls": 0, "checked": 0, "owed": False}
+    summary = {"paid": 0, "check": 0, "model_calls": 0, "checked": 0, "owed": False}
     try:
         from app.routers.analytics import _build_cashflow_response
         cached = await cashflow_cache_col.find_one({"_id": uid})
@@ -671,7 +841,7 @@ async def run_for_user(uid: str, *, today: date | None = None, allow_model: bool
             return summary
         resp = await _build_cashflow_response(cached, uid=uid)
         summary = await check_bills(uid, list(resp.get("upcoming_bills") or []), today, allow_model=allow_model)
-        if summary["paid"]:
+        if summary["paid"] or summary["check"]:
             await response_cache.ainvalidate(uid)
     except Exception:
         logger.exception("payment check failed for %s; continuing", mask_email(uid))
@@ -685,15 +855,24 @@ async def apply_payment_check(uid: str, bills: list[dict], bill_occ_dates: list,
     leaves every walk, shortfall and cover move (it is no longer in the one list
     they read) and is shown as "Looks paid". No model call, no scan of transactions."""
     decisions = {}
-    async for d in payment_checks_col.find({"user_id": uid, "kind": "decision", "verdict": "paid"}):
-        decisions[str(d.get("bill_key"))] = d
-    if not decisions:
+    asks = {}
+    async for d in payment_checks_col.find({"user_id": uid, "kind": "decision", "verdict": {"$in": ["paid", "check"]}}):
+        (decisions if d.get("verdict") == "paid" else asks)[str(d.get("bill_key"))] = d
+    if not decisions and not asks:
         return bills, []
     kept, paid = [], []
     for b in bills:
-        d = decisions.get(bill_key(b))
+        key = bill_key(b)
+        d = decisions.get(key)
         if d is None or b.get("looks_paid") or b.get("is_credit_card"):
-            kept.append(b)
+            ask = asks.get(key)
+            if ask is not None and not b.get("looks_paid") and not b.get("is_credit_card"):
+                # "Check this": the bill stays due and every figure is unchanged until the user answers.
+                kept.append({**b, "payment_suggestion": {
+                    "bill_key": ask["bill_key"], "amount": ask.get("paid_amount"), "date": ask.get("paid_date"),
+                    "account_name": ask.get("paid_account_name"), "reason": ask.get("reason")}})
+            else:
+                kept.append(b)
             continue
         paid.append({**b, "looks_paid": True, "payment_check": {
             "bill_key": d["bill_key"], "tier": d.get("tier"), "amount": d.get("paid_amount"),
@@ -702,6 +881,71 @@ async def apply_payment_check(uid: str, bills: list[dict], bill_occ_dates: list,
         if not b.get("planned") and b.get("expected_date"):
             bill_occ_dates.append((date.fromisoformat(b["expected_date"]), -b["amount"]))
     return kept, paid
+
+
+async def _live_bills(uid: str) -> list[dict]:
+    """The upcoming bills as the forecast builds them right now (tests replace this)."""
+    try:
+        from app.routers.analytics import _build_cashflow_response
+        cached = await cashflow_cache_col.find_one({"_id": uid})
+        if cached:
+            return list((await _build_cashflow_response(cached, uid=uid)).get("upcoming_bills") or [])
+    except Exception:
+        logger.exception("payment_check could not load the live bills for %s", mask_email(uid))
+    return []
+
+
+async def _close_check(uid: str, doc: dict) -> None:
+    """The check no longer holds (the payment or the bill changed): close it. No figure changes."""
+    await payment_checks_col.update_one(
+        {"_id": doc["_id"], "verdict": "check"},
+        {"$set": {"verdict": "stale", "txn_id": None, "reason": "no longer applies", "decided_at": datetime.now(timezone.utc)}})  # naive-ok: persisted UTC instant
+    await response_cache.ainvalidate(uid)
+
+
+async def answer_check(uid: str, key: str, yes: bool, today: date | None = None) -> str:
+    """The user's one-tap answer to "Check this". Yes: the payment counts as this
+    bill's (it leaves every walk, like any Looks paid) and the rule or alias learns
+    its wording. No: the payment is excluded for this bill for good. Only the
+    caller's own open check, and only a payment of theirs on the bill's own account,
+    ever counts. Returns "ok", "stale" (a yes that fails any hard check against the LIVE bill
+    and payment, or loses the claim race: the check is closed and nothing changes) or "missing"."""
+    doc = await payment_checks_col.find_one({"_id": _decision_id(uid, key), "user_id": uid})
+    if not doc or doc.get("verdict") != "check" or not doc.get("txn_id"):
+        return "missing"
+    excluded = list(doc.get("excluded_txn_ids") or [])
+    if not yes:
+        if doc["txn_id"] not in excluded:
+            excluded.append(doc["txn_id"])
+        await payment_checks_col.update_one(
+            {"_id": doc["_id"]},
+            {"$set": {"verdict": "rejected", "excluded_txn_ids": excluded, "txn_id": None, "reason": "Not this one",
+                      "decided_at": datetime.now(timezone.utc)}})  # naive-ok: persisted UTC instant
+        logger.info("payment_check uid=%s bill=%s check answered no", mask_email(uid), key)
+        await response_cache.ainvalidate(uid)
+        return "ok"
+    today = today or timeutil.user_today()
+    # The LIVE bill, as the forecast builds it now (it may have been edited since the check was raised).
+    bill = next((b for b in await _live_bills(uid) if bill_key(b) == key), None)
+    row = None
+    if bill is not None:
+        ctx = await _load_context(uid, [bill], today)
+        ctx.decisions = await load_decisions(uid)
+        row = next((r for r in ctx.rows if str(r.get("_id")) == str(doc["txn_id"])), None)
+    # Every hard check again, on the live bill and the live row: same account, amount, date window,
+    # another card's number, claimed elsewhere, and used once (tier 1/2 and other yeses are paid decisions).
+    if bill is None or row is None or not verify_pair(bill, row, ctx, today):
+        await _close_check(uid, doc)
+        return "stale"
+    learned = await learn(uid, bill, row, ctx)
+    if not await _store_decision(uid, bill, verdict="paid", tier=3, row=row, reason="You confirmed this payment", cand_hash=doc.get("cand_hash") or "",
+                                 prior=ctx.decisions.get(key), ctx=ctx, learned=learned, cand_ids=doc.get("cand_ids"), confidence=1.0):
+        await _unlearn(uid, learned)
+        await _close_check(uid, doc)
+        return "stale"
+    logger.info("payment_check uid=%s bill=%s check answered yes", mask_email(uid), key)
+    await response_cache.ainvalidate(uid)
+    return "ok"
 
 
 async def not_this_one(uid: str, key: str) -> bool:
@@ -715,6 +959,8 @@ async def not_this_one(uid: str, key: str) -> bool:
     if doc.get("txn_id") and doc["txn_id"] not in excluded:
         excluded.append(doc["txn_id"])
     await _unlearn(uid, doc.get("learned"))
+    if doc.get("txn_id"):
+        await _release_claim(uid, str(doc["txn_id"]), key)
     await payment_checks_col.update_one(
         {"_id": doc["_id"]},
         {"$set": {"verdict": "rejected", "excluded_txn_ids": excluded, "learned": None, "txn_id": None,

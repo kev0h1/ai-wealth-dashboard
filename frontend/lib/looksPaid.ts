@@ -11,6 +11,14 @@ export function paymentCheckCopy(check: { amount?: number | null; date?: string 
   return `${LOOKS_PAID_LABEL}: ${money} left ${check.account_name || "the account"} on ${day}`;
 }
 
+/** G538: "Check this: £X left <account> on <date>. Was it this bill?" Hedged: nothing has changed yet. */
+export function paymentSuggestionCopy(check: { amount?: number | null; date?: string | null; account_name?: string | null } | undefined): string | undefined {
+  if (!check || typeof check.amount !== "number" || !check.date) return undefined;
+  const money = new Intl.NumberFormat("en-GB", { style: "currency", currency: "GBP" }).format(check.amount);
+  const day = new Date(`${check.date}T12:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" });
+  return `Check this: ${money} left ${check.account_name || "the account"} on ${day}. Was it this bill?`;
+}
+
 function occurrenceKey(bill: UpcomingBill) {
   return JSON.stringify([bill.account_id ?? null, bill.name, bill.occurrence_id ?? bill.original_date ?? bill.expected_date]);
 }

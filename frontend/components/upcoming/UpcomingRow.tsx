@@ -48,6 +48,9 @@ export type UpcomingRowModel = {
   /** G537: the "Looks paid: £X left <account> on <date>" line, and the key "Not this one" undoes. */
   looksPaidCopy?: string;
   paymentCheckKey?: string;
+  /** G538: "Check this" copy and its key; the bill is still due, a yes or no answers it. */
+  checkThisCopy?: string;
+  checkThisKey?: string;
   pending?: boolean;
   daysPastDue?: number;
   amountBasis?: "balance_estimate" | "statement_estimate" | "statement_unknown" | "user_entered" | "fixed_payment" | null;
@@ -394,6 +397,7 @@ export default function UpcomingRow({
                 </div>
               )}
               {model.isLooksPaid && <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-400">{model.looksPaidCopy ?? LOOKS_PAID_COPY}</p>}
+              {!model.isLooksPaid && model.checkThisCopy && <p className="mt-0.5 text-xs leading-5 text-slate-600 dark:text-slate-400">{model.checkThisCopy}</p>}
             </>
           )}
 

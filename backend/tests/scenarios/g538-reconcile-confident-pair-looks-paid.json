@@ -1,0 +1,176 @@
+{
+  "name": "G538 reconciliation: a confident model pair marks the card bill Looks paid and it is no longer deducted",
+  "today": "2026-10-28",
+  "pay_period_config": {
+    "type": "last_friday"
+  },
+  "confirmed_income_streams": [],
+  "accounts": [
+    {
+      "_id": "acc-bc",
+      "name": "Example Current",
+      "provider": "barclays",
+      "type": "BANK",
+      "subtype": "TRANSACTION",
+      "balance": 760.0,
+      "currency": "GBP",
+      "status": "connected",
+      "include_in_safe_to_spend": true
+    },
+    {
+      "_id": "acc-amex",
+      "name": "Example Rewards Card",
+      "provider": "amex",
+      "type": "CREDIT",
+      "subtype": "CREDIT_CARD",
+      "balance": -920.0,
+      "currency": "GBP",
+      "status": "connected",
+      "include_in_safe_to_spend": true
+    }
+  ],
+  "manual_accounts": [],
+  "cashflow_cache": {
+    "recurring_spend": [
+      {
+        "key": "COUNCIL TAX",
+        "avg_amount": 150.0,
+        "avg_interval": 30,
+        "next_date": "2026-11-05",
+        "account_id": "acc-bc",
+        "account_name": "Barclays Current",
+        "account_bank": "barclays",
+        "account_balance": 1500.0,
+        "is_credit_card": false,
+        "category": "Bills"
+      }
+    ],
+    "recurring_income": [
+      {
+        "key": "acme|payroll::acc-bc",
+        "display_name": "Acme Payroll",
+        "avg_amount": 3000.0,
+        "avg_interval": 30,
+        "next_date": "2026-10-30",
+        "account_id": "acc-bc",
+        "account_name": "Barclays Current",
+        "account_bank": "barclays",
+        "account_balance": 1500.0,
+        "category": "Income",
+        "occurrences": 3,
+        "amounts_recent": [
+          3000.0,
+          3000.0,
+          3000.0
+        ]
+      }
+    ],
+    "bnpl_commitments": [],
+    "avg_daily_spend": 0
+  },
+  "transactions": [
+    {
+      "account_id": "acc-amex",
+      "date": "2026-09-02",
+      "amount": 200.0,
+      "transaction_type": "debit",
+      "description": "HARDWARE STORE",
+      "merchant_name": "HARDWARE STORE",
+      "category": "Shopping"
+    },
+    {
+      "account_id": "acc-amex",
+      "date": "2026-09-10",
+      "amount": 400.0,
+      "transaction_type": "debit",
+      "description": "FURNITURE SHOP",
+      "merchant_name": "FURNITURE SHOP",
+      "category": "Shopping"
+    },
+    {
+      "account_id": "acc-amex",
+      "date": "2026-09-20",
+      "amount": 120.0,
+      "transaction_type": "debit",
+      "description": "GARAGE",
+      "merchant_name": "GARAGE",
+      "category": "Transport"
+    },
+    {
+      "account_id": "acc-amex",
+      "date": "2026-10-05",
+      "amount": 150.0,
+      "transaction_type": "debit",
+      "description": "SUPERMARKET",
+      "merchant_name": "SUPERMARKET",
+      "category": "Groceries"
+    },
+    {
+      "account_id": "acc-amex",
+      "date": "2026-10-09",
+      "amount": 50.0,
+      "transaction_type": "debit",
+      "description": "RESTAURANT",
+      "merchant_name": "RESTAURANT",
+      "category": "Eating Out"
+    },
+    {
+      "account_id": "acc-bc",
+      "date": "2026-10-28",
+      "amount": 740.0,
+      "transaction_type": "debit",
+      "description": "REWARD CARD PAYMENT",
+      "merchant_name": "REWARD CARD PAYMENT",
+      "category": "Transfer",
+      "currency": "GBP"
+    },
+    {
+      "account_id": "acc-bc",
+      "date": "2026-10-20",
+      "amount": 150.0,
+      "transaction_type": "debit",
+      "description": "COUNCIL TAX",
+      "merchant_name": "COUNCIL TAX",
+      "category": "Bills",
+      "currency": "GBP"
+    }
+  ],
+  "commitments": [],
+  "allocations": [],
+  "card_terms": [
+    {
+      "account_id": "acc-amex",
+      "status": "confirmed",
+      "apr_pct": 22.9,
+      "promos": [],
+      "bt_offers": [],
+      "statement_close_day": 3,
+      "payment_due_day": 28,
+      "payment_due_days_after_close": null,
+      "payment_method": "full",
+      "payment_account_id": "acc-bc",
+      "fixed_payment_amount": null,
+      "usage": "clear_monthly"
+    }
+  ],
+  "expected": {
+    "left_to_spend": 760.0,
+    "accounts": {
+      "acc-bc": {
+        "spend_from": 760.0,
+        "after_payments": 760.0,
+        "low_point": 760.0,
+        "verdict": "covered"
+      }
+    },
+    "cover_plan": {
+      "moves_total": 0,
+      "moves": []
+    },
+    "payday_plan": null,
+    "at_risk_count": 0,
+    "notes": "Today is Wed 28 Oct 2026, pay is the last Friday (30 Oct), so the window is 28 Oct to 29 Oct. The Rewards card statement closes on the 3rd, due on the 28th by full Direct Debit from Example Current; card balance -920 with 150 + 50 = 200 spent after the close gives a closed bill of about 720. A debit of 740.00 left Example Current today as REWARD CARD PAYMENT: not the exact amount and not within 1%, so no deterministic tier fires, and it names neither the issuer nor a card number. The G538 reconciliation pass asks the mocked model once for this account and it pairs the payment with the bill at 0.9 confidence. The hard checks pass (same account, 740 within 25% of 720, inside the window, nobody else's) and the user's issuer has only one card, so the pair is confident: Looks paid. The bill leaves the upcoming list and cash is the 760 balance (1,500 - 740), so Left to spend is 760, not 760 - 720 = 40. No cover move, at risk 0."
+  },
+  "sync_payment_check": true,
+  "payment_check_model_reply": "{\"pairs\": [{\"bill\": \"b1\", \"payment\": \"p1\", \"confidence\": 0.9, \"reason\": \"740.00 left Example Current on 28 Oct; the card bill was about 720.00 due 28 Oct\"}]}"
+}
