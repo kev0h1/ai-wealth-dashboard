@@ -34,6 +34,7 @@ PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=co.uk.auriqltd.s
 _VERSION_RE = re.compile(r"^v?(\d+)(?:\.(\d+))?(?:\.(\d+))?(?:[-+][0-9A-Za-z.\-+]*)?$")
 
 SETTING_BY_PLATFORM = {"ios": "MIN_APP_VERSION_IOS", "android": "MIN_APP_VERSION_ANDROID"}
+LATEST_SETTING_BY_PLATFORM = {"ios": "LATEST_APP_VERSION_IOS", "android": "LATEST_APP_VERSION_ANDROID"}
 
 
 def parse_version(raw) -> tuple[int, int, int] | None:
@@ -73,18 +74,42 @@ def is_exempt_identity(email: str | None) -> bool:
 
 
 async def status(platform_header, version_header, email: str | None = None) -> dict:
-    """{update_required, store_url}. Never raises; every doubt allows."""
+    """{update_required, store_url, latest_version, update_available}. Never raises.
+
+    H172: `latest_version` is the configured LATEST_APP_VERSION_* string (null
+    when unset or unparseable) and `update_available` is True only when the
+    client sends a readable version strictly below it, on a native platform,
+    for a non-exempt identity. It drives a gentle, dismissible prompt.
+    `update_required` takes precedence: when it is True, update_available is
+    False so the client shows one screen only. If MIN > LATEST is
+    misconfigured nothing crashes; each flag is computed independently
+    against its own setting (a client below MIN gets update_required True,
+    update_available False).
+    """
     platform = normalise_platform(platform_header)
-    result = {"update_required": False, "store_url": store_url_for(platform)}
+    result = {
+        "update_required": False,
+        "store_url": store_url_for(platform),
+        "latest_version": None,
+        "update_available": False,
+    }
     if platform is None or is_exempt_identity(email):
         return result
     try:
         await runtime_settings.ensure_fresh()
         minimum = parse_version(runtime_settings.setting(SETTING_BY_PLATFORM[platform]))
+        latest_raw = runtime_settings.setting(LATEST_SETTING_BY_PLATFORM[platform])
+        latest = parse_version(latest_raw)
     except Exception:
         return result
+    if latest is not None:
+        result["latest_version"] = latest_raw.strip()
     current = parse_version(version_header)
-    if minimum is None or current is None:
+    if current is None:
         return result
-    result["update_required"] = current < minimum
+    if minimum is not None and current < minimum:
+        result["update_required"] = True
+        return result
+    if latest is not None and current < latest:
+        result["update_available"] = True
     return result

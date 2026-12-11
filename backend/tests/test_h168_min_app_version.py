@@ -15,7 +15,7 @@ def _settings(monkeypatch):
     rs.reset_cache()
     from app.core import ratelimit
     ratelimit._hits.clear()
-    for k in ("MIN_APP_VERSION_IOS", "MIN_APP_VERSION_ANDROID"):
+    for k in ("MIN_APP_VERSION_IOS", "MIN_APP_VERSION_ANDROID", "LATEST_APP_VERSION_IOS", "LATEST_APP_VERSION_ANDROID"):
         monkeypatch.delenv(k, raising=False)
 
     async def _noop(*a, **k):

@@ -180,6 +180,13 @@ REGISTRY: dict[str, Spec] = {s.key: s for s in [
     Spec("MIN_APP_VERSION_ANDROID", "str", "", "Minimum Android app version", "App versions",
          validator=_validate_min_app_version,
          help="Empty is off. A version such as 1.4.0: Android builds below it see a Please update screen. Builds released before this setting existed send no version and are never blocked."),
+    # H172: latest store version, drives the gentle dismissible update prompt.
+    Spec("LATEST_APP_VERSION_IOS", "str", "", "Latest iOS app version", "App versions",
+         validator=_validate_min_app_version,
+         help="Empty is off. The newest iOS version in the store, such as 1.5.0: iOS builds below it see a gentle, dismissible Update available prompt. Never blocks. Builds that send no version are never prompted."),
+    Spec("LATEST_APP_VERSION_ANDROID", "str", "", "Latest Android app version", "App versions",
+         validator=_validate_min_app_version,
+         help="Empty is off. The newest Android version in the store, such as 1.5.0: Android builds below it see a gentle, dismissible Update available prompt. Never blocks. Builds that send no version are never prompted."),
 ]}
 
 for _k in REGISTRY:
