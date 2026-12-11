@@ -46,6 +46,7 @@ Collections: `settings` (one document per key, `_id` is the key: `key`, `value`,
 | `FINEXER_RETRO_MONTHS` | int | 0 to 60 | 0 (off until the contract is confirmed against the sandbox). Months of history asked for as `retro_date` on a new Finexer consent (A182). 0 sends nothing, so Finexer's 90-day default applies. The bank's own maximum still applies; existing consents are unchanged |
 | `FINEXER_RECONFIRM_PROMPT_ENABLED` | bool | | off. The 90-day reconfirmation prompt, its push and the reconfirm route (A182). Needs Finexer's written approval of the exact wording first (A6.2A); off, the route answers 404 |
 | `MIN_APP_VERSION_IOS` / `MIN_APP_VERSION_ANDROID` | str | empty or a version such as `1.4.0` | empty (gate off). Native builds below it see a "Please update Sorted" screen (H168, `GET /auth/version-status`). Fails open: web, the owner, the demo account and builds that send no `X-Client-Version` (every build released before H168) are never blocked |
+| `LATEST_APP_VERSION_IOS` / `LATEST_APP_VERSION_ANDROID` | str | empty or a version such as `1.5.0` | empty (no prompt). The newest store version (H172). Builds below it get `update_available: true` from `GET /auth/version-status` and a gentle dismissible prompt. Same fail-open rules as the minimum; `update_required` wins when both apply; a minimum above the latest does not crash |
 
 Going above 40 reconcile jobs a minute, or a zero LLM ceiling, stays a code or
 env decision on purpose.
