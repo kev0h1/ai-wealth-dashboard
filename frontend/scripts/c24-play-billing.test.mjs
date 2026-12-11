@@ -30,7 +30,7 @@ import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { resolvePurchaseChannel } from "../lib/purchaseChannel.ts";
 import { purchaseChannel, usePurchaseChannel, canPurchaseInApp } from "../lib/nativeAuth.ts";
-import { describeFreeTrial, periodText, hasPlayPlugin, toProductViews, isCancellation, PURCHASE_FAILED_MESSAGE, PURCHASE_RECORDED_MESSAGE, checkPlayAccountHeldElsewhere, purchasePlaySubscription, PLAY_OTHER_ACCOUNT_MESSAGE, PLAY_CHECK_FAILED_MESSAGE } from "../lib/playBilling.ts";
+import { describeFreeTrial, periodText, hasPlayPlugin, toProductViews, isCancellation, isAlreadyOwned, PURCHASE_FAILED_MESSAGE, PURCHASE_RECORDED_MESSAGE, checkPlayAccountHeldElsewhere, purchasePlaySubscription, PLAY_OTHER_ACCOUNT_MESSAGE, PLAY_CHECK_FAILED_MESSAGE } from "../lib/playBilling.ts";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, "..");
@@ -106,6 +106,31 @@ const shared = toProductViews([
 check("two products sharing the base plan id 'monthly' stay two separate views",
   Object.keys(shared).length === 2 && shared["sorted.lite.monthly"].priceString === "£5.99" && shared["sorted.plus.monthly"].priceString === "£12.99"
   && shared["sorted.lite.monthly"].planIdentifier === "monthly" && shared["sorted.plus.monthly"].planIdentifier === "monthly");
+
+// C55: the @capgo/native-purchases 8.11.2 Android payload. A Play offer entry carries its own
+// leading phase as introductoryPrice (price 0, numberOfUnits 14, unitString "day"); the base plan
+// entry carries null. Offer tokens are per entry, and the trial offer is `two-weeks-free`.
+const trialPhase = { identifier: "two-weeks-free", type: 0, price: 0, priceString: "£0.00", currencyCode: "GBP", currencySymbol: "£", paymentMode: 2, numberOfPeriods: 1, subscriptionPeriod: { numberOfUnits: 14, unit: 0, unitString: "day" } };
+const payload = [
+  { identifier: "monthly", planIdentifier: "sorted.lite.monthly", priceString: "£5.99", price: 5.99, currencyCode: "GBP", offerId: null, offerToken: "tok-base", introductoryPrice: null, discounts: [] },
+  { identifier: "monthly", planIdentifier: "sorted.lite.monthly", priceString: "£5.99", price: 5.99, currencyCode: "GBP", offerId: "two-weeks-free", offerToken: "tok-two-weeks-free", introductoryPrice: trialPhase, discounts: [] },
+];
+const v8 = toProductViews(payload)["sorted.lite.monthly"];
+check("8.11.2 payload: the trial offer entry gives freeTrial '14 days'", v8.freeTrial?.periodText === "14 days");
+check("8.11.2 payload: the view buys with the trial offer's own offerToken, not the base plan's", v8.offerToken === "tok-two-weeks-free");
+check("8.11.2 payload: the trial wins whichever order Play lists the entries", toProductViews([...payload].reverse())["sorted.lite.monthly"].offerToken === "tok-two-weeks-free");
+const noTrial = toProductViews([payload[0]])["sorted.lite.monthly"];
+check("8.11.2 payload: no trial offer gives freeTrial null and keeps the base offerToken", noTrial.freeTrial === null && noTrial.offerToken === "tok-base");
+check("8.11.2 payload: a paid intro offer is not a trial", toProductViews([{ ...payload[1], introductoryPrice: { ...trialPhase, price: 1.99 } }])["sorted.lite.monthly"].freeTrial === null);
+check("8.9.6 payload (null on every offer) still promises no trial", toProductViews([payload[0], { ...payload[1], introductoryPrice: null }])["sorted.lite.monthly"].freeTrial === null);
+
+// Rejection codes: the string `code` on the rejected call (NativePurchasesAndroidErrorCode, 8.10.0).
+check("cancel code in the 8.11.2 shape (Capacitor error with code)", isCancellation(Object.assign(new Error("User canceled"), { code: "USER_CANCELED" })) === true);
+check("cancel code in the older plain-object shape", isCancellation({ code: "USER_CANCELED", message: "x" }) === true);
+check("other 8.10.0 codes are not a cancellation", ["PURCHASE_PENDING", "ITEM_UNAVAILABLE", "NETWORK_ERROR", "ITEM_ALREADY_OWNED", "UNKNOWN_99"].every((code) => isCancellation({ code }) === false));
+check("already-owned code in the 8.11.2 shape", isAlreadyOwned(Object.assign(new Error("owned"), { code: "ITEM_ALREADY_OWNED" })) === true);
+check("already-owned code in the older plain-object shape", isAlreadyOwned({ code: "ITEM_ALREADY_OWNED" }) === true);
+check("already-owned is not read from message text or other codes", isAlreadyOwned({ message: "ITEM_ALREADY_OWNED" }) === false && isAlreadyOwned({ code: "USER_CANCELED" }) === false && isAlreadyOwned(null) === false);
 
 // ── Charged versus not charged (F1) ──────────────────────────────────────────
 check("only the plugin's USER_CANCELED code is a user cancellation", isCancellation({ code: "USER_CANCELED" }) === true);
