@@ -16,6 +16,7 @@
     "../frontend/public/design-media/c22/phones/b-android-play-light-02-upcoming.png": "803c7427ca3e9cfffd5644f9a2aad5e49aaba045686c29af63560c2453c98d15",
     "../frontend/public/design-media/c22/phones/b-android-play-light-04-cover.png": "d44ec17ed57a39cd324a2eb0d263577a1b4c2aa2dba3f2b2ec37d753cf55edbd",
     "package-lock.json": "9d0a4edcb6f6d4282bd7dd6f3feb6362eb05d66099393fa798ced56004bd1dec",
+    "public/assets/app-store-badge.svg": "a26fc5b38380272c92e9019a2eb8b45542a66814b3e2b203772db8904b9fb99f",
     "public/assets/figtree-LICENSE.txt": "bb272dfcd8801eb31fb98fe51828f76f0e41ac82f89256101df8021aa3d30ce2",
     "public/assets/figtree.woff2": "8330490a01c60c196eae00b823de8102275aaa5862e7b76a7af21b8745338928",
     "public/assets/google-play-badge.png": "f72611e2df8e88204009fd896d05d5e8e83c77009c63943bbffa169559934849",
@@ -25,19 +26,19 @@
     "public/assets/sorted-logo-dark.svg": "4e9a9c6481ddb1b627bd2e81f28850c088721dc473f30d8d49daae80cbef1b0d",
     "public/assets/sorted-logo-light.svg": "44b0856ecbe37e75438fd5352b7deada1a8804f21ab2715f7c2546cc57b6884f",
     "public/sorted-social.png": "219516742cdc3c9cb3b56de76a04d8a5115eb36cd82bcf6d2d33e538b932b13f",
-    "scripts/build.mjs": "c8e386a983224796765563e743a29fda2a07cb863a4d4666fce29a57eeb7c80d",
+    "scripts/build.mjs": "e3020691eac658fc080a866d8412454e8ed15c0c7f61b2b8bc4404f48ee06bb7",
     "src/legal-copy.mjs": "c5fcb048abdb74a58e230c9fe5b4e1a98048b8d76337f3501c6d04c844e06187",
     "src/legal.mjs": "b18821e8619207b22a55768249c81bcf7b6260dbb4061294b85c68eae578aad1",
     "src/marketing-screens.mjs": "d91b83a1befbbd34a783eea2cb520f888cec6e297046cb777487ee15559243a0",
-    "src/product-facts.json": "6a797a6903e37b6f1359580b39979e2d0a082d2d063020d6868cb3bda320dd79",
+    "src/product-facts.json": "7b8be4b2a025f84cf1165dc9f7017d60f9573c6b79ba9298bce5697533146317",
     "src/public-pages.mjs": "63a7d7dda09de7303992ab09f2e812be5a7e4c5b40b4dcfde000663c6f420928",
     "src/public-seo.mjs": "dad32a9b06759b728eef5e75616c27eb57a1897e7ffca34829f806367269e2f2",
     "src/public-site.css": "b19883366f17614ca3a18c190deba547c6b3a9df5628ddcd0c8bf50a3547a9a3",
-    "src/site.css": "2e4477353bb80d1651dc433669ba414cb8e301e12e1d08348f65d086f2f67183"
+    "src/site.css": "84cd23f803792137064056e9670b1895fe0fff86ac8b9b01695a6af6d3824cfb"
   },
   "outputs": {
-    "a/dark.html": "1cc67f69242471999ae43c5268ded7770677d6617b8d37e29d9eb1bfdaf0c16a",
-    "a/light.html": "0f776e3046244c616459fe3c094bd7192aaceb30eb744f92893f165b6b5358fa",
+    "a/dark.html": "ab1cc9d7fd0e364fb9c775f43f3d4aa4e14ea8fe8df2c332be6b13a65053db7b",
+    "a/light.html": "d896a937bb30001512b4eb16d494d47453246ee3390fd4547a85dbc1c7bb0fa7",
     "a/privacy-dark.html": "43b9c26ffd404a4f23151100d57e044521060d513b0ffed8f1cd15642f234f1c",
     "a/privacy-light.html": "e66b13ffbf88746d8b59527cfe619e44e0518212665ce193a994d0458042c89d",
     "a/terms-dark.html": "d48af18ab506b1b6f6070d9d81579b83dca1f0b9478829c47e3d18feeba71571",
@@ -48,6 +49,7 @@
     "assets/a-android-play-light-01-amount.webp": "dfb7749ffc3c1e17117e2b8acd20370de94188cc43d85d2795cf86377ce5a802",
     "assets/a-android-play-light-02-upcoming.webp": "7b45621708a4d042e07ac425fbbf26a1f28f48e455c5b5d74d1e33f893f11ed3",
     "assets/a-android-play-light-04-cover.webp": "54e5ce7e26f96ff7c643070364dc6c1327b0c0d3413be85b5ec6e92bf276475f",
+    "assets/app-store-badge.svg": "a26fc5b38380272c92e9019a2eb8b45542a66814b3e2b203772db8904b9fb99f",
     "assets/b-android-play-dark-01-amount.webp": "d738fe35116e159b49496bb0f594ee017521da91039763ba41d35c78b9352c11",
     "assets/b-android-play-dark-02-upcoming.webp": "848e33aec79255071d0aabf0bb28f90e8ceb957762c4318a677acfbebfbf2814",
     "assets/b-android-play-dark-04-cover.webp": "6069a9313b1437e960bb8e907f332eee7dfdac3850b4fb6d4827c2415e78457b",
@@ -62,13 +64,13 @@
     "assets/sorted-icon.png": "bd81d876117d89b979bc6c62ff273855f6f60b2f016364f9cf8d87089e7cfcff",
     "assets/sorted-logo-dark.svg": "4e9a9c6481ddb1b627bd2e81f28850c088721dc473f30d8d49daae80cbef1b0d",
     "assets/sorted-logo-light.svg": "44b0856ecbe37e75438fd5352b7deada1a8804f21ab2715f7c2546cc57b6884f",
-    "b/dark.html": "ddedbe2546ccc4d191f6de805705cfa34c6a6626731e740816518bfb33c4ac79",
-    "b/light.html": "a72bb779f42129d3b0185cd5500b3825f5729faffaa89878f46cef10babb4f78",
+    "b/dark.html": "8ee55f64c0ba002f7048828585dbef31f353ae022cae27b44b798c1f85a661b8",
+    "b/light.html": "99f4d5626a48ece78c937c2007eb661397f9f54d0f80a41b4286181fa3134556",
     "b/privacy-dark.html": "b6304d4344e293830b5de28ad90d69894ac6b360b1e46901259d300ad88a9932",
     "b/privacy-light.html": "4fe16038df0dd0ca31b3bee5271dd79a55737e10ce22b2fadc2a7fc5b9be0372",
     "b/terms-dark.html": "be22cffe88ef681c15f642d9ed29e7d6616085db22606c0ea5b3fef70af7404f",
     "b/terms-light.html": "8f0f2707d6f02da8c4d1129f26d0bc30ac1533c403ffb68910535dacb2af2f69",
     "index.html": "e06049ac445887ef45dfd3f7feec9bba99dab0b04213d3903e89f15397a8086e",
-    "site.css": "2e4477353bb80d1651dc433669ba414cb8e301e12e1d08348f65d086f2f67183"
+    "site.css": "84cd23f803792137064056e9670b1895fe0fff86ac8b9b01695a6af6d3824cfb"
   }
 }
