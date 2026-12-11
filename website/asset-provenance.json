@@ -10,6 +10,10 @@
     "source": "Approved App first hero typography and copy, the Sorted dark brand master and the C22 Pixel Play dark Left to spend screen.",
     "processing": "Captured the branded composition in Chrome as a 1200 by 630 PNG."
   },
+  "appStoreBadge": {
+    "file": "app-store-badge.svg",
+    "source": "https://toolbox.marketingtools.apple.com/api/badges/download-on-the-app-store/black/en-gb?size=250x83"
+  },
   "googlePlayBadge": {
     "file": "google-play-badge.png",
     "source": "https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"

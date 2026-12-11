@@ -17,7 +17,9 @@ const approvedVariant = 'a';
 const facts = JSON.parse(await readFile(join(root, 'src/product-facts.json'), 'utf8'));
 const legalPages = await loadLegalPages(repo, facts.company.registeredOffice);
 const currency = new Intl.NumberFormat('en-GB', { style: 'currency', currency: 'GBP' });
+const appStoreUrl = facts.links.apple;
 const playUrl = facts.links.google;
+const homeDescription = 'See an estimated Left to spend, check upcoming payments and download Sorted on the App Store or Google Play.';
 const trial = `Eligible new paid subscribers may be offered one ${facts.trialDays}-day free trial. A card is required. Your subscription renews automatically unless you cancel before the trial ends.`;
 
 const navItems = [
@@ -58,7 +60,7 @@ function header(home, theme, currentPage) {
   </header>`;
 }
 
-function footer(home, legal) {
+function footer(home, legal, { appleCredit = false } = {}) {
   return `<footer class="site-footer">
     <div class="wrap footer-inner">
       <div class="footer-heading">
@@ -74,7 +76,8 @@ function footer(home, legal) {
       </div>
       <div class="legal-disclosure">
         <p>${facts.tradingNameDisclosure} ${facts.agentDisclosure}</p>
-        <p>${facts.company.name}, company number ${facts.company.number}. Registered office at ${facts.company.registeredOffice}.</p>
+        <p>${facts.company.name}, company number ${facts.company.number}. Registered office at ${facts.company.registeredOffice}.</p>${appleCredit ? `
+        <p>Apple, the Apple logo, App Store and iPhone are trademarks of Apple Inc.</p>` : ''}
       </div>
     </div>
   </footer>`;
@@ -99,10 +102,12 @@ function hero(variant, theme) {
       <h1 id="headline">Know what’s left before payday.</h1>
       <p class="lede">See an estimate of what’s left to spend, based on the accounts you connect and the bills Sorted knows about.</p>
       <div class="get-app">
-        <a class="store-badge" href="${playUrl}">
+        <a class="store-badge" href="${appStoreUrl}" translate="no">
+          <img src="${assets}app-store-badge.svg" width="120" height="40" alt="Download on the App Store">
+        </a>
+        <a class="store-badge store-badge-play" href="${playUrl}" translate="no">
           <img src="${assets}google-play-badge.png" width="646" height="250" alt="Get it on Google Play">
         </a>
-        <span class="store-status">iPhone coming soon</span>
       </div>
     </div>
     ${screenshot(variant, theme, 'amount')}
@@ -185,7 +190,7 @@ const answers = [
   ['What does Left to spend mean?', `<p>It’s an estimate of what may be left before payday. ${facts.countsLine}</p>`],
   ['Can Sorted get it wrong?', `<p>${facts.disclaimer}</p>`],
   ['Will I be charged after the trial?', `<p>${trial}</p>`],
-  ['Where can I get Sorted?', `<p>Download Sorted on <a href="${playUrl}">Google Play</a> for Android. The iPhone app is coming soon.</p>`],
+  ['Where can I get Sorted?', `<p>Download Sorted on the <a href="${appStoreUrl}" translate="no">App&nbsp;Store</a> for iPhone or <a href="${playUrl}" translate="no">Google&nbsp;Play</a> for Android.</p>`],
 ];
 
 function faq(heading = 'h2') {
@@ -281,7 +286,7 @@ async function writePublicPage(key, { title, description, body }, legal = false)
   const path = publicPaths[key];
   const markup = page({
     title, description, path, theme: 'system', variant: approvedVariant,
-    body: `${header(publicPaths.home, 'system', key)}<main id="content"${legal ? ' class="legal-page"' : ''}>${body}</main>${footer(publicPaths.home, publicPaths)}`,
+    body: `${header(publicPaths.home, 'system', key)}<main id="content"${legal ? ' class="legal-page"' : ''}>${body}</main>${footer(publicPaths.home, publicPaths, { appleCredit: key === 'home' })}`,
   });
   if (legal) assertPublicLegalCopy(markup, key, path);
   const filename = path === '/' ? 'index.html' : `${path.slice(1)}.html`;
@@ -292,7 +297,7 @@ async function buildPublic() {
   const pages = {
     home: {
       title: 'Sorted | Know what’s left before payday',
-      description: 'See an estimated Left to spend, check upcoming payments and download Sorted on Google Play.',
+      description: homeDescription,
       body: homeContent(approvedVariant, 'system', publicPaths.privacy),
     },
     how: {
@@ -353,9 +358,9 @@ async function buildPreview() {
       const foot = footer(home, legal);
       await writeFile(join(directory, home), page({
         title: 'Sorted | Know what’s left before payday',
-        description: 'See an estimated Left to spend, check upcoming payments and download Sorted on Google Play.',
+        description: homeDescription,
         variant, theme, filename,
-        body: `${head}<main id="content">${homeContent(variant, theme, legal.privacy)}</main>${foot}`,
+        body: `${head}<main id="content">${homeContent(variant, theme, legal.privacy)}</main>${footer(home, legal, { appleCredit: true })}`,
       }));
 
       for (const { slug, title, html } of legalPages) {

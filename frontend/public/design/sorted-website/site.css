@@ -246,33 +246,35 @@ a, summary {
 }
 
 .get-app {
+  --badge-height: 44px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0 12px;
+  /* The Play image's transparent inset plus 2px clears a quarter of the Apple badge height. */
+  gap: 12px 2px;
   margin-block-start: 12px;
 }
 
 .store-badge {
-  display: block;
+  display: grid;
+  place-items: center;
   min-height: 44px;
-  margin-inline-start: -12px;
-  margin-inline-end: -4px;
-  border-radius: 12px;
+  border-radius: 8px;
 }
 
 .store-badge img {
-  width: 182px;
+  height: var(--badge-height);
+  width: auto;
 }
 
-.store-badge:hover img {
-  filter: brightness(1.2);
+.store-badge-play img {
+  /* 168 of the source image's 250 pixels are visible badge artwork. */
+  height: calc(var(--badge-height) * 250 / 168);
 }
 
-.store-status {
-  color: var(--muted);
-  font-size: .875rem;
-  font-weight: 650;
+.store-badge:hover {
+  outline: 2px solid var(--focus);
+  outline-offset: 3px;
 }
 
 .product-shot {
@@ -790,15 +792,6 @@ a, summary {
 
 @media (max-width: 359px) {
   .get-app {
-    column-gap: 8px;
-  }
-
-  .store-badge img {
-    width: 170px;
-  }
-
-  .store-status {
-    max-width: 12ch;
-    line-height: 1.25;
+    --badge-height: 40px;
   }
 }

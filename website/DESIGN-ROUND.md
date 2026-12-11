@@ -5,6 +5,6 @@ Frontend Design and Design Taste Frontend guide this revision of the existing si
 - **A · App first** pairs the download with the full app screen on desktop, then gives each main feature its own artwork and explanation.
 - **B · Payday story** leads with a centred download and framed app preview, then groups Upcoming and Suggested moves to show how the screens fit together.
 
-Both directions use the updated C22 Pixel Play set for the same fictional pay period. The Google Play badge links to Sorted's UK listing, which was checked on 8 December 2026. The iPhone availability label is text. Each preview links to Terms and Privacy in the same theme.
+Both directions use the updated C22 Pixel Play set for the same fictional pay period. The App Store and Google Play badges link to Sorted's listings. Each preview links to Terms and Privacy in the same theme.
 
 Kevin chose App first for `https://sorted.auriqltd.co.uk` on 8 December 2026. The review pages remain available with `noindex,nofollow`.
