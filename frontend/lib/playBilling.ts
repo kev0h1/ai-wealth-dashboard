@@ -116,7 +116,11 @@ export function periodText(period: PeriodLike | undefined): string | null {
 }
 
 /** The free trial this store entry carries, or null. A free phase is an
- *  introductory price of exactly zero. */
+ *  introductory price of exactly zero. On Android (@capgo/native-purchases
+ *  8.10.0 and later) a Play offer entry reports its own leading phase as
+ *  introductoryPrice, so the trial offer's entry carries price 0 and the base
+ *  plan entry carries null; 8.9.6 and earlier reported null on every offer, so
+ *  the trial never showed (C55). */
 export function describeFreeTrial(entry: OfferLike): { periodText: string } | null {
   const offer = entry.introductoryPrice;
   if (!offer || offer.price !== 0) return null;
@@ -181,7 +185,8 @@ export const PURCHASE_FAILED_MESSAGE = "The purchase did not go through. You hav
 export const PURCHASE_RECORDED_MESSAGE = "Your purchase is recorded with Google Play and will show here shortly. Tap Restore if it does not.";
 
 /** The plugin rejects a dismissed purchase sheet with the code USER_CANCELED
- *  (Play's own BillingResponseCode name). Only that code counts: an API or
+ *  (Play's own BillingResponseCode name; NativePurchasesAndroidErrorCode, stable
+ *  since 8.10.0 and the same string 8.9.6 used). Only that code counts: an API or
  *  network error whose text happens to contain "cancel" must not be read as the
  *  user backing out, because the money may already have moved. */
 export function isCancellation(err: unknown): boolean {
@@ -189,7 +194,7 @@ export function isCancellation(err: unknown): boolean {
 }
 
 /** Play says the account already owns it: paid already, so restore, never "not charged". */
-function isAlreadyOwned(err: unknown): boolean {
+export function isAlreadyOwned(err: unknown): boolean {
   return typeof err === "object" && err !== null && (err as { code?: unknown }).code === "ITEM_ALREADY_OWNED";
 }
 
