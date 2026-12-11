@@ -1,7 +1,7 @@
 # Privacy Policy
 
-**Last updated:** 2026-12-04
-**Version:** 1.3
+**Last updated:** 2026-12-11
+**Version:** 1.4
 
 This Privacy Policy explains how we collect, use, share and protect your personal data when you use our personal finance app, Sorted. It is written for UK residents aged 18 or over. Please read it alongside any in-app consent screens you are shown when you connect a bank account.
 
@@ -40,7 +40,7 @@ We use your data to provide, secure and improve the service. Under UK GDPR, we r
 - **Explicit consent**: for accessing your open banking data (account and transaction information) via our banking data providers. You give this consent when you connect a bank account, and you can withdraw it at any time (see Section 4 and Section 10).
 - **Performance of a contract**: for the core functionality of the app: showing your accounts, categorising spending, building budgets, tracking bills, debt and savings, and providing the AI assistant, once you have connected a bank account or created an account with us.
 <!-- mcp-connector:start -->
-- **Sharing with an AI assistant you connect**: when you connect an assistant (see Section 6), your explicit instruction is the basis on which we share the groups of information you tick with that assistant's provider. You choose the assistant and the groups, and you can withdraw by disconnecting it at any time in Settings. We do not share this data with an assistant for any other reason.
+- **Sharing with an AI assistant you connect**: when you connect an assistant (see Section 6), we share the groups of information you tick with that assistant's provider on the basis of your consent under Article 6(1)(a) of the UK GDPR. The authorisation screen lists each group separately, with every group shown as selected to begin with. You can untick any of them, and you give your consent by choosing "Allow selected data", which shares only the groups still selected. The groups you grant, the time and the assistant are recorded against the connection. You can withdraw your consent at any time by disconnecting the assistant in Settings, which ends its access straight away. Operating the connector (issuing and checking the access tokens that let the assistant read what you allowed) is necessary to perform our contract with you, under Article 6(1)(b). We keep the connector activity log (which tool was used, when, and by which assistant) for 90 days, on the basis of our legitimate interests under Article 6(1)(f) in keeping the connector secure and being able to investigate misuse, and it is then deleted automatically. We do not share this data with an assistant for any other reason.
 <!-- mcp-connector:end -->
 - **Legitimate interests**: for security, fraud prevention and improving the service (for example, understanding which features are used so we can make the app more reliable and useful). We only rely on this basis where our interests are not overridden by your rights and interests.
 
@@ -82,7 +82,7 @@ You can also connect your own AI assistant to read your Sorted data through a co
 - **Activity log.** We keep a record of every connector request, including which tool was used, when, and by which assistant, and you can view it from Settings under Connected assistants. We keep this log for 90 days, after which each request record is deleted automatically; it does not affect your monthly usage count, which we keep separately for billing purposes.
 - **How to stop.** You can disconnect an assistant at any time in Settings under Connected assistants, which ends its access straight away. We can also revoke a connection if we believe it is being misused, and an assistant's access stops working if we remove it from our reviewed list.
 
-Our lawful basis for this processing is your explicit instruction, in the same way as the explicit consent basis described in Section 3 (see the connector item in Section 3): you choose to connect an assistant and which groups of information it may read, and you can withdraw that at any time by disconnecting it.
+Our lawful basis for sharing data with your assistant is your consent, covering the groups you leave selected, as set out in the connector item in Section 3: you choose to connect an assistant and which groups of information it may read, and you can withdraw that at any time by disconnecting it.
 <!-- mcp-connector:end -->
 
 ## 7. Who we share data with
@@ -122,7 +122,12 @@ Our database and application hosting are located in the EU, which is covered by 
 Some AI providers we use (see Section 5 and Section 7) may process data outside the UK, including in the United States. Where this happens, the transfer is protected under the UK International Data Transfer Agreement (IDTA) or the EU Standard Contractual Clauses with the UK Addendum, as appropriate.
 
 <!-- mcp-connector:start -->
-If you connect an AI assistant (see Section 6), the data you allow it to read is sent to that assistant's provider at your instruction. Anthropic (Claude) and OpenAI (ChatGPT) are independent providers under your own agreement with them, not our sub-processors, and the data leaves Sorted over a secure connection. They may process it outside the UK, including in the United States. Sorted does not make that transfer under its own contracts with them and cannot choose or verify the safeguards they use, which are theirs to provide. We have not confirmed which transfer mechanism each provider relies on for UK users, and we do not say that any particular mechanism applies. Please read each provider's own privacy terms before you connect.
+If you connect an AI assistant (see Section 6), the data you allow it to read is sent to that assistant's provider at your instruction, over a secure connection. The providers are independent and are not our sub-processors. They may process it outside the UK, including in the United States. The position for each assistant is as follows.
+
+- **Claude.** For UK users, Claude is provided by Anthropic Ireland, Limited, which is in the EEA and is covered by the UK's data adequacy regulations. Any onward transfer by Anthropic to the United States is made by Anthropic under its Standard Contractual Clauses.
+- **ChatGPT.** For UK users, ChatGPT is provided by OpenAI OpCo, LLC, which is in the United States. There is no UK adequacy decision for it and no appropriate safeguard in place between Sorted and OpenAI, so our disclosure of your data to it is a restricted transfer that we make under Article 49(1)(a) of the UK GDPR, on your explicit consent. You give that consent by choosing "Allow selected data" on the authorisation screen, which tells you that the assistant's own retention, training and international processing rules apply and that data shared with it cannot be recalled. The data goes to the United States under OpenAI's own rules.
+
+You can refuse by denying the request on the authorisation screen, or withdraw by disconnecting, but data already sent cannot be recalled. Please read each provider's own privacy terms before you connect.
 <!-- mcp-connector:end -->
 
 Our email provider Resend, Inc. (USA) processes sign-in emails in the EU (Ireland), which is covered by the UK's data adequacy regulations. Resend and its sub-processors may transfer data to the United States. These transfers are covered by Standard Contractual Clauses (with the UK Addendum).

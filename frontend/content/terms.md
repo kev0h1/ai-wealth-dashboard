@@ -1,7 +1,7 @@
 # Sorted Terms & Conditions
 
-**Last updated:** 2026-12-06
-**Version:** 1.3
+**Last updated:** 2026-12-11
+**Version:** 1.4
 
 These terms and conditions ("**Terms**") govern your use of Sorted (the "**Service**", "**App**"), a personal finance dashboard provided by AURIQ LTD. By creating an account or otherwise using the Service, you agree to be bound by these Terms. If you do not agree, please do not use the Service.
 
@@ -168,7 +168,7 @@ Sorted is a trading name of AURIQ LTD, so any complaint about Sorted is a compla
 
 **Step 2: Finexer LTD.** Because the regulated account information service is provided by Finexer LTD as principal (see Section 2), you can also complain to Finexer LTD about that regulated activity, via [finexer.com](https://finexer.com). This applies to any complaint about the account information service<!-- mcp-connector:start -->, including one that relates to a connected AI assistant<!-- mcp-connector:end -->. If your complaint relates to the account information service, we will pass it to Finexer LTD at **complaints@finexer.com** within **one Business Day** of receiving it, and we will cooperate with Finexer LTD on it. Finexer LTD will issue the final response, normally within **15 Business Days** of receiving the complaint, or within **35 Business Days** in exceptional circumstances where it cannot reply sooner. The time runs from the earlier of the date we or Finexer LTD first received your complaint. In this section a "Business Day" is a day other than a Saturday, a Sunday or a bank holiday in England and Wales.
 
-**Step 3: the Financial Ombudsman Service.** If either of us does not resolve your complaint properly, you may be able to refer it to the [Financial Ombudsman Service](https://www.financial-ombudsman.org.uk). You may be able to do this if you have not had a final response within eight weeks, or within six months of receiving our final response. The Financial Ombudsman Service decides whether a complaint falls within its remit.
+**Step 3: the Financial Ombudsman Service.** If either of us does not resolve your complaint properly, you may be able to refer it to the [Financial Ombudsman Service](https://www.financial-ombudsman.org.uk). You can refer a complaint about the account information service (including a complaint we have passed to Finexer LTD) to the Financial Ombudsman Service within six months of the date of the final response, or, if you have not had a final response within 15 Business Days of the date we or Finexer LTD first received your complaint (35 Business Days if we have sent you a holding response explaining the delay in exceptional circumstances), without waiting for one. For any other complaint, you may be able to refer it if you have not had a final response within eight weeks, or within six months of receiving our final response. The Financial Ombudsman Service decides whether a complaint falls within its remit.
 
 The Financial Services Compensation Scheme does not cover AURIQ LTD. Sorted never holds your money.
 

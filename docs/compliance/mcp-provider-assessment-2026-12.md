@@ -88,10 +88,15 @@ R1. Anthropic consumer training default, and what the connector sends. Anthropic
 
 R2. OpenAI names different entities in different policies. The terms (S6) name OpenAI OpCo, LLC for UK residents; the EU privacy policy (S7) names OpenAI Ireland Limited for EEA/Switzerland residents; the Rest of World privacy policy (S14) names OpenAI Ireland Limited for EEA/Switzerland and OpenAI OpCo, LLC for all other regions. Which policy applies to UK users is not stated outright on the pages read.
 
-R3. Data Privacy Framework and UK Extension listing. The official list page (S16) could not be read through the fetch tool, so no finding is drawn from it. Manual check of the listing for each provider by the director: date ______; result ______ (entered at sign-off; not yet recorded).
+R3. Data Privacy Framework and UK Extension listing. The official list page (S16) could not be read through the fetch tool, so no finding was drawn from it. Manual check of the listing for each provider by the director: date 2026-12-11; result: not listed for either provider.
 
 R4. Pages and rows read on 2026-12-04 and not re-read on 2026-12-08 (Anthropic processing location, OpenAI Temporary Chat) are marked as such in section 3. The UK Consumer Terms of Service referred to in S10 were not opened, so UK governing law for Anthropic consumers is recorded as not stated on the pages read.
 
 ## Sign-off
+
+Residual point sign-offs (director, entered by hand):
+
+- R2 (which OpenAI entity contracts with UK users): the OpenAI terms (S6) place UK residents with OpenAI OpCo, LLC; the EU privacy policy (S7) names OpenAI Ireland Limited for EEA/Switzerland only. PRIVACY.md section 8 states OpenAI OpCo, LLC. Recorded as read.
+- R3 (Data Privacy Framework and UK Extension listing): date 2026-12-11; result: not listed for either provider (neither OpenAI, including OpenAI OpCo, LLC, nor Anthropic appears on the list, active or inactive); checked by the director (Kevin Maingi). PRIVACY.md section 8 therefore does not mention the Data Privacy Framework or the UK Extension. Anthropic Ireland, Limited is relied on as an EEA controller under the UK adequacy regulations, and the OpenAI OpCo, LLC transfer is made under Article 49(1)(a) UK GDPR.
 
 Reviewed and signed off by Kevin Maingi, Director, AURIQ LTD, date: ____

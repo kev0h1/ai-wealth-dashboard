@@ -1,7 +1,7 @@
 {
   "sources": {
-    "../frontend/content/privacy.md": "8f0abc8715d6d7d1f32df402b27bd13d5fcbcf955b07d56addb0bdd1daffacd9",
-    "../frontend/content/terms.md": "02f7eac789fe7e43b576c1b8c596ce9c32a7d3fd8865f5d2998999ae6e3ba12c",
+    "../frontend/content/privacy.md": "839cb33a07ccf3d491a6a6462e0833c8aa61c0b0687224e10110fa1d493be9f3",
+    "../frontend/content/terms.md": "78dbb0a7c8627561c4934bb080d3eca8a74be1794a7737723448e0b98fb9d698",
     "../frontend/lib/legalContent.ts": "3096d554712d71cf779b701419c9c441de076d9a09478f7c0d5925787dd0e5fd",
     "../frontend/public/design-media/c22/phones/a-android-play-dark-01-amount.png": "1f8825b2e50b7a3c4c22a91aedf6b6b042a5f1aca5607884c5d3412d81136e7b",
     "../frontend/public/design-media/c22/phones/a-android-play-dark-02-upcoming.png": "dd77804ff867630896665530e7608378b089b65a7d75617496cd52627fd27bab",
@@ -38,10 +38,10 @@
   "outputs": {
     "a/dark.html": "1cc67f69242471999ae43c5268ded7770677d6617b8d37e29d9eb1bfdaf0c16a",
     "a/light.html": "0f776e3046244c616459fe3c094bd7192aaceb30eb744f92893f165b6b5358fa",
-    "a/privacy-dark.html": "c82ebf46c45cd152484e3fbf56d879dc9d4c535f59d6a894b244f320f6458421",
-    "a/privacy-light.html": "6751c2b3ee75d2deddaa84ee6923b4ecbdbff8b107136dd46bc8dcda1f98a358",
-    "a/terms-dark.html": "98b20af7b868d6fdc0cba3da4a0a1daf74ba8c967d5c2838e6061a5345a1109c",
-    "a/terms-light.html": "3f25f2b222fc7d8a12e39364902a179cf2fe7edab25e8b00b1296e503261829d",
+    "a/privacy-dark.html": "43b9c26ffd404a4f23151100d57e044521060d513b0ffed8f1cd15642f234f1c",
+    "a/privacy-light.html": "e66b13ffbf88746d8b59527cfe619e44e0518212665ce193a994d0458042c89d",
+    "a/terms-dark.html": "d48af18ab506b1b6f6070d9d81579b83dca1f0b9478829c47e3d18feeba71571",
+    "a/terms-light.html": "27ae147f7f10c5d087c5c128af40a220cd9cacb545eeac02a74a198408bf885d",
     "assets/a-android-play-dark-01-amount.webp": "544bb4806976f0652aacf761c1b5f5461cbfe5acd67c2d7de54259fa5bf23862",
     "assets/a-android-play-dark-02-upcoming.webp": "a826e3549d3175763a0b0daaaf0afba17c29a0c93f6c0863eb1384619e87f986",
     "assets/a-android-play-dark-04-cover.webp": "6f268222f24ae0aa8e4ba73396bbad1dacaf7aab0f85df977e96e3ed5fe99ec1",
@@ -64,10 +64,10 @@
     "assets/sorted-logo-light.svg": "44b0856ecbe37e75438fd5352b7deada1a8804f21ab2715f7c2546cc57b6884f",
     "b/dark.html": "ddedbe2546ccc4d191f6de805705cfa34c6a6626731e740816518bfb33c4ac79",
     "b/light.html": "a72bb779f42129d3b0185cd5500b3825f5729faffaa89878f46cef10babb4f78",
-    "b/privacy-dark.html": "e7d262b07a7482bc80a3abee67f88637972af05e71144d04e709015aadface27",
-    "b/privacy-light.html": "012ebdc891d8c068c1fee2960f963a471767e149fe4fe107151b03a69888584f",
-    "b/terms-dark.html": "a5ec5f48525cfa0cb29be288570809cf0c9073bf4265dd5753b05883a663c46c",
-    "b/terms-light.html": "f13959390ccdac2df278bcdffa8fe0356041d71f95eb2594e2a8c4741e8d58fb",
+    "b/privacy-dark.html": "b6304d4344e293830b5de28ad90d69894ac6b360b1e46901259d300ad88a9932",
+    "b/privacy-light.html": "4fe16038df0dd0ca31b3bee5271dd79a55737e10ce22b2fadc2a7fc5b9be0372",
+    "b/terms-dark.html": "be22cffe88ef681c15f642d9ed29e7d6616085db22606c0ea5b3fef70af7404f",
+    "b/terms-light.html": "8f0f2707d6f02da8c4d1129f26d0bc30ac1533c403ffb68910535dacb2af2f69",
     "index.html": "e06049ac445887ef45dfd3f7feec9bba99dab0b04213d3903e89f15397a8086e",
     "site.css": "2e4477353bb80d1651dc433669ba414cb8e301e12e1d08348f65d086f2f67183"
   }
