@@ -2,7 +2,8 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { get } from "node:http";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
@@ -12,7 +13,17 @@ export async function openBrowser({origin,output}) {
   const profile=await mkdtemp(path.join(tmpdir(),"sorted-design-chrome-"));
   const chrome=spawn("/usr/bin/google-chrome",["--headless=new","--no-sandbox","--disable-dev-shm-usage","--remote-debugging-address=127.0.0.1","--remote-debugging-port=0",`--user-data-dir=${profile}`,"about:blank"],{stdio:"ignore"});
   let socket;
-  const close=()=>{socket?.close();chrome.kill("SIGTERM");};
+  // H171: wait for this Chrome child to exit (SIGKILL after 3s), then remove its profile dir.
+  const exited=new Promise(resolve=>{chrome.once("exit",resolve);chrome.once("error",resolve);});
+  const wipe=()=>{try{rmSync(profile,{recursive:true,force:true});}catch{}};
+  process.once("exit",wipe);
+  let closing;
+  const close=()=>closing??=(async()=>{
+    try{socket?.close();chrome.kill("SIGTERM");
+      if(chrome.exitCode===null&&chrome.signalCode===null){
+        const timer=setTimeout(()=>chrome.kill("SIGKILL"),3000);await exited;clearTimeout(timer);}
+    }finally{await rm(profile,{recursive:true,force:true,maxRetries:8,retryDelay:250});process.removeListener("exit",wipe);}
+  })();
   try {
     let port;
     for(let n=0;n<100;n++){try{port=(await readFile(path.join(profile,"DevToolsActivePort"),"utf8")).split("\n")[0];break;}catch{await delay(100);}}
@@ -89,5 +100,5 @@ export async function openBrowser({origin,output}) {
     };
     return {call,evaluate,waitFor,settle,viewport,navigate,activate,key,type,shot,close,exceptions,apiRequests,output,
       save:async(name,data)=>writeFile(path.join(output,name+".json"),JSON.stringify(data,null,2))};
-  }catch(error){close();throw error;}
+  }catch(error){await close();throw error;}
 }

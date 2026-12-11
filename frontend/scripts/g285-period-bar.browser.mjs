@@ -3,7 +3,8 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
 import { get } from "node:http";
-import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import { rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { renderPeriodBar } from "./g285-period-bar.test.mjs";
@@ -14,6 +15,8 @@ assert.ok(output && path.isAbsolute(output), "Pass an absolute scratch output di
 await mkdir(output, { recursive: true });
 const profile = await mkdtemp(path.join(tmpdir(), "g285-foldin-chrome-"));
 const chrome = spawn("/usr/bin/google-chrome", ["--headless=new", "--no-sandbox", "--disable-dev-shm-usage", "--remote-debugging-address=127.0.0.1", "--remote-debugging-port=0", `--user-data-dir=${profile}`, "about:blank"], { stdio: "ignore" });
+const exited = new Promise(resolve => { chrome.once("exit", resolve); chrome.once("error", resolve); });
+process.once("exit", () => { try { rmSync(profile, { recursive: true, force: true }); } catch {} });
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 let socket;
 const results = [];
@@ -159,4 +162,10 @@ try {
 } finally {
   socket?.close();
   chrome.kill("SIGTERM");
+  if (chrome.exitCode === null && chrome.signalCode === null) {
+    const timer = setTimeout(() => chrome.kill("SIGKILL"), 3000);
+    await exited;
+    clearTimeout(timer);
+  }
+  await rm(profile, { recursive: true, force: true, maxRetries: 8, retryDelay: 250 });
 }

@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "check:h171-chrome-profile-cleanup": "node scripts/h171-chrome-profile-cleanup.test.mjs",
     "check:h168-update-required": "node --no-warnings --experimental-strip-types --experimental-loader ./scripts/_ts-extensionless-loader.mjs scripts/h168-update-required.test.mjs",
     "check:g511-api-updates": "node scripts/g511-api-updates.test.mjs",
     "check:g511-upcoming-updates": "node --no-warnings --experimental-strip-types --experimental-loader ./scripts/_ts-extensionless-loader.mjs scripts/g511-upcoming-updates.test.mjs",
