@@ -5,7 +5,7 @@ Compliance material for Sorted (AURIQ LTD). Facts for qualified reviewers; none 
 ## Review drafts (board item A165, input to A166)
 
 - [perimeter-map.md](perimeter-map.md): every feature that suggests, compares or explains money decisions, with exact wording, safeguards, regime questions for the specialist, the reference-shape IP check and the trade mark search record.
-- [dpia-draft.md](dpia-draft.md): data protection impact assessment draft covering profiling, sensitive inferences, Penny conversations, shared tip research, Sentry, AI processing, investment statements and billing identifiers.
+- [dpia.md](dpia.md) and [dpia.pdf](dpia.pdf): data protection impact assessment v1.0 (2026-12-12, approved by the director) covering profiling, sensitive inferences, Penny conversations, shared tip research, Sentry, AI processing, investment statements, billing identifiers and the AI assistant connector.
 
 ## Existing packs
 
