@@ -16,7 +16,8 @@
   },
   "googlePlayBadge": {
     "file": "google-play-badge.png",
-    "source": "https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png"
+    "source": "https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png",
+    "processing": "Cropped the official 646 by 250 PNG to its exact non-transparent alpha bounds (564 by 168 pixels, x=41, y=41) without changing the artwork."
   },
   "brand": {
     "source": "frontend/public/brand Sorted masters"

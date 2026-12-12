@@ -250,8 +250,7 @@ a, summary {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  /* The Play image's transparent inset plus 2px clears a quarter of the Apple badge height. */
-  gap: 12px 2px;
+  gap: 12px;
   margin-block-start: 12px;
 }
 
@@ -267,12 +266,7 @@ a, summary {
   width: auto;
 }
 
-.store-badge-play img {
-  /* 168 of the source image's 250 pixels are visible badge artwork. */
-  height: calc(var(--badge-height) * 250 / 168);
-}
-
-.store-badge:hover {
+.store-badge:is(:hover, :focus-visible) {
   outline: 2px solid var(--focus);
   outline-offset: 3px;
 }
