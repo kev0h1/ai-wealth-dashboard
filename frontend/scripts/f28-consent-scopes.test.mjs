@@ -42,12 +42,30 @@ assert.deepEqual(calls[1].body, { req_id: "r9", approve: false });
 assert.equal(scopeDisclosure("accounts:read", "x").title, "Account information and balances");
 assert.deepEqual(scopeDisclosure("future:read", "From the API"), { title: "future:read", description: "From the API" });
 
-// Rendered markup: real API values, all scopes ticked by default, Approve and Deny, no fixtures.
+// Rendered markup: real API values, no scope ticked by default (F51), Approve and Deny, no fixtures.
 const html = renderToStaticMarkup(h(OAuthConsentCard, {
   clientName: "Claude", redirectHost: "claude.ai", scopes, onApprove() {}, onDeny() {},
 }));
 assert.equal((html.match(/type="checkbox"/g) || []).length, 3);
-assert.equal((html.match(/checked=""/g) || []).length, 3);
+assert.equal((html.match(/checked=""/g) || []).length, 0);
+// F51: nothing pre-selected, so Allow is disabled and the count line says so.
+assert.match(html, /0 of 3 selected\. No data will be shared\./);
+{
+  const allowTag = html.match(/<button[^>]*>(?:<!-- -->)?Allow selected data<\/button>/)[0];
+  assert.match(allowTag, /disabled=""/);
+  const denyTag = html.match(/<button[^>]*>Deny<\/button>/)[0];
+  assert.doesNotMatch(denyTag, /disabled=""/);
+}
+// F51: provider-specific processing sentence, exact copy, per assistant.
+const CLAUDE_NOTICE = "Anthropic processes this in the EEA and may move it to the United States under its own rules. Data already shared cannot be recalled.";
+const CHATGPT_NOTICE = "OpenAI processes this in the United States under its own rules; by continuing you agree to that transfer. Data already shared cannot be recalled.";
+assert.ok(html.includes(CLAUDE_NOTICE));
+assert.doesNotMatch(html, /OpenAI processes/);
+const chatgptHtml = renderToStaticMarkup(h(OAuthConsentCard, { clientName: "ChatGPT", redirectHost: "chatgpt.com", scopes, onApprove() {}, onDeny() {} }));
+assert.ok(chatgptHtml.includes(CHATGPT_NOTICE));
+assert.doesNotMatch(chatgptHtml, /Anthropic processes/);
+const unknownHtml = renderToStaticMarkup(h(OAuthConsentCard, { clientName: "Other", redirectHost: "x.example", scopes, onApprove() {}, onDeny() {} }));
+assert.doesNotMatch(unknownHtml, /data-mcp-processing|Anthropic processes|OpenAI processes/);
 assert.match(html, />claude\.ai</);
 assert.match(html, />Claude</);
 assert.match(html, /Allow selected data/);
@@ -107,24 +125,27 @@ function drive(selectionToggles) {
   return { buttons, approved };
 }
 {
-  // untick plans:read -> Approve passes exactly the other two, in request order
-  const { buttons, approved } = drive(["plans:read"]);
+  // F51: untouched -> nothing selected, Allow disabled
+  const untouched = drive([]);
+  assert.equal(untouched.buttons.approve.disabled, true);
+  // tick two -> Approve passes exactly those, in request order
+  const { buttons, approved } = drive(["insights:read", "accounts:read"]);
   assert.equal(buttons.approve.disabled, false);
   buttons.approve.onClick();
   assert.deepEqual(approved, [["accounts:read", "insights:read"]]);
-  // untick all three -> Approve disabled
-  const none = drive(["accounts:read", "plans:read", "insights:read"]);
+  // tick then untick -> back to disabled
+  const none = drive(["plans:read", "plans:read"]);
   assert.equal(none.buttons.approve.disabled, true);
-  // untick two then re-tick one -> only that one
-  const one = drive(["accounts:read", "plans:read", "insights:read", "plans:read"]);
+  // tick one
+  const one = drive(["plans:read"]);
   assert.equal(one.buttons.approve.disabled, false);
   one.buttons.approve.onClick();
   assert.deepEqual(one.approved, [["plans:read"]]);
   // Deny works and passes no grant
   one.buttons.deny.onClick();
   assert.equal(one.approved[1], "DENY");
-  // untouched: all requested
-  const all = drive([]);
+  // tick all three -> all requested
+  const all = drive(requested);
   all.buttons.approve.onClick();
   assert.deepEqual(all.approved, [requested]);
 }

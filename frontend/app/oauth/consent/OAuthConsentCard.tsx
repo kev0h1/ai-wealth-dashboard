@@ -16,6 +16,16 @@ import { grantedScopesFor, scopeDisclosure, toggleScope } from "@/lib/oauthScope
 // The redirect host and the assistant name both come from the server. Since
 // F24 the name is taken from Sorted's allowlist of assessed assistants (the
 // assistant's own reported name is never shown), so it is shown plainly.
+// F51: where the assistant provider processes what is shared. Keyed by the
+// allowlist name the server sends (Sorted's own assessed-assistant list, never
+// the assistant's self-reported name). An unknown provider shows no sentence.
+export const PROVIDER_PROCESSING_NOTICE: Record<string, string> = {
+  Claude:
+    "Anthropic processes this in the EEA and may move it to the United States under its own rules. Data already shared cannot be recalled.",
+  ChatGPT:
+    "OpenAI processes this in the United States under its own rules; by continuing you agree to that transfer. Data already shared cannot be recalled.",
+};
+
 export default function OAuthConsentCard({
   clientName,
   redirectHost,
@@ -34,12 +44,13 @@ export default function OAuthConsentCard({
   error?: string | null;
 }) {
   const requested = scopes.map((s) => s.scope);
-  const [selected, setSelected] = useState<string[]>(requested);
+  const [selected, setSelected] = useState<string[]>([]);
   const granted = grantedScopesFor(requested, selected);
   const summary =
     granted.length === 0
-      ? "No data will be shared."
-      : `${granted.length} permission${granted.length === 1 ? "" : "s"} selected.`;
+      ? `0 of ${requested.length} selected. No data will be shared.`
+      : `${granted.length} of ${requested.length} selected.`;
+  const processingNotice = PROVIDER_PROCESSING_NOTICE[clientName] ?? null;
 
   return (
     <main className="min-h-dvh px-3 py-3 text-slate-900 dark:text-slate-100 sm:px-6 sm:py-6">
@@ -121,6 +132,11 @@ export default function OAuthConsentCard({
             <p className="mt-1.5 text-sm leading-5 text-slate-700 dark:text-slate-200">
               Sorted checks which assistants can connect, but does not control how {clientName} keeps or uses your data. Its retention, training and international processing rules are its own, and Finexer has not assessed it. Data shared with it cannot be recalled.
             </p>
+            {processingNotice && (
+              <p data-mcp-processing className="mt-1.5 text-sm leading-5 text-slate-700 dark:text-slate-200">
+                {processingNotice}
+              </p>
+            )}
           </section>
 
           <details data-mcp-disclosure className="group mt-6 border-y border-slate-200 py-4 dark:border-slate-700">
