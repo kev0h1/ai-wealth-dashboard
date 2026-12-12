@@ -150,30 +150,34 @@ G363's shape: no behaviour change first, goldens, then one consumer at a time.
 | 7 | Retire the trusted-category tier; acceptance by evidence and cadence only. | medium | `DEFAULT_RECURRING_CATEGORIES`, the recurring_categories preference |
 | 8 | Issuer table to data, learned card balance route, unresolved credit ask. | low | `_INTERIM_OWED_PROVIDERS`, `_LOAN_DRAWDOWN_FORM` |
 
-Tickets: G538 (reconciliation, see section 7), G540 (shadow link, step 1), G541 (personas and goldens, step 2), A209 (dedupe consolidation, step 3). Steps 4 to 8 have no ticket yet.
+Tickets: G538 (reconciliation, see section 7), G540 (shadow link, step 1), G541 (personas and goldens, step 2), A209 (dedupe consolidation, step 3). Steps 4 to 8 have no ticket and are not scheduled (decision 6). G542 records Kevin's decisions and adds the /ops/health shadow summary.
 
 In-flight items: G529 (done) is subsumed by step 6. A208 (done) is already step 3 and stays. G536 (done) becomes unnecessary at step 4; nothing to undo now. G537 (in review) fits: tier 3, its cache, cap, "Not this one" and the `also` learning survive as the one AI place for obligations; tiers 1 and 2 fold into the step 6 allocator, so merge it now rather than block it.
 
 ## 6. Decisions
 
-Status as of 10 December 2026. Only decision 1 has been made by Kevin. Decisions 2 to 6 are OPEN: the lines marked "Recommendation" are the planner's proposals, not decisions, and nothing may be built on them until Kevin answers.
+Status as of 12 December 2026. Kevin has decided 1, 2 and 6. Decisions 3, 4 and 5 are DEFERRED with migration steps 6 to 8 (see section 5): they are not open questions to answer now, they are parked until an engine item is named.
 
 ### 6.1 Decided by Kevin
 
 **Decision 1: DECIDED, yes (Kevin, 2026-12-10).** `category` stops being a filter anywhere in the money engine. The payment link is the only gate for what a transaction is and what it pays. Category remains a label only: a word the engine uses to speak a verdict ("Padel is running above usual"), never an input to a figure. This makes step 5 possible.
 
-### 6.2 Open, with the planner's recommendation
+**Decision 2: DECIDED, no change (Kevin, 2026-12-12).** An unexplained credit stays in Left to spend, because the figure is cash-led (G16), and the default Income label is accepted. If income figures prove noisy, a "Check this" income prompt may be added later through the G538 reconciliation layer.
 
-2. **OPEN.** An unresolved large credit with no evidence: counted as income with a label "to check", or left out of income until answered?
-   - Recommendation (not decided): leave it out of income and ask.
-3. **OPEN.** Two cards from one issuer and a payment that names neither: reserve against both (over-reserve), or neither?
+**Decision 6: DECIDED (Kevin, 2026-12-12).** Steps 1 to 3 are done (G540 shadow link, G541 personas and goldens, A209 dedupe consolidation) and G538 is the safety net. Steps 4 to 8 are not scheduled. They run only as one named engine item if the shadow `payment_link` report shows a material disagreement rate with the live logic, never on a date. The report is the summary line on /ops/health (G542) and the owner report at `/ops/inspect/payment_link_report`.
+
+**MVP verdict.** The MVP stands. Every production failure found so far has a shipped fix, the Left to spend hero fails closed, and a wrong match surfaces as "Check this" rather than a wrong figure. The remaining failure classes (3, 4, 6 and 8 in section 1.3) are structural debt, watched through the shadow report rather than fixed on a schedule. Making these changes now would be a large risk for a gain nobody has yet measured.
+
+### 6.2 Deferred with steps 6 to 8
+
+Each keeps the planner's recommendation as a note for whoever picks up the named engine item. None is decided and nothing may be built on it.
+
+3. **DEFERRED.** Two cards from one issuer and a payment that names neither: reserve against both (over-reserve), or neither?
    - Recommendation (not decided): reserve both.
-4. **OPEN.** Should the recurring trusted tier go (step 7), accepting that a brand-new monthly standing order waits for its third occurrence unless it is a linked own move?
+4. **DEFERRED.** Should the recurring trusted tier go (step 7), accepting that a brand-new monthly standing order waits for its third occurrence unless it is a linked own move?
    - Recommendation (not decided): drop the trusted tier.
-5. **OPEN.** Should the user's own card list define the issuer table (any card account on file is an issuer), rather than a maintained list?
+5. **DEFERRED.** Should the user's own card list define the issuer table (any card account on file is an issuer), rather than a maintained list?
    - Recommendation (not decided): yes, any held card is an issuer.
-6. **OPEN.** Migration pace: steps 1 to 3 inside the stabilisation phase, steps 4 to 8 as a named engine item with its own goldens, or all eight under one item?
-   - Recommendation (not decided): steps 1 to 3 now, the rest as a named engine item.
 
 ## 7. Transfer, Debt, Savings, Income are facts, not categories
 

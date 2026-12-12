@@ -37,6 +37,12 @@ over the stamps that exist today):
 The write is idempotent (only changed records are written, `decided_at` moves
 only with a change), scoped by user, and runs once per sync. Failures are
 logged and never raised into the sync.
+
+G542: each record also stores `live_disagrees` (does the link's kind disagree
+with what `spending.classify_flow` says today for the same row, None when the
+kind is not comparable: duplicate, obligation, unresolved), and `refresh`
+stores one summary per user (collection `payment_link_summaries`, `_id` the
+user id) computed here at sync time, so /ops/health only reads it (H145).
 """
 from __future__ import annotations
 
@@ -45,11 +51,12 @@ from datetime import datetime, timezone
 
 from pymongo import DeleteMany, ReplaceOne
 
-from app.db.collections import payment_checks_col, payment_links_col, transactions_col
+from app.db.collections import payment_checks_col, payment_link_summaries_col, payment_links_col, transactions_col
 from app.db.scoped import include_duplicates
 from app.services.categories import (
     DEBT_CATEGORY, INCOME, LOAN_PROCEEDS_CATEGORY, MOVEMENT, get_category_kinds, kind_of, normalise_name,
 )
+from app.services.spending import INCOME_FLOW, MOVED, REFUND, SPEND, classify_flow
 
 logger = logging.getLogger(__name__)
 
@@ -206,9 +213,34 @@ async def _decided_bills(uid: str) -> dict[str, str]:
     return out
 
 
+# Link kind -> the flow kind `classify_flow` should give the same row. Kinds
+# absent here (duplicate, obligation, unresolved) have no live equivalent.
+_EXPECTED_FLOW = {
+    "own_move": MOVED, "card_repayment": MOVED, "loan_proceeds": MOVED,
+    "income": INCOME_FLOW, "refund": REFUND, "spend": SPEND,
+}
+
+
+def live_disagrees(doc: dict, kinds, link_kind: str) -> bool | None:
+    """True when the link's kind disagrees with today's `classify_flow` verdict
+    for the same row, False when they agree, None when not comparable. Pure."""
+    expected = _EXPECTED_FLOW.get(link_kind)
+    if expected is None:
+        return None
+    flow = classify_flow(
+        kinds, _effective_category(doc), _is_debit(doc),
+        own_move=_own_move_stamp(doc) is not None, card_repayment=bool(_card_stamps(doc)),
+    )
+    return flow.kind != expected
+
+
 def _same(old: dict, new: dict) -> bool:
     return all(old.get(k) == new.get(k) for k in
-               ("kind", "target", "evidence", "confidence", "source", "conflicts", "version", "account_id"))
+               ("kind", "target", "evidence", "confidence", "source", "conflicts", "version", "account_id", "live_disagrees"))
+
+
+def _summary(total: int, unresolved: int, disagree: int, compared: int) -> dict:
+    return {"total": total, "unresolved": unresolved, "disagree": disagree, "compared": compared}
 
 
 async def refresh(uid: str) -> dict:
@@ -222,13 +254,20 @@ async def refresh(uid: str) -> dict:
         ops: list = []
         seen: set[str] = set()
         written = 0
+        total = unresolved = disagree = compared = 0
         with include_duplicates():
             cursor = transactions_col.find({"user_id": uid}, _PROJECTION)
             async for doc in cursor:
                 tid = str(doc["_id"])
                 seen.add(tid)
                 link = derive_link(doc, kinds, decided)
-                link.update(user_id=uid, txn_id=tid, account_id=str(doc.get("account_id") or ""), version=PAYMENT_LINK_VERSION)
+                link.update(user_id=uid, txn_id=tid, account_id=str(doc.get("account_id") or ""), version=PAYMENT_LINK_VERSION,
+                            live_disagrees=live_disagrees(doc, kinds, link["kind"]))
+                total += 1
+                unresolved += link["kind"] == "unresolved"
+                if link["live_disagrees"] is not None:
+                    compared += 1
+                    disagree += bool(link["live_disagrees"])
                 old = existing.get(tid)
                 if old is not None and _same(old, link):
                     continue
@@ -240,6 +279,13 @@ async def refresh(uid: str) -> dict:
         if ops:
             await payment_links_col.bulk_write(ops, ordered=False)
             written = len(ops) - (1 if gone else 0)
+        # G542: the per-user summary /ops/health reads, stored at sync time.
+        await payment_link_summaries_col.replace_one(
+            {"_id": uid},
+            {"_id": uid, "user_id": uid, "computed_at": now, "version": PAYMENT_LINK_VERSION,
+             **_summary(total, unresolved, disagree, compared)},
+            upsert=True,
+        )
         return {"written": written, "removed": len(gone), "total": len(seen)}
     except Exception:
         logger.exception("payment_link.refresh failed for %s", uid)
@@ -263,3 +309,34 @@ async def report(uid: str) -> dict:
                 conflict_rows.append({"txn_id": d["txn_id"], "account_id": d.get("account_id"), "kind": d.get("kind"), "conflict": c})
     return {"version": PAYMENT_LINK_VERSION, "counts": counts, "conflicts": conflicts,
             "unresolved": unresolved, "conflict_rows": conflict_rows}
+
+
+async def health_summary() -> dict:
+    """G542: what /ops/health shows. Reads the stored per-user summaries only,
+    no recomputation. Users appear as "User 1", "User 2" (largest first), never
+    by id or email. Never raises."""
+    try:
+        docs = await payment_link_summaries_col.find({}).to_list(None)
+    except Exception:
+        return {"ok": False}
+    docs.sort(key=lambda d: (-int(d.get("total") or 0), str(d.get("_id"))))
+
+    def share(n: int, d: int) -> float | None:
+        return round(100 * n / d, 1) if d else None
+
+    def view(d: dict, label: str | None) -> dict:
+        total, unres = int(d.get("total") or 0), int(d.get("unresolved") or 0)
+        dis, cmp_ = int(d.get("disagree") or 0), int(d.get("compared") or 0)
+        at = d.get("computed_at")
+        out = {"total": total, "unresolved": unres, "unresolved_pct": share(unres, total),
+               "disagree": dis, "compared": cmp_, "disagree_pct": share(dis, cmp_),
+               "computed_at": at.isoformat() if isinstance(at, datetime) else None}
+        if label is not None:
+            out["label"] = label
+        return out
+
+    totals = {k: sum(int(d.get(k) or 0) for d in docs) for k in ("total", "unresolved", "disagree", "compared")}
+    stamps = [d["computed_at"] for d in docs if isinstance(d.get("computed_at"), datetime)]
+    overall = view({**totals, "computed_at": max(stamps) if stamps else None}, None)
+    return {"ok": True, "users": len(docs), "overall": overall,
+            "per_user": [view(d, f"User {i}") for i, d in enumerate(docs, 1)]}

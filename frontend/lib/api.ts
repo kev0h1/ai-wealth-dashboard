@@ -2602,6 +2602,24 @@ export type OpsHealth = {
   finexer_events?: OpsFinexerEvents | null;
   // G443: the own-transfer judge's last run counts, summed over users (aggregate only).
   transfer_judge?: OpsTransferJudge | null;
+  // G542: shadow payment_link summary stored at sync (counts only, users unnamed).
+  payment_links?: OpsPaymentLinks | null;
+};
+export type OpsPaymentLinkCounts = {
+  label?: string;
+  total: number;
+  unresolved: number;
+  unresolved_pct: number | null;
+  disagree: number;
+  compared: number;
+  disagree_pct: number | null;
+  computed_at: string | null;
+};
+export type OpsPaymentLinks = {
+  ok: boolean;
+  users?: number;
+  overall?: OpsPaymentLinkCounts;
+  per_user?: OpsPaymentLinkCounts[];
 };
 export type OpsTransferJudge = {
   ok: boolean;

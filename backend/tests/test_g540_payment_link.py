@@ -68,6 +68,11 @@ def pworld(monkeypatch):
         links = Col()
         checks = Col()
     w = W()
+
+    class _Sums:
+        async def replace_one(self, *a, **k):
+            return None
+    monkeypatch.setattr(pl, "payment_link_summaries_col", _Sums())  # G542: summary write, covered in test_g542
     monkeypatch.setattr(pl, "transactions_col", w.txns)
     monkeypatch.setattr(pl, "payment_links_col", w.links)
     monkeypatch.setattr(pl, "payment_checks_col", w.checks)
@@ -207,7 +212,7 @@ def test_nothing_reads_payment_link():
     """The shadow record has no reader: no module imports payment_link or its
     collection except the sync hook, the owner report, and the collection manifest."""
     app_dir = pathlib.Path(__file__).resolve().parents[1] / "app"
-    allowed = {"services/payment_link.py", "services/finexer_sync.py", "routers/api_docs.py", "db/collections.py", "main.py"}
+    allowed = {"services/payment_link.py", "services/finexer_sync.py", "routers/api_docs.py", "routers/ops.py", "db/collections.py", "main.py"}
     pat = re.compile(r"payment_link\b|payment_links_col|payment_link\s+import|services import payment_link")
     offenders = []
     for p in app_dir.rglob("*.py"):

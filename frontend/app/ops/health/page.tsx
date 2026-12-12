@@ -18,7 +18,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { api, type OpsFinexerEvents, type OpsAlert, type OpsAlerts, type OpsCollector, type OpsHealth, type OpsLlmUsage, type OpsSetting, type OpsSyncStats, type OpsTrends } from "@/lib/api";
+import { api, type OpsFinexerEvents, type OpsAlert, type OpsAlerts, type OpsCollector, type OpsHealth, type OpsLlmUsage, type OpsPaymentLinkCounts, type OpsSetting, type OpsSyncStats, type OpsTrends } from "@/lib/api";
 import RecentWebhooks, { RECENT_WEBHOOKS_TITLE } from "./RecentWebhooks";
 import RuntimeSettings, { RUNTIME_SETTINGS_TITLE, RUNTIME_SETTINGS_WORDING } from "./RuntimeSettings";
 import { ALERTS_TITLE, ALERTS_WORDING, SECTIONS, TRENDS_TITLE, WORDING } from "./sections";
@@ -145,8 +145,14 @@ function EventReconcile({ initial }: { initial: OpsFinexerEvents | null }) {
   );
 }
 
+function plLine(c: OpsPaymentLinkCounts, withTime = true): string {
+  const pct = (v: number | null) => (v === null ? "n/a" : `${v}%`);
+  const at = withTime && c.computed_at ? `, computed ${c.computed_at.slice(0, 16).replace("T", " ")} UTC` : "";
+  return `${c.total} links, ${c.unresolved} unresolved (${pct(c.unresolved_pct)}), ${c.disagree} of ${c.compared} disagree with the live classification (${pct(c.disagree_pct)})${at}`;
+}
+
 function HealthBlocks({ health }: { health: OpsHealth }) {
-  const { build, memory, disk, load, mongo, sentry, uptime_hours, finexer_webhooks: fxw, finexer_sync: fxs, finexer_consents: fxc, finexer_events: fxe, transfer_judge: tj } = health;
+  const { build, memory, disk, load, mongo, sentry, uptime_hours, finexer_webhooks: fxw, finexer_sync: fxs, finexer_consents: fxc, finexer_events: fxe, transfer_judge: tj, payment_links: pl } = health;
   const loadPerCpu = load ? load.load_5m / load.cpus : null;
   return (
     <>
@@ -246,6 +252,25 @@ function HealthBlocks({ health }: { health: OpsHealth }) {
               <Stat label="Skipped by run limit" value={`${tj.skipped_run_limit ?? 0}`} />
               <Stat label="Errors" value={`${tj.errors ?? 0}`} hint={`prompt v${tj.prompt_version ?? "?"}, ${tj.stale ?? 0} stale re-judged`} />
             </div>
+          </div>
+        </Block>
+      )}
+
+      {pl && pl.ok && pl.overall && (
+        <Block title="Payment links (shadow)">
+          <div className={CARD}>
+            <p className="text-sm font-semibold text-slate-900 dark:text-slate-100">
+              {plLine(pl.overall)}
+            </p>
+            {(pl.per_user ?? []).length > 1 && (
+              <ul className="mt-3 space-y-1">
+                {(pl.per_user ?? []).map((u, i) => (
+                  <li key={i} className="text-[13px] text-slate-700 dark:text-slate-300">
+                    <span className="font-semibold">{u.label ?? `User ${i + 1}`}</span>: {plLine(u, false)}
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </Block>
       )}

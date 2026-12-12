@@ -318,9 +318,15 @@ async def ops_health(user: dict = Depends(current_user)):
         transfer_judge = await last_run_health()
     except Exception:
         transfer_judge = None
+    # G542: payment_link shadow summary, read from what sync stored. Never blanks the page.
+    try:
+        from app.services.payment_link import health_summary
+        payment_links = await health_summary()
+    except Exception:
+        payment_links = None
     return {**host_metrics.snapshot(), "mongo": mongo, "finexer_webhooks": finexer_webhooks,
             "finexer_sync": finexer_sync, "finexer_events": finexer_events, "finexer_consents": await _finexer_consents_health(),
-            "transfer_judge": transfer_judge}
+            "transfer_judge": transfer_judge, "payment_links": payment_links}
 
 
 @router.post("/health/finexer-events/reconcile")
