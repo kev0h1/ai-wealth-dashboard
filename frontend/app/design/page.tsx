@@ -32,15 +32,6 @@ type PreviewRoute = {
 
 const ROUTES: PreviewRoute[] = [
   {
-    slug: "app-update",
-    name: "App update prompt · C56",
-    description:
-      "Compare a slim banner above Home with a card below the spending estimate. Try the iPhone and Android store links, dismiss an update and preview a newer version, the biometric lock or a required update.",
-    variants: [{ label: "A · Top banner", value: "a" }, { label: "B · After the estimate", value: "b" }],
-    states: [{ label: "Update available", value: "available" }],
-    group: "current",
-  },
-  {
     slug: "marketing-phones",
     name: "Marketing kit with iPhone and Android frames · C22, C58",
     description:

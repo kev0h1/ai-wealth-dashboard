@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   isUpdateRequired, updateStoreLink, updateCopy, loadBuildVersion, cachedBuildVersion, versionHeaders, _resetBuildVersionForTests,
+  optionalAppUpdate, claimAppUpdatePresentation,
 } from "../lib/appVersion.ts";
 
 // Only an explicit true gates.
@@ -45,6 +46,43 @@ assert.deepEqual(versionHeaders(), {}, "no version: send nothing");
 _resetBuildVersionForTests();
 assert.equal(await loadBuildVersion(async () => ({ version: 5 })), null, "a non-string version is ignored");
 assert.equal(cachedBuildVersion(), null);
+
+// C56: optional updates need explicit flags and a strictly newer readable release.
+const available = { update_required: false, update_available: true, latest_version: "v2.0-beta", store_url: "https://example.com/not-sorted" };
+const iosUpdate = optionalAppUpdate(available, "ios", "1.9.9");
+assert.deepEqual(iosUpdate, {
+  platform: "ios", version: "2.0.0",
+  storeUrl: "https://apps.apple.com/gb/app/sorted-your-money-understood/id6809018846",
+});
+assert.deepEqual(optionalAppUpdate(available, "android", "1.9.9"), {
+  platform: "android", version: "2.0.0",
+  storeUrl: "https://play.google.com/store/apps/details?id=co.uk.auriqltd.sorted",
+});
+for (const status of [
+  null, {}, { ...available, update_required: true },
+  { ...available, update_required: undefined }, { ...available, update_available: false },
+  { ...available, update_available: "true" }, { ...available, latest_version: null },
+  { ...available, latest_version: "2.0.0.1" }, { ...available, latest_version: "garbage" },
+]) {
+  assert.equal(optionalAppUpdate(status, "ios", "1.0"), null, `ignores ${JSON.stringify(status)}`);
+}
+for (const installed of ["2", "v2.0.0+build", "2.1", "garbage", ""]) {
+  assert.equal(optionalAppUpdate(available, "ios", installed), null, `ignores installed ${installed}`);
+}
+assert.equal(optionalAppUpdate(available, "web", "1"), null);
+
+// Claims persist across launches, independently by platform and canonical release.
+const values = new Map();
+const storage = { getItem: key => values.get(key) ?? null, setItem: (key, value) => values.set(key, value) };
+assert.equal(claimAppUpdatePresentation(iosUpdate, storage), true);
+const nextLaunch = { ...iosUpdate, version: "v02.0+another-build" };
+assert.equal(claimAppUpdatePresentation(nextLaunch, storage), false);
+assert.equal(claimAppUpdatePresentation({ ...iosUpdate, platform: "android" }, storage), true);
+assert.equal(claimAppUpdatePresentation({ ...iosUpdate, version: "2.0.1" }, storage), true);
+assert.equal(claimAppUpdatePresentation({ ...iosUpdate, version: "bad" }, storage), false);
+assert.equal(claimAppUpdatePresentation(iosUpdate, { getItem() { throw Error("denied"); }, setItem() {} }), false);
+assert.equal(claimAppUpdatePresentation(iosUpdate, { getItem() { return null; }, setItem() { throw Error("denied"); } }), false);
+assert.equal(claimAppUpdatePresentation(iosUpdate), false, "unavailable default storage fails quietly");
 
 // Wiring.
 const api = readFileSync(new URL("../lib/api.ts", import.meta.url), "utf8");

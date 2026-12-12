@@ -244,6 +244,8 @@ This is a shared surface hierarchy, not a universal page template. Spend's chron
 
 **Material policy changes, F46 A (approved Kevin, 2026-12-05).** One neutral card above signed-in app content shows the published summary, effective date and links to the updated documents. Keep A's 16px reading inset, balanced 16px content and link-row clearances, plain Dismiss control and full summary. Dismiss records an account acknowledgement; a failed save retains the notice and offers retry. Public legal pages, previews and private operations pages do not show it. Public document links use the API deployment origin, including in the native app. The notice owns the top safe-area inset while visible, and regular page containers consume `var(--page-safe-top, env(safe-area-inset-top, 0px))` so that inset appears once. Sheets, navigation and biometric locking retain their own safe areas. The temporary comparison is removed at fold-in.
 
+**Optional app updates, C56 A (approved Kevin, 2026-12-12).** An in-flow banner above the signed-in native app uses the page canvas, balanced hairline dividers, a regular download icon and an indigo link to the device's store. The link and Dismiss update control have at least 44px targets. Show the banner once per version and platform on the device, after unlock and while the app is visible. A required update or a visible policy notice takes priority. The banner shares the policy notice's top safe-area slot.
+
 ### Inputs / Fields
 - **Style:** Slate-50 (dark: slate-700) fill, hairline border, 12px radius, 14px text, 10px vertical padding.
 - **Focus:** 2px indigo ring, no border-colour tricks.

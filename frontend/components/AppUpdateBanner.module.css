@@ -1,0 +1,103 @@
+.slot {
+  max-inline-size: 80rem;
+  margin-inline: auto;
+  padding: calc(16px + env(safe-area-inset-top, 0px)) 16px 0;
+}
+
+.banner {
+  --ink: #0f172a;
+  --muted: #475569;
+  --line: #cbd5e1;
+  --link: #4338ca;
+  --hover: #e2e8f0;
+  --focus: #4f46e5;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 4px;
+  border-block: 1px solid var(--line);
+  padding-block: 6px;
+  color: var(--ink);
+  font-size: 0.875rem;
+  line-height: 1.25;
+}
+
+:global(.dark) .banner {
+  --ink: #f1f5f9;
+  --muted: #cbd5e1;
+  --line: #334155;
+  --link: #c7d2fe;
+  --hover: #334155;
+  --focus: #a5b4fc;
+}
+
+.message, .actions {
+  display: flex;
+  align-items: center;
+}
+
+.message {
+  flex: 1 1 124px;
+  min-inline-size: 0;
+  gap: 6px;
+  font-weight: 700;
+}
+
+.message svg {
+  flex: none;
+  block-size: 24px;
+  color: var(--muted);
+}
+
+.actions {
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+  gap: 2px;
+}
+
+.store, .dismiss {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  border-radius: 12px;
+  padding-inline: 4px;
+  font-weight: 650;
+  touch-action: manipulation;
+}
+
+.store {
+  gap: 3px;
+  color: var(--link);
+}
+
+.store svg {
+  flex: none;
+}
+
+.dismiss {
+  color: var(--muted);
+}
+
+.banner :is(a, button):hover {
+  background: var(--hover);
+}
+
+.banner :is(a, button):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .banner :is(a, button):active {
+    transform: scale(0.97);
+  }
+}
+
+@media (min-width: 1024px) {
+  .slot {
+    padding-inline: 24px;
+  }
+}

@@ -12,7 +12,7 @@ import { buildDecisionBody } from "./oauthScopes";
 import type { AccountRefreshResult } from "./accountRefresh";
 import type { IncomeForecastEvidence } from "./incomeEvidence";
 import type { FiledTransfersQuery, FiledTransfersResponse, FiledTransfersUndoResult } from "./filedTransfers";
-import { versionHeaders } from "./appVersion";
+import { versionHeaders, type VersionStatus } from "./appVersion";
 import type { GoLiveItem, GoLiveQuestion, GoLiveOwner } from "./goLive";
 import type {
   Account, Connection, Transaction, KPIs, Insight,
@@ -2524,10 +2524,9 @@ function platformHeaders(): HeadersInit {
   return { "X-Client-Platform": platform, ...versionHeaders() };
 }
 
-// H168: GET /auth/version-status. Unauthenticated-capable, fails open (any
-// error resolves to "no update required"), and sends the platform and build
-// version explicitly so it never depends on the cache being warm.
-async function appVersionStatus(platform: string, version: string): Promise<{ update_required: boolean; store_url?: string }> {
+// H168/H172 share the launch check. An unavailable response leaves the app
+// usable. Explicit platform and version headers also work with a cold cache.
+async function appVersionStatus(platform: string, version: string): Promise<VersionStatus> {
   try {
     const res = await fetch(`${API_BASE}/auth/version-status`, {
       headers: { "X-Client-Platform": platform, "X-Client-Version": version, ...authHeaders() },

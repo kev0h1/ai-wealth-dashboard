@@ -29,14 +29,23 @@ export function PolicyNoticeCard({ state, onDismiss, appOrigin = "https://wealth
   </section>;
 }
 
-export function PolicyNoticeContent({ state, onDismiss, children, locked = false, appOrigin }: { state: PolicyNoticeState; onDismiss: () => Promise<boolean>; children: ReactNode; locked?: boolean; appOrigin?: string }) {
+export function PolicyNoticeContent({ state, onDismiss, children, locked = false, appOrigin, appUpdate }: {
+  state: PolicyNoticeState;
+  onDismiss: () => Promise<boolean>;
+  children: ReactNode;
+  locked?: boolean;
+  appOrigin?: string;
+  appUpdate?: ReactNode;
+}) {
   const statusRef = useRef<HTMLParagraphElement>(null);
   const visible = !locked && state.notice;
-  // The notice consumes the app's one safe-top inset. Only page content uses
+  const update = !locked && !visible ? appUpdate : null;
+  // The visible top notice consumes the app's one safe-top inset. Only page content uses
   // this offset; sheets, navigation and the lock retain their own real inset.
-  return <div style={visible ? { "--page-safe-top": "0px" } as CSSProperties : undefined}>
+  return <div style={visible || update ? { "--page-safe-top": "0px" } as CSSProperties : undefined}>
     {visible && <div className={styles.slot}><PolicyNoticeCard state={state} appOrigin={appOrigin} onDismiss={() => { void onDismiss().then(saved => { if (saved) statusRef.current?.focus({ preventScroll: true }); }); }} /></div>}
     <p ref={statusRef} role="status" tabIndex={-1} className="sr-only">{state.message}</p>
+    {update}
     {children}
   </div>;
 }

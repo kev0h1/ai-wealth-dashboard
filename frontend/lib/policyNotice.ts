@@ -43,11 +43,12 @@ export function policyEffectiveDate(value: string): Date | null {
 
 export interface PolicyNoticeState {
   notice: PolicyNotice | null;
+  checked: boolean;
   busy: boolean;
   error: string | null;
   message: string;
 }
-export const EMPTY_POLICY_NOTICE: PolicyNoticeState = { notice: null, busy: false, error: null, message: "" };
+export const EMPTY_POLICY_NOTICE: PolicyNoticeState = { notice: null, checked: false, busy: false, error: null, message: "" };
 
 /** One account/session lifetime, never persisted in browser storage. The server
  * owns acknowledgement across routes, reloads and devices. */
@@ -78,10 +79,13 @@ export function createPolicyNoticeController(deps: {
         const notice = await Promise.resolve().then(() => current(generation) ? deps.read() : null);
         if (!current(generation) || version !== readVersion || state.busy) return;
         const next = notice && !acknowledged.has(notice.id) ? notice : null;
-        update({ notice: next, busy: false, error: next?.id === state.notice?.id ? state.error : null, message: next && next.id !== state.notice?.id ? "Policy update available." : state.message });
+        update({ notice: next, checked: true, busy: false, error: next?.id === state.notice?.id ? state.error : null, message: next && next.id !== state.notice?.id ? "Policy update available." : state.message });
       } catch {
-        // An unavailable optional notice must not block the money screens.
-        // The next route, visible-tab or unlock refresh retries the read.
+        // After the first attempt, the app update can use the slot even if
+        // policy data is unavailable. The regular refreshes still retry.
+        if (current(generation) && version === readVersion && !state.checked) {
+          update({ ...state, checked: true });
+        }
       } finally {
         if (version === readVersion) pendingRead = null;
       }
@@ -103,7 +107,7 @@ export function createPolicyNoticeController(deps: {
       // contain the old notice even though the POST has now committed.
       readVersion++;
       pendingRead = null;
-      update({ notice: null, busy: false, error: null, message: "Policy update dismissed." });
+      update({ ...state, notice: null, busy: false, error: null, message: "Policy update dismissed." });
       void refresh(true);
       return true;
     } catch {

@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createPolicyNoticeController, EMPTY_POLICY_NOTICE, policyDocumentLinks, policyEffectiveDate, showsPolicyNotice } from "../lib/policyNotice.ts";
-import { PolicyNoticeCard } from "../components/PolicyNoticeView.tsx";
+import { PolicyNoticeCard, PolicyNoticeContent } from "../components/PolicyNoticeView.tsx";
 
 const notice = id => ({ id, version: id, effective_date: "2099-01-01", documents: ["privacy", "terms"], summary: "A plain policy summary.", links: [{ document: "privacy", label: "Privacy Policy", url: "https://wealth.auriqltd.co.uk/privacy" }, { document: "terms", label: "Terms of Service", url: "https://wealth.auriqltd.co.uk/terms" }] });
 const deferred = () => { let resolve, reject; const promise = new Promise((yes, no) => { resolve = yes; reject = no; }); return { promise, resolve, reject }; };
@@ -87,6 +87,7 @@ const a = notice("change-a"), b = notice("change-b");
   const started = controller.start(); await tick(); current = false;
   old.resolve(a); await started;
   assert.equal(controller.getSnapshot().notice, null);
+  assert.equal(controller.getSnapshot().checked, false, "an old session cannot ready the notice slot");
   assert.equal(await controller.dismiss(), false);
   controller.stop(); current = true; await controller.start();
   assert.equal(controller.getSnapshot().notice.id, b.id);
@@ -106,13 +107,18 @@ const a = notice("change-a"), b = notice("change-b");
 {
   let clock = 0, reads = 0; const reading = deferred();
   const controller = createPolicyNoticeController({ read: () => { reads++; if (reads === 1) throw Error("unavailable"); return reading.promise; }, acknowledge: async () => ({ acknowledged: true }), current: () => true, now: () => clock });
-  await controller.start(); assert.equal(controller.getSnapshot().notice, null);
+  const first = controller.start();
+  assert.equal(controller.getSnapshot().checked, false, "the notice slot waits for the initial read");
+  await first;
+  assert.equal(controller.getSnapshot().notice, null);
+  assert.equal(controller.getSnapshot().checked, true, "an unavailable policy notice leaves the slot usable");
   clock = 60_000;
   const one = controller.refresh(), two = controller.refresh();
   await tick(); assert.equal(reads, 2);
   reading.resolve(a); await Promise.all([one, two]);
   assert.equal(controller.getSnapshot().notice.id, a.id);
   controller.stop();
+  assert.equal(controller.getSnapshot().checked, false, "unlock starts a new policy check");
 }
 
 for (const path of ["/", "/spend", "/accounts", "/settings", "/upcoming.html"]) assert.equal(showsPolicyNotice(path), true, path);
@@ -140,6 +146,17 @@ assert.match(render({ ...a, summary: '<script>unsafe()</script>' }), /&lt;script
 assert.doesNotMatch(render({ ...a, summary: '<script>unsafe()</script>' }), /<script/);
 assert.match(render(a, { busy: true }), /disabled=""/);
 assert.match(render(a, { error: "Try again" }), /role="status"/);
+
+// C56 shares the top safe-area slot, with the policy and lock taking priority.
+const renderSlot = (notice, locked = false) => renderToStaticMarkup(React.createElement(PolicyNoticeContent, {
+  state: { ...EMPTY_POLICY_NOTICE, checked: true, notice },
+  appUpdate: React.createElement("section", { "data-example-update": true }),
+  onDismiss: async () => true,
+  locked,
+}, React.createElement("main", null, "Example app content")));
+assert.match(renderSlot(null), /--page-safe-top:0px.*data-example-update.*Example app content/);
+assert.doesNotMatch(renderSlot(a), /data-example-update/);
+assert.doesNotMatch(renderSlot(null, true), /data-example-update|--page-safe-top/);
 
 // Exercise the real transport, with synthetic auth and a stub network only.
 // In particular, a fresh read cannot reuse another session's HTTP cache.
