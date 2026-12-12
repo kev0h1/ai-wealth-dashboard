@@ -22,6 +22,8 @@ ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "frontend/public/design-media/c22/phones"
 SOURCE = ROOT / "frontend/app/design/marketing-phones"
 PLAY_FORMAT = "android-play"
+PLAY_HEADLINE_FORMAT = "android-play-headline"
+PLAY_MANIFESTS = {PLAY_FORMAT: "play-manifest.json", PLAY_HEADLINE_FORMAT: "play-headline-manifest.json"}
 LEGACY_FORMATS = ("iphone-63", "iphone-69", "iphone-65", "android")
 SHELL_GETS = {
     "/api/cashflow/at-risk-count": {"count": 0},
@@ -78,26 +80,33 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--base", default="http://127.0.0.1:3158")
     parser.add_argument("--variants", nargs="+", choices=("a", "b"), default=["a", "b"])
-    parser.add_argument("--play", action="store_true", help="Add only the 9:16 Play set, preserving the original manifest and artwork")
+    play_formats = parser.add_mutually_exclusive_group()
+    play_formats.add_argument("--play", dest="play_format", action="store_const", const=PLAY_FORMAT,
+                              help="Export the full-height 9:16 Play set")
+    play_formats.add_argument("--play-headline", dest="play_format", action="store_const", const=PLAY_HEADLINE_FORMAT,
+                              help="Export the 9:16 Play set with headlines")
     args = parser.parse_args()
     assert urlparse(args.base).hostname in {"127.0.0.1", "localhost"}, "Use a local preview only"
     data = catalog()
-    format_ids = [PLAY_FORMAT] if args.play else list(LEGACY_FORMATS)
-    story_ids = data["packStoryIds"] if args.play else data["storyIds"]
+    play_format = args.play_format
+    with_headline = play_format == PLAY_HEADLINE_FORMAT
+    format_ids = [play_format] if play_format else list(LEGACY_FORMATS)
+    story_ids = data["packStoryIds"] if play_format else data["storyIds"]
+    item_id = "C58" if with_headline else "C22"
     retained = None
-    if args.play:
-        legacy_path = OUT / "manifest.json"
-        legacy = json.loads(legacy_path.read_text())
+    if play_format:
+        retained_path = OUT / (PLAY_MANIFESTS[PLAY_FORMAT] if with_headline else "manifest.json")
+        previous = json.loads(retained_path.read_text())
         retained_commit = subprocess.check_output(
-            ["git", "log", "-1", "--format=%H", "--", str(legacy_path.relative_to(ROOT))], cwd=ROOT, text=True,
+            ["git", "log", "-1", "--format=%H", "--", str(retained_path.relative_to(ROOT))], cwd=ROOT, text=True,
         ).strip()
         assert retained_commit, "Retained artwork must already be committed"
         retained = {
-            "file": "manifest.json", "sha256": digest(legacy_path),
-            "sourceFingerprint": legacy["sourceFingerprint"],
+            "file": retained_path.name, "sha256": digest(retained_path),
+            "sourceFingerprint": previous["sourceFingerprint"],
             "assetCommit": retained_commit,
             "provenance": "historical; retained images have not been re-rendered from the current source",
-            "assetCount": len(legacy["assets"]), "packCount": len(legacy["packs"]),
+            "assetCount": len(previous["assets"]), "packCount": len(previous["packs"]),
         }
     dependencies = source_hashes()
     source_fingerprint = hashlib.sha256(json.dumps(dependencies, sort_keys=True).encode()).hexdigest()
@@ -170,6 +179,8 @@ def main() -> None:
                           const phone = phoneElement.getBoundingClientRect();
                           const stage = phoneElement.parentElement.getBoundingClientRect();
                           const copy = node.querySelector('[data-c22-copy]')?.getBoundingClientRect();
+                          const headline = node.querySelector('[data-c22-copy] h1');
+                          const headingRect = headline?.getBoundingClientRect();
                           const product = node.querySelector('[data-c22-product]');
                           const scale = product.getBoundingClientRect().width / product.clientWidth;
                           const visibleHeight = Math.max(0, Math.min(screen.bottom,a.bottom,stage.bottom)-Math.max(screen.top,a.top,stage.top));
@@ -190,18 +201,25 @@ def main() -> None:
                           });
                           return {visibleScreenRatio:visibleHeight/a.height, screenWidth:screen.width,
                             frameless,productWidth:product.clientWidth,productHeight:product.clientHeight, copyGap:copy ? phone.top-copy.bottom : null,
+                            headline:headline?.textContent ?? null,
+                            headlineHeightRatio:headingRect ? headingRect.height/a.height : null,
                             fullPhoneContained:phone.top>=Math.max(a.top,stage.top) && phone.bottom<=Math.min(a.bottom,stage.bottom) && phone.left>=a.left && phone.right<=a.right,
                             productScrollHeight:product.scrollHeight, productClientHeight:product.clientHeight,
                             proofImages, balancedRows:rows, disclosures, text:node.innerText};
                         }""")
                         assert not geometry["proofImages"], geometry["proofImages"]
-                        if args.play:
+                        if with_headline:
+                            assert .80 <= geometry["visibleScreenRatio"] < .95, (variant, story, geometry)
+                            assert geometry["headline"] == data["stories"][story]["headline"]
+                            assert geometry["headlineHeightRatio"] <= .20 and geometry["copyGap"] >= 9.5, (variant, story, geometry)
+                            assert geometry["fullPhoneContained"], (variant, story, geometry)
+                        elif play_format:
                             assert not geometry["frameless"] and .95 <= geometry["visibleScreenRatio"] <= .98, (variant, format_id, story, geometry)
                             assert geometry["fullPhoneContained"], (variant, format_id, story, geometry)
                         else:
                             assert .75 <= geometry["visibleScreenRatio"] <= .905, (variant, format_id, story, geometry["visibleScreenRatio"])
                         assert geometry["productWidth"] >= 320, (format_id, geometry["productWidth"])
-                        if not args.play:
+                        if not play_format:
                             assert geometry["copyGap"] >= 11.5, (variant, format_id, story, geometry["copyGap"])
                         if variant == "a":
                             assert geometry["fullPhoneContained"], (format_id, story, geometry)
@@ -212,7 +230,7 @@ def main() -> None:
                         geometry["fidelity"] = check_layout(target, format_id, story)
                         filename = f"{variant}-{format_id}-{theme}-{order:02}-{story}.png"
                         provenance = {
-                            "item": "C22", "status": "design-review-only", "data": "fictional",
+                            "item": item_id, "status": "design-review-only", "data": "fictional",
                             "variant": variant, "format": format_id, "theme": theme, "story": story,
                             "order": order, "size": [size["width"], size["height"]],
                             "model": size["modelLabel"], "deviceFrame": "coded illustration, not a native simulator capture",
@@ -223,9 +241,11 @@ def main() -> None:
                             "pack": "additional" if story in data["extraStoryIds"] else "core",
                             "alt": f"{data['stories'][story]['title']}. {data['stories'][story]['caption']}",
                         }
-                        if args.play:
+                        if play_format:
                             assert geometry["productWidth"] == size["viewportWidths"][variant]
                             provenance["logicalViewport"] = {"width": geometry["productWidth"], "height": geometry["productHeight"]}
+                        if with_headline:
+                            provenance["headline"] = data["stories"][story]["headline"]
                         records.append(save_rgb(target.screenshot(scale="device", animations="disabled"), OUT / filename, provenance))
                         metrics.append({"file": filename, **geometry})
                         print(f"Captured {filename}", flush=True)
@@ -246,23 +266,27 @@ def main() -> None:
                     archive.writestr("order-and-provenance.json", json.dumps(selected, indent=2) + "\n")
                 packs.append({"file": path.name, "variant": variant, "format": format_id, "theme": theme, "members": [r["file"] for r in selected], "bytes": path.stat().st_size, "sha256": digest(path)})
     manifest = {
-        "item": "C22", "status": "design-review-only", "renderScale": 3,
+        "item": item_id, "status": "design-review-only", "renderScale": 3,
         "sourceFingerprint": source_fingerprint, "dependencies": dependencies,
-        "formats": {key: data["formats"][key] for key in format_ids}, "scenario": data["scenario"], "order": story_ids, "packOrder": data["packStoryIds"], "extraOrder": [] if args.play else data["extraStoryIds"], "assets": records, "packs": packs,
+        "formats": {key: data["formats"][key] for key in format_ids}, "scenario": data["scenario"], "order": story_ids, "packOrder": data["packStoryIds"], "extraOrder": [] if play_format else data["extraStoryIds"], "assets": records, "packs": packs,
         "shellGetStubs": sorted(set(shell_requests)), "unexpectedRequests": [],
     }
-    if args.play:
+    if retained:
         manifest["retained"] = retained
         manifest["upload"] = {
             "target": "Google Play phone screenshots", "size": [1080, 1920],
             "colour": "24-bit RGB PNG, no alpha", "maxBytesExclusive": 8_000_000,
-            "checkedOn": "2026-11-30",
+            "checkedOn": "2026-12-12" if with_headline else "2026-11-30",
             "source": "https://support.google.com/googleplay/android-developer/answer/9866151?hl=en-GB",
         }
-        assert digest(OUT / "manifest.json") == retained["sha256"], "Retained manifest changed during export"
-    (OUT / ("play-manifest.json" if args.play else "manifest.json")).write_text(json.dumps(manifest, indent=2) + "\n")
-    evidence = ROOT / "marketing/c22-phones" / ("play-export-review.json" if args.play else "export-review.json")
-    evidence.write_text(json.dumps({"item": "C22", "errors": errors, "assets": metrics}, indent=2) + "\n")
+        assert digest(retained_path) == retained["sha256"], "Retained manifest changed during export"
+    (OUT / PLAY_MANIFESTS.get(play_format, "manifest.json")).write_text(json.dumps(manifest, indent=2) + "\n")
+    if with_headline:
+        evidence = ROOT / "frontend/.screens/c58/play-headline-export-review.json"
+        evidence.parent.mkdir(parents=True, exist_ok=True)
+    else:
+        evidence = ROOT / "marketing/c22-phones" / ("play-export-review.json" if play_format else "export-review.json")
+    evidence.write_text(json.dumps({"item": item_id, "errors": errors, "assets": metrics}, indent=2) + "\n")
     print(f"Exported {len(records)} RGB PNGs and {len(packs)} ordered ZIPs.")
 
 

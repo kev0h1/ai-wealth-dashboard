@@ -18,7 +18,7 @@ export const SCENARIO = {
   completedPeriodStart: "2026-09-30", completedPeriodEnd: "2026-10-29", completedPeriodLabel: "30 Sep to 29 Oct",
 } as const;
 
-export const FORMAT_IDS = ["iphone-63", "iphone-69", "iphone-65", "android", "android-play"] as const;
+export const FORMAT_IDS = ["iphone-63", "iphone-69", "iphone-65", "android", "android-play", "android-play-headline"] as const;
 export type PhoneFormat = (typeof FORMAT_IDS)[number];
 
 /**
@@ -37,6 +37,7 @@ export const FORMATS: Record<PhoneFormat, {
   "iphone-65": { label: "iPhone 6.5 inch", model: "iphone11", modelLabel: "iPhone 11 Pro Max", width: 1242, height: 2688, cssWidth: 414, cssHeight: 896, viewportWidth: 414, displayAspectRatio: 1242 / 2688, bodyAspectRatio: 77.8 / 158 },
   android: { label: "Android phone (20:9)", model: "pixel9", modelLabel: "Pixel 9 Pro XL", width: 1080, height: 2400, cssWidth: 360, cssHeight: 800, viewportWidth: 412, displayAspectRatio: 1344 / 2992, bodyAspectRatio: 76.6 / 162.8 },
   "android-play": { label: "Android Play portrait (9:16)", model: "pixel9", modelLabel: "Pixel 9 Pro XL", width: 1080, height: 1920, cssWidth: 360, cssHeight: 640, viewportWidth: PLAY_VIEWPORT_WIDTHS.a, viewportWidths: PLAY_VIEWPORT_WIDTHS, displayAspectRatio: 1344 / 2992, bodyAspectRatio: 76.6 / 162.8 },
+  "android-play-headline": { label: "Android Play portrait with headline (9:16)", model: "pixel9", modelLabel: "Pixel 9 Pro XL", width: 1080, height: 1920, cssWidth: 360, cssHeight: 640, viewportWidth: PLAY_VIEWPORT_WIDTHS.a, viewportWidths: PLAY_VIEWPORT_WIDTHS, displayAspectRatio: 1344 / 2992, bodyAspectRatio: 76.6 / 162.8 },
 };
 
 export const STORIES: Record<StoryId, {
@@ -71,3 +72,4 @@ export const assetUrl = (path: string, format: PhoneFormat) => format === "andro
 export const isStory = (value: string | null): value is StoryId => STORY_IDS.includes(value as StoryId);
 export const isPackStory = (value: StoryId): value is PackStoryId => PACK_STORY_IDS.includes(value as PackStoryId);
 export const isFormat = (value: string | null): value is PhoneFormat => FORMAT_IDS.includes(value as PhoneFormat);
+export const isPlayFormat = (format: PhoneFormat) => format === "android-play" || format === "android-play-headline";
