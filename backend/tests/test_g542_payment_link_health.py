@@ -9,7 +9,7 @@ import pytest
 import app.services.payment_link as pl
 from app.core.config import PRIMARY_EMAIL
 from test_g540_payment_link import Col, KINDS, OTHER, UID, row  # noqa: F401
-from test_e12_people_http import world  # noqa: F401  (fixture the env fixture needs)
+from test_e12_people_http import ALICE, _bearer, world  # noqa: F401  (fixture the env fixture needs)
 from test_h164_owner_api_docs import env  # noqa: F401  (fixture)
 
 
@@ -107,3 +107,6 @@ def test_ops_health_is_owner_only_and_carries_the_summary(env, monkeypatch):  # 
     assert body["overall"]["total"] == 10 and body["overall"]["unresolved_pct"] == 20.0
     assert body["per_user"][0]["label"] == "User 1" and "u1" not in str(body)
     assert env.client.get("/ops/health").status_code in (401, 403, 404)
+    # a signed-in non-owner is refused and sees none of the summary
+    other = env.client.get("/ops/health", headers=_bearer(ALICE))
+    assert other.status_code in (403, 404) and "payment_links" not in other.text
