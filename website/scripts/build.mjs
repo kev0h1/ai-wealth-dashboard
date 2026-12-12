@@ -105,8 +105,8 @@ function hero(variant, theme) {
         <a class="store-badge" href="${appStoreUrl}" translate="no">
           <img src="${assets}app-store-badge.svg" width="120" height="40" alt="Download on the App Store">
         </a>
-        <a class="store-badge store-badge-play" href="${playUrl}" translate="no">
-          <img src="${assets}google-play-badge.png" width="646" height="250" alt="Get it on Google Play">
+        <a class="store-badge" href="${playUrl}" translate="no">
+          <img src="${assets}google-play-badge.png" width="564" height="168" alt="Get it on Google Play">
         </a>
       </div>
     </div>
