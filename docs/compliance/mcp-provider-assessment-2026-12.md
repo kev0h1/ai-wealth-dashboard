@@ -99,4 +99,4 @@ Residual point sign-offs (director, entered by hand):
 - R2 (which OpenAI entity contracts with UK users): the OpenAI terms (S6) place UK residents with OpenAI OpCo, LLC; the EU privacy policy (S7) names OpenAI Ireland Limited for EEA/Switzerland only. PRIVACY.md section 8 states OpenAI OpCo, LLC. Recorded as read.
 - R3 (Data Privacy Framework and UK Extension listing): date 2026-12-11; result: not listed for either provider (neither OpenAI, including OpenAI OpCo, LLC, nor Anthropic appears on the list, active or inactive); checked by the director (Kevin Maingi). PRIVACY.md section 8 therefore does not mention the Data Privacy Framework or the UK Extension. Anthropic Ireland, Limited is relied on as an EEA controller under the UK adequacy regulations, and the OpenAI OpCo, LLC transfer is made under Article 49(1)(a) UK GDPR.
 
-Reviewed and signed off by Kevin Maingi, Director, AURIQ LTD, date: ____
+Reviewed and signed off by Kevin Maingi, Director, AURIQ LTD, date: 2026-12-12
