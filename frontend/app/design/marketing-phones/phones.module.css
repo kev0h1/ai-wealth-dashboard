@@ -20,6 +20,35 @@
 .artboardB .artCopy { padding-top: 13px; }.artboardB .artCopy h1 { font-size: 20px; }.artboardB .phoneStage { padding-top: 6px; }.artboardB .phone { height: calc(100cqb - 6px); width: calc((100cqb - 6px) * var(--phone-body-ratio)); }.artboardB .frameNote { margin-top: 3px; }
 .android .artCopy { padding-top: 15px; }.android .phone { border-radius: 42px; }.android .phoneScreen { border-radius: 36px; }
 .android-play { background: var(--canvas); }.playFrame { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--canvas); container-type: size; }
+
+.android-play-headline {
+  display: grid;
+  grid-template-rows: 56px minmax(0, 1fr);
+  justify-items: center;
+  gap: 12px;
+  padding-block: 16px;
+}
+.artboardB.android-play-headline {
+  grid-template-rows: 48px minmax(0, 1fr);
+  gap: 10px;
+  padding-block: 12px;
+}
+.android-play-headline .artCopy { padding: 0; }
+.android-play-headline .artCopy h1 { max-width: none; font-size: 26px; }
+.artboardB.android-play-headline .artCopy h1 { font-size: 22px; }
+.android-play-headline .playFrame {
+  position: relative;
+  inset: auto;
+  align-self: stretch;
+  width: 100%;
+  overflow: visible;
+  background: none;
+}
+.android-play-headline .phone {
+  width: calc(100cqb * var(--phone-body-ratio));
+  height: 100cqb;
+}
+
 .footerLinks { display: grid; gap: 4px; }.footerLinks a { display: inline-flex; align-items: center; min-height: 44px; }
 
 .gallery { --page: #f0f2f7; --surface: #fff; --ink: #0f172a; --muted: #475569; --line: #dbe3ee; min-height: 100dvh; padding: clamp(20px, 5vw, 64px); background: var(--page); color: var(--ink); font-family: var(--font-figtree), Figtree, system-ui, sans-serif; }
@@ -32,5 +61,8 @@
 @media (max-width: 960px) { .thumbGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { .gallery { padding: 16px 16px 42px; }.header h1 { font-size: 32px; }.selected { grid-template-columns: 1fr; gap: 20px; padding: 14px 0 42px; }.selectedCopy { order: 2; }.previewShell { order: 1; min-height: 0; }.thumbGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 12px; }.footer { display: grid; }.downloads > div { display: block; } }
 @media (max-width: 520px) { .thumbGrid { grid-template-columns: minmax(0, 1fr); } }
-@media (max-width: 360px) { .controls a { padding-inline: 11px; font-size: 13px; } }
+@media (max-width: 360px) {
+  .controls a { padding-inline: 11px; font-size: 13px; }
+  .controls select { padding-inline: 8px; }
+}
 @media (prefers-reduced-motion: no-preference) { .controls a { transition: background-color .16s ease-out, color .16s ease-out, border-color .16s ease-out; } }

@@ -1,4 +1,4 @@
-"""Exercise the additive Play option with real gallery controls and downloads."""
+"""Exercise either Play format with gallery controls and real downloads."""
 from __future__ import annotations
 
 import argparse
@@ -8,7 +8,7 @@ from urllib.parse import urlparse, parse_qs
 
 from playwright.sync_api import sync_playwright
 
-from export_assets import ROOT, OUT, SHELL_GETS, catalog
+from export_assets import ROOT, OUT, PLAY_FORMAT, PLAY_HEADLINE_FORMAT, PLAY_MANIFESTS, SHELL_GETS, catalog
 from layout_checks import check_layout
 
 PLAY_REVISION = 'pixel-frame-2026-11-30'
@@ -53,10 +53,16 @@ MEASURE = r"""() => {
 def main() -> None:
     parser=argparse.ArgumentParser()
     parser.add_argument('--base',default='http://127.0.0.1:3158')
+    parser.add_argument('--format',choices=PLAY_MANIFESTS,default=PLAY_FORMAT)
     args=parser.parse_args()
     assert urlparse(args.base).hostname in {'localhost','127.0.0.1'}
     data=catalog()
-    evidence=ROOT/'frontend/.screens/c22-play'
+    format_id=args.format
+    with_headline=format_id==PLAY_HEADLINE_FORMAT
+    manifest_name=PLAY_MANIFESTS[format_id]
+    revision='' if with_headline else f'?rev={PLAY_REVISION}'
+    query_revision=parse_qs(revision.lstrip('?'))
+    evidence=ROOT/('frontend/.screens/c58' if with_headline else 'frontend/.screens/c22-play')
     evidence.mkdir(parents=True,exist_ok=True)
     results=[]; errors=[]; captures=[]; requests=[]; downloads=[]; boundaries=[]
     with sync_playwright() as pw:
@@ -90,22 +96,28 @@ def main() -> None:
                 page.add_style_tag(content='nextjs-portal{display:none!important}')
             for width in (320,390,1440):
                 page.set_viewport_size({'width':width,'height':900})
-                visit(f'format=android-play&mode={theme}')
+                visit(f'format={format_id}&mode={theme}')
                 page.locator('ol[class*="thumbGrid"] img').first.evaluate('(image)=>image.decode()')
                 metrics=page.evaluate(MEASURE)
                 assert metrics['scrollWidth']<=width+1 and metrics['allProductControlsInert']
-                assert metrics['format']=='android-play' and metrics['story']=='amount'
+                assert metrics['format']==format_id and metrics['story']=='amount'
                 assert metrics['coreDownloadCount']==8 and metrics['extraCount']==0
                 assert metrics['storyOptions']==data['packStoryIds']
                 assert all(el['height']>=43.9 for el in metrics['controls'])
                 assert all(abs(row['top']-row['bottom'])<=1.01 for row in metrics['disclosures']+metrics['identityRows'])
-                assert len(metrics['images'])==8 and all('-android-play-' in el['src'] and parse_qs(urlparse(el['src']).query)=={'rev':[PLAY_REVISION]} for el in metrics['images'])
+                assert len(metrics['images'])==8 and all(f'-{format_id}-' in el['src'] and parse_qs(urlparse(el['src']).query)==query_revision for el in metrics['images'])
+                copy=page.locator('[data-c22-copy] h1')
+                if with_headline:
+                    assert copy.inner_text()==data['stories']['amount']['headline']
+                else:
+                    assert copy.count()==0
                 first=metrics['images'][0]
                 assert (first['naturalWidth'],first['naturalHeight'])==(1080,1920)
                 assert abs(first['width']/first['height']-9/16)<.01
-                metrics['fidelity']=check_layout(page.locator('[data-c22-artboard]'),'android-play','amount')
+                metrics['fidelity']=check_layout(page.locator('[data-c22-artboard]'),format_id,'amount')
                 results.append({'theme':theme,'width':width,**metrics})
                 path=evidence/f'gallery-{theme}-{width}-top.png'
+                page.evaluate('window.scrollTo(0,0)')
                 page.screenshot(path=str(path));captures.append(str(path.relative_to(ROOT)))
                 if width==390:
                     page.locator('[class*="previewShell"]').scroll_into_view_if_needed()
@@ -113,12 +125,12 @@ def main() -> None:
                     page.screenshot(path=str(path));captures.append(str(path.relative_to(ROOT)))
             # Normal keyboard activation changes direction and preserves the selected format.
             page.set_viewport_size({'width':390,'height':900})
-            visit(f'format=android-play&mode={theme}&story=goal')
+            visit(f'format={format_id}&mode={theme}&story=goal')
             link=page.get_by_role('link',name='B · Close view',exact=True)
             link.focus();page.keyboard.press('Enter')
             page.wait_for_selector('[data-c22-variant="b"]')
             page.wait_for_selector('[data-c22-product="goal"]')
-            check_layout(page.locator('[data-c22-artboard]'),'android-play','goal')
+            check_layout(page.locator('[data-c22-artboard]'),format_id,'goal')
             focused=[]
             page.locator('body').click(position={'x':5,'y':5})
             for _ in range(12):
@@ -128,17 +140,17 @@ def main() -> None:
             with page.expect_download() as event:
                 page.get_by_role('link',name='Download eight PNGs · ZIP',exact=True).click()
             download=event.value
-            filename=f'sorted-b-android-play-{theme}.zip'
+            filename=f'sorted-b-{format_id}-{theme}.zip'
             assert download.suggested_filename==filename
             assert hashlib.sha256(download.path().read_bytes()).hexdigest()==hashlib.sha256((OUT/filename).read_bytes()).hexdigest()
             downloads.append({'file':filename,'keyboardInert':focused,'bytesMatch':True})
             manifest_link=page.get_by_role('link',name='Download upload order · JSON',exact=True)
-            assert manifest_link.get_attribute('href')==f'/design-media/c22/phones/play-manifest.json?rev={PLAY_REVISION}'
-            assert parse_qs(urlparse(page.get_by_role('link',name='Download eight PNGs · ZIP',exact=True).get_attribute('href')).query)=={'rev':[PLAY_REVISION]}
+            assert manifest_link.get_attribute('href')==f'/design-media/c22/phones/{manifest_name}{revision}'
+            assert parse_qs(urlparse(page.get_by_role('link',name='Download eight PNGs · ZIP',exact=True).get_attribute('href')).query)==query_revision
             for query,expected in [
-                (f'format=android-play&mode={theme}&story=split',('android-play','amount')),
-                (f'format=android-play&mode={theme}&state=goal',('android-play','goal')),
-                (f'format=android-play&mode={theme}&story=unknown',('android-play','amount')),
+                (f'format={format_id}&mode={theme}&story=split',(format_id,'amount')),
+                (f'format={format_id}&mode={theme}&state=goal',(format_id,'goal')),
+                (f'format={format_id}&mode={theme}&story=unknown',(format_id,'amount')),
                 (f'format=unknown&mode={theme}&story=amount',('iphone-63','amount')),
             ]:
                 visit(query)
@@ -148,28 +160,37 @@ def main() -> None:
             # Native select input moves between retained artwork and the new upload option.
             visit(f'format=android&mode={theme}&story=split')
             assert all(not urlparse(src).query for src in page.locator('ol[class*="thumbGrid"] img').evaluate_all('(images)=>images.map(image=>image.getAttribute("src"))'))
-            page.get_by_label('Device export',exact=True).select_option('android-play')
-            page.wait_for_url('**format=android-play**')
+            page.get_by_label('Device export',exact=True).select_option(format_id)
+            page.wait_for_url(f'**format={format_id}&**')
             page.wait_for_selector('[data-c22-product="amount"]')
             assert page.get_by_label('Story',exact=True).input_value()=='amount'
+            if with_headline:
+                page.get_by_label('Device export',exact=True).select_option(PLAY_FORMAT)
+                page.wait_for_url(f'**format={PLAY_FORMAT}&**')
+                page.wait_for_selector(f'[data-c22-format="{PLAY_FORMAT}"]')
+                assert page.locator('[data-c22-copy]').count()==0
+                assert page.get_by_role('link',name='Download upload order · JSON',exact=True).get_attribute('href')==f'/design-media/c22/phones/{PLAY_MANIFESTS[PLAY_FORMAT]}?rev={PLAY_REVISION}'
             context.close()
         context=browser.new_context()
-        play=json.loads((OUT/'play-manifest.json').read_text())
+        play=json.loads((OUT/manifest_name).read_text())
+        assert set(play['formats'])=={format_id}
         http=[]
         for item in play['assets']+play['packs']:
-            url=args.base+'/design-media/c22/phones/'+item['file']+'?rev='+PLAY_REVISION
+            assert item['format']==format_id, item['file']
+            url=args.base+'/design-media/c22/phones/'+item['file']+revision
             response=context.request.get(url)
             assert response.status==200
             assert hashlib.sha256(response.body()).hexdigest()==item['sha256']
             http.append(item['file'])
-        response=context.request.get(args.base+'/design-media/c22/phones/play-manifest.json?rev='+PLAY_REVISION)
+        response=context.request.get(args.base+f'/design-media/c22/phones/{manifest_name}{revision}')
         assert response.status==200 and response.json()==play
         context.close();browser.close()
     assert not errors,errors
-    report={'item':'C22','status':'passed','cases':results,'captures':captures,
+    report={'item':play['item'],'status':'passed','cases':results,'captures':captures,
             'downloads':downloads,'boundaryCases':boundaries,'publicFilesVerified':http,
             'pageErrors':errors,'shellGetStubs':sorted(set(requests)),'input':'Chromium keyboard and select controls; emulated phone and desktop viewports'}
-    (ROOT/'marketing/c22-phones/play-gallery-review.json').write_text(json.dumps(report,indent=2)+'\n')
+    report_path=evidence/'play-headline-gallery-review.json' if with_headline else ROOT/'marketing/c22-phones/play-gallery-review.json'
+    report_path.write_text(json.dumps(report,indent=2)+'\n')
     print(json.dumps({'status':'passed','galleryCases':len(results),'boundaryCases':len(boundaries),'downloadBytesVerified':len(http),'errors':errors}))
 
 

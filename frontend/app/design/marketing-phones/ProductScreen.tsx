@@ -31,12 +31,14 @@ function PennyPlan({ schedule = false }: { schedule?: boolean }) {
   return schedule ? <div className={styles.chat} data-c22-proposal="schedule"><UserBubble text={question} /><VerdictBubble msg={reply} onOfferTap={noOp} />{card}</div> : <div className={styles.chat} data-c22-proposal="goal">{card}</div>;
 }
 
-export default function ProductScreen({ story, theme }: { story: StoryId; theme: PhoneTheme }) {
+export default function ProductScreen({ story, theme, showFullSpendJourney = true }: {
+  story: StoryId; theme: PhoneTheme; showFullSpendJourney?: boolean;
+}) {
   const meta = STORIES[story];
   const content = story === "amount" ? <SafeToSpendCard data={C22_SAFE_TO_SPEND} previewBalancesVisible spendFrom={C22_SPEND_FROM} />
     : story === "upcoming" || story === "upcoming-accounts" ? <div className={styles.stack}><p className={styles.context}><MoneyText text="£321 due before payday · £312 left after your plan and buffer" /></p><UpcomingScreen view={story === "upcoming" ? "payments" : "accounts"} rows={C22_UPCOMING} accounts={C22_UPCOMING_ACCOUNTS} plans={C22_PLANS} periodLabel="Payments through Sun 29 Nov" todayIso={SCENARIO.asOf} /></div>
     : story === "cover" ? <MoveCard item={C22_COVER} hideNetWorth={false} maskAmounts={(value) => value} previewMode dismissible onHomeDismiss={noOp} />
-    : story === "spend" ? <SpendScreen />
+    : story === "spend" ? <SpendScreen showFullJourney={showFullSpendJourney} />
     : story === "aside" ? <PurposeScreen />
     : story === "split" ? <PaySplitScreen shape={C22_CLOSED_SHAPE} />
     : <PennyPlan schedule={story === "schedule"} />;

@@ -1,7 +1,7 @@
 import PhoneFrame from "./PhoneFrame";
 import PlayProductFrame from "./PlayProductFrame";
 import ProductScreen from "./ProductScreen";
-import { FORMATS, STORIES, type PhoneFormat, type PhoneTheme, type PhoneVariant, type StoryId } from "./catalog";
+import { FORMATS, STORIES, isPlayFormat, type PhoneFormat, type PhoneTheme, type PhoneVariant, type StoryId } from "./catalog";
 import styles from "./phones.module.css";
 import type { CSSProperties } from "react";
 
@@ -17,7 +17,8 @@ export default function PhoneArtboard({ format, story, theme, variant }: Props) 
     "--phone-display-ratio": String(spec.displayAspectRatio),
   } as CSSProperties;
   const className = `${styles.artboard} ${styles[`artboard${variant.toUpperCase()}`]} ${styles[theme]} ${theme === "dark" ? "dark" : ""} ${styles[format]}`;
-  if (format === "android-play") return <article
+  const withHeadline = format === "android-play-headline";
+  if (isPlayFormat(format)) return <article
     className={className}
     data-c22-artboard
     data-c22-format={format}
@@ -25,10 +26,11 @@ export default function PhoneArtboard({ format, story, theme, variant }: Props) 
     data-c22-theme={theme}
     data-c22-play-artboard
     role="img"
-    aria-label={`${item.title}, ${spec.modelLabel} illustrative phone artwork`}
+    aria-label={`${withHeadline ? item.headline + " " : ""}${item.title}, ${spec.modelLabel} illustrative phone artwork`}
     style={geometry}
   >
-    <PlayProductFrame variant={variant}><ProductScreen story={story} theme={theme} /></PlayProductFrame>
+    {withHeadline && <div className={styles.artCopy} data-c22-copy><h1>{item.headline}</h1></div>}
+    <PlayProductFrame variant={variant}><ProductScreen story={story} theme={theme} showFullSpendJourney={!withHeadline} /></PlayProductFrame>
   </article>;
   return <article
     className={className}

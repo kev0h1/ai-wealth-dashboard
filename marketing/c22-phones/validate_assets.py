@@ -1,8 +1,4 @@
-"""Validate preserved C22 downloads and the additive, current-source Play pack.
-
-The original manifest is historical evidence. Its bytes and downloads stay
-fixed; only the new Play manifest claims to match the present source.
-"""
+"""Validate the preserved C22 downloads and both Play screenshot formats."""
 from __future__ import annotations
 
 import argparse
@@ -13,7 +9,7 @@ import zipfile
 
 from PIL import Image
 
-from export_assets import ROOT, OUT, PLAY_FORMAT, LEGACY_FORMATS, catalog, digest, source_hashes
+from export_assets import ROOT, OUT, PLAY_FORMAT, PLAY_HEADLINE_FORMAT, PLAY_MANIFESTS, LEGACY_FORMATS, catalog, digest, source_hashes
 
 LEGACY_MANIFEST_SHA256 = "946bc4adf9255b17b8ef55fc3a8bc09b808e9e0ee3525725c19efde8a7eaa8cf"
 LEGACY_SOURCE_FINGERPRINT = "4c6099a89b9238c86463290adf2ccdb7447e1319b00d3d81c4940b2b00dce99f"
@@ -34,7 +30,9 @@ def check_listing_copy() -> None:
 
 
 def check_manifest(manifest: dict, data: dict, formats: list[str], stories: list[str], *, play: bool, verify_source: bool = False) -> list[dict]:
-    assert manifest["item"] == "C22" and manifest["status"] == "design-review-only"
+    with_headline = formats == [PLAY_HEADLINE_FORMAT]
+    item_id = "C58" if with_headline else "C22"
+    assert manifest["item"] == item_id and manifest["status"] == "design-review-only"
     assert manifest["renderScale"] == 3
     assert manifest["packOrder"] == data["packStoryIds"] and len(data["packStoryIds"]) == 8
     assert manifest["order"] == stories
@@ -71,9 +69,13 @@ def check_manifest(manifest: dict, data: dict, formats: list[str], stories: list
         assert header[:8] == b"\x89PNG\r\n\x1a\n" and header[12:16] == b"IHDR"
         assert header[24:26] == bytes([8, 2]), "PNG must use 8-bit RGB, without alpha"
         if play:
-            assert record["format"] == PLAY_FORMAT and record["size"] == [1080, 1920]
+            assert record["format"] in PLAY_MANIFESTS and record["size"] == [1080, 1920]
             assert record["bytes"] < 8_000_000, (record["file"], "8 MB upload limit")
             assert record["story"] in data["packStoryIds"] and record["pack"] == "core"
+        if with_headline:
+            assert record["item"] == item_id and record["persona"] == data["scenario"]["person"]
+            assert record["headline"] == data["stories"][record["story"]]["headline"]
+            assert record["logicalViewport"]["width"] == size["viewportWidths"][record["variant"]]
         findings.append({"file": record["file"], "size": record["size"], "mode": "RGB", "bitDepth": 8,
                          "colourType": 2, "alpha": False, "bytes": record["bytes"], "sha256": record["sha256"]})
     assert len(manifest["packs"]) == 4 * len(formats)
@@ -97,9 +99,24 @@ def check_manifest(manifest: dict, data: dict, formats: list[str], stories: list
     return findings
 
 
+def check_retained(retained: dict, previous: dict, filename: str, successor: dict) -> None:
+    path = OUT / filename
+    assert retained["file"] == filename
+    assert retained["sha256"] == digest(path)
+    assert retained["sourceFingerprint"] == previous["sourceFingerprint"]
+    assert retained["sourceFingerprint"] != successor["sourceFingerprint"]
+    assert retained["assetCount"] == len(previous["assets"]) and retained["packCount"] == len(previous["packs"])
+    assert retained["provenance"].startswith("historical;")
+    original_manifest = subprocess.check_output(
+        ["git", "show", f"{retained['assetCommit']}:{path.relative_to(ROOT)}"], cwd=ROOT,
+    )
+    assert hashlib.sha256(original_manifest).hexdigest() == retained["sha256"], "Retained manifest differs from its recorded Git version"
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--current-source", action="store_true", help="Also require current capture dependencies; use for C22 export/release verification")
+    parser.add_argument("--current-source", nargs="?", const=PLAY_FORMAT, choices=PLAY_MANIFESTS,
+                        help="Also compare the selected Play manifest’s capture dependencies with the checkout")
     args = parser.parse_args()
     check_listing_copy()
     data = catalog()
@@ -110,37 +127,38 @@ def main() -> None:
     assert baseline["authorisedChanges"] == []
     preserved = {path: sha for path, sha in baseline["assets"].items() if path not in baseline["authorisedChanges"]}
     assert all((ROOT / path).is_file() and digest(ROOT / path) == sha for path, sha in preserved.items()), "Existing marketing artwork changed"
-    legacy_path = OUT / "manifest.json"
-    legacy = json.loads(legacy_path.read_text())
-    play = json.loads((OUT / "play-manifest.json").read_text())
-    retained = play["retained"]
-    assert retained["file"] == "manifest.json"
-    assert retained["sha256"] == digest(legacy_path) == LEGACY_MANIFEST_SHA256
-    assert retained["sourceFingerprint"] == legacy["sourceFingerprint"] == LEGACY_SOURCE_FINGERPRINT
-    assert retained["sourceFingerprint"] != play["sourceFingerprint"]
-    assert retained["assetCount"] == 144 and retained["packCount"] == 16
-    assert retained["provenance"].startswith("historical;")
-    original_manifest = subprocess.check_output(
-        ["git", "show", f"{retained['assetCommit']}:frontend/public/design-media/c22/phones/manifest.json"], cwd=ROOT,
-    )
-    assert hashlib.sha256(original_manifest).hexdigest() == retained["sha256"], "Retained manifest differs from its recorded Git version"
+    legacy = json.loads((OUT / "manifest.json").read_text())
+    manifests = {format_id: json.loads((OUT / filename).read_text()) for format_id, filename in PLAY_MANIFESTS.items()}
+    play = manifests[PLAY_FORMAT]
+    headline = manifests[PLAY_HEADLINE_FORMAT]
+    check_retained(play["retained"], legacy, "manifest.json", play)
+    assert play["retained"]["sha256"] == LEGACY_MANIFEST_SHA256
+    assert legacy["sourceFingerprint"] == LEGACY_SOURCE_FINGERPRINT
+    check_retained(headline["retained"], play, PLAY_MANIFESTS[PLAY_FORMAT], headline)
     old_findings = check_manifest(legacy, data, list(LEGACY_FORMATS), data["storyIds"], play=False)
-    new_findings = check_manifest(play, data, [PLAY_FORMAT], data["packStoryIds"], play=True, verify_source=args.current_source)
-    assert len(old_findings) == 144 and len(new_findings) == 32
-    assert play["upload"]["size"] == [1080, 1920]
-    assert play["upload"]["maxBytesExclusive"] == 8_000_000
-    assert set(path.name for path in OUT.glob("*.png")) == {row["file"] for row in old_findings + new_findings}
-    assert set(path.name for path in OUT.glob("*.zip")) == {row["file"] for row in legacy["packs"] + play["packs"]}
+    play_findings = {}
+    for format_id, manifest in manifests.items():
+        findings = check_manifest(manifest, data, [format_id], data["packStoryIds"], play=True, verify_source=args.current_source == format_id)
+        assert len(findings) == 32
+        assert manifest["upload"]["size"] == [1080, 1920]
+        assert manifest["upload"]["maxBytesExclusive"] == 8_000_000
+        play_findings[format_id] = findings
+    assert len(old_findings) == 144
+    assert {path.name for path in OUT.glob("*.png")} == {row["file"] for row in old_findings + play_findings[PLAY_FORMAT] + play_findings[PLAY_HEADLINE_FORMAT]}
+    assert {path.name for path in OUT.glob("*.zip")} == {row["file"] for manifest in (legacy, play, headline) for row in manifest["packs"]}
     subprocess.run(["node", "--no-warnings", "--experimental-loader", "../marketing/c22-phones/fixture-loader.mjs", "../marketing/c22-phones/verify_fixture.mjs"], cwd=ROOT / "frontend", check=True)
-    evidence = {"item": "C22", "status": "passed", "currentSourceVerified": args.current_source, "retained": retained,
-                "originalAssetsPreserved": len(preserved), "authorisedChangedFiles": baseline["authorisedChanges"],
-                "retainedPhoneAssetsVerified": len(old_findings), "retainedPhonePacksVerified": len(legacy["packs"]),
-                "playSourceFingerprint": play["sourceFingerprint"], "playAssets": new_findings,
-                "playPackCount": len(play["packs"]), "uploadOrder": play["packOrder"], "unexpectedRequests": []}
     if args.current_source:
-        (ROOT / "marketing/c22-phones/play-validation.json").write_text(json.dumps(evidence, indent=2) + "\n")
-    profile = "current-source" if args.current_source else "manifest-provenance"
-    print(f"C22 phones: 707 existing marketing files unchanged; 32 {profile} Play PNGs/4 ordered ZIPs, exact 1080x1920, 24-bit/no alpha, each under 8 MB.")
+        selected = manifests[args.current_source]
+        evidence = {"item": selected["item"], "status": "passed", "currentSourceVerified": True, "retained": selected["retained"],
+                    "originalAssetsPreserved": len(preserved), "authorisedChangedFiles": baseline["authorisedChanges"],
+                    "retainedPhoneAssetsVerified": selected["retained"]["assetCount"], "retainedPhonePacksVerified": selected["retained"]["packCount"],
+                    "playSourceFingerprint": selected["sourceFingerprint"], "playAssets": play_findings[args.current_source],
+                    "playPackCount": len(selected["packs"]), "uploadOrder": selected["packOrder"], "unexpectedRequests": []}
+        path = (ROOT / "frontend/.screens/c58/play-headline-validation.json" if args.current_source == PLAY_HEADLINE_FORMAT
+                else ROOT / "marketing/c22-phones/play-validation.json")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(evidence, indent=2) + "\n")
+    print("C22/C58 phones: 707 existing marketing files unchanged. Both Play variants verified: 64 PNGs, 8 ordered ZIPs, 1080x1920, RGB without alpha, under 8 MB.")
 
 
 if __name__ == "__main__":

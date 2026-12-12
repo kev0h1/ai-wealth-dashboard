@@ -6,14 +6,12 @@ BODY_RATIOS = {
     "iphone-69": 77.6 / 163,
     "iphone-65": 77.8 / 158,
     "android": 76.6 / 162.8,
-    "android-play": 76.6 / 162.8,
 }
 DISPLAY_RATIOS = {
     "iphone-63": 1206 / 2622,
     "iphone-69": 1320 / 2868,
     "iphone-65": 1242 / 2688,
     "android": 1344 / 2992,
-    "android-play": 1344 / 2992,
 }
 LOGICAL_WIDTHS = {"iphone-63": 402, "iphone-69": 440, "iphone-65": 414, "android": 412}
 
@@ -49,7 +47,8 @@ MEASURE = r"""node => {
   const content = node.querySelector('[data-c22-content]');
   const navigation = node.querySelector('nav[data-penny-navigation]');
   const main = rect(content), nav = rect(navigation);
-  const scale = rect(product).width / product.clientWidth;
+  const productRect = rect(product);
+  const scale = productRect.width / product.clientWidth;
   const matrix = new DOMMatrixReadOnly(getComputedStyle(viewport).transform);
   const clip = {
     left:Math.max(article.left,stage.left,screen.left,main.left),
@@ -97,6 +96,8 @@ MEASURE = r"""node => {
     screenInsidePhone:screen.left>=phone.left-.5&&screen.right<=phone.right+.5&&screen.top>=phone.top-.5&&screen.bottom<=phone.bottom+.5,
     uniformScale:Math.abs(matrix.a-matrix.d)<.0001&&Math.abs(matrix.b)<.0001&&Math.abs(matrix.c)<.0001,
     logicalWidth:product.clientWidth,contentScrollTop:content.scrollTop,clip,nav,
+    contentOverflow:content.scrollHeight-content.clientHeight,
+    navigationContained:nav.top>=main.bottom-.5&&nav.bottom<=productRect.bottom+.5&&nav.left>=screen.left-.5&&nav.right<=screen.right+.5,
     safeArea:{paddingTop:parseFloat(frameStyle.paddingTop),paddingBottom:parseFloat(frameStyle.paddingBottom),
       productTop:(rect(viewport).top-contentFrame.top)/frameScale,
       cameraPaintedBottom:camera ? (camera.bottom-contentFrame.top)/frameScale+cameraRing : null,
@@ -130,17 +131,21 @@ MEASURE = r"""node => {
 def check_layout(target, format_id: str, story: str) -> dict:
     result = target.evaluate(MEASURE)
     context = (format_id, story)
+    play = format_id in {"android-play", "android-play-headline"}
+    model_format = "android" if play else format_id
     assert result["uniformScale"] and result["screenInsidePhone"], (context, result)
     assert not result["frameless"] and result["phoneContained"], (context, "Complete phone graphic required", result)
-    assert abs(result["bodyRatio"] / BODY_RATIOS[format_id] - 1) <= .01, (context, "Distorted chassis", result)
-    assert abs(result["displayRatio"] / DISPLAY_RATIOS[format_id] - 1) <= .01, (context, "Distorted display", result)
-    logical_width = (412 if result["variant"] == "a" else 400) if format_id == "android-play" else LOGICAL_WIDTHS[format_id]
+    assert abs(result["bodyRatio"] / BODY_RATIOS[model_format] - 1) <= .01, (context, "Distorted chassis", result)
+    assert abs(result["displayRatio"] / DISPLAY_RATIOS[model_format] - 1) <= .01, (context, "Distorted display", result)
+    logical_width = (412 if result["variant"] == "a" else 400) if play else LOGICAL_WIDTHS[format_id]
     assert result["logicalWidth"] == logical_width, (context, "Changed product viewport", result)
     assert result["contentScrollTop"] == 0, (context, "Unexpected initial scroll", result)
+    if format_id == "android-play-headline":
+        assert result["contentOverflow"] <= 1 and result["navigationContained"], (context, "Headline artwork clips content or navigation", result)
     assert result["mockSystemIcons"] == 0, (context, "Mock handset system icons remain", result)
     assert result["clockAbsent"], (context, "Handset clock remains", result)
     safe = result["safeArea"]
-    assert safe["paddingTop"] == (36 if format_id in {"android", "android-play"} else 48), (context, "Wrong camera safe inset", safe)
+    assert safe["paddingTop"] == (36 if model_format == "android" else 48), (context, "Wrong camera safe inset", safe)
     assert safe["paddingBottom"] == 18, (context, "Changed bottom safe inset", safe)
     assert safe["cameraInsideScreen"], (context, "Camera clipped by rounded screen", safe)
     assert abs(safe["productTop"]-safe["paddingTop"]) <= .5 and safe["cameraClearance"] >= 11.5, (context, "App starts before safe area clears camera", safe)

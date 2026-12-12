@@ -91,6 +91,14 @@ download records every set and its order. The optional 50/30/20 image stays
 available in the original formats; the Play pack has eight core stories.
 Unzip the selected pack and upload its eight PNGs in filename order, 01 to 08.
 
+C58 adds **Android Play portrait with headline (9:16)** to Device export.
+It places the catalogue headline above the full Pixel frame, with direction A
+giving the headline more room and direction B giving the handset more room.
+Each direction has an eight-image ZIP in both light and dark. Download order,
+fictional data and source checksums are recorded in `play-headline-manifest.json`.
+The Spend image ends the journey at the payday arrival so it fits above the
+navigation. The 32 full-height Play PNGs and their original ZIPs are still available.
+
 | Format | Pixels | Illustrative model |
 | --- | --- | --- |
 | iPhone with Dynamic Island, medium | 1206 × 2622 | iPhone 16 Pro |
@@ -197,6 +205,17 @@ python3 marketing/c22-phones/validate_assets.py --current-source
 python3 marketing/c22-phones/verify_gallery.py
 python3 marketing/c22-phones/verify_play_gallery.py
 ```
+
+For the C58 headline format, run these against the same local preview:
+
+```sh
+python3 marketing/c22-phones/export_assets.py --play-headline
+python3 marketing/c22-phones/validate_assets.py --current-source android-play-headline
+python3 marketing/c22-phones/verify_play_gallery.py --format android-play-headline
+```
+
+The headline capture writes only its own PNGs, ZIPs and manifest. Browser
+measurements and renders are saved under `frontend/.screens/c58/`.
 
 The exporter captures the final CSS artboard at device scale factor 3. There is
 no screenshot intermediate and no raster enlargement. It checks artboard size,
